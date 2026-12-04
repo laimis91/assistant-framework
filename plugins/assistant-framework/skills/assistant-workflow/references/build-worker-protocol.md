@@ -326,7 +326,12 @@ Recovery routing:
 
 - `legacy_code_bug` or `broken_baseline` -> dispatch debugging before another
   implementation attempt
-- `hidden_dependency` -> dispatch Explorer or refresh Code Mapper context
+- `hidden_dependency` -> dispatch Explorer or refresh Code Mapper context. A
+  writer's ownership or lifetime stop on a review fix instead returns the finding
+  to the review fixer, which rechecks it under assistant-review
+  `F_FINDING_CONFIRMATION` and records a dispute when the code does not support
+  the edit. When the recheck confirms the edit, the fixer dispatches it again with
+  an ownership record that cites the code
 - `missing_contract` or `stale_plan` -> dispatch Architect or return to Plan
 - `scope_conflict` -> record a plan deviation and seek reapproval when scope,
   files, behavior, risk, verification, or acceptance criteria change

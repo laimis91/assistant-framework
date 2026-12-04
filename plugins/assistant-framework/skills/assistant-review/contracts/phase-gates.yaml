@@ -186,11 +186,11 @@ gates:
     exit_assertions:
 
       - id: EV1
-        check: "Decision is EXIT_CLEAN, EXIT_ISSUES_FIXED, EXIT_INCOMPLETE_COVERAGE, ESCALATE_PIVOT_RESTART, or CONTINUE. Escalation requires the shared task guard or an applicable material-change decision; positive round ordinals have no cumulative ceiling."
+        check: "Decision is EXIT_CLEAN, EXIT_ISSUES_FIXED, EXIT_INCOMPLETE_COVERAGE, ESCALATE_PIVOT_RESTART, or CONTINUE. Escalation requires the shared task guard, an applicable material-change decision, or a finding disputed under FIX_STEP F_FINDING_CONFIRMATION; a dispute selects ESCALATE_PIVOT_RESTART only after the confirmed findings of its round are closure-checked, and the result is HAS_REMAINING_ITEMS. Positive round ordinals have no cumulative ceiling."
         on_fail: "Select a supported decision using the common task guard in references/operating-guidance.md. Retain completed checkpoints before later blockers; preserve authority, coverage and acceptance gates."
 
       - id: EV2
-        check: "EXIT_CLEAN or EXIT_ISSUES_FIXED only if the current final snapshot recomputed scope-manifest/content identity still matches, the complete aggregated union has exact manifest-derived tuple closure and zero must-fix and zero should-fix findings remain; prior incomplete or invalidated batches require terminal accounting in history but do not permanently block a later complete replacement batch; needs_context, blocked, timed_out, failed, or invalidated current expected pass forces coverage_complete=false and HAS_REMAINING_ITEMS, never CLEAN or ISSUES_FIXED; any below-threshold aggregate rubric score is recorded as residual risk with the evidence-bounded claim"
+        check: "EXIT_CLEAN or EXIT_ISSUES_FIXED only if the current final snapshot recomputed scope-manifest/content identity still matches, the complete aggregated union has exact manifest-derived tuple closure and zero must-fix and zero should-fix findings remain, including any finding disputed under FIX_STEP F_FINDING_CONFIRMATION; prior incomplete or invalidated batches require terminal accounting in history but do not permanently block a later complete replacement batch; needs_context, blocked, timed_out, failed, or invalidated current expected pass forces coverage_complete=false and HAS_REMAINING_ITEMS, never CLEAN or ISSUES_FIXED; any below-threshold aggregate rubric score is recorded as residual risk with the evidence-bounded claim"
         on_fail: "Address or explicitly defer evidence-backed findings and record coverage gaps. Do not manufacture a finding or another round solely to raise a score."
 
       - id: EV3
@@ -241,6 +241,10 @@ gates:
     checkpoint_end: null
     entry_assertions:
 
+      - id: F_FINDING_CONFIRMATION
+        check: "Before any source/test mutation or mutation dispatch for a finding, the fixer has recorded that it confirmed the finding's failure mechanism against the cited code (file:line). When the fix disposes, releases, closes, unsubscribes, deletes or narrows an object or shared state, the record also names the object's creation site (new, factory or container registration), its other users, and the owner of its release: the creating code, or the container or scope for a service the container creates. A finding whose failure mechanism holds is confirmed even when its suggested fix or the object it names is wrong; the fix then targets the confirmed mechanism and the record names the refuted part. No finding the fixer refutes or cannot confirm is edited or sent to a writer as an exact edit."
+        on_fail: "Make no edit and dispatch no writer for that finding. Record the dispute: counter-evidence at file:line, or cannot confirm with the missing fact. A dispatched fixer returns the dispute to the orchestrator, which, outside the compact light workflow path, records pivot_restart_decision with trigger pivot, selected_action block_for_user and reapproval_required true for the disputed findings only. Confirmed findings in the same round are still fixed, validated and closure-checked; the review then exits HAS_REMAINING_ITEMS with each disputed finding in remaining_items."
+
       - id: F_CHANGE_IMPACT_APPLICABILITY
         check: "Before any source/test mutation or mutation dispatch, record change_impact_applicability with impact_scope and applicability_reason; local behavior requires causal_evidence_ref. Shared/unresolved or explicitly carried expanded work sets expanded_artifact_carried=true. Cosmetic work records not_applicable."
         on_fail: "Stop before edits or mutation dispatch; load references/change-impact.md and record valid applicability before selecting the local or expanded path."
@@ -257,8 +261,8 @@ gates:
     exit_assertions:
 
       - id: F1
-        check: "ALL must-fix items were addressed (not just some)"
-        on_fail: "Fix remaining must-fix items before proceeding"
+        check: "ALL must-fix items were addressed (not just some): each is fixed, or disputed under F_FINDING_CONFIRMATION with its recorded evidence, a pivot_restart_decision with selected_action block_for_user, and an entry in remaining_items"
+        on_fail: "Fix remaining must-fix items before proceeding. A must-fix that cannot be confirmed against the code follows F_FINDING_CONFIRMATION on_fail instead of being edited"
 
       - id: F2
         check: "ALL should-fix items were addressed (fixed or explicitly deferred with reason)"

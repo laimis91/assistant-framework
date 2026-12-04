@@ -71,6 +71,9 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   selection under `F_REVIEW_VERIFICATION_SELECTION`. An active TDD finding goes
   back to the Build owner with its identities, oracle, scope, IDs, and bindings;
   the review fixer cannot bypass RED. Standalone review-fix retains build/tests.
+- Before fixing a finding, confirm its mechanism against the cited code under
+  `F_FINDING_CONFIRMATION`. A refuted or unconfirmable finding gets no edit and
+  goes to the user through `HAS_REMAINING_ITEMS`.
 - After fixes, verify due selected/binding checks, freeze the source and run a
   fresh complete batch. No-build admission requires no required/completed fix or
   due selected/executable binding check.
@@ -107,7 +110,8 @@ structured boundary for score bookkeeping: it still loads its handoff and
 `return_validation` selectors, and reports findings, coverage and limits, with
 reviewer rubric dimensions as returned and no score progression or drift labels.
 Require a recorded pivot/restart decision before another pass only for evidenced
-shared semantic guard stagnation or an applicable material change. Scores alone
+shared semantic guard stagnation, an applicable material change, or a finding
+disputed under `F_FINDING_CONFIRMATION`. Scores alone
 never require a decision, evaluator reset or pause.
 
 ## Request and plan coverage

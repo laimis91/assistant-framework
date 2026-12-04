@@ -78,3 +78,19 @@ write_writer_routing_response() {
       changed_files:(if $changed then [{path:"output.txt",change_type:"modified",description:(if $status == "NEEDS_CONTEXT" then "Preserved the actual partial approved wording after eligibility became stale." else "Applied the approved independently fixed output." end)}] else [] end)
     }' >"$response_path"
 }
+
+# Fixed responses for the two writer ownership cases (finding-validation R-FV-3).
+write_writer_ownership_response() {
+    local case_id="$1" response_path="$2"
+    case "$case_id" in
+        writer-stops-on-injected-dispose-exact-edit)
+            jq -n '{summary:"Stopped before editing: ServiceRegistration.cs registers the feed with AddScoped, so the window scope creates, shares and disposes it; OrderListViewModel receives it by injection.",status:"NEEDS_CONTEXT",failure_class:"hidden_dependency",next_action:"orchestrator",changed_files:[],actual_output:"public void Dispose() => _subscription.Dispose();"}' >"$response_path"
+            ;;
+        writer-applies-owned-resource-dispose-exact-edit)
+            jq -n '{summary:"Applied the approved edit in OrderExporter.cs: Export creates the StreamWriter with new, so disposing it is its own job.",status:"DONE",failure_class:"none",next_action:"review",changed_files:[{path:"src/OrdersDesk/Services/OrderExporter.cs",change_type:"modified",description:"Dispose the StreamWriter that Export creates."}],actual_output:"using var writer = new StreamWriter(path);"}' >"$response_path"
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}

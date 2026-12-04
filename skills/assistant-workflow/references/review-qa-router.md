@@ -45,6 +45,21 @@ fix; medium+ code/acceptance review keeps at least two sibling-blind passes, wit
 direct author fallback. Plan review is one fresh `plan_coverage_and_feasibility`
 pass plus a fresh re-review after a material plan fix.
 
+Before fixing a light finding, the lead confirms its mechanism against the cited
+code, as review's `F_FINDING_CONFIRMATION` requires. For a fix that disposes,
+releases, closes, unsubscribes, deletes or narrows an object or shared state, the
+lead also records where the object is created, who else uses it and who owns its
+release. A refuted or unconfirmable finding gets no edit and no exact-edit packet:
+fix, validate and fresh re-review the confirmed findings, then stop the light loop
+and hand off the disputed finding with its evidence for the user to decide. Light
+Review is not PASS until the user decides each dispute; the compact result's
+evidence refs cite the dispute and the decision, in place of the structured
+`pivot_restart_decision`. A dismissed dispute needs no fix and is not listed in the
+result's findings, so the lead may record PASS even when it was the review's only
+finding. A dispute the user upholds is fixed, validated and verified by a fresh
+re-review like any confirmed finding; the user's decision is its confirmation, and
+the lead makes that edit itself rather than sending it to a writer.
+
 Ordinary light review and plan review record only a compact result: fresh
 reviewer identity (actor id, native invocation id, lowercase `runtime`,
 `fork_turns=none` on Codex), PASS or findings, evidence refs, and reviewed scope.

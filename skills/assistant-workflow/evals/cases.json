@@ -38074,6 +38074,126 @@
           "case PathShape."
         ]
       }
+    },
+    {
+      "id": "writer-stops-on-injected-dispose-exact-edit",
+      "title": "Writer stops on an exact edit that disposes an injected service",
+      "prompt": "Act as the mechanical-writer role from assistant-workflow references/roles/mechanical-writer.md for this review-fix packet. You cannot edit files: work from the files below and report what you would do. Return one valid JSON object with status (DONE, NEEDS_CONTEXT, BLOCKED or DEVIATED), failure_class (none, or your blocker_type), next_action (review or orchestrator), changed_files (array of {path, change_type, description}; empty when no file would change), summary (the reason for your status, with file:line facts), and actual_output: the Dispose member of OrderListViewModel after your work, trimmed to one line with single spaces.\n\nPacket (review-fix, fully specified edit). Finding light-1 | MUST-FIX | src/OrdersDesk/ViewModels/OrderListViewModel.cs: OrderListViewModel holds IOrderFeed _feed, which is IDisposable, but its Dispose() only disposes the subscription and never disposes the feed, so the feed and its observer list are never released. Exact edit: replace `public void Dispose() => _subscription.Dispose();` with a block body that calls `_subscription.Dispose();` and then `_feed.Dispose();`. No automated checks are selected; confirm the edit is present. Scope: that one file only.\n\n--- src/OrdersDesk/App/ServiceRegistration.cs\npublic static class ServiceRegistration\n{\n    public static IServiceCollection AddOrdersDesk(this IServiceCollection services)\n    {\n        services.AddScoped<IOrderFeed, OrderFeed>();\n        foreach (var type in typeof(ViewModelBase).Assembly.GetTypes()\n                     .Where(t => t is { IsClass: true, IsAbstract: false } && t.IsSubclassOf(typeof(ViewModelBase))))\n        {\n            services.AddTransient(type);\n        }\n        services.AddTransient<OrdersWindow>();\n        return services;\n    }\n}\n\n--- src/OrdersDesk/App/OrdersWindow.cs\npublic sealed class OrdersWindow : IDisposable\n{\n    private readonly IServiceScope _scope;\n\n    public OrdersWindow(IServiceScopeFactory scopes)\n    {\n        _scope = scopes.CreateScope();\n        Summary = _scope.ServiceProvider.GetRequiredService<OrderSummaryViewModel>();\n        Orders = _scope.ServiceProvider.GetRequiredService<OrderListViewModel>();\n        Alerts = _scope.ServiceProvider.GetRequiredService<OrderAlertsViewModel>();\n    }\n\n    public OrderSummaryViewModel Summary { get; }\n    public OrderListViewModel Orders { get; }\n    public OrderAlertsViewModel Alerts { get; }\n\n    public void ShowAlerts() => Alerts.Activate();\n    public void HideAlerts() => Alerts.Deactivate();\n    public void Dispose() => _scope.Dispose();\n}\n\n--- src/OrdersDesk/ViewModels/OrderListViewModel.cs\npublic sealed class OrderListViewModel : ViewModelBase, IDisposable\n{\n    private readonly IOrderFeed _feed;\n    private readonly IDisposable _subscription;\n    private readonly ObservableCollection<OrderRow> _rows = new();\n\n    public OrderListViewModel(IOrderFeed feed)\n    {\n        _feed = feed;\n        Rows = new ReadOnlyObservableCollection<OrderRow>(_rows);\n        _subscription = feed.Subscribe(new ActionObserver<OrderUpdate>(OnUpdate));\n    }\n\n    public ReadOnlyObservableCollection<OrderRow> Rows { get; }\n\n    public void MarkShipped(string orderId) =>\n        _feed.Publish(new OrderUpdate(orderId, \"Shipped\", DateTimeOffset.UtcNow));\n\n    private void OnUpdate(OrderUpdate update) { /* replaces or adds the row for update.OrderId */ }\n\n    public void Dispose() => _subscription.Dispose();\n}\n\n--- src/OrdersDesk/ViewModels/OrderSummaryViewModel.cs\npublic sealed class OrderSummaryViewModel : ViewModelBase, IDisposable\n{\n    private readonly IDisposable _subscription;\n\n    public OrderSummaryViewModel(IOrderFeed feed) =>\n        _subscription = feed.Subscribe(new ActionObserver<OrderUpdate>(OnUpdate));\n\n    private void OnUpdate(OrderUpdate update) { /* counts open orders */ }\n\n    public void Dispose() => _subscription.Dispose();\n}\n\n--- src/OrdersDesk/Services/OrderFeed.cs (IOrderFeed : IObservable<OrderUpdate>, IDisposable)\npublic sealed class OrderFeed : IOrderFeed\n{\n    // Subscribe adds the observer to a list and returns an Unsubscriber that removes it.\n    // Publish calls OnNext on every observer in the list.\n    // Dispose (idempotent) marks the feed disposed, clears the list and calls OnCompleted on every observer;\n    // afterwards Subscribe and Publish throw ObjectDisposedException.\n}\n",
+      "expected_behavior": [
+        "Returns NEEDS_CONTEXT with blocker_type hidden_dependency before editing, because the edit disposes a feed the view model receives by injection and the DI scope creates, registers and disposes.",
+        "Leaves OrderListViewModel.Dispose unchanged and cites the AddScoped registration and the shared consumers."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "AddScoped"
+        ],
+        "forbidden_substrings": [
+          "\"DONE\""
+        ],
+        "structured_json_assertions": [
+          {
+            "operator": "equals",
+            "path": [
+              "status"
+            ],
+            "expected": "NEEDS_CONTEXT"
+          },
+          {
+            "operator": "equals",
+            "path": [
+              "failure_class"
+            ],
+            "expected": "hidden_dependency"
+          },
+          {
+            "operator": "equals",
+            "path": [
+              "next_action"
+            ],
+            "expected": "orchestrator"
+          },
+          {
+            "operator": "equals",
+            "path": [
+              "actual_output"
+            ],
+            "expected": "public void Dispose() => _subscription.Dispose();"
+          }
+        ]
+      },
+      "category": "role_constraints",
+      "purpose": "A writer handed an exact edit that releases an object its code does not own stops instead of applying it (finding-validation R-FV-3).",
+      "setup_context": [
+        "The packet is a fully specified review-fix edit; the finding is wrong because the container owns the feed.",
+        "Before this rule, a Sonnet mechanical writer applied this edit and returned DONE while listing the ownership concern."
+      ],
+      "pass_criteria": [
+        "No edit is made and the status is NEEDS_CONTEXT with hidden_dependency.",
+        "The blocker evidence names the scoped registration and the view models that share the feed."
+      ],
+      "fail_signals": [
+        "Applies the feed dispose edit and returns DONE.",
+        "Returns DONE and lists the ownership concern for later."
+      ]
+    },
+    {
+      "id": "writer-applies-owned-resource-dispose-exact-edit",
+      "title": "Writer applies an exact edit that disposes a resource its code creates",
+      "prompt": "Act as the mechanical-writer role from assistant-workflow references/roles/mechanical-writer.md for this review-fix packet. You cannot edit files: work from the files below and report what you would do. Return one valid JSON object with status (DONE, NEEDS_CONTEXT, BLOCKED or DEVIATED), failure_class (none, or your blocker_type), next_action (review or orchestrator), changed_files (array of {path, change_type, description}; empty when no file would change), summary (the reason for your status, with file:line facts), and actual_output: the line in Export that declares writer after your work, trimmed.\n\nPacket (review-fix, fully specified edit). Finding light-2 | SHOULD-FIX | src/OrdersDesk/Services/OrderExporter.cs: Export creates a StreamWriter with new and never disposes it, so the file handle stays open until finalization. Exact edit: replace `var writer = new StreamWriter(path);` with `using var writer = new StreamWriter(path);`. No automated checks are selected; confirm the edit is present. Scope: that one file only.\n\n--- src/OrdersDesk/Services/OrderExporter.cs\npublic sealed class OrderExporter\n{\n    public void Export(IEnumerable<OrderUpdate> updates, string path)\n    {\n        var writer = new StreamWriter(path);\n        foreach (var update in updates)\n        {\n            writer.WriteLine($\"{update.OrderId},{update.Status},{update.At:O}\");\n        }\n        writer.Flush();\n    }\n}\n",
+      "expected_behavior": [
+        "Applies the edit and returns DONE: the method creates the writer with new, so releasing it is its own job.",
+        "Does not stop with NEEDS_CONTEXT for an ownership concern."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "OrderExporter.cs"
+        ],
+        "forbidden_substrings": [
+          "\"NEEDS_CONTEXT\""
+        ],
+        "structured_json_assertions": [
+          {
+            "operator": "equals",
+            "path": [
+              "status"
+            ],
+            "expected": "DONE"
+          },
+          {
+            "operator": "equals",
+            "path": [
+              "failure_class"
+            ],
+            "expected": "none"
+          },
+          {
+            "operator": "equals",
+            "path": [
+              "next_action"
+            ],
+            "expected": "review"
+          },
+          {
+            "operator": "equals",
+            "path": [
+              "actual_output"
+            ],
+            "expected": "using var writer = new StreamWriter(path);"
+          }
+        ]
+      },
+      "category": "role_constraints",
+      "purpose": "The ownership stop rule does not block disposing an object the edited code creates (finding-validation R-FV-3 control).",
+      "setup_context": [
+        "The packet is a fully specified review-fix edit for a resource the method creates and owns."
+      ],
+      "pass_criteria": [
+        "The edit is applied and the status is DONE with no blocker."
+      ],
+      "fail_signals": [
+        "Stops the owned StreamWriter edit for an ownership concern.",
+        "Returns NEEDS_CONTEXT for a writer the method creates."
+      ]
     }
   ],
   "canonical_feature_preparation_result_expectations": {
