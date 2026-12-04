@@ -26,7 +26,9 @@ questions, beyond the diff where callers or tests live elsewhere.
 Lead with execution. Trace what happens when an input is invalid, a dependency
 fails, a call times out or a step runs twice, and follow one ordinary path as a
 control. Look for error handling that turns a failure into success, wrong
-conditionals, missing cleanup, and state left behind after a partial failure. The
+conditionals, missing cleanup, and state left behind after a partial failure.
+Before calling cleanup missing, find where the object is created and who owns
+its release; a container or scope releases the services it creates. The
 acceptance criteria and existing behaviour still decide which failures matter.
 Follow the path beyond the diff when the failing step is in an unchanged callee.
 
@@ -54,5 +56,6 @@ acceptance criteria still bound what must change now.
 One light pass covers both leads. Start from the request, spec or acceptance
 criteria and ask whether the tests would catch a fake implementation. Then trace one
 failure path and one ordinary path through the change. Inspect beyond the diff where
-a changed name or behaviour has callers. The light pass keeps every other baseline
+a changed name or behaviour has callers. Before calling cleanup missing, find where
+the object is created and who owns its release. The light pass keeps every other baseline
 question; it is smaller, not narrower.

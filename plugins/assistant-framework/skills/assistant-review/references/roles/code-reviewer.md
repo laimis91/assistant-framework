@@ -73,6 +73,7 @@ When told this is one pass in a frozen review batch:
 - Apply evidence-backed filtering:
   - Report only findings with file/line evidence, concrete impact, and the smallest useful fix
   - Put speculative or low-evidence concerns in Observations; they do not block completion
+  - A finding that claims a leak, a missing release or disposal, or a lifetime beyond its owner cites where the object is created (`new`, a factory or a container registration) and who else uses it, or that nothing else does; without both it is an Observation. A container or scope releases the services it creates, so a consumer that receives one does not release it.
   - At every round, concrete must-fix and should-fix findings retain the same evidence/confidence standards
 - Report remaining blockers honestly; apply the shared guard without changing finding standards by ordinal
 

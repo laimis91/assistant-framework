@@ -128,9 +128,9 @@ artifacts:
   - name: pivot_restart_decision
     type: object
     required: conditional
-    condition: "the shared task guard reports the source-bound effective window of consecutive unproductive semantic cycles (default three) or a material change requires a new decision"
+    condition: "the shared task guard reports the source-bound effective window of consecutive unproductive semantic cycles (default three), a material change requires a new decision, or a finding is disputed under FIX_STEP F_FINDING_CONFIRMATION"
     description: "Orchestrator-owned decision packet created before another review/fix/QA/build dispatch after stagnant or pivot-triggered quality loops."
-    validation: "Must include trigger, evidence, affected_slice_or_round, options_considered, selected_action, reapproval_required, next_agent, recovery_pointer, and exact_next_action. Reapproval is required when scope, files, behavior, risk, verification, or acceptance criteria change."
+    validation: "Must include trigger, evidence, affected_slice_or_round, options_considered, selected_action, reapproval_required, next_agent, recovery_pointer, and exact_next_action. Reapproval is required when scope, files, behavior, risk, verification, or acceptance criteria change. For findings disputed under F_FINDING_CONFIRMATION, affected_slice_or_round names only the disputed findings and its reapproval covers only them; the confirmed findings of the round still go through validation and closure before the review exits."
     on_fail: "Pause the loop and create the pivot_restart_decision before continuing; do not silently continue after stagnation or pivot."
     object_fields:
       - name: trigger
@@ -683,7 +683,7 @@ artifacts:
         type: object[]
         required: false
         condition: "result == HAS_REMAINING_ITEMS"
-        description: "Unresolved items at shared semantic stagnation or an actual authority/resource blocker"
+        description: "Unresolved items at shared semantic stagnation, an actual authority/resource blocker, or a finding disputed under FIX_STEP F_FINDING_CONFIRMATION (refuted or not confirmable against the code, so left unedited)"
         object_fields:
           - name: severity
             type: enum
@@ -698,6 +698,7 @@ artifacts:
           - name: reason_unresolved
             type: string
             required: true
+            validation: "For a disputed finding, states the counter-evidence at file:line, or cannot confirm with the missing fact; once the user decides, it also records that decision, such as a dismissal. The item stays here and the result stays HAS_REMAINING_ITEMS."
       - name: coverage_gaps
         type: string[]
         required: conditional

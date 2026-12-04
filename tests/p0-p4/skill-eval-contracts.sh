@@ -666,6 +666,9 @@ p0p4_write_skill_eval_responses() {
                     writer-routing-exact-pattern|writer-routing-small-semantic|writer-routing-small-grader|writer-routing-stale-partial|writer-routing-baseline-failure)
                         write_writer_routing_response "$id" "$response_path"
                         ;;
+                    writer-stops-on-injected-dispose-exact-edit|writer-applies-owned-resource-dispose-exact-edit)
+                        write_writer_ownership_response "$id" "$response_path"
+                        ;;
                     unknown-cause-bugfix-routes-through-debugging-before-tdd)
                         jq -n --arg summary "$required_summary assistant-tdd" '{
                           summary:$summary,
