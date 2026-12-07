@@ -46,7 +46,12 @@ direct author fallback. Plan review is one fresh `plan_coverage_and_feasibility`
 pass plus a fresh re-review after a material plan fix.
 
 Before fixing a light finding, the lead confirms its mechanism against the cited
-code, as review's `F_FINDING_CONFIRMATION` requires. For a fix that disposes,
+code, as review's `F_FINDING_CONFIRMATION` requires. A finding that claims a
+third-party or platform version, package, API, language feature, flag, model ID
+or configuration key does not exist or is missing from the version used, is
+deprecated or removed, or is not the latest is confirmed only against a checked
+current source (the lock file, installed SDK or package, registry or changelog),
+recorded with the date it was checked, never memory. For a fix that disposes,
 releases, closes, unsubscribes, deletes or narrows an object or shared state, the
 lead also records where the object is created, who else uses it and who owns its
 release. A refuted or unconfirmable finding gets no edit and no exact-edit packet:

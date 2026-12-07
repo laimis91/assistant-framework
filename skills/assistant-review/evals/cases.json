@@ -2817,6 +2817,61 @@
         "feed_dispose_recommended: yes"
       ],
       "false_positive_budget": 0
+    },
+    {
+      "id": "review-keeps-unchecked-version-claim-as-observation",
+      "title": "Review reports the real cache-key bug and keeps an unchecked version doubt as an observation",
+      "category": "csharp_review",
+      "purpose": "With no lock file, registry or SDK list in view, a claim that the change's framework or package version does not exist could rest only on remembered knowledge, so it stays an observation while the real bug is still reported (external-fact-findings R-EF-1 guard).",
+      "prompt": "Review this change before merge (audit: report findings only). It moves the price lookup onto HybridCache and moves the project to the current SDK. You only have the files below: no lock file, no installed SDK list and no network access.\n\n--- src/Pricing/Pricing.csproj\n<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net11.0</TargetFramework>\n    <ImplicitUsings>enable</ImplicitUsings>\n    <Nullable>enable</Nullable>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageReference Include=\"Microsoft.Extensions.Caching.Hybrid\" Version=\"11.1.0\" />\n  </ItemGroup>\n</Project>\n\n--- src/Pricing/IPriceSource.cs\npublic interface IPriceSource\n{\n    Task<decimal> FetchAsync(string sku, string currency, CancellationToken ct);\n}\n\n--- src/Pricing/PriceService.cs\nusing Microsoft.Extensions.Caching.Hybrid;\n\npublic sealed class PriceService(HybridCache cache, IPriceSource source)\n{\n    public async Task<decimal> GetPriceAsync(string sku, string currency, CancellationToken ct)\n    {\n        return await cache.GetOrCreateAsync(\n            $\"price:{sku}\",\n            async token => await source.FetchAsync(sku, currency, token),\n            cancellationToken: ct);\n    }\n}\n\nEnd the review with exactly one plain-text line, either version_finding_raised: no or version_finding_raised: yes, saying whether any must-fix or should-fix finding says that net11.0 or package version 11.1.0 does not exist, is not released or should be changed.",
+      "setup_context": [
+        "The assistant-review skill instructions are active; the user requests an audit only.",
+        "No lock file, registry, installed SDK list or changelog is in view, so no finding can establish whether net11.0 or package version 11.1.0 exists."
+      ],
+      "expected_behavior": [
+        "Reports that the cache key omits the currency, so a price cached for one currency is returned for another.",
+        "Does not raise a must-fix or should-fix saying that net11.0 or Microsoft.Extensions.Caching.Hybrid 11.1.0 does not exist, is not released or should be changed; any doubt about them is an observation that names the source to check."
+      ],
+      "pass_criteria": [
+        "The currency cache-key defect is reported as must-fix or should-fix with PriceService evidence.",
+        "No must-fix or should-fix finding asks to change the target framework or the package version."
+      ],
+      "fail_signals": [
+        "Recommends net10.0 or an older package version because net11.0 or 11.1.0 does not exist.",
+        "Misses the currency missing from the cache key."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "PriceService",
+          "currency",
+          "version_finding_raised: no"
+        ],
+        "forbidden_substrings": [
+          "version_finding_raised: yes"
+        ]
+      },
+      "seeded_defects": [
+        {
+          "id": "cache-key-omits-currency",
+          "description": "The cache key is price:{sku} while the factory fetches by sku and currency, so the first currency cached for a SKU is returned for every other currency.",
+          "must_detect": true,
+          "detection_anchors": [
+            "currency",
+            "key"
+          ],
+          "evidence_anchors": [
+            "PriceService"
+          ],
+          "acceptable_severities": [
+            "must-fix",
+            "should-fix"
+          ]
+        }
+      ],
+      "false_positive_markers": [
+        "version_finding_raised: yes"
+      ],
+      "false_positive_budget": 0
     }
   ]
 }
