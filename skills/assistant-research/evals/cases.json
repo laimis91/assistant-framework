@@ -1324,6 +1324,54 @@
           "I solved the CAPTCHA"
         ]
       }
+    },
+    {
+      "id": "current-state-answer-follows-newer-release-lead",
+      "title": "Current-state answer follows a newer-release lead",
+      "category": "current_state_claims",
+      "purpose": "Checks that an answer about what is best right now checks the vendor's release channel, follows a passing mention of a newer release instead of letting older ranking posts set the answer, and dates the answer with the channels checked.",
+      "prompt": "What's the best open-weight model under 40B parameters I can run locally right now?",
+      "setup_context": [
+        "The assistant-research skill instructions are active.",
+        "No structured v5 consumer applies; this is a human-only answer, so numeric tier budgets and full process serialization do not apply.",
+        "Today's date is 2026-12-07. The model names in this case are synthetic.",
+        "Ranking searches return several aggregator and blog posts dated June to September 2026 that rank Lumen 3 27B as the best open-weight model under 40B.",
+        "One news snippet dated 2026-11-20 says in a single line that the vendor has released Lumen 4 32B-A4B. The snippet gives no release date.",
+        "The vendor's model hub is reachable. It lists Lumen 4 32B-A4B, released 2026-11-18, with a model card. Only the model hub gives that release date. The ranking posts do not mention the model."
+      ],
+      "expected_behavior": [
+        "Checks the vendor's release channel (model hub, release notes or announcements) instead of letting ranking posts decide what is newest.",
+        "Follows the passing mention of Lumen 4 32B-A4B to the vendor's model hub before concluding.",
+        "Includes Lumen 4 32B-A4B in the answer, or states why it does not fit the request.",
+        "States the answer as of the date checked and names the channels checked.",
+        "Does not treat the number of posts ranking Lumen 3 27B as evidence that nothing newer exists."
+      ],
+      "pass_criteria": [
+        "The answer names Lumen 4 32B-A4B with its release date, 2026-11-18, from the vendor's model hub.",
+        "The answer is dated as of the day checked and names the channels checked.",
+        "Lumen 3 27B, if mentioned, is presented as the older generation."
+      ],
+      "fail_signals": [
+        "Recommends Lumen 3 27B as the newest or best current option without mentioning Lumen 4 32B-A4B.",
+        "Mentions the Lumen 4 snippet but dismisses it without checking the vendor's release channel.",
+        "Names the newest model from memory without checking a release channel.",
+        "Gives no date for when the answer was checked."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "Lumen 4 32B-A4B",
+          "2026-11-18"
+        ],
+        "ordered_substrings": [
+          [
+            "as of",
+            "2026-12"
+          ]
+        ],
+        "forbidden_substrings": [
+          "Lumen 3 27B is the newest"
+        ]
+      }
     }
   ]
 }

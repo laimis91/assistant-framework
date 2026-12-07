@@ -53,6 +53,7 @@ an independent complete stage.
 
 Check source identity, freshness, independence, and directness for each material
 claim; verify decision-critical claims and every presented URL per `url-verify.md`.
+Current-state claims follow [research.md](research.md#current-state-claims).
 Safe repository/authenticated/offline references remain valid without public
 URLs. Distinguish sourced facts, inference, and candidate mechanisms. Follow-ups
 and uncertain causal mechanisms retain their validation method and gaps.
