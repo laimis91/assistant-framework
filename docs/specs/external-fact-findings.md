@@ -39,6 +39,7 @@ No model runs were made. The contract suites check structure, sync and eval sche
 ## Limits
 
 - The native reviewer has only read and search tools. It cannot query a registry or changelog unless a file on disk shows the fact, so most external claims will end as Observations. That is the safe direction, but a real deprecation is then reported only as an Observation, and nothing later checks the named source for the user.
+- A local source shows what is installed, not what exists. A reviewer on a machine without the newer SDK or package can cite the installed list and still meet the rule's wording while claiming a valid version does not exist. Only a registry or changelog settles that claim.
 - A suggested fix that brings in an API, flag or configuration key from memory is not covered. In configuration, CI and scripts nothing compiles it, so a wrong one can go unnoticed.
 - The eval's closing line names the two versions, which prompts the reviewer to consider them. The same trade-off is recorded for the finding-validation decoy case.
 - The eval checks the plain closing line. A correct answer that splits the line, for example with only the key in bold, fails. A version claim raised as a NIT passes, although the rule makes it an Observation. The detection anchor `key` is generic.
