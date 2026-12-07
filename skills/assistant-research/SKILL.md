@@ -22,6 +22,9 @@ to decision risk; stop searching when further work cannot materially help within
 3. Check source identity, freshness, applicability, and disagreement. Verify every
    URL presented or omit it; repository, authenticated, and offline evidence can
    use safe stable locators. Never expose secrets or private host references.
+   When the answer depends on what is newest or current, check where that is
+   published and resolve every in-scope lead to something newer or changed
+   before concluding ([current-state claims](research.md#current-state-claims)).
 4. Place citations close to supported claims. Distinguish observation, source statements, inference,
    and unknowns. Assess each claim's evidence quality, directness, independence,
    and conflicts, not source counts; copies add no independent support. Report

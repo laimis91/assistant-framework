@@ -234,7 +234,7 @@ Answers one observable feasibility question with the smallest disposable probe o
 Triggers on: spike, try out, prove whether an approach can work, feasibility experiments that only execution can settle
 
 ### assistant-research
-Source-backed research with verified links, claim-specific evidence quality, and explicit conflicts and gaps. Selected five-lens decision briefings retain five independent lens handoffs and separate peer review.
+Source-backed research with verified links, claim-specific evidence quality, and explicit conflicts and gaps. Answers about what is newest or best now are checked at release channels and dated. Selected five-lens decision briefings retain five independent lens handoffs and separate peer review.
 
 Triggers on: research, topic investigation, current evidence, source-backed comparisons
 

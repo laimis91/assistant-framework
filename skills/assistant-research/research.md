@@ -15,7 +15,11 @@ material question; a tier name is an effort cue, not a source or angle quota.
    be decisive for that specification; a disputed causal claim needs more than
    an authoritative name or a count of citations.
 4. Stop when the material question is answered within the available budget, or
-   report the exact remaining gap. Do not keep searching solely to fill a tier.
+   report the exact remaining gap. A current-state answer is not yet answered
+   while a channel it depends on is unchecked or an in-scope lead is
+   unresolved, unless that channel or lead cannot be checked or resolved within
+   the budget and the gap is reported (below). Do not keep searching solely to
+   fill a tier.
 
 Quick work may need one strong source; broader work may need varied sources and
 iterative follow-ups. Never call a mechanism proven merely because several
@@ -38,3 +42,36 @@ Return the answer with supporting citations, material conflicts, uncertainty,
 and next steps only where needed. Omit empty headings and internal process fields.
 Compatibility fixtures' numeric budgets and HIGH/MEDIUM/LOW count rules do not
 define ordinary confidence assessment.
+
+## Current-state claims
+
+Some answers depend on what exists now: the newest or best current model,
+version, release or product, or a current price, availability or status. Such
+an answer also claims that nothing newer, better or changed exists. The sources
+that happen to come up cannot show that on their own. A stable fact, such as a
+protocol's default port, needs none of this.
+
+- **Check the publishing channels first.** Before ranking articles or reviews,
+  check where the current state is published: release notes, changelogs,
+  announcements, and model or package registries; for a price, availability or
+  status, the vendor's own pricing, product or status page. Compare their dates
+  with today's date. Rankings and aggregator posts lag behind. Use them for
+  context, never to decide what is newest or current.
+- **Cover the field, not just the first candidate.** Check the channels of each
+  candidate you are considering and of each lead (below). When the question
+  spans vendors, also check a cross-vendor listing that can be filtered to the
+  category and sorted by date, such as a model or package registry, where one
+  exists. Report any channel left unchecked within the budget as a gap.
+- **Do not answer from memory.** Training data stops at a cutoff, so a
+  remembered "latest" is a lead to check, not an answer.
+- **Follow every in-scope lead.** A mention of something newer or changed that
+  fits the request is a lead, even a single line in one snippet. Check it at
+  its channel before concluding, however many older sources agree with your
+  current answer. If you cannot resolve it, report it as a gap.
+- **Date the answer.** State it as of the date checked and name the channels
+  checked, for example "As of 2026-12-07, the vendor's model hub lists …". A
+  channel read only through an archive snapshot dates the claim by the
+  snapshot's capture date instead of the date checked
+  ([fetch-recovery.md](fetch-recovery.md)). Give the release date of any item
+  you name as newest, as its channel states it, or say the channel gives none.
+  Name any channel you could not check; that limits the claim.
