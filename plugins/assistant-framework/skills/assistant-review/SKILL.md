@@ -72,8 +72,12 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   back to the Build owner with its identities, oracle, scope, IDs, and bindings;
   the review fixer cannot bypass RED. Standalone review-fix retains build/tests.
 - Before fixing a finding, confirm its mechanism against the cited code under
-  `F_FINDING_CONFIRMATION`. A refuted or unconfirmable finding gets no edit and
-  goes to the user through `HAS_REMAINING_ITEMS`.
+  `F_FINDING_CONFIRMATION`. A claim that a third-party or platform version,
+  package, API, language feature, flag, model ID or configuration key does not
+  exist or is missing from the version used, is deprecated or removed, or is not
+  the latest also needs a checked current source and the date it was checked,
+  never memory. A refuted or unconfirmable finding gets no edit and goes to the
+  user through `HAS_REMAINING_ITEMS`.
 - After fixes, verify due selected/binding checks, freeze the source and run a
   fresh complete batch. No-build admission requires no required/completed fix or
   due selected/executable binding check.

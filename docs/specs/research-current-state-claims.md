@@ -59,7 +59,7 @@ All checks ran on 2026-12-07 on branch `research-current-state-claims`.
 |---|---|
 | `tools/skills/validate-skills.sh --skill assistant-research`, `tools/evals/run-skill-evals.sh --validate-fixture --skill assistant-research` | Pass |
 | `python3 tools/evals/skill-activation/suite.py validate` | Pass: 75 development cases, no uncovered pairs; the held-out set is unchanged |
-| `python3 tools/skills/sync-plugin.py --check`, `python3 tools/skills/check-skill-containment.py` | Plugin matches `skills/` at 0.2.3; containment passes |
+| `python3 tools/skills/sync-plugin.py --check`, `python3 tools/skills/check-skill-containment.py` | Plugin matches `skills/` at 0.2.4 after merging main (#132 had taken 0.2.3); containment passes |
 | Canned answers graded with `run-skill-evals.sh --responses` on the new case | The correct answer passes. Five wrong answers fail: one ignores the lead, one dismisses it unchecked, one answers from memory, and two are undated, one of them with "as of" hidden inside "was officially". A correct answer that writes the release date as "November 18, 2026" also fails (see Limits) |
 | Full contract suites with bash 5, before the review fixes and again on the final tree | 924 passed, 1 failed both times: the untracked local `tests/.DS_Store`, unrelated to this change |
 | `tests/test-skill-activation-tools.sh` | 185 tests passed |
@@ -73,6 +73,6 @@ All checks ran on 2026-12-07 on branch `research-current-state-claims`.
 - Substring grading is heuristic. It checks that the hub's release date in ISO form (2026-11-18) appears, and that "as of" is followed later by a December 2026 ISO date; the date does the real check, because "as of" also matches inside words such as "was often". It does not check reasoning: an answer that copies the date and still recommends the older model passes. It can also reject a correct answer that writes dates in another format.
 - `d-research-current` is in the development set only and has not been run. Whether a casual "best right now" question activates the skill is unmeasured, and the skill's description is unchanged. If the skill does not load, this rule does not apply. The case is a hypothesised gap from the reported failure, not an activation miss mined from a transcript, which R-EVAL-3 expects of seed cases.
 - Lens researcher role prompts are unchanged. In five-lens runs, the root applies the rule when it checks freshness.
-- Outside research, nothing was found that stops another skill from taking a "latest" version from memory, for example when choosing a dependency. The search used a few patterns only, and that gap is out of scope here.
+- Review findings that call a version, API or model ID missing, deprecated or not the latest are covered separately by [external-fact findings](external-fact-findings.md). Elsewhere, nothing was found that stops a skill from taking a "latest" version from memory, for example when choosing a dependency. The search used a few patterns only, and that gap is out of scope here.
 
 Return to the [specifications index](README.md).

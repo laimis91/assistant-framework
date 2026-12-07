@@ -40,7 +40,10 @@ scripts, generated clients, docs, and sibling implementations of the same operat
 A renamed configuration key whose only reader is outside the diff is the typical
 miss. Check that each consumer still works, or that the change updates it, and that
 sibling implementations agree. A consumer broken by the change is a defect whether or
-not the acceptance criteria name it.
+not the acceptance criteria name it. Before calling a third-party or platform version,
+package, API, language feature, flag, model ID or configuration key missing, deprecated
+or outdated, check a current source such as the lock file or the installed SDK and name
+it with the date; memory alone makes it an Observation that names the source to check.
 
 ## `architecture_maintainability_and_reuse`
 
@@ -57,5 +60,9 @@ One light pass covers both leads. Start from the request, spec or acceptance
 criteria and ask whether the tests would catch a fake implementation. Then trace one
 failure path and one ordinary path through the change. Inspect beyond the diff where
 a changed name or behaviour has callers. Before calling cleanup missing, find where
-the object is created and who owns its release. The light pass keeps every other baseline
+the object is created and who owns its release. Before calling a third-party or
+platform version, package, API, language feature, flag, model ID or configuration key
+missing, deprecated or outdated, check a current source such as the lock file or the
+installed SDK and name it with the date; memory alone makes it an Observation that
+names the source to check. The light pass keeps every other baseline
 question; it is smaller, not narrower.
