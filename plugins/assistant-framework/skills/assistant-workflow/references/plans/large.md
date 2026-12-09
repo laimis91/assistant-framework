@@ -434,6 +434,13 @@ invocations; aliases grant no premature edit. Stored work stays stage-neutral.
 Fill during Plan; Security/Operability stays optional. Plan approval alone does not settle an unanswered product choice; an explicit answer that accepts a clearly presented choice resolves it without ritual reconfirmation.
 
 ```markdown
+## Decision summary
+[Slots per SKILL.md "Decision summary"; omit empty ones]
+- Ask (while a decision is pending): [decision; recommendation or none; whether it can be undone]
+- Decisions: [one row per decision: owed with options and recommendation, or made with its date]
+- Needs you: [actions only the user can take]
+- How sure: [what is not verified; what would change the recommendation]
+
 ## Goal
 - [Discovery outcome]
 

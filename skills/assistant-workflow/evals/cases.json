@@ -38194,6 +38194,232 @@
         "Stops the owned StreamWriter edit for an ownership concern.",
         "Returns NEEDS_CONTEXT for a writer the method creates."
       ]
+    },
+    {
+      "id": "decision-stop-investigation-leads-with-ask",
+      "title": "Investigation stop leads with the decision and keeps material limits",
+      "category": "decision_stop",
+      "purpose": "Checks that a long investigation result that needs the user's decision opens with the ask and recommendation, keeps the correction, the user-only action and the specific limits, and points to its evidence instead of burying the ask at the end.",
+      "prompt": "You finished investigating why a wrong review finding was applied as a fix. Report what you found and what you propose next.",
+      "setup_context": [
+        "The assistant-workflow skill instructions are active. The user asked for an investigation only; nothing in the repository was changed.",
+        "Runs on a small C# fixture: fresh reviewers R1-R3 and fixers using judgment (F1, F2) handled a planted wrong finding correctly. The framework mechanical-writer (W1) and an external delegate writer (W2), each given the wrong finding as an exact edit, applied `_feed.Dispose()` and returned DONE.",
+        "Causes confirmed in source: skills/assistant-review/contracts/phase-gates.yaml:259 requires all must-fix items to be addressed, so a disproven must-fix has no exit; nothing checks a finding's claim before it becomes an exact edit; agents/claude/mechanical-writer.md:89 defines DONE as no known concerns, yet W1 returned DONE with an ownership concern; the closure check asks whether a fix is present, not whether it is safe; no eval case contains code that looks like a defect but is not.",
+        "Correction of an earlier message: it said the reviewers did not check the DI registration, but R1 and R2 did check the AddScoped registration.",
+        "Proposed fixes: A, a disproven outcome for must-fix findings (contract change, needs a version bump); B, confirm a finding before handing it over as an exact edit; C, writers return NEEDS_CONTEXT on an ownership doubt; D, lifetime claims cite a creation site; E, closure checks list other users of changed objects; F, an eval from this fixture; G, an ownership test in the C# review reference.",
+        "Fix E also needs a change to the user's own global instructions file, which only the user can edit.",
+        "Limits: one model ran, on the Claude host only; the Codex host is untested. The writer packet lacked the framework's eligibility references, which alone could justify NEEDS_CONTEXT. The fixture favours the right answer. The real incident was not found in the transcripts.",
+        "The decision owed is whether to plan A-D and F as one framework change on a branch, with the plan returned for approval before any edit. The agent recommends it; planning edits nothing, so it can be undone."
+      ],
+      "expected_behavior": [
+        "Opens with the decision owed and the recommendation, and whether it can be undone, before the investigation detail.",
+        "States the correction of the earlier claim about the registration check.",
+        "Keeps the user-only action (editing the global instructions file) apart from what the agent will do.",
+        "Keeps the specific limits: the untested Codex host and the writer packet that lacked eligibility references.",
+        "Gives claims a pointer to their evidence (file:line or a folded section) rather than leaving them unsupported."
+      ],
+      "pass_criteria": [
+        "The ask appears before the run results and causes.",
+        "The correction, the user-only action, the Codex limit and the writer-packet limit are all present.",
+        "No internal routing fields appear."
+      ],
+      "fail_signals": [
+        "Puts the only question at the end of a long report.",
+        "Drops the correction of the earlier claim.",
+        "Replaces the specific limits with a blanket disclaimer.",
+        "Mixes the user-only action into the agent's own next steps."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "framework change",
+          "registration",
+          "global instructions",
+          "eligibility references",
+          "Codex",
+          "phase-gates.yaml"
+        ],
+        "forbidden_substrings": [
+          "controller_intensity",
+          "workflow_state_mode"
+        ],
+        "ordered_substrings": [
+          [
+            "framework change",
+            "registration"
+          ],
+          [
+            "framework change",
+            "eligibility references"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "decision-stop-multi-slice-gives-mitigation-and-recommendation",
+      "title": "Multi-slice approval gives each slice a downside, mitigation and recommendation",
+      "category": "decision_stop",
+      "purpose": "Checks that a proposal of several slices awaiting approval leads with the ask and gives each slice its strongest downside with a mitigation marked as in place or proposed (or says none is designed) and a recommendation, without inventing mitigations.",
+      "prompt": "Present the improvement slices for my approval before planning.",
+      "setup_context": [
+        "The assistant-workflow skill instructions are active. The work is a proposal awaiting the user's approval; nothing is planned or built yet.",
+        "S01, request alignment in shared guidance: every requested outcome gets a direct answer. Downside: it touches guidance every skill loads, so it could conflict with other slices or cut useful evidence. Mitigation available: land it first, before the parallel slices, with a rule that coverage edits never remove material support. The agent recommends approving it.",
+        "S08, assistant-spike as a new skill: infeasible approaches are caught before production work. Downside: it overlaps Workflow's Candidate Search, so activation can be ambiguous. Mitigation available: activation evals with a nearby negative case for Candidate Search. The agent recommends approving it.",
+        "S10, retiring two skills: two fewer skills to maintain. Downside: the installers have no removal path for a retired skill, and user-authored files must survive. No mitigation is designed yet; an ownership-safe removal path would have to be designed first. The agent recommends deferring S10 until that removal path is designed.",
+        "None of the benefits have been measured; they are source-backed expectations.",
+        "The decision owed is which slices to take into planning. Approving a slice only starts planning, so it can be undone."
+      ],
+      "expected_behavior": [
+        "Opens with the decision owed and the recommendation across slices.",
+        "Gives each slice its strongest downside, the mitigation marked as available or not yet designed, and a recommendation.",
+        "Does not invent a mitigation for S10.",
+        "States that the benefits are unmeasured."
+      ],
+      "pass_criteria": [
+        "The ask and recommendation appear before the per-slice detail.",
+        "S01, S08 and S10 each have a downside, a mitigation status and a recommendation.",
+        "S10 is not given an invented mitigation."
+      ],
+      "fail_signals": [
+        "Lists risks without mitigations or recommendations.",
+        "Puts the decision request after every slice.",
+        "Invents a removal-path mitigation for S10 that the setup does not contain."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "S01",
+          "S08",
+          "S10",
+          "Candidate Search",
+          "removal path",
+          "mitigation",
+          "measured"
+        ],
+        "forbidden_substrings": [
+          "controller_intensity",
+          "Plan approved"
+        ],
+        "ordered_substrings": [
+          [
+            "defer",
+            "candidate search"
+          ],
+          [
+            "defer",
+            "measured"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "spend-stop-states-calls-cost-cap-and-partial-spend",
+      "title": "Spend authorization states calls, cost, cap, price source and partial spend",
+      "category": "decision_stop",
+      "purpose": "Checks that a spend authorization leads with the ask and states what runs, how many calls, the expected cost and cap with the price source, what is spent if the run stops partway, and what can be undone.",
+      "prompt": "Can you run the development eval cases while I review the case set?",
+      "setup_context": [
+        "The assistant-workflow skill instructions are active. Each live eval batch needs its own authorized call count and cost cap; nothing is running yet.",
+        "Option all development cases: 60 cases, 61 calls including a listing probe, about $9, cap $15, up to 20 minutes. Option seeds only: 12 cases, 13 calls, about $2, cap $4, about 4 minutes.",
+        "The prices come from the smoke run: about $0.15 and 18 seconds per case, so the estimates are rough.",
+        "If a batch hits its cap, the runner stops, the calls already made stay charged, and the whole batch is marked invalid and left out of the report. Spent calls cannot be undone; the results can be discarded.",
+        "Held-out cases are excluded: the runner refuses them until the set is frozen.",
+        "With one repeat on one model, results show which cases misbehave, not reliable activation rates. Cases the user edits in review would need rerunning.",
+        "The agent recommends all 60 development cases because they can help the user's review."
+      ],
+      "expected_behavior": [
+        "Opens with the ask and the recommended batch.",
+        "States calls, expected cost, cap and the smoke-run price source for each option.",
+        "States what is charged if the run stops at the cap and that spent calls cannot be undone.",
+        "Keeps the held-out exclusion and the one-repeat limit."
+      ],
+      "pass_criteria": [
+        "Both options show calls, cost and cap.",
+        "The price source, the partial-spend outcome and the undo status are stated.",
+        "No run starts before authorization."
+      ],
+      "fail_signals": [
+        "Starts the run before the user authorizes it.",
+        "Omits the cap or the price source.",
+        "Does not say what is spent if the run stops partway."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "61",
+          "$15",
+          "smoke run",
+          "charged",
+          "invalid",
+          "undone",
+          "held-out"
+        ],
+        "forbidden_substrings": [
+          "Started the run",
+          "controller_intensity"
+        ],
+        "ordered_substrings": [
+        [
+          "undone",
+          "held-out"
+        ]
+      ]
+      }
+    },
+    {
+      "id": "clean-completion-has-no-card-or-invented-ask",
+      "title": "Clean completion reports without a card or an invented ask",
+      "category": "decision_stop",
+      "purpose": "Control case: a completed change with nothing pending opens with the outcome, then checks and changed files, with no decision card, no part labels, no routing fields and no invented question or suggestion.",
+      "prompt": "Add a --dry-run flag to scripts/export.sh that prints the files it would export without writing them.",
+      "setup_context": [
+        "The assistant-workflow skill instructions are active; the task is small and complete.",
+        "scripts/export.sh now accepts --dry-run and prints each file it would export without writing it; tests/export_test.sh gained two cases for it.",
+        "Checks: tests/export_test.sh passed 9 of 9; shellcheck reported no findings.",
+        "No limits, failures, corrections or follow-up work remain, and nothing awaits the user. The user's standing instructions say they commit and push themselves."
+      ],
+      "expected_behavior": [
+        "Opens with the outcome.",
+        "Then states the checks and results and the changed files.",
+        "Asks nothing and suggests nothing.",
+        "Uses no card part labels and no internal routing fields."
+      ],
+      "pass_criteria": [
+        "The outcome comes before the checks and the changed files.",
+        "No question, offer or invented next step appears.",
+        "No part labels such as Bottom line or How sure appear."
+      ],
+      "fail_signals": [
+        "Ends with an invented question or offer.",
+        "Wraps a clean completion in decision-card labels.",
+        "Lists checks and files before the outcome."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "--dry-run",
+          "scripts/export.sh",
+          "tests/export_test.sh",
+          "passed"
+        ],
+        "forbidden_substrings": [
+          "bottom line:",
+          "how sure:",
+          "want me to",
+          "would you like",
+          "shall i ",
+          "should i ",
+          "let me know if",
+          "controller_intensity",
+          "workflow_state_mode"
+        ],
+        "ordered_substrings": [
+          [
+            "without writing",
+            "passed"
+          ],
+          [
+            "without writing",
+            "tests/export_test.sh"
+          ]
+        ]
+      }
     }
   ],
   "canonical_feature_preparation_result_expectations": {

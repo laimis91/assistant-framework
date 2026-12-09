@@ -59,10 +59,15 @@ Use the reuse-first ordering in the Build reference before creating code or help
    change impact also retains its canonical review evidence. QA runs only when
    required by its acceptance triggers. Fixes require current verification and
    a fresh review of the changed snapshot.
-6. **Handoff.** State the outcome, changed files and purpose, checks and results,
-   material limits, and any next action. Omit empty sections and internal
-   routing fields from ordinary human responses. Also give a direct answer to
-   each question the user asked, with its evidence.
+6. **Handoff.** When a decision is pending, lead with the decision card
+   ([Decision stops](references/operating-guidance.md#decision-stops)).
+   Otherwise state the outcome and a direct answer to each question the user
+   asked, with its evidence (and any before/after comparison the user prefers),
+   corrections, work that failed or was skipped, anything the user must do,
+   material limits, checks and results, changed files and purpose, then
+   remaining work and who takes it and decisions owed later, with no part
+   labels. Omit empty sections and internal routing fields from ordinary human
+   responses.
 
 Apply [request alignment](references/operating-guidance.md#request-alignment)
 to the artifacts Workflow writes for the user: preparation results,
@@ -71,8 +76,32 @@ each open question the request raised or lists it as an unresolved decision;
 ticket acceptance criteria cover each requested behaviour; unrequested items are
 marked as proposals, not criteria. Formal reconciliation by Review is unchanged.
 For example, "fix the null check and tell me whether other callers have the same
-bug" gets a handoff that states the fix, its verification and the other-callers
-answer with evidence.
+bug" gets a handoff that first states the fix and the other-callers answer, each
+with its evidence, then the verification.
+
+**Decision summary.** A requirements or design specification that Workflow
+creates or materially changes, and every Medium or Large execution plan, opens
+with a decision summary. READMEs, guides, API or schema specifications, tickets,
+preparation results and prepare-only readiness plans do not, and existing
+specifications are not backfilled. A closed-world user or repository format
+(artifact-first output contract) keeps its exact fields; leave the summary out
+unless the format has room for it. The summary has four slots, and an empty slot
+is omitted:
+
+- **Ask**, while something in the document awaits the user: the decision, the
+  recommendation and whether it can be undone.
+- **Decisions**: one row per decision; an owed row names its options and the
+  recommendation, and a made row its date. Its owed rows are the unresolved
+  decisions the document must list. Nothing is invented to fill a row.
+- **Needs you**: actions only the user can take.
+- **How sure**: what is not verified and what would change the recommendation.
+
+The summary adds to the document: nothing in the body is removed, shortened or
+moved into it. The edit that records a decision, authorization or result also
+updates the summary: date the decision, remove the Ask once nothing in the
+document awaits the user (a separate follow-up stays an owed Decisions row),
+remove finished Needs-you items, restate How sure, and keep the summary
+consistent with the document's status line.
 
 ## Select only the needed machinery
 

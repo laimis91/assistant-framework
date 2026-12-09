@@ -147,3 +147,4 @@ load it; this is no new gate or universal test matrix.
 3. **Plan versus code**: trace both ways; unplanned behavior is scope creep or a gap.
 4. **Ticket**: testable criteria, linked dependencies; Jira write-back needs approval.
 5. **Tests**: could each fail against a plausible wrong implementation?
+6. **Decision summary**: a requirements or design specification, or a Medium or Large execution plan, created or materially changed under Workflow's decision-summary rule opens with a decision summary (Ask while a decision is pending, Decisions, Needs you, How sure) that matches its body and status, with nothing invented to fill it. Existing documents are not backfilled; closed-world formats and readiness plans are exempt.

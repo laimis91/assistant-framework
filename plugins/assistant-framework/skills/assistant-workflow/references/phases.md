@@ -249,7 +249,9 @@ fresh re-review of the same perspective. Record the compact `plan_review_result`
 (reviewer identity, PASS or finding rows, request/plan coverage, closure results)
 unless persisted/executable admission applies, which keeps the structured plan
 batch. Then present the
-concrete plan and wait before Build. Reuse existing approval for its unchanged
+concrete plan with the decision card
+([Decision stops](operating-guidance.md#decision-stops)), linking the plan
+document when one exists, and wait before Build. Reuse existing approval for its unchanged
 scope; a material change returns to Discover/Plan and reapproval as needed.
 A readiness plan authorizes no implementation.
 
