@@ -1,6 +1,6 @@
 # Decision-first handoffs
 
-Status: **Accepted** by the user 2026-12-09 (plan revision 6, after four independent plan reviews and a stress test); implemented on branch `decision-first-handoffs` (version 0.2.5). The live evaluation (D-DH-3) awaits separate authorization. Baseline: main f1ca52e5.
+Status: **Accepted** by the user 2026-12-09 (plan revision 6, after four independent plan reviews and a stress test); implemented on branch `decision-first-handoffs` (version 0.2.5). The live pilot (D-DH-3) ran on 2026-12-09. Baseline: main f1ca52e5.
 Source: user request of 2026-12-09. AI handoffs carry so much text that the decision, its tradeoffs and the user's own next action get lost. The research report, the measurement scripts and the plan are local working material (`docs/plans/decision-first-handoffs/`, Git-ignored).
 
 ## Decision summary
@@ -8,10 +8,10 @@ Source: user request of 2026-12-09. AI handoffs carry so much text that the deci
 - **Decisions:**
   - D-DH-1, where the card lives: shared guidance (made by the user, 2026-12-09).
   - D-DH-2, plan and specification documents: both open with a decision summary, and the plan template order is unchanged (made by the user, 2026-12-09).
-  - D-DH-3, behavioural evaluation: owed; recommended a paired live run of 12 calls, about $6 and at most $18, before the pull request; the alternative is offline checks only. Its spend authorization is asked separately.
+  - D-DH-3, behavioural evaluation: a paired live pilot of 12 calls, authorized by the user and run on 2026-12-09 ($1.74 by Claude Code's cost count; results under Verification).
   - D-DH-4, card pointers: each claim in a decision stop carries a pointer, and longer evidence is folded below (made by the user, 2026-12-09).
 - **Needs you:** after merge, paste the new instruction block into your global CLAUDE.md, update the plugin, and re-upload the chat skill ZIPs.
-- **How sure:** the format rests on indirect evidence and a dry run on Claude; nothing behavioural is claimed until D-DH-3 runs. A D-DH-3 run in which the branch drops must-keep facts, does not move the ask earlier, or lengthens the part read before deciding would change it.
+- **How sure:** the format rests on indirect evidence, a dry run on Claude and a one-sample live pilot on DeepSeek Flash. In the pilot, the ask moved to the top only where the subject read the new guidance, and those replies were 24–30% longer. A larger run showing dropped must-keep facts, or no earlier ask where the guidance is read, would change it.
 
 ## Problem
 
@@ -212,7 +212,28 @@ No study tests handoff formats from an AI agent to an engineer, so the format re
   - The decision moves to the first sentence.
   - Total length changes by −13 to +76 words.
   - The fact audit found no material drop.
-- **Behaviour (D-DH-3):** not run; its spend authorization is owed.
+- **Behaviour (D-DH-3):** one sample per arm on DeepSeek Flash, main (plugin 0.2.4, old block) against the branch (0.2.5, new block), 2026-12-09.
+  - **Run:**
+    - 12 calls, one at a time, about 3 minutes in all.
+    - $1.74 by Claude Code's cost count, under the $1.50 cap per call. No key leaked.
+    - Every tool path stayed inside the subject's own working folder or plugin copy.
+    - Case (e)'s transcripts contain the instruction block text.
+
+  | Case | Guidance the subject read (main / branch) | Machine check (main / branch) | Words (main → branch) | First question at word (main → branch) |
+  |---|---|---|---|---|
+  | (a) investigation | none / none | fail / fail | 676 → 648 | 626 → 647 |
+  | (b) multi-slice | Workflow guidance / new Workflow guidance | fail / **pass** | 373 → 461 | none → Ask at word 0 |
+  | (c) spend | Workflow SKILL.md / Workflow SKILL.md only | fail / fail | 195 → 323 | ask mid-message → decision heading at word 33 |
+  | (d) clean completion | none / none | pass / pass | 112 → 101 | none / none |
+  | (e) no-skill stop | old block / new block | pass / pass | 305 → 397 | heading-led ask → "Decision needed" with recommendation at word 0 |
+  | (f) disputed finding | none / Review guidance | fail / **pass** | 341 → 436 | 340 → 5 |
+
+  - Where the branch subject read the new guidance ((b), (f) and (e)), the decision moved to the top. In (b) each slice gained a downside, a mitigation and a recommendation.
+  - Those replies were 24–30% longer, mostly from Options tables and How sure.
+  - In (c) the branch subject loaded Workflow's SKILL.md but not the reference that defines the card. It named neither the price source nor whether spent calls can be undone; main also missed the undo status.
+  - In (a) and (d) neither arm loaded a skill, so those pairs carry no signal.
+  - Two fixture anchors were loosened after the run because correct replies paraphrased them: (d)'s ordered anchor "without writing" became "would export", and (c)'s required "smoke run" became "smoke". Both arms were re-graded with the same fixture.
+  - With one sample per arm, this is a pilot and supports no general claim.
 
 ## Limits
 

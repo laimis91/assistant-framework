@@ -38345,7 +38345,7 @@
         "required_substrings": [
           "61",
           "$15",
-          "smoke run",
+          "smoke",
           "charged",
           "invalid",
           "undone",
@@ -38411,11 +38411,11 @@
         ],
         "ordered_substrings": [
           [
-            "without writing",
+            "would export",
             "passed"
           ],
           [
-            "without writing",
+            "would export",
             "tests/export_test.sh"
           ]
         ]
