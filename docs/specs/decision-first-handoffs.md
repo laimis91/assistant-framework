@@ -11,7 +11,7 @@ Source: user request of 2026-12-09. AI handoffs carry so much text that the deci
   - D-DH-3, behavioural evaluation: a paired live pilot of 12 calls, authorized by the user and run on 2026-12-09 ($1.74 by Claude Code's cost count; results under Verification).
   - D-DH-4, card pointers: each claim in a decision stop carries a pointer, and longer evidence is folded below (made by the user, 2026-12-09).
 - **Needs you:** after merge, paste the new instruction block into your global CLAUDE.md, update the plugin, and re-upload the chat skill ZIPs.
-- **How sure:** the format rests on indirect evidence, a dry run on Claude and a one-sample live pilot on DeepSeek Flash. In the pilot, the ask moved to the top only where the subject read the new guidance, and those replies were 24–30% longer. A larger run showing dropped must-keep facts, or no earlier ask where the guidance is read, would change it.
+- **How sure:** the format rests on indirect evidence, a dry run on Claude and a one-sample live pilot on DeepSeek Flash. In the pilot and a rerun of the spend case, the ask moved to the top only where the subject read the new guidance, and those replies were 24–109% longer. A larger run showing dropped must-keep facts, or no earlier ask where the guidance is read, would change it.
 
 ## Problem
 
@@ -234,6 +234,11 @@ No study tests handoff formats from an AI agent to an engineer, so the format re
   - In (a) and (d) neither arm loaded a skill, so those pairs carry no signal.
   - Two fixture anchors were loosened after the run because correct replies paraphrased them: (d)'s ordered anchor "without writing" became "would export", and (c)'s required "smoke run" became "smoke". Both arms were re-graded with the same fixture.
   - With one sample per arm, this is a pilot and supports no general claim.
+  - **Spend case rerun, 2026-12-10:** main (plugin 0.2.4) against the branch at 3707d0ed, after step 6 gained the inline card summary. Two calls, $0.51 by Claude Code's cost count; no key leaked and every tool path stayed inside the subject's own folder.
+    - Main failed: it missed "smoke", "charged" and "invalid", with no price source and no partial-spend status. In the pilot, the same main plugin missed "undone" instead, so variance between runs is as large as the effect.
+    - The branch passed with nothing missing. It put the Ask at word 0, and every fact it stated came from the packet.
+    - Its reply was 410 words against main's 196, 109% longer, the largest growth of any case.
+    - This time the branch subject also read `references/operating-guidance.md` and `final-handoff.md`. So the pass does not show that the inline summary alone carries the spend details; a subject that reads only SKILL.md remains untested.
 
 ## Limits
 
