@@ -10,6 +10,7 @@ Source: user request of 2026-12-09. AI handoffs carry so much text that the deci
   - D-DH-2, plan and specification documents: both open with a decision summary, and the plan template order is unchanged (made by the user, 2026-12-09).
   - D-DH-3, behavioural evaluation: a paired live pilot of 12 calls, authorized by the user and run on 2026-12-09 ($1.74 by Claude Code's cost count; results under Verification).
   - D-DH-4, card pointers: each claim in a decision stop carries a pointer, and longer evidence is folded below (made by the user, 2026-12-09).
+  - D-DH-5, each fact once: the card says each fact once, in the part that owns it (made by the user, 2026-12-10, after the spend rerun).
 - **Needs you:** after merge, paste the new instruction block into your global CLAUDE.md, update the plugin, and re-upload the chat skill ZIPs.
 - **How sure:** the format rests on indirect evidence, a dry run on Claude and a one-sample live pilot on DeepSeek Flash. In the pilot and a rerun of the spend case, the ask moved to the top only where the subject read the new guidance, and those replies were 24–109% longer. A larger run showing dropped must-keep facts, or no earlier ask where the guidance is read, would change it.
 
@@ -51,6 +52,7 @@ No study tests handoff formats from an AI agent to an engineer, so the format re
 - **D-DH-2. Plan and specification documents.** Decided by the user on 2026-12-09: specification documents open with a decision summary (R-DH-11). Decided for plans on 2026-12-09: present the plan in chat as a card, and add the same decision summary at the top of the Medium plan template (the Large template extends it). The template order is otherwise unchanged. The alternative also moves the triage fields below Options and Decision. That gives more churn in a 5,600-word template with packet consumers.
 - **D-DH-3. Behavioural evaluation.** Recommended: a paired live run of main against this branch on DeepSeek Flash. It covers six cases, two arms and one sample each: 12 calls, run one at a time, with the isolation that worked for design-for-variation and a $1.50 cap per call. Expected cost is about $6 and at most $18, authorized separately before any call. The alternative is offline checks only, which supports no behavioural claim. Owed.
 - **D-DH-4. Evidence in the card.** Decided by the user on 2026-12-09: each claim in a decision stop carries a pointer, and longer evidence is folded below (R-DH-1). The alternative kept all evidence beside each claim; on the stress-test messages it left the part read before deciding 29–41% longer on long stops and the total 10–15% shorter.
+- **D-DH-5. Each fact once.** Decided by the user on 2026-12-10, after the spend-case rerun: the card says each fact once (R-DH-16). To be checked by a live rerun of the four cases where the branch subject read the guidance, authorized by the user on 2026-12-10.
 
 ## Requirements
 
@@ -162,6 +164,7 @@ No study tests handoff formats from an AI agent to an engineer, so the format re
   This is checked offline: a fresh agent writes each response from the case's prompt and setup and the new guidance only, and the grader scores it (Verification). No live calls.
 - **R-DH-14. Review checklist.** Review's document checklist checks that a requirements or design specification, or a Medium or Large execution plan, created or materially changed under the decision-summary rule opens with a decision summary that matches its body and status. Existing documents are not backfilled; closed-world formats and readiness plans are exempt.
 - **R-DH-15. Packaging.** Bump `version.txt` and the version in `CLAUDE.md`, regenerate the plugin, add this specification to the [index](README.md). The chat skill ZIPs are rebuilt for upload.
+- **R-DH-16. Each fact once.** The card says each fact once, in the part that owns it. The Ask names the recommended option in a few words and leaves its details to Options. A condition that several options share, such as what happens when a run hits its cap, is stated once, in Options, for all of them. How sure does not repeat Options or the Bottom line. This removes restatements, never a required item: whether a choice can be undone stays in the Ask and in every option, and the counter-argument for an irreversible choice stays in the Ask, where the recommended option's row points to it instead of restating it. Added 2026-12-10, after the spend-case rerun stated the cap rule three times and grew 109%.
 
 ## Implementation
 
@@ -176,6 +179,7 @@ No study tests handoff formats from an AI agent to an engineer, so the format re
 | R-DH-13 | No source change; checked offline (Verification) |
 | R-DH-14 | Document Review Checklist in [review-checklists.md](../../skills/assistant-review/references/review-checklists.md) |
 | R-DH-15 | `version.txt`, `CLAUDE.md`, `plugins/assistant-framework/`, `dist/chat-skills/`, this index |
+| R-DH-16 | "Decision stops" in [tools/progress/operating-guidance.md](../../tools/progress/operating-guidance.md) (synced), Workflow SKILL.md step 6 and [instruction-block.md](../instruction-block.md) |
 
 ## Verification
 
@@ -237,7 +241,7 @@ No study tests handoff formats from an AI agent to an engineer, so the format re
   - **Spend case rerun, 2026-12-10:** main (plugin 0.2.4) against the branch at 3707d0ed, after step 6 gained the inline card summary. Two calls, $0.51 by Claude Code's cost count; no key leaked and every tool path stayed inside the subject's own folder.
     - Main failed: it missed "smoke", "charged" and "invalid", with no price source and no partial-spend status. In the pilot, the same main plugin missed "undone" instead, so variance between runs is as large as the effect.
     - The branch passed with nothing missing. It put the Ask at word 0, and every fact it stated came from the packet.
-    - Its reply was 410 words against main's 196, 109% longer, the largest growth of any case.
+    - Its reply was 410 words against main's 196, 109% longer, the largest growth of any case. It stated the cap rule three times (in both options and in How sure) and the recommendation in both the Ask and Options.
     - This time the branch subject also read `references/operating-guidance.md` and `final-handoff.md`. So the pass does not show that the inline summary alone carries the spend details; a subject that reads only SKILL.md remains untested.
 
 ## Limits

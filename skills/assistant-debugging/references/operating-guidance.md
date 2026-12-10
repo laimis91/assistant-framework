@@ -59,7 +59,15 @@ message, with no Options or How sure. When a skill sets its own report order,
 the Ask goes above it.
 
 Use these parts in order and omit empty ones. Part labels are optional; one
-short decision can be a sentence or two in this order.
+short decision can be a sentence or two in this order. Say each fact once, in
+the part that owns it: the Ask names the recommended option in a few words and
+leaves its details to Options; a condition that several options share, such as
+what happens when a run hits its cap, is stated once, in Options, for all of
+them; and How sure does not repeat Options or the Bottom line. This removes
+restatements, never a required item: whether a choice can be undone stays in the
+Ask and in every option, and the counter-argument for an irreversible choice
+stays in the Ask, where the recommended option's row points to it instead of
+restating it.
 
 1. **Ask**, kept short: the decision owed, your recommendation or that you have
    none and why, and whether it can be undone. For a choice that cannot be

@@ -68,15 +68,18 @@ Use the reuse-first ordering in the Build reference before creating code or help
    do, and how sure you are, which is never omitted. For spend or resources, the
    options also state what runs, how many calls or actions, the expected cost
    and cap with the price source, what is spent if the run stops partway, and
-   what can be undone. The linked rules govern required marker lines and exact
-   questions, returns to an orchestrating agent, closed formats, pointers to
-   evidence, and never inventing an option. When nothing is pending, state the
-   outcome and a direct answer to each question the user asked, with its
-   evidence (and any before/after comparison the user prefers), corrections,
-   work that failed or was skipped, anything the user must do, material limits,
-   checks and results, changed files and purpose, then remaining work and who
-   takes it and decisions owed later, with no part labels. Omit empty sections
-   and internal routing fields from ordinary human responses.
+   what can be undone. Say each fact once, in the part that owns it: a condition
+   several options share, such as the cap rule, is stated once, and whether a
+   choice can be undone stays in the decision and in each option. The linked
+   rules govern required marker lines and exact questions, returns to an
+   orchestrating agent, closed formats, pointers to evidence, and never
+   inventing an option. When nothing is pending, state the outcome and a direct
+   answer to each question the user asked, with its evidence (and any
+   before/after comparison the user prefers), corrections, work that failed or
+   was skipped, anything the user must do, material limits, checks and results,
+   changed files and purpose, then remaining work and who takes it and decisions
+   owed later, with no part labels. Omit empty sections and internal routing
+   fields from ordinary human responses.
 
 Apply [request alignment](references/operating-guidance.md#request-alignment)
 to the artifacts Workflow writes for the user: preparation results,
