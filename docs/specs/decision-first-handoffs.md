@@ -124,7 +124,7 @@ No study tests handoff formats from an AI agent to an engineer, so the format re
 - **R-DH-11. Workflow touch points.**
   - Plan presentation in `phases.md` uses the card and links the plan document when one exists.
   - `final-handoff.md`: when a decision is pending, the user message is the decision card, with the outcome and direct answers as its Bottom line; otherwise it opens with that bottom line. Section 1 still opens with direct answers to questions beyond the change. Its 11 sections become the evidence layer.
-  - Workflow step 6: when a decision is pending, the decision card; otherwise the report order of R-DH-3, with no part labels.
+  - Workflow step 6: when a decision is pending, the decision card, summarized inline with its spend details (R-DH-2), with the linked rules governing the exceptions, so that an agent that loads only SKILL.md still sees the parts and spend details; otherwise the report order of R-DH-3, with no part labels. The inline summary was added after the live pilot, where a subject that read only SKILL.md missed the price source and the undo status.
   - The completion summary in `completion-controller.md` points to step 6 instead of listing its own order. The request-alignment example in SKILL.md puts the answer first.
   - The Medium plan template opens with a decision summary.
   - Workflow's SKILL.md gains a "Decision summary" paragraph, the one canonical definition, below. The plan template and this repository's [specification convention](README.md) point to it. In shared guidance, "decision summary" stays plain text, because a link to Workflow would break containment in the other skills.

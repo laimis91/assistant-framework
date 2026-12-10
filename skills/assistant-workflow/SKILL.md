@@ -60,14 +60,23 @@ Use the reuse-first ordering in the Build reference before creating code or help
    required by its acceptance triggers. Fixes require current verification and
    a fresh review of the changed snapshot.
 6. **Handoff.** When a decision is pending, lead with the decision card
-   ([Decision stops](references/operating-guidance.md#decision-stops)).
-   Otherwise state the outcome and a direct answer to each question the user
-   asked, with its evidence (and any before/after comparison the user prefers),
-   corrections, work that failed or was skipped, anything the user must do,
-   material limits, checks and results, changed files and purpose, then
-   remaining work and who takes it and decisions owed later, with no part
-   labels. Omit empty sections and internal routing fields from ordinary human
-   responses.
+   ([Decision stops](references/operating-guidance.md#decision-stops)): first
+   the decision, your recommendation or that you have none and why, and whether
+   it can be undone; then the bottom line (the outcome, direct answers,
+   corrections, failed or skipped work, remaining work and decisions owed
+   later), the options with your recommendation marked, what only the user can
+   do, and how sure you are, which is never omitted. For spend or resources, the
+   options also state what runs, how many calls or actions, the expected cost
+   and cap with the price source, what is spent if the run stops partway, and
+   what can be undone. The linked rules govern required marker lines and exact
+   questions, returns to an orchestrating agent, closed formats, pointers to
+   evidence, and never inventing an option. When nothing is pending, state the
+   outcome and a direct answer to each question the user asked, with its
+   evidence (and any before/after comparison the user prefers), corrections,
+   work that failed or was skipped, anything the user must do, material limits,
+   checks and results, changed files and purpose, then remaining work and who
+   takes it and decisions owed later, with no part labels. Omit empty sections
+   and internal routing fields from ordinary human responses.
 
 Apply [request alignment](references/operating-guidance.md#request-alignment)
 to the artifacts Workflow writes for the user: preparation results,
