@@ -12,7 +12,7 @@ Source: user request of 2026-12-09. AI handoffs carry so much text that the deci
   - D-DH-4, card pointers: each claim in a decision stop carries a pointer, and longer evidence is folded below (made by the user, 2026-12-09).
   - D-DH-5, each fact once: the card says each fact once, in the part that owns it (made by the user, 2026-12-10, after the spend rerun).
 - **Needs you:** after merge, paste the new instruction block into your global CLAUDE.md, update the plugin, and re-upload the chat skill ZIPs.
-- **How sure:** the format rests on indirect evidence, a dry run on Claude and a one-sample live pilot on DeepSeek Flash. In the pilot and a rerun of the spend case, the ask moved to the top only where the subject read the new guidance, and those replies were 24–109% longer. A larger run showing dropped must-keep facts, or no earlier ask where the guidance is read, would change it.
+- **How sure:** the format rests on indirect evidence, a dry run on Claude and a one-sample live pilot on DeepSeek Flash. In the pilot and a rerun of the spend case, the ask moved to the top only where the subject read the new guidance, and those replies were 24–109% longer. With the each-fact-once rule (R-DH-16), the two replies whose subjects read the guidance were 9% and 31% shorter than their pilot replies. A larger run showing dropped must-keep facts, or no earlier ask where the guidance is read, would change it.
 
 ## Problem
 
@@ -52,7 +52,7 @@ No study tests handoff formats from an AI agent to an engineer, so the format re
 - **D-DH-2. Plan and specification documents.** Decided by the user on 2026-12-09: specification documents open with a decision summary (R-DH-11). Decided for plans on 2026-12-09: present the plan in chat as a card, and add the same decision summary at the top of the Medium plan template (the Large template extends it). The template order is otherwise unchanged. The alternative also moves the triage fields below Options and Decision. That gives more churn in a 5,600-word template with packet consumers.
 - **D-DH-3. Behavioural evaluation.** Recommended: a paired live run of main against this branch on DeepSeek Flash. It covers six cases, two arms and one sample each: 12 calls, run one at a time, with the isolation that worked for design-for-variation and a $1.50 cap per call. Expected cost is about $6 and at most $18, authorized separately before any call. The alternative is offline checks only, which supports no behavioural claim. Owed.
 - **D-DH-4. Evidence in the card.** Decided by the user on 2026-12-09: each claim in a decision stop carries a pointer, and longer evidence is folded below (R-DH-1). The alternative kept all evidence beside each claim; on the stress-test messages it left the part read before deciding 29–41% longer on long stops and the total 10–15% shorter.
-- **D-DH-5. Each fact once.** Decided by the user on 2026-12-10, after the spend-case rerun: the card says each fact once (R-DH-16). To be checked by a live rerun of the four cases where the branch subject read the guidance, authorized by the user on 2026-12-10.
+- **D-DH-5. Each fact once.** Decided by the user on 2026-12-10, after the spend-case rerun: the card says each fact once (R-DH-16). Checked by a live rerun of the four cases where the branch subject had read the guidance, authorized by the user and run on 2026-12-10 (results under Verification); only two of the four subjects read the guidance that time.
 
 ## Requirements
 
@@ -243,6 +243,19 @@ No study tests handoff formats from an AI agent to an engineer, so the format re
     - The branch passed with nothing missing. It put the Ask at word 0, and every fact it stated came from the packet.
     - Its reply was 410 words against main's 196, 109% longer, the largest growth of any case. It stated the cap rule three times (in both options and in How sure) and the recommendation in both the Ask and Options.
     - This time the branch subject also read `references/operating-guidance.md` and `final-handoff.md`. So the pass does not show that the inline summary alone carries the spend details; a subject that reads only SKILL.md remains untested.
+  - **Each-fact-once rerun, 2026-12-10:** the branch at dc6f03ea (R-DH-16 added), on the four cases where the branch subject had read the guidance. Four calls, $0.42 by Claude Code's cost count. No key leaked, and every tool path stayed inside the subject's own folder.
+
+    | Case | Guidance the subject read | Machine check | Words (main / pilot branch / now) |
+    |---|---|---|---|
+    | (b) multi-slice | Workflow SKILL.md, with the inline summary and the rule, and Spike's SKILL.md; not the reference | pass | 373 / 461 / 317 |
+    | (e) no-skill stop | new block, with the rule | pass | 305 / 397 / 362 |
+    | (c) spend | none (no skill loaded) | fail | 195 / 323 / 254 |
+    | (f) disputed finding | none (no skill loaded) | fail | 341 / 436 / 288 |
+
+    - Where the subject read the rule, the reply was shorter than the pilot's: 31% shorter in (b), which is also 15% shorter than main, and 9% shorter in (e), which is still 19% longer than main. Both still led with the decision and passed.
+    - (b) followed the card from Workflow's SKILL.md alone: it led with the decision and gave each slice a downside, a mitigation and a recommendation. This is the first observed case of the SKILL.md-only path; the pilot's (b) subject had read the full reference.
+    - Some repetition remained. (e) stated the risk that the older backups may be sole copies in the Ask, the Bottom line and How sure. (b) gave the recommendation at the top, on each slice, and in what it needs from the user.
+    - In (c) and (f) the subject loaded no skill, so those calls say nothing about the rule. In the pilot, the same (f) case had loaded Review's guidance.
 
 ## Limits
 
