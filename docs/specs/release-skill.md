@@ -4,15 +4,15 @@ Status: **Proposed** 2026-12-11, not implemented. Baseline: 3105057 (#135). Sour
 
 ## Decision summary
 
-- **Ask**: approve this specification so implementation can start, and decide D-RL-2 to D-RL-4. Approving a document can be undone; nothing ships until the implementing pull request merges.
+- **Ask**: approve this specification so implementation can start. All decisions are made. Approving a document can be undone; nothing ships until the implementing pull request merges.
 - **Decisions**:
 
   | ID | Decision | Options | Recommendation |
   |---|---|---|---|
   | D-RL-1 | Which targets get a platform reference file first | Every target in R-RL-12; only targets with a Workflow playbook; playbook targets plus packages, desktop installers and games | Made 2026-12-11: the playbook targets (dotnet-api, blazor-wasm, static-site, maui, esp32, mcp-server), plus npm and NuGet packages and desktop and game stores. PCB revision release stays in SKILL.md prose until a hardware project needs it. |
-  | D-RL-2 | Sentinels whose target skill has not shipped | Leave the row out until the skill ships; keep the row active with an interim target | Interim target (R-SN-6): the vulnerable-dependency sentinel points to `assistant-security` until `assistant-upkeep` ships, the observability sentinel to the readiness checklist line until `assistant-observability` ships. Proactive value starts now; each skill swaps itself in. |
-  | D-RL-3 | A sentinel that could not run (no network, tool missing) | Silent; one line in the handoff's checks | One line among the checks ("vulnerability sentinel not run: no audit tool installed"), never as a finding. Silence would read as clean. |
-  | D-RL-4 | Where the readiness checklist lives | Workflow keeps it all; move rollout items into the release skill | Workflow keeps the merge-time checklist. Its Large rollout items (rollback plan, deploy strategy, SLO impact, runbook) say "plan with assistant-release", and the release skill carries its own rollout checklist, since skills cannot link each other's files. |
+  | D-RL-2 | Sentinels whose target skill has not shipped | Leave the row out until the skill ships; keep the row active with an interim target | Made 2026-12-11 (recommendation accepted): Interim target (R-SN-6): the vulnerable-dependency sentinel points to `assistant-security` until `assistant-upkeep` ships, the observability sentinel to the readiness checklist line until `assistant-observability` ships. Proactive value starts now; each skill swaps itself in. |
+  | D-RL-3 | A sentinel that could not run (no network, tool missing) | Silent; one line in the handoff's checks | Made 2026-12-11 (recommendation accepted): One line among the checks ("vulnerability sentinel not run: no audit tool installed"), never as a finding. Silence would read as clean. |
+  | D-RL-4 | Where the readiness checklist lives | Workflow keeps it all; move rollout items into the release skill | Made 2026-12-11 (recommendation accepted): Workflow keeps the merge-time checklist. Its Large rollout items (rollback plan, deploy strategy, SLO impact, runbook) say "plan with assistant-release", and the release skill carries its own rollout checklist, since skills cannot link each other's files. |
   | D-RL-5 | "asap" hotfix approval | Treat "asap" as full approval; show one decision card naming what ships and where | Made 2026-12-11 with the design: one card that waits for an answer, because production cannot be undone (R-RL-10). |
 
 - **How sure**: the method follows Google SRE and CRE guidance and the store and registry documentation listed under Method sources. Nothing here has been run: no behaviour eval, no activation trial. Platform facts (store percentages, halt behaviour, version rules) change, so each reference records its source and retrieval date and is rechecked at implementation.
