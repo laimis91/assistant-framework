@@ -136,4 +136,12 @@ Opened 2026-12-11.
 | One fresh independent review of the diff | Before the implementation pull request is marked ready |
 | Behaviour evals for R-IT-15 and R-SN-14, live activation trial | Owed; budget decided by the user |
 
+## Implementation notes (2026-12-11)
+
+- **Files.** `skills/assistant-issue-triage/` holds SKILL.md and `evals/cases.json` (15 behaviour cases covering every R-IT-15 outcome plus the R-IT-13 release handoff, the security-screen boundary and the canonical-link duplicate; 4 positive and 5 negative activation cases). No reference file: the method fits in SKILL.md, and D-IT-5 adds no vendor references.
+- **Swaps.** Release step 1 and its handoffs name `assistant-issue-triage` for the reporter replies (R-SN-12); incident close and handoffs name it in both directions (R-SN-13). One release case and one incident case cover them (R-SN-14).
+- **Description.** The R-IT-14 draft gained app-store reviews, "screens for escalation" and "drafts the reply and labels", and "users hurt now (assistant-incident)" in the exclusions. It is 467 characters; total first-class description characters rose from 6,066 to 6,533 (+467). The crowded-listing check was not run.
+- **Activation suite.** An `issue_triage` routing row, `body_directs` for the triage skill and for release and incident (`assistant-issue-triage`), three neighbour pairs in `suite.py` and R-EVAL-7, four development cases (83 to 87) and six held-out cases (104 to 110: three positive, three neighbour). Skill-fixture activation cases grew from 96 to 105 (55 to 59 positive), which the activation test counts track. The held-out set is refrozen on the branch; the user's R-EVAL-3 review of the six new cases is owed before the implementation pull request opens.
+- **Review fixes.** One fresh independent review found 1 high and 13 medium or low findings, all fixed: the security screen no longer escalates an ordinary crash on the reporter's own file (and a case pins that line); triage continues after reporting an escalation; the duplicate search runs before `needs info` when the report has searchable text and severity is estimated for every report; a reporter's data file is opened only as a disposable copy; privacy names kinds of data left out, never values; the reason tracker comments share the batch card; eval forbidden substrings that a correct refusal could contain; weak required substrings; three missing behaviour cases; the release note wording; and these dependency-spec updates.
+
 Return to the [specification index](README.md).

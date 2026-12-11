@@ -42,8 +42,9 @@ verdict. Report it as the open item; never guess it.
 
 **Reported issues.** Check whether the release fixes reported issues: closing
 keywords ("fixes #12") in merged pull requests, or linked issues. If it does,
-note one line: "after the release, tell the reporters of #12 and #19 that
-the fix is out, with assistant-issue-triage", which drafts the replies.
+note one line, "after the release, tell the reporters of #12 and #19 that
+the fix is out", and hand them to assistant-issue-triage to draft the
+replies.
 
 ## 2. Decide the way back before anything ships
 

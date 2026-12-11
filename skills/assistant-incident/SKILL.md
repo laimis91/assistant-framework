@@ -190,7 +190,8 @@ draft the final update, and hand the cause to assistant-debugging with the
 evidence gathered. Hand the user reports linked to the incident to
 assistant-issue-triage, which tells those reporters once the fix ships. List
 every temporary mitigation still in place (a disabled feature, a blocked
-client, an extra instance) as an open item with its owner. Say whether a postmortem is owed (step 11).
+client, an extra instance) as an open item with its owner. Say whether a
+postmortem is owed (step 11).
 
 ## Offline products, urgent reports and field failures
 

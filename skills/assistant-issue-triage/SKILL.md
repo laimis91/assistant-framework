@@ -25,7 +25,10 @@ assistant-debugging's job; writing the fix is assistant-workflow's.
 ## Method
 
 Run these checks in order for each report. Each can decide the verdict; once
-one does, skip the rest.
+one does, skip the rest. Two exceptions: when a report carries searchable
+text (an error message, a stack frame), run the duplicate search (step 4)
+before deciding `needs info`; and estimate the severity (step 5), marked as an
+estimate, even for a report that ends at `needs info`.
 
 ### 1. Screen for escalation first
 
@@ -34,8 +37,8 @@ look for the two costly misses:
 
 - **Security.** A report that hints at a security hole (access to another
   user's data, a bypass of sign-in or permissions, injection, a leaked key or
-  token, a crash that a file or input from someone else could trigger) gets
-  the verdict `escalate` and goes to assistant-advisory-triage. When the
+  token, or a crash or hang on input that someone could send to another user
+  with signs of memory corruption or code execution) gets the verdict `escalate` and goes to assistant-advisory-triage. When the
   report is public, the drafted reply thanks the reporter, asks them to
   continue through the project's private reporting channel (its security
   policy, or a private advisory) and repeats no exploit detail. Hiding or
@@ -44,8 +47,9 @@ look for the two costly misses:
   one report of data lost, corrupted or exposed now, a core feature broken for
   many users, or a safety hazard in a physical product. That report, or the
   group of reports, gets `escalate` and goes to assistant-incident at once,
-  with the links and the count. Tell the person before triaging the rest of
-  the queue. A safety hazard always escalates, whatever the number of reports.
+  with the links and the count. Report the escalation first, then continue
+  triaging the rest in the same reply unless the person stops you. A safety
+  hazard always escalates, whatever the number of reports.
 
 ### 2. Read the report and its context
 
@@ -72,7 +76,7 @@ About shows the version"). Never close a vague report as can't-reproduce
 without that request first.
 
 An information request unanswered for 14 days (or the project's own wait) is
-recommended for closing as incomplete only for S3 and S4 reports, with a note
+recommended for closing as incomplete only for reports estimated S3 or S4, with a note
 that invites the reporter to reopen with the details. S1 and S2 reports stay
 open and get a reproduction attempt instead.
 
@@ -117,7 +121,10 @@ never present it as decided.
 When the steps are complete and the project can be built or run locally, try
 the stated steps on the reporter's version, or the closest you have, for a few
 minutes. Never reproduce against production or real user data, never run an
-attachment from a reporter, and never install software to do it. Record the
+executable or script from a reporter, and never install software to do it. A
+reporter's data file is opened only as a disposable copy in a fresh
+directory, with no network access or credentials, and the attempt stops after
+a few minutes. Record the
 result: reproduced (on which version and platform); not reproduced (what you
 tried); or not attempted (why). A deeper hunt for the cause belongs to
 assistant-debugging.
@@ -159,7 +166,8 @@ date or a fix the person has not committed to.
 
 Reporter emails, names from private channels, account identifiers, and logs
 or attachments with personal data stay out of anything public. A public issue
-created from a private email is a sanitized summary; say what you left out.
+created from a private email is a sanitized summary; name the kinds of data
+you left out (an email address, an account number), never their values.
 Logs pasted into a public issue are trimmed to the lines that matter, with
 personal data removed.
 
@@ -176,7 +184,10 @@ per triage batch lists every write and shows the exact text and recipient of
 every reply. A write that was not on the card, or a reply whose text changed
 after approval, needs a new card. A reply sent outside the tracker (email,
 store reply, forum post) gets its own card, showing its exact text and
-recipient. Without write access, the card's options are the steps the person
+recipient. Tracker comments can share the batch card because they go to a
+channel the person already moderates, can be edited or deleted, and each
+one's exact text is on the card; a private message cannot be taken back.
+Without write access, the card's options are the steps the person
 takes, and the drafts are given ready to paste.
 
 ## Queue mode
@@ -188,8 +199,7 @@ For a queue ("go through the new issues"):
 2. Group reports of one symptom.
 3. Triage the rest oldest first, unless the person names an order.
 4. Say how many you triaged, how many you left and why.
-5. Report the queue's age: how many untriaged reports are older than seven
-   days (a common aim is that every new report is triaged, or under active
+5. Report the queue's age as "<n> untriaged reports older than 7 days" (a common aim is that every new report is triaged, or under active
    investigation, within a week).
 
 A recurring scheduled pass is one run of this mode where the host supports
