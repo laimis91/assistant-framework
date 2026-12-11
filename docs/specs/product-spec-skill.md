@@ -1,21 +1,20 @@
 # Product spec skill (assistant-product-spec)
 
-Status: **Proposed** 2026-12-11, first version implemented on branch `claude/project-thread-i3790n`, awaiting the user's review. Baseline: bacc0c1 (#134).
+Status: **Proposed** 2026-12-11, first version implemented in PR #136; the user decided D-PS-1, -2, -4 and -5 on 2026-12-11, D-PS-3 is owed. Baseline: bacc0c1 (#134).
 
 ## Decision summary
 
-- **Ask**: review the first version and decide D-PS-1 to D-PS-5 below. Everything here is on a branch and can be undone.
-- **Decisions** (all owed; each recommendation is a guess until the user confirms it):
+- **Ask**: decide D-PS-3, the only decision still owed.
+- **Decisions**:
 
-  | ID | Decision | Options | Recommendation |
+  | ID | Decision | Options | Recommendation or outcome |
   |---|---|---|---|
-  | D-PS-1 | Skill name | `assistant-product-spec`; `assistant-spec`; `assistant-requirements` | `assistant-product-spec`: "spec" alone collides with Workflow's technical specs. |
-  | D-PS-2 | Scope beyond software | Software only; software plus physical products, 3D objects and hardware | Both, as the project goal asks; the question guide carries the hardware topics. |
-  | D-PS-3 | Handoff when there is no repository or the product is not software | Force a Workflow handoff; hand the spec back with a fitting next step | Hand back with a next step (technical plan, prototype, supplier quote). |
-  | D-PS-4 | Activation cases | Keep the four held-out and two development cases added here and refreeze; rewrite them | Review them under R-EVAL-3, then refreeze with `suite.py freeze --refreeze`. The refreeze was not run: it needs the user's approval. |
-  | D-PS-5 | Workflow pointer | Leave Workflow unchanged; add one line in Workflow step 1 pointing a spec-less product idea to this skill | Leave unchanged for the first version; revisit after a behaviour run. |
+  | D-PS-1 | Skill name | `assistant-product-spec`; `assistant-spec`; `assistant-requirements` | Decided 2026-12-11 by the user on PR #136: `assistant-product-spec`. |
+  | D-PS-2 | Scope beyond software | Software only; software plus physical products, 3D objects and hardware | Decided 2026-12-11 by the user: both, as recommended. |
+  | D-PS-3 | Handoff when there is no repository or the product is not software | Force a Workflow handoff; hand the spec back with a fitting next step | Owed. Recommendation: hand back with a next step (technical plan, prototype, supplier quote); the skill does this today. |
+  | D-PS-4 | Activation cases | Keep the four held-out and two development cases added here and refreeze; rewrite them | Decided 2026-12-11 by the user: the cases are approved under R-EVAL-3 and the recommendation applies (refreeze with `suite.py freeze --refreeze`). See Verification for whether the refreeze has run. |
+  | D-PS-5 | Workflow pointer | Leave Workflow unchanged; add one line in Workflow step 1 pointing a spec-less product idea to this skill | Decided 2026-12-11 by the user: add the line. Workflow step 1 now names this skill, and `routing.json` lists it among Workflow's body directions. |
 
-- **Needs you**: the R-EVAL-3 human review of the activation cases (D-PS-4).
 - **How sure**: the method rests on published practice (sources below), not on a measured behaviour gain. No behaviour eval or live activation trial has run. Description routing against `assistant-clarify`, `assistant-thinking` and Workflow preparation is untested.
 
 ## Problem and intended outcome
@@ -41,6 +40,8 @@ The intended result is an instruction-only skill that interviews a non-expert in
 
 - **R-PS-9.** An approved spec maps onto Workflow's Requirement Acceptance Map: problem and success to `intended_outcome`; one entry per acceptance criterion, keeping the R-number (with a criterion suffix such as R1-a when a requirement has several), the requirement sentence and the criterion; demo checks to manual scenarios and measurements to a command or manual scenario; `source` as user request, accepted default, policy or local contract; `status` and `evidence_ref` pending; confirmed defaults and harmless guesses to `assumptions_and_defaults`; open decisions and behaviour-changing guesses to `open_material_questions`; out of scope to `non_goals`. The skill's part ends with this handoff; a later plan or build request from the approved spec is Workflow's. No new contract or field is added.
 - **R-PS-10.** Spec approval authorizes no implementation; Workflow's scope, verification selection and plan approval apply unchanged. Without a repository, or for non-software products, the skill hands the spec back with a fitting next step (D-PS-3).
+
+- **R-PS-14.** Workflow's Inspect step names this skill for a product or feature idea with no agreed requirements (D-PS-5).
 
 ### Activation and distribution
 

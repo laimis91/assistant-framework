@@ -1,7 +1,7 @@
 {
   "_comment": "The routing oracle from docs/specs/skill-activation.md as data. A test keeps it equal to the spec's table.",
   "body_directs": {
-    "assistant-workflow": ["assistant-review", "assistant-verification", "assistant-tdd", "assistant-clarify", "assistant-debugging", "assistant-security"],
+    "assistant-workflow": ["assistant-review", "assistant-verification", "assistant-tdd", "assistant-clarify", "assistant-product-spec", "assistant-debugging", "assistant-security"],
     "assistant-debugging": ["assistant-review", "assistant-verification", "assistant-tdd"],
     "assistant-skill-creator": ["assistant-verification"],
     "assistant-advisory-triage": ["assistant-security", "assistant-workflow"],
