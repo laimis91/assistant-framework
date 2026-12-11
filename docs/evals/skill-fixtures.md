@@ -19,7 +19,7 @@ fixtures to check unchanged, changed, stale, partial, and unavailable source
 responses, including bounded recovery and registry preservation. It performs no
 network requests; the installed helper's actual transport is a separate check.
 
-This inventory now covers all 17 first-class `assistant-*` skills. The current
+This inventory now covers all 18 first-class `assistant-*` skills. The current
 tracked first-class fixtures are:
 
 - `skills/assistant-advisory-triage/evals/cases.json`
@@ -29,6 +29,7 @@ tracked first-class fixtures are:
 - `skills/assistant-docs/evals/cases.json`
 - `skills/assistant-onboard/evals/cases.json`
 - `skills/assistant-product-spec/evals/cases.json`
+- `skills/assistant-release/evals/cases.json`
 - `skills/assistant-research/evals/cases.json`
 - `skills/assistant-review/evals/cases.json`
 - `skills/assistant-security/evals/cases.json`

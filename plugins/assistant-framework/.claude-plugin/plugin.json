@@ -1,5 +1,5 @@
 {
   "name": "assistant-framework",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "Assistant Framework skills: workflow, review, verification, TDD, debugging, research, security and more, for Claude Code and Codex."
 }
