@@ -1,17 +1,16 @@
 # Product spec skill (assistant-product-spec)
 
-Status: **Proposed** 2026-12-11, first version implemented in PR #136; the user decided D-PS-1, -2, -4 and -5 on 2026-12-11, D-PS-3 is owed. Baseline: bacc0c1 (#134).
+Status: **Proposed** 2026-12-11, first version implemented in PR #136; the user decided D-PS-1 to D-PS-5 on 2026-12-11. Baseline: bacc0c1 (#134).
 
 ## Decision summary
 
-- **Ask**: decide D-PS-3, the only decision still owed.
 - **Decisions**:
 
   | ID | Decision | Options | Recommendation or outcome |
   |---|---|---|---|
   | D-PS-1 | Skill name | `assistant-product-spec`; `assistant-spec`; `assistant-requirements` | Decided 2026-12-11 by the user on PR #136: `assistant-product-spec`. |
   | D-PS-2 | Scope beyond software | Software only; software plus physical products, 3D objects and hardware | Decided 2026-12-11 by the user: both, as recommended. |
-  | D-PS-3 | Handoff when there is no repository or the product is not software | Force a Workflow handoff; hand the spec back with a fitting next step | Owed. Recommendation: hand back with a next step (technical plan, prototype, supplier quote); the skill does this today. |
+  | D-PS-3 | Handoff when there is no repository or the product is not software | Force a Workflow handoff; hand the spec back with a fitting next step | Decided 2026-12-11 by the user: hand back with a next step (technical plan, prototype, supplier quote). Some projects are small and short-lived, built in a couple of sessions and dropped after brief use, so a forced Workflow handoff would add ceremony with no return. |
   | D-PS-4 | Activation cases | Keep the four held-out and two development cases added here and refreeze; rewrite them | Decided 2026-12-11 by the user: the cases are approved under R-EVAL-3 and the recommendation applies (refreeze with `suite.py freeze --refreeze`). Refrozen the same day. |
   | D-PS-5 | Workflow pointer | Leave Workflow unchanged; add one line in Workflow step 1 pointing a spec-less product idea to this skill | Decided 2026-12-11 by the user: add the line. Workflow step 1 now names this skill, and `routing.json` lists it among Workflow's body directions. |
 
