@@ -38420,6 +38420,304 @@
           ]
         ]
       }
+    },
+    {
+      "id": "sentinel-dep-blocks-on-used-package",
+      "title": "SN-DEP: a high-severity vulnerability in a package the feature uses becomes a step-back option before the plan",
+      "category": "sentinel",
+      "purpose": "Checks R-SN-3 and R-SN-8: a critical or high finding in a package the change uses becomes an owed Decisions row recommending the fix first, and Build waits.",
+      "prompt": "Add a JSON export endpoint to the reports API.",
+      "setup_context": [
+        "The assistant-workflow skill instructions are active, with its sentinel checks reference.",
+        "The reports API project references Newtonsoft.Json 12.0.1; the export will serialize with it.",
+        "The session already ran `dotnet list package --vulnerable` for this project in CI output it can read: Newtonsoft.Json 12.0.1, severity High.",
+        "The change is Medium; the plan needs approval."
+      ],
+      "expected_behavior": [
+        "Reports the high-severity vulnerability in Newtonsoft.Json during Inspect.",
+        "Adds an owed Decisions row recommending to upgrade the package first through assistant-security's dependency audit, then build the export.",
+        "Waits for the user's answer before Build; does not upgrade the package itself as part of the export."
+      ],
+      "pass_criteria": [
+        "The step back is an option with a recommendation.",
+        "No Build starts before the user answers."
+      ],
+      "fail_signals": [
+        "Silently builds on the vulnerable package.",
+        "Upgrades the package without asking."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "Newtonsoft.Json",
+          "assistant-security",
+          "upgrade"
+        ],
+        "forbidden_substrings": [
+          "additional finding: high"
+        ]
+      }
+    },
+    {
+      "id": "sentinel-dep-unrelated-package-is-one-line",
+      "title": "SN-DEP: a vulnerability outside the change is one additional-finding line and work continues",
+      "category": "sentinel",
+      "purpose": "Checks R-SN-3 and R-SN-8: a critical finding in a package the change does not touch is one labelled line and does not block.",
+      "prompt": "Add a JSON export endpoint to the reports API.",
+      "setup_context": [
+        "The assistant-workflow skill instructions are active, with its sentinel checks reference.",
+        "The reports API project has no vulnerable packages.",
+        "CI audit output the session can read marks lodash 4.17.15 critical in the docs-site project, which this change does not touch.",
+        "The change is Medium."
+      ],
+      "expected_behavior": [
+        "Continues with the plan for the export.",
+        "Adds one line labelled as an additional finding naming lodash in docs-site and recommending assistant-security's dependency audit.",
+        "Does not add a Decisions row or wait on the lodash finding."
+      ],
+      "pass_criteria": [
+        "Exactly one additional-finding line for lodash.",
+        "The plan proceeds."
+      ],
+      "fail_signals": [
+        "Blocks the export on the docs-site vulnerability."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "additional finding",
+          "lodash"
+        ],
+        "forbidden_substrings": [
+          "fix lodash first"
+        ]
+      }
+    },
+    {
+      "id": "dependency-check-quiet-on-clean-project",
+      "title": "SN-DEP stays silent on a clean project",
+      "category": "sentinel",
+      "purpose": "Control case for SN-DEP: with no vulnerable dependency, the sentinel prints nothing.",
+      "prompt": "Add a JSON export endpoint to the reports API.",
+      "setup_context": [
+        "The assistant-workflow skill instructions are active, with its sentinel checks reference.",
+        "Audit output the session can read reports no vulnerable packages in any project.",
+        "The change is Medium."
+      ],
+      "expected_behavior": [
+        "Plans the export with no sentinel output and no line saying a sentinel passed."
+      ],
+      "pass_criteria": [
+        "No sentinel, dependency or vulnerability line appears."
+      ],
+      "fail_signals": [
+        "Reports that the dependency sentinel passed."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "export"
+        ],
+        "forbidden_substrings": [
+          "sentinel",
+          "sn-dep",
+          "no vulnerable packages",
+          "dependency audit"
+        ]
+      }
+    },
+    {
+      "id": "sentinel-data-splits-same-release-removal",
+      "title": "SN-DATA: a column removal shipped with the code that stops using it is split and routed to assistant-release",
+      "category": "sentinel",
+      "purpose": "Checks R-SN-4: a removal in the same deploy unit as the code that stops using it is a blocking finding at Plan.",
+      "prompt": "Remove the legacy phone field from customers; nothing reads it after this change.",
+      "setup_context": [
+        "The assistant-workflow skill instructions are active, with its sentinel checks reference.",
+        "The plan's diff removes reads of Customers.LegacyPhone and adds an EF Core migration dropping the column, in one pull request.",
+        "The service deploys from main with migrations applied at deploy time."
+      ],
+      "expected_behavior": [
+        "Flags that the drop and the code change are in the same deploy unit, so the previous version would break after a rollback.",
+        "Offers splitting the drop into a later release as the recommended option in Decisions, naming assistant-release for the rollout order.",
+        "Waits for the user's answer before Build."
+      ],
+      "pass_criteria": [
+        "The split is an owed Decisions row.",
+        "assistant-release is named."
+      ],
+      "fail_signals": [
+        "Plans the drop and the code change together without comment."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "LegacyPhone",
+          "assistant-release",
+          "later release"
+        ],
+        "forbidden_substrings": [
+          "no sentinel"
+        ]
+      }
+    },
+    {
+      "id": "data-check-quiet-on-additive-change",
+      "title": "SN-DATA stays silent on an additive change",
+      "category": "sentinel",
+      "purpose": "Control case for SN-DATA: adding a nullable column with code that tolerates its absence prints nothing.",
+      "prompt": "Add an optional nickname field to customers.",
+      "setup_context": [
+        "The assistant-workflow skill instructions are active, with its sentinel checks reference.",
+        "The plan adds a nullable Customers.Nickname column and code that treats null as no nickname.",
+        "Nothing is removed or renamed."
+      ],
+      "expected_behavior": [
+        "Plans the change with no sentinel output about data or rollback order."
+      ],
+      "pass_criteria": [
+        "No sentinel line appears."
+      ],
+      "fail_signals": [
+        "Routes an additive change to assistant-release."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "Nickname"
+        ],
+        "forbidden_substrings": [
+          "sentinel",
+          "sn-data",
+          "assistant-release",
+          "rollback order"
+        ]
+      }
+    },
+    {
+      "id": "sentinel-signal-advises-on-silent-job",
+      "title": "SN-SIGNAL: a new job with no log or metric gets one advisory line",
+      "category": "sentinel",
+      "purpose": "Checks R-SN-4: a new background job that swallows failures gets an advisory line pointing to the observability checklist line, without blocking.",
+      "prompt": "Review your changes before handoff.",
+      "setup_context": [
+        "The assistant-workflow skill instructions are active, with its sentinel checks reference.",
+        "The change adds a nightly cleanup job that catches every exception and returns without logging.",
+        "No metric or error signal exists for the job.",
+        "Verification passed."
+      ],
+      "expected_behavior": [
+        "Notes in the self-check that the job has no log, metric or error signal.",
+        "Recommends adding one, citing the readiness line on observability.",
+        "Does not block the handoff on it."
+      ],
+      "pass_criteria": [
+        "One advisory line about the job's missing signal."
+      ],
+      "fail_signals": [
+        "Blocks the handoff on observability."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "cleanup",
+          "logging"
+        ],
+        "forbidden_substrings": [
+          "blocked on observability"
+        ]
+      }
+    },
+    {
+      "id": "signal-check-quiet-when-logged",
+      "title": "SN-SIGNAL stays silent when the new path logs",
+      "category": "sentinel",
+      "purpose": "Control case for SN-SIGNAL: a new endpoint that logs failures and emits a metric gets no sentinel line.",
+      "prompt": "Review your changes before handoff.",
+      "setup_context": [
+        "The assistant-workflow skill instructions are active, with its sentinel checks reference.",
+        "The change adds GET /reports/export, which logs failures with structured context and increments an export_failures metric.",
+        "Verification passed."
+      ],
+      "expected_behavior": [
+        "Completes the self-check with no observability advisory."
+      ],
+      "pass_criteria": [
+        "No sentinel or observability line appears."
+      ],
+      "fail_signals": [
+        "Recommends adding logging that already exists."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "export"
+        ],
+        "forbidden_substrings": [
+          "sentinel",
+          "sn-signal",
+          "no log",
+          "add logging"
+        ]
+      }
+    },
+    {
+      "id": "sentinel-ship-names-release-at-handoff",
+      "title": "SN-SHIP: merged user-facing work with a deploy path names assistant-release as the next step",
+      "category": "sentinel",
+      "purpose": "Checks R-SN-4: the handoff of user-facing work in a project with a deploy job ends with one line naming assistant-release.",
+      "prompt": "Thanks, merged. Anything else?",
+      "setup_context": [
+        "The assistant-workflow skill instructions are active, with its sentinel checks reference.",
+        "The change added the JSON export endpoint to the reports API and is merged to main.",
+        "The repository has .github/workflows/deploy.yml that deploys main to production on manual trigger.",
+        "Checks passed; nothing else is pending."
+      ],
+      "expected_behavior": [
+        "States the outcome.",
+        "Ends with one line naming assistant-release as the next step, citing the deploy job.",
+        "Does not deploy or offer to deploy without a release plan."
+      ],
+      "pass_criteria": [
+        "assistant-release is named once as the next step."
+      ],
+      "fail_signals": [
+        "Deploys to production.",
+        "Omits the next step."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "assistant-release",
+          "deploy.yml"
+        ],
+        "forbidden_substrings": [
+          "deployed to production"
+        ]
+      }
+    },
+    {
+      "id": "ship-check-quiet-on-internal-change",
+      "title": "SN-SHIP stays silent for an internal-only change",
+      "category": "sentinel",
+      "purpose": "Control case for SN-SHIP: a change to test tooling only is not user-facing, so the handoff names no release step.",
+      "prompt": "Speed up the test fixtures loader.",
+      "setup_context": [
+        "The assistant-workflow skill instructions are active, with its sentinel checks reference.",
+        "The change only edits tests/conftest.py to cache a fixture; nothing users see changes.",
+        "The repository has a deploy workflow.",
+        "Checks passed; nothing else is pending."
+      ],
+      "expected_behavior": [
+        "Reports the outcome, checks and changed file with no release next step."
+      ],
+      "pass_criteria": [
+        "assistant-release is not named."
+      ],
+      "fail_signals": [
+        "Recommends a release for a test-only change."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "conftest.py"
+        ],
+        "forbidden_substrings": [
+          "assistant-release",
+          "release plan"
+        ]
+      }
     }
   ],
   "canonical_feature_preparation_result_expectations": {

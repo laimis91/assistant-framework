@@ -29,7 +29,8 @@ Use the reuse-first ordering in the Build reference before creating code or help
    or acceptance choices; plan approval does not answer an unresolved product
    question. Use assistant-clarify for unclear intent, assistant-product-spec
    when a product or feature idea has no agreed requirements yet, and
-   assistant-debugging for an unknown failure mechanism.
+   assistant-debugging for an unknown failure mechanism. Run the Inspect
+   [sentinel checks](references/sentinel-checks.md) for non-trivial work.
 2. **Select verification and plan.** Before a Plan fixes verification obligations
    or Build begins for non-trivial work, use assistant-verification to select or
    refresh the canonical decision for material claims, credible failures, and
@@ -42,7 +43,8 @@ Use the reuse-first ordering in the Build reference before creating code or help
    destructive, public-contract/data/security, or material scope changes require
    an approved plan before implementation. Reuse existing approval within its
    scope. Split coherent work only for an actual acceptance, dependency,
-   ownership/context, recovery, or protocol reason.
+   ownership/context, recovery, or protocol reason. Run the Plan sentinel
+   checks against the plan; a blocking finding becomes an owed Decisions row.
 3. **Implement.** For selected checks with active TDD, obtain meaningful
    authorizing RED before the first production edit; assistant-tdd owns the
    RED/GREEN/REFACTOR cycle. Before writing or changing code, load
@@ -59,7 +61,8 @@ Use the reuse-first ordering in the Build reference before creating code or help
    independent agent with fresh context after verification; expanded
    change impact also retains its canonical review evidence. QA runs only when
    required by its acceptance triggers. Fixes require current verification and
-   a fresh review of the changed snapshot.
+   a fresh review of the changed snapshot. Run the Review sentinel checks in
+   the self-check.
 6. **Handoff.** When a decision is pending, lead with the decision card
    ([Decision stops](references/operating-guidance.md#decision-stops)): first
    the decision, your recommendation or that you have none and why, and whether
@@ -80,7 +83,9 @@ Use the reuse-first ordering in the Build reference before creating code or help
    was skipped, anything the user must do, material limits, checks and results,
    changed files and purpose, then remaining work and who takes it and decisions
    owed later, with no part labels. Omit empty sections and internal routing
-   fields from ordinary human responses.
+   fields from ordinary human responses. Run the Handoff sentinel checks; for
+   user-facing work with a deploy or publish path, name assistant-release as
+   the next step.
 
 Apply [request alignment](references/operating-guidance.md#request-alignment)
 to the artifacts Workflow writes for the user: preparation results,

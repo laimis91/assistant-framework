@@ -1,6 +1,6 @@
 # Assistant Framework
 
-A Personal AI Assistant framework for developers. 17 first-class `assistant-*` skills: structured workflow, clarification, product specs from an idea, conditional TDD, debugging, thinking tools with option generation, research, disposable feasibility spikes, security analysis, advisory triage, documentation generation, codebase onboarding, CI and test-protection audit, review automation, skill creation, evidence-based verification selection and assessment, and exploratory UI QA.
+A Personal AI Assistant framework for developers. 18 first-class `assistant-*` skills: structured workflow, clarification, product specs from an idea, releases with a tested way back, conditional TDD, debugging, thinking tools with option generation, research, disposable feasibility spikes, security analysis, advisory triage, documentation generation, codebase onboarding, CI and test-protection audit, review automation, skill creation, evidence-based verification selection and assessment, and exploratory UI QA.
 
 ## Documentation
 
@@ -123,6 +123,13 @@ For dependency-shaped uncertainty, the workflow defaults to
 It enters that substate only when a predecessor decision must unlock an
 outcome-shaping unknown. `assistant-clarify` owns prompt-level ambiguity, so
 precise requests stay in the ordinary flow without duplicate ceremony.
+
+Sentinel checks (`references/sentinel-checks.md`) run during work the
+workflow already does and stay silent on a clean project: a vulnerable
+dependency the change uses (Inspect), a data or API removal shipped with the
+code that stops using it (Plan), a new code path with no log or metric
+(Review), and finished user-facing work with a deploy or publish path
+(Handoff, which names `assistant-release`).
 Progressive Discover is a no-execution boundary; any mutation must use a
 separate approved workflow and returned evidence. Once the route is clear, it
 returns through bounded Discover to the normal Requirement Acceptance Map and
@@ -233,6 +240,11 @@ Takes a person with no product background from an idea to a reviewable product s
 
 Triggers on: product idea, product spec, PRD, requirements for an app, feature, device or other product before it is designed, built or ticketed
 
+### assistant-release
+Takes merged work to users and keeps a tested way back. It reads the deploy path from the repository before asking anything, writes the rollback steps before anything ships and says whether they are tested, untested or missing, checks that the previous version still runs against new data and that older clients keep working, picks the smallest stage the platform offers (canary, flag, phased store release, beta branch, device group), names who watches which signals, and recommends rolling back first when users are hurt. It has a hotfix lane that branches from the deployed tag, stops for a decision card before every deploy, publish, store submission, OTA campaign or tag, and covers offline products (desktop and mobile apps, games, firmware), where rolling back means stopping the spread and shipping a higher version. Platform references cover ASP.NET Core APIs, Blazor WebAssembly, static sites, MAUI, ESP32, MCP servers, npm, NuGet, desktop installers and game stores.
+
+Triggers on: ship, deploy, publish, roll out, roll back, hotfix to production, risky migration before production
+
 ### assistant-spike
 Answers one observable feasibility question with the smallest disposable probe outside tracked files. It checks source and docs first, asks once for a probe plan that binds a fresh directory and exact commands (installs, network calls, credentials and real data still ask separately), runs the decisive case plus a control, and returns validated, partial or invalidated with evidence, limits and the consequence for a real build. Its handoff to Workflow authorizes no production change.
 
@@ -335,7 +347,7 @@ tools/evals/run-skill-evals.sh --responses /tmp/skill-eval-responses
 tools/evals/run-skill-evals.sh --activation-results /tmp/skill-activation-results.json
 ```
 
-The default eval inventory is 17 first-class `assistant-*` skills with fixtures.
+The default eval inventory is 18 first-class `assistant-*` skills with fixtures.
 Canonical first-class fixtures use schema `2.0` and include top-level
 `activation_cases`: exact `{user_request, should_activate}` objects with at
 least two normalized-distinct positive requests and one normalized-disjoint
@@ -504,6 +516,12 @@ skills/
     SKILL.md                       <- Problem, suitability, questions, spec rules, guess marking and Workflow handoff
     references/spec-template.md    <- Spec layout with decision summary, requirements and acceptance criteria
     references/question-guide.md   <- Plain-language question topics by product type, with defaults
+    evals/cases.json               <- Provider-neutral behavior eval fixtures
+
+  assistant-release/
+    SKILL.md                       <- Discovery, way back, data and client compatibility, stages, watch, approval, hotfix lane
+    references/rollout-checklist.md <- Completeness check for a release plan and the moved Large rollout items
+    references/platform-*.md       <- One reference per release target, with sources and retrieval dates
     evals/cases.json               <- Provider-neutral behavior eval fixtures
 
   assistant-spike/
@@ -701,7 +719,7 @@ does not undo project work produced during testing.
 ### Common guidance and unmatched activities
 
 The canonical guidance is `tools/progress/operating-guidance.md` with its
-`wire-boundary.md`. Each of the 17 first-class assistant skills carries a
+`wire-boundary.md`. Each of the 18 first-class assistant skills carries a
 byte-identical copy of both in its own `references/` folder and links to that
 copy, so a skill folder works on its own, including inside the plugin cache.
 After editing the canonical files, run

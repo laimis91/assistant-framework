@@ -32,19 +32,19 @@ Complete this during Phase 7 (Document). The checklist scales by task size from 
 - [ ] Architecture docs updated if layers or patterns changed
 - [ ] AGENTS.md / CONTRIBUTING.md updated if conventions changed
 - [ ] SBOM generated for release (CycloneDX or SPDX format)
-- [ ] Rollback plan defined:
+- [ ] Rollback plan defined (plan with assistant-release):
   - [ ] Feature flag available: [yes/no]
   - [ ] DB migration reversible: [yes/no/N/A]
   - [ ] Revert commit sufficient: [yes/no]
   - [ ] Rollback tested or steps documented
-- [ ] SLO impact assessed — will this change affect service reliability?
+- [ ] SLO impact assessed — will this change affect service reliability? (plan with assistant-release)
   - ⚠️ Human sign-off required: [SRE / Tech Lead]
 - [ ] Observability: dashboards, alerts, or runbooks updated
 - [ ] Performance: no regressions in critical paths (load test or benchmark if applicable)
 - [ ] Selected integration checks and binding project checks cover affected module/service boundaries
-- [ ] Runbook updated for on-call (if new service, infrastructure, or failure mode)
+- [ ] Runbook updated for on-call (if new service, infrastructure, or failure mode) (plan with assistant-release)
   - ⚠️ Human sign-off required: [SRE / Platform]
-- [ ] Deploy strategy defined (direct, canary, blue-green)
+- [ ] Deploy strategy defined (direct, canary, blue-green) (plan with assistant-release)
 
 ## How to use this checklist
 
