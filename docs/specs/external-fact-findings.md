@@ -1,6 +1,6 @@
 # External-fact findings
 
-Status: **Proposed** 2026-12-07 on branch `worktree-review-external-fact-claims`, awaiting the user's review. Baseline: main 71c8a8d9.
+Status: **Implemented**. Proposed 2026-12-07 on branch `worktree-review-external-fact-claims`; accepted by the user and merged to main 2026-12-07 in #132 (035fc49). Baseline: main 71c8a8d9.
 Source: a 2026-12-07 check of whether a research failure could also happen in review. In that failure, a local model answered "what is the newest model?" from older sources and its own sense of what was current, and missed a newer release. The review skill had the same gap for facts outside the repository. It builds on [finding validation](finding-validation.md).
 
 ## Problem
