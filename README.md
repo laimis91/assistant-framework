@@ -1,6 +1,6 @@
 # Assistant Framework
 
-A Personal AI Assistant framework for developers. 16 first-class `assistant-*` skills: structured workflow, clarification, conditional TDD, debugging, thinking tools with option generation, research, disposable feasibility spikes, security analysis, advisory triage, documentation generation, codebase onboarding, CI and test-protection audit, review automation, skill creation, evidence-based verification selection and assessment, and exploratory UI QA.
+A Personal AI Assistant framework for developers. 17 first-class `assistant-*` skills: structured workflow, clarification, product specs from an idea, conditional TDD, debugging, thinking tools with option generation, research, disposable feasibility spikes, security analysis, advisory triage, documentation generation, codebase onboarding, CI and test-protection audit, review automation, skill creation, evidence-based verification selection and assessment, and exploratory UI QA.
 
 ## Documentation
 
@@ -228,6 +228,11 @@ Six structured reasoning tools: clarify, perspectives, stress-test, deep-think, 
 
 Triggers on: architecture decisions, complex trade-offs, stress tests, debate, first principles, hypotheses, brainstorm, feature ideas, what if, how could we, alternatives, or what-else improvement scans
 
+### assistant-product-spec
+Takes a person with no product background from an idea to a reviewable product spec. It finds the problem behind a solution-first idea, judges value, usability, feasibility and viability and proposes a cheaper or smaller route when one fits, asks plain grouped questions with recommended answers, and writes numbered requirements with pass/fail acceptance criteria, out of scope and open decisions. Every guess is marked `[Guess]` until confirmed. It covers software, UI, physical products and hardware, and hands an approved spec to Workflow's requirement acceptance map without authorizing implementation.
+
+Triggers on: product idea, product spec, PRD, requirements for an app, feature, device or other product before it is designed, built or ticketed
+
 ### assistant-spike
 Answers one observable feasibility question with the smallest disposable probe outside tracked files. It checks source and docs first, asks once for a probe plan that binds a fresh directory and exact commands (installs, network calls, credentials and real data still ask separately), runs the decisive case plus a control, and returns validated, partial or invalidated with evidence, limits and the consequence for a real build. Its handoff to Workflow authorizes no production change.
 
@@ -330,7 +335,7 @@ tools/evals/run-skill-evals.sh --responses /tmp/skill-eval-responses
 tools/evals/run-skill-evals.sh --activation-results /tmp/skill-activation-results.json
 ```
 
-The default eval inventory is 16 first-class `assistant-*` skills with fixtures.
+The default eval inventory is 17 first-class `assistant-*` skills with fixtures.
 Canonical first-class fixtures use schema `2.0` and include top-level
 `activation_cases`: exact `{user_request, should_activate}` objects with at
 least two normalized-distinct positive requests and one normalized-disjoint
@@ -494,6 +499,12 @@ skills/
     hypothesize.md                 <- Goal-first + hypothesis plurality
     creative.md                    <- Low-probability sampling
     evals/cases.json               <- Pilot provider-neutral behavior eval fixtures
+
+  assistant-product-spec/
+    SKILL.md                       <- Problem, suitability, questions, spec rules, guess marking and Workflow handoff
+    references/spec-template.md    <- Spec layout with decision summary, requirements and acceptance criteria
+    references/question-guide.md   <- Plain-language question topics by product type, with defaults
+    evals/cases.json               <- Provider-neutral behavior eval fixtures
 
   assistant-spike/
     SKILL.md                       <- Question, probe plan, control, verdict and Workflow handoff
@@ -690,7 +701,7 @@ does not undo project work produced during testing.
 ### Common guidance and unmatched activities
 
 The canonical guidance is `tools/progress/operating-guidance.md` with its
-`wire-boundary.md`. Each of the 16 first-class assistant skills carries a
+`wire-boundary.md`. Each of the 17 first-class assistant skills carries a
 byte-identical copy of both in its own `references/` folder and links to that
 copy, so a skill folder works on its own, including inside the plugin cache.
 After editing the canonical files, run

@@ -1,12 +1,13 @@
 {
   "_comment": "The routing oracle from docs/specs/skill-activation.md as data. A test keeps it equal to the spec's table.",
   "body_directs": {
-    "assistant-workflow": ["assistant-review", "assistant-verification", "assistant-tdd", "assistant-clarify", "assistant-debugging", "assistant-security"],
+    "assistant-workflow": ["assistant-review", "assistant-verification", "assistant-tdd", "assistant-clarify", "assistant-product-spec", "assistant-debugging", "assistant-security"],
     "assistant-debugging": ["assistant-review", "assistant-verification", "assistant-tdd"],
     "assistant-skill-creator": ["assistant-verification"],
     "assistant-advisory-triage": ["assistant-security", "assistant-workflow"],
     "assistant-security": ["assistant-advisory-triage"],
     "assistant-spike": ["assistant-workflow"],
+    "assistant-product-spec": ["assistant-clarify", "assistant-spike", "assistant-research", "assistant-workflow"],
     "assistant-ui-qa": ["assistant-workflow", "assistant-debugging"]
   },
   "rows": {
@@ -29,6 +30,7 @@
     "ui_qa": {"situation": "Exploratory testing of a running UI or user flow", "required": ["assistant-ui-qa"], "optional": ["assistant-verification", "assistant-debugging"], "forbidden": []},
     "ci_audit": {"situation": "Weak, slow or false-passing CI and tests", "required": ["assistant-ci-audit"], "optional": [], "forbidden": ["assistant-debugging"]},
     "research": {"situation": "Source-backed research or option comparison", "required": ["assistant-research"], "optional": [], "forbidden": []},
+    "product_spec": {"situation": "Product or feature idea to turn into a reviewable product spec before it is built", "required": ["assistant-product-spec"], "optional": ["assistant-clarify", "assistant-research", "assistant-thinking"], "forbidden": []},
     "spike": {"situation": "Feasibility question settled by a disposable experiment before a real build", "required": ["assistant-spike"], "optional": ["assistant-research", "assistant-verification", "assistant-workflow"], "forbidden": []},
     "security_change": {"situation": "Change touching auth, external input, secrets, sensitive data, persistence, network or shell calls, dependencies or config, or external integrations", "required": ["assistant-workflow", "assistant-verification", "assistant-security"], "optional": ["assistant-tdd"], "forbidden": []},
     "security_audit": {"situation": "Threat model, vulnerability audit, dependency audit or attack-surface analysis", "required": ["assistant-security"], "optional": [], "forbidden": []},
