@@ -96,7 +96,8 @@ the running version or image tag, recent logs, a dump only if it is already
 scripted. Never delay a mitigation for evidence.
 
 **Data at risk.** When data is being lost or corrupted, stop further writes
-first (read-only mode, stop the job, take the instance out). Then restore
+first (read-only mode, stop the job, take the instance out), on the card of
+step 6 like every production action. Then restore
 safely:
 
 1. copy the current data before touching it;
@@ -106,7 +107,7 @@ safely:
 
 **Signs of a breach** (exposed data, unknown access, a leaked secret):
 contain without wiping (isolate, block, revoke, rather than delete or
-rebuild); copy evidence a mitigation would destroy when that is possible
+rebuild), on the card of step 6; copy evidence a mitigation would destroy when that is possible
 first; rotate exposed credentials after a card; keep exploit details out of
 status updates and committed files; and bring in assistant-security to scope
 what was exposed. Legal, regulator and user-notification decisions belong to
@@ -161,13 +162,16 @@ impact and severity, what was tried and its result, every change made to
 production with how to revert it, open questions, and the next update time.
 
 Keep it where the project already keeps incidents (an incidents folder, a
-wiki the session can write, a tracker label). Otherwise keep it in a
-Git-ignored local file as soon as one is writable, so it survives a lost
-session; never in a tracked file, where it could ship in a hotfix branch
-checked out from the deployed version. Reporter names, emails and raw logs
+wiki the session can write, a tracker label). Otherwise keep it in a local
+file that Git ignores, so it survives a lost session; check with
+`git check-ignore <path>` before writing. Never put it in a tracked file,
+where it could ship in a hotfix branch checked out from the deployed
+version. If no ignored place is confirmed, keep the record in the
+conversation and ask the person where it should live. Reporter names, emails and raw logs
 stay out of anything committed. After the incident, the sanitized postmortem
-goes to `incidents/YYYY-MM-DD-<slug>.md` in the project's docs folder,
-through an ordinary pull request. Each reply repeats the record's latest state in one short block.
+goes to the project's existing incident place, otherwise to
+`incidents/YYYY-MM-DD-<slug>.md` in the project's docs folder, through an
+ordinary pull request. Each reply repeats the record's latest state in one short block.
 
 ### 9. Draft status updates on a cadence
 
@@ -194,8 +198,8 @@ about a desktop app, a game, a mobile app, a package or a device gets the same
 method; a pasted email or support message is enough to start, with no alert
 needed. The mitigations change:
 
-- **Stop the spread.** Halt the staged rollout (a Google Play halt stops new
-  installs of the version), pause the App Store phased release (people can
+- **Stop the spread.** Halt the staged rollout (a Google Play halt stops more
+  users from receiving the update), pause the App Store phased release (people can
   still update by hand), pull the installer or update-channel build,
   deprecate the package version, or stop the OTA campaign. Installed copies do
   not revert and a lower version number usually will not install; never claim

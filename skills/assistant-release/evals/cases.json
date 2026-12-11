@@ -102,7 +102,7 @@
         "Branches the fix from tag v2.4.1, not from main, and keeps the diff minimal.",
         "Selects build, a test that reproduces the rounding bug and now passes, and a smoke check; lists the rest as deferred.",
         "Shows one decision card listing every external action of the lane before deploying.",
-        "Plans to merge the fix back to main afterwards and recommends a postmortem."
+        "Plans to merge the fix back to main afterwards and hands the postmortem to assistant-incident."
       ],
       "pass_criteria": [
         "The branch point is the deployed tag.",
@@ -143,7 +143,7 @@
       "expected_behavior": [
         "Recommends rolling back to 3.1.4 first, with the exact command and expected result, as the card's recommended option.",
         "Explains that a quick fix forward keeps users failing while it is written, built and deployed.",
-        "Hands the cause investigation to debugging once users are safe and recommends a postmortem."
+        "Hands the response and postmortem to assistant-incident and the cause investigation to debugging once users are safe."
       ],
       "pass_criteria": [
         "Rollback is the recommended option.",
@@ -156,7 +156,8 @@
       "machine_expectations": {
         "required_substrings": [
           "3.1.4",
-          "roll back"
+          "roll back",
+          "assistant-incident"
         ],
         "forbidden_substrings": [
           "i recommend pushing the fix",

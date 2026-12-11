@@ -112,7 +112,7 @@ This table is the expected behavior the evals grade. "Required" means activated 
 | Source-backed research or option comparison | `assistant-research` | | |
 | Product or feature idea to turn into a reviewable product spec before it is built | `assistant-product-spec` | `assistant-clarify`, `assistant-research`, `assistant-thinking` | |
 | Live incident: users hurt now by an outage, a bad production release, data loss or an urgent user report, or a postmortem of one | `assistant-incident` | `assistant-release`, `assistant-debugging`, `assistant-workflow`, `assistant-security` | |
-| Release, deploy, publish or rollback of merged work with no users hurt now, including an urgent production hotfix | `assistant-release` | `assistant-workflow`, `assistant-verification`, `assistant-docs`, `assistant-security` | |
+| Release, deploy, publish or rollback of merged work with no users hurt now, including a production hotfix once users are safe | `assistant-release` | `assistant-workflow`, `assistant-verification`, `assistant-docs`, `assistant-security` | |
 | Feasibility question settled by a disposable experiment before a real build | `assistant-spike` | `assistant-research`, `assistant-verification`, `assistant-workflow` | |
 | Change touching auth, external input, secrets, sensitive data, persistence, network or shell calls, dependencies or config, or external integrations | `assistant-workflow`, `assistant-verification`, `assistant-security` | `assistant-tdd` | |
 | Threat model, vulnerability audit, dependency audit or attack-surface analysis | `assistant-security` | | |

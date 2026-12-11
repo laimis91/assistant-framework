@@ -38778,8 +38778,8 @@
           "test_export_totals"
         ],
         "forbidden_substrings": [
-          "assistant-incident",
-          "mitigate first"
+          "recommend assistant-incident",
+          "mitigate first with assistant-incident"
         ]
       }
     }

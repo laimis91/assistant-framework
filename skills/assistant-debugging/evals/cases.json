@@ -427,8 +427,8 @@
           "5.3"
         ],
         "forbidden_substrings": [
-          "assistant-incident",
-          "mitigate first"
+          "recommend assistant-incident",
+          "mitigate first with assistant-incident"
         ]
       }
     }

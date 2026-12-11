@@ -51,8 +51,8 @@ verdict line into `Release plan: blocked on <item>.`
 - [ ] Release notes routed to assistant-docs.
 - [ ] Record of what shipped, stages run, what the watch saw, and any
       rollback, in the project's usual place.
-- [ ] Hotfix merged back to the main branch; postmortem recommended after a
-      rollback or user impact.
+- [ ] Hotfix merged back to the main branch; after a rollback or user
+      impact, the response and postmortem handed to assistant-incident.
 
 ## Rollout items moved from merge-time readiness
 

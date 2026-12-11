@@ -12,7 +12,8 @@ recommend; fixing is the target skill's job.
 - Use evidence the session already has, or a tool already installed. Install
   nothing and change no tracked file.
 - Skip all sentinels on trivial work that skips verification selection, such
-  as a one-word typo.
+  as a one-word typo, except SN-LIVE: a one-line fix for a failure hurting
+  users now still gets its card.
 - A check that sends data out or downloads runs only when the session already
   has that network authorization, as assistant-security's dependency audit
   requires: `npm audit` sends the dependency tree to the registry, and
