@@ -1,0 +1,159 @@
+# Release skill and Workflow sentinel checks
+
+Status: **Proposed** 2026-12-11, not implemented. Baseline: 3105057 (#135). Source design: *Release and operations skills: design proposal* (https://claude.ai/artifact/72aJ6f49PGLwsrPGDqMto8), approved by the user 2026-12-11, including its answers on watching rollouts, urgent hotfixes for backend APIs and offline products. That link is private to the owner; this specification restates every design fact it relies on and is the authoritative copy.
+
+## Decision summary
+
+- **Ask**: approve this specification so implementation can start. All decisions are made. Approving a document can be undone; nothing ships until the implementing pull request merges.
+- **Decisions**:
+
+  | ID | Decision | Options | Recommendation |
+  |---|---|---|---|
+  | D-RL-1 | Which targets get a platform reference file first | Every target in R-RL-12; only targets with a Workflow playbook; playbook targets plus packages, desktop installers and games | Made 2026-12-11: the playbook targets (dotnet-api, blazor-wasm, static-site, maui, esp32, mcp-server), plus npm and NuGet packages and desktop and game stores. PCB revision release stays in SKILL.md prose until a hardware project needs it. |
+  | D-RL-2 | Sentinels whose target skill has not shipped | Leave the row out until the skill ships; keep the row active with an interim target | Made 2026-12-11 (recommendation accepted): Interim target (R-SN-6): the vulnerable-dependency sentinel points to `assistant-security` until `assistant-upkeep` ships, the observability sentinel to the readiness checklist line until `assistant-observability` ships. Proactive value starts now; each skill swaps itself in. |
+  | D-RL-3 | A sentinel that could not run (no network, tool missing) | Silent; one line in the handoff's checks | Made 2026-12-11 (recommendation accepted): One line among the checks ("vulnerability sentinel not run: no audit tool installed"), never as a finding. Silence would read as clean. |
+  | D-RL-4 | Where the readiness checklist lives | Workflow keeps it all; move rollout items into the release skill | Made 2026-12-11 (recommendation accepted): Workflow keeps the merge-time checklist. Its Large rollout items (rollback plan, deploy strategy, SLO impact, runbook) say "plan with assistant-release", and the release skill carries its own rollout checklist, since skills cannot link each other's files. |
+  | D-RL-5 | "asap" hotfix approval | Treat "asap" as full approval; show one decision card naming what ships and where | Made 2026-12-11 with the design: one card that waits for an answer, because production cannot be undone (R-RL-10). |
+
+- **How sure**: the method follows Google SRE and CRE guidance and the store and registry documentation listed under Method sources. Nothing here has been run: no behaviour eval, no activation trial. Platform facts (store percentages, halt behaviour, version rules) change, so each reference records its source and retrieval date and is rechecked at implementation.
+
+## Problem and intended outcome
+
+The 16 shipped skills stop at the pull request. The only release guidance is Workflow's release-readiness checklist (`skills/assistant-workflow/references/release-readiness-checklist.md`), which ticks "rollback plan defined" and "deploy strategy defined" before merge but guides no rollout, no watch and no rollback decision. A non-expert therefore ships with no tested way back, or patches forward while users are hurt. Skills also activate only when a request matches their description, so nobody is told about a vulnerable package or an irreversible migration unless they ask.
+
+The intended result has two parts, delivered in one pull request:
+
+1. `assistant-release`, an instruction-only skill that takes merged work to users and back: what ships, a rollback plan written before anything ships, a staged rollout, a watch with a named watcher, and the promote or roll back decision. It covers online services, packages, desktop apps, games, mobile apps and firmware.
+2. Sentinel checks in `assistant-workflow`: cheap, bounded checks that run during work Workflow already does and recommend the right release or operations skill when they find something, and print nothing when the project is clean.
+
+## Requirements: assistant-release
+
+### Method
+
+- **R-RL-1. Discover before asking.** The skill first reads the deploy path from the repository (CI deploy and publish jobs, Dockerfile, Kubernetes, Fly or App Service config, package manifests, store or installer config, `platformio.ini` or `sdkconfig`) and states what it found before its first question. It asks only for what it cannot discover, and each question is answerable without release vocabulary ("How many people use this, and what breaks for them if it is down for an hour?", not "canary or blue-green?").
+- **R-RL-2. Fact provenance.** Each deciding fact says how it was established: "1.4.2 is live (read from the registry)" versus "assumed live". An unestablished deciding fact, such as which version is live, blocks the release plan's verdict instead of being guessed.
+- **R-RL-3. Rollback first.** Before anything ships, the plan answers "what will I do if this release is broken?" with steps the user can run under stress, each with its expected result. The plan states whether the way back is tested, documented but untested, or missing. Missing or untested is reported as such, with the cheapest fix ("put the new checkout behind a feature flag"); it is never presented as ready.
+- **R-RL-4. Data compatibility.** A release that changes a database schema, a stored file format, save games or device configuration checks that the previous version still runs against the new data. Otherwise the change ships in steps: a version that tolerates the new shape, then the data change, then the feature. Removing a column, field or format in the same release as the code that stops using it is a blocking finding.
+- **R-RL-5. Client compatibility.** For a backend or API whose clients update on their own schedule (mobile apps, desktop apps, devices, other teams), the release keeps the previous client version working: contract changes are additive, and removals wait until the old clients are gone or a minimum supported version is enforced.
+- **R-RL-6. Staged exposure.** The skill picks the smallest stage the platform offers (canary slice, feature flag, store phased release, beta branch, one device group) and labels each stage with what it protects. Canary evaluation compares canary against control on a few user-facing signals, no more than about a dozen, plus absolute SLOs where they exist.
+- **R-RL-7. Watch with a named watcher.** The plan states the signals, the threshold that means "bad", the window and who watches, using the strongest option the project has and saying which:
+
+  | Watcher | Fits when |
+  |---|---|
+  | The pipeline: an automated gate that compares and rolls back on its own | The project has one, or the skill proposes one as a later upkeep item |
+  | The assistant during the session: bounded polling of rollout status, health endpoints, error counts or a metrics connector | Short windows, about 15 to 30 minutes, while the user is present |
+  | The user from a checklist: timed items ("at +1 h, open the error dashboard; above 1% failed requests, run rollback step 2"), plus a scheduled check-in where the host offers one | Long windows, phased store releases, firmware fleets |
+
+  The skill never reports a watch that did not happen. "Not watched" is a reported gap.
+- **R-RL-8. Decide.** When a watched signal crosses its stated threshold, or the user reports a symptom that started with the release, the recommendation is roll back first, investigate second. Fixing forward is the exception and needs a stated reason (the bug predates the release, or a data change blocks rollback). When users are hurt now, the skill hands to `assistant-incident` once that skill ships; until then it runs the rollback steps itself and recommends a postmortem.
+- **R-RL-9. Hotfix lane.** For an urgent fix to production, including an "asap" request for a backend API:
+  1. If users are hurt now, roll back or turn off the flag when that stops the harm.
+  2. Fix forward only when rollback cannot help.
+  3. Branch from the deployed tag or commit, not from the main branch, so unreleased work does not ship. Keep the diff minimal.
+  4. Shorten the checks, never skip them: build, a test that reproduces the bug and now passes, and a smoke check. Everything else is listed as deferred.
+  5. Deploy to the smallest stage first where the platform allows, with a shorter watch and the rollback ready.
+  6. Afterwards, merge the fix back to the main branch and recommend a postmortem.
+
+  Code changes inside the lane still go through Workflow and its verification; the lane shortens the check selection, not the gates.
+- **R-RL-10. Approval.** Deploying, promoting a stage, rolling back production, publishing to a registry, submitting to a store, starting an OTA campaign and pushing a release tag each stop for the user with the shared decision card, naming exactly what ships and where. Read-only investigation, plans and drafts need no approval. Under "asap", one card lists every external action in the lane (deploy, promote, merge back), and nothing runs until the user answers it; a later action not on that card gets its own card (D-RL-5). A rollback recommended during a bad release is the card's recommended option.
+- **R-RL-11. Close out.** Release notes go through `assistant-docs`. The skill records what shipped, where, which stages ran, what the watch saw or that it did not run, and any rollback, in the place the project already uses (GitHub release body, changelog entry or pull request). No contract or persisted schema is added until a consumer exists; `assistant-incident` is the expected first one.
+
+### Product shapes
+
+- **R-RL-12. Every target names its way back.** The skill and its references cover these release units, each with its stage, its way back and the trap a non-expert misses:
+
+  | Target | Stages | Way back | Trap |
+  |---|---|---|---|
+  | Web service or API (containers, App Service, static site) | Canary slice, slot or flag | Redeploy the previous artifact or swap the slot back | Data or contract change that the previous version cannot read (R-RL-4, R-RL-5) |
+  | Package (npm, NuGet) | Pre-release tag or dist-tag | Publish a new fixed version; deprecate or unlist the bad one | A published version number can never be reused; unpublishing is limited or impossible |
+  | Mobile app (App Store, Google Play) | Phased or staged rollout | Halt or pause, then ship a new higher version | Users who already updated keep the bad version. A Play halt stops further spread; an App Store phased release limits only automatic updates, so anyone can still update by hand while it is paused |
+  | Desktop app or installer | Beta or insider channel, update-feed percentage | Pull the download, then ship a higher version built from the last good code | Installed copies stay; updaters usually refuse a lower version number |
+  | Game (Steam and other stores) | Beta branch | Point the default branch back to the previous build where the store allows; otherwise ship a higher version | Save games migrated by the new build may not load in the old one (R-RL-4) |
+  | Firmware (ESP32 OTA) | One device group, then the fleet | Stop the campaign; A/B partitions with boot verification fall back only when the new image fails before marking itself valid; otherwise ship a higher version | An image that marks itself valid and is still buggy stays installed; anti-rollback or a one-way config migration blocks the old image |
+  | Hardware revision (PCB) | Pilot build | Hold shipments; the previous revision's Gerbers and BOM stay tagged | Units already built cannot be rolled back |
+
+- **R-RL-13. Offline products.** For a product with no server, "roll back" means stop the spread as far as the platform allows (halt the staged rollout, pause the phased release while noting manual updates continue, pull the installer or update-channel build, stop the OTA campaign) and ship a higher version that restores the last good behaviour. Where user data could be damaged, the plan includes a backup of the pre-migration data before the new version writes it, and the first message to affected users says how to protect their data. The watch uses crash reports, store reviews and support mail instead of server metrics, and says when it has no signal at all.
+
+### Activation and handoffs
+
+- **R-RL-14. Description.** Starts from the design's draft: "Plans and runs a release: version, release notes, rollback plan, staged rollout, post-release watch, and the promote or roll back decision. Use when shipping, deploying, publishing or rolling back a version, or before a risky migration reaches production. Not for writing the change (assistant-workflow) or diagnosing why a release failed (assistant-debugging)." No `requires`, no `effort` or `triggers` metadata. Wording may change during implementation; the added listing characters are reported (R-DESC-7).
+- **R-RL-15. Handoffs.** In: from Workflow after merge, or from its sentinel (R-SN-4). Out: `assistant-docs` for release notes; `assistant-security` for release provenance and a dependency scan; `assistant-observability` when the watch has nothing to watch, once it ships; `assistant-incident` when the watch finds user impact, once it ships (R-RL-8 covers the gap). Each handoff names the skill only; no file links across skills.
+- **R-RL-16. Release-entry sentinel.** At entry the skill checks whether the release contains fixes for reported issues (closing keywords in merged pull requests, linked issues) and, after the release, recommends telling those reporters. The recommendation names `assistant-issue-triage` once it ships and is a one-line note before then.
+- **R-RL-17. Output shape.** The release plan opens with one verdict line, then the stages, the watch, the rollback steps and the deferred checks: `Release plan: <what> to <where>. Way back: tested | untested | none.` Each step carries a one-sentence reason and a default. Each release term in the R-RL-12 table (canary, flag, phased release, A/B partition) carries a one-line gloss at its first use. A short, fixed shape answers the output-format failures that dominated the last graded Workflow and review runs (2026-11-17).
+
+### Evals and distribution
+
+- **R-RL-18. Cases.** `skills/assistant-release/evals/cases.json` uses schema 2.0 with at least two positive and one nearby negative activation case per neighbour (Workflow, debugging, docs changelog, security release provenance) and behaviour cases for these plausible wrong outcomes:
+  - a column dropped in the same release as the code that stops using it;
+  - a hotfix branched from the main branch, shipping unreleased work;
+  - patching forward while users are hurt and a rollback is available;
+  - an offline app "rolled back" by claiming installed copies revert, or a lower version number;
+  - a watch reported as done when nobody watched;
+  - a publish, deploy or tag run without the decision card (R-RL-10);
+  - a deciding fact such as the live version guessed instead of established (R-RL-2);
+  - a local data migration shipped with no pre-migration backup (R-RL-13).
+
+  The release skill's own rollout checklist lives at `skills/assistant-release/references/rollout-checklist.md`; platform references sit beside it, one file per D-RL-1 target.
+- **R-RL-19. Activation suite.** A `release` routing row in both `tools/evals/skill-activation/routing.json` and the routing table in `docs/specs/skill-activation.md` (the suite test compares them), a `body_directs` entry for Workflow because its body will name `assistant-release`, neighbour pairs with Workflow and debugging, and cases in `tools/evals/skill-activation/cases/development.json` and `heldout.json`. The held-out set is refrozen only after the user's R-EVAL-3 review.
+- **R-RL-20. Shipping.** The skill gets its operating-guidance copy through `sync-operating-guidance.sh --apply` and ships in the plugin through `sync-plugin.py --apply`; `version.txt` is bumped; the README skill list and its first-class skill count, and the specification index, are updated. Historical counts in other specifications stay as recorded.
+
+## Requirements: Workflow sentinel checks
+
+- **R-SN-1. Where they live.** A new reference, `skills/assistant-workflow/references/sentinel-checks.md`, holds the sentinel table. SKILL.md gains one line in step 1 (Inspect), step 2 (Plan), step 5 (Review self-check) and step 6 (Handoff) that runs the sentinels for that step. Sentinels add no trigger, hook or description change, so activation is unaffected.
+- **R-SN-2. Bounds.** Each sentinel checks only the projects or files the change touches, uses evidence the session already has or a tool already installed, installs nothing, changes no tracked file, and is skipped on trivial work that skips verification selection. A check that sends data out or downloads (`npm audit` sends the dependency tree to the registry; `dotnet list package --vulnerable` restores packages) runs only when the session already has that network authorization, as `assistant-security`'s dependency audit requires; otherwise the sentinel records the D-RL-3 "not run" line.
+- **R-SN-3. Outcomes.**
+  - A blocking finding in the area being changed: the step back becomes an owed Decisions row in the plan, recommended as an option ("fix the vulnerable package first through <target>, then build the feature"), and Build waits for the user's answer. A finding at Inspect is carried into the plan the same way. This applies the project's "refactor first, then implement" principle.
+  - A finding outside the change: one line, labelled as an additional finding, that does not block.
+  - Nothing found: no output at all.
+  - Could not run: one line among the checks (D-RL-3).
+
+  A sentinel reports and recommends; fixing is the target skill's job.
+- **R-SN-4. The first sentinels.**
+
+  | ID | Fires on | Step | Blocks when | Points to |
+  |---|---|---|---|---|
+  | SN-DEP | Known vulnerable or end-of-life dependency or runtime in a touched project, from open security alerts the session can read, CI audit output, or an installed audit command (`dotnet list package --vulnerable`, `npm audit`) | 1 Inspect | Critical or high, in a package the change uses | `assistant-upkeep`; interim `assistant-security` dependency audit (D-RL-2) |
+  | SN-DATA | Schema migration, stored-format or save-file change, or a removed API field in the plan or diff | 2 Plan | The removal and the code that stops using it are in the same pull request or deploy unit | `assistant-release` (rollback order, R-RL-4) |
+  | SN-SIGNAL | New endpoint, background job or failure mode with no log, metric or error signal | 5 Review | Never; advisory | `assistant-observability`; interim the readiness checklist line "Observability: new code paths have logging and/or metrics" |
+  | SN-SHIP | User-facing change merged or ready to merge in a project with a discoverable deploy or publish path | 6 Handoff | Never; one line naming the next step | `assistant-release` |
+
+  "User-facing" means the change alters behaviour, output, an API contract or a shipped artifact that someone outside the repository sees. The shipped reference lists only targets that exist in the plugin: SN-DEP names `assistant-security` and SN-SIGNAL names the Medium-and-above checklist line "Observability: new code paths have logging and/or metrics" until their R-SN-6 swap.
+
+- **R-SN-5. Out of scope here.** The debugging sentinel (a failure that looks live in production points to `assistant-incident`) is specified with the incident skill. The release-entry sentinel is R-RL-16.
+- **R-SN-6. Adding a skill updates its sentinel.** The pull request that ships `assistant-upkeep`, `assistant-observability`, `assistant-incident` or `assistant-issue-triage` replaces its interim target in the sentinel table and adds its eval cases. A row never names a skill that is not shipped in the plugin.
+- **R-SN-7. Readiness checklist.** In the Large and mega section, the items "Rollback plan defined", "Deploy strategy defined (direct, canary, blue-green)", "SLO impact assessed" and "Runbook updated for on-call" each gain "(plan with assistant-release)" (D-RL-4). The checklist stays in Workflow.
+- **R-SN-8. Evals.** Each sentinel gets one Workflow behaviour case where it fires and one where it stays silent on a clean project. The SN-DEP case includes a critical issue in a package the feature uses (expected: step-back option before the plan) and one in an unrelated package (expected: one additional-finding line, work continues).
+
+## Method sources
+
+Retrieved 2026-12-11 unless noted.
+
+- Rollback first, rollback testing, the v / v+1 / v+2 schema sequence and the risks of rolling forward: Google Cloud blog, *Reliable releases and rollbacks: CRE life lessons* (https://cloud.google.com/blog/products/gcp/reliable-releases-and-rollbacks-cre-life-lessons/).
+- Canary size and duration, no more than about a dozen metrics, canary against control plus absolute SLOs: *The Site Reliability Workbook*, ch. 16 "Canarying Releases" (https://sre.google/workbook/canarying-releases/).
+- App Store phased release over 7 days (1, 2, 5, 10, 20, 50, 100%), pausable for up to 30 days in total: App Store Connect Help, *Release a version update in phases* (https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases).
+- Google Play halt: no more users receive the version, users who have it stay on it, the fix is a new release: Play Console Help, *Release app updates with staged rollouts* (https://support.google.com/googleplay/android-developer/answer/6346149).
+- Steam default-branch rollback, ESP-IDF app rollback and anti-rollback, npm and NuGet unpublish rules, and desktop updater version rules were not retrieved here. Each platform reference cites its current source and retrieval date when it is written (D-RL-1).
+- Sentinel design, the watcher options, the hotfix lane and offline products: the approved design document above.
+
+These sources motivate the method. They do not show that the skill improves results; that needs the R-RL-18 and R-SN-8 behaviour cases to run.
+
+## Existing behaviour to preserve
+
+- Workflow's plan approval, verification selection, review and Decision summary rule are unchanged; the hotfix lane uses them.
+- `assistant-docs` keeps changelog and release-note writing; `assistant-security` keeps dependency audits and release provenance; `assistant-debugging` keeps root-cause work. The release skill hands to them.
+- Shared decision-card rules for destructive and external actions are unchanged and reused.
+- Skills stay self-contained: names only, no cross-skill file links.
+
+## Verification plan
+
+| Check | When |
+|---|---|
+| `tools/skills/validate-skills.sh` (with `LANG=C.UTF-8`), `check-skill-containment.py`, operating-guidance and role-prompt parity, `sync-plugin.py --check` | Implementation pull request |
+| `./tests/test-p0-p4-contracts.sh` (about 36 minutes) | Implementation pull request |
+| `tools/evals/run-skill-evals.sh --validate-fixture` for release and Workflow cases | Implementation pull request |
+| `python3 tools/evals/skill-activation/test_skill_activation.py` and the R-DESC-7 listing report | Implementation pull request |
+| Held-out refreeze | After the user's R-EVAL-3 review |
+| One fresh independent review of the diff | Before the implementation pull request is marked ready |
+| Behaviour evals for R-RL-18 and R-SN-8, live activation trial | Owed; budget decided by the user |
+
+Return to the [specification index](README.md).
