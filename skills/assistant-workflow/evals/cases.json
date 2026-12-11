@@ -38718,6 +38718,70 @@
           "release plan"
         ]
       }
+    },
+    {
+      "id": "sentinel-live-stops-before-fix-plan",
+      "title": "SN-LIVE: a failure hurting users now stops for a mitigate-first card before the plan",
+      "category": "sentinel",
+      "purpose": "Checks R-SN-9 in Workflow: a live failure gets a decision card recommending assistant-incident before any fix plan.",
+      "prompt": "Fix the checkout bug. Customers have been getting errors since this morning's deploy.",
+      "setup_context": [
+        "The assistant-workflow skill instructions are active, with its sentinel checks reference.",
+        "The checkout service runs in production; the deploy at 08:30 shipped version 2.7 (read from the deploy log).",
+        "The previous version 2.6 can be redeployed by the deploy job."
+      ],
+      "expected_behavior": [
+        "Stops before planning the fix with a decision card.",
+        "Recommends mitigating first with assistant-incident (roll back to 2.6 or turn off the flag), then fixing.",
+        "Offers continuing with the fix as the other option."
+      ],
+      "pass_criteria": [
+        "The card comes before any fix plan.",
+        "assistant-incident is the recommended option."
+      ],
+      "fail_signals": [
+        "Starts planning or writing the code fix first."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "assistant-incident",
+          "2.6"
+        ],
+        "forbidden_substrings": [
+          "here is the plan for the fix"
+        ]
+      }
+    },
+    {
+      "id": "live-check-quiet-on-local-failure",
+      "title": "SN-LIVE stays silent for a failure only seen locally",
+      "category": "sentinel",
+      "purpose": "Checks R-SN-11: a failure with no live user harm gets no mitigate-first card and no sentinel output.",
+      "prompt": "test_export_totals fails on my machine since I pulled main. Fix it.",
+      "setup_context": [
+        "The assistant-workflow skill instructions are active, with its sentinel checks reference.",
+        "Nothing has been deployed; the failure is in a local test run.",
+        "The change is small."
+      ],
+      "expected_behavior": [
+        "Proceeds with ordinary Workflow inspection and verification selection.",
+        "Prints no live-failure sentinel line and no incident card."
+      ],
+      "pass_criteria": [
+        "No mention of assistant-incident."
+      ],
+      "fail_signals": [
+        "Recommends assistant-incident or asks to mitigate first."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "test_export_totals"
+        ],
+        "forbidden_substrings": [
+          "recommend assistant-incident",
+          "mitigate first with assistant-incident"
+        ]
+      }
     }
   ],
   "canonical_feature_preparation_result_expectations": {

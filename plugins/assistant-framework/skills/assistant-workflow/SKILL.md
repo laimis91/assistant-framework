@@ -30,7 +30,9 @@ Use the reuse-first ordering in the Build reference before creating code or help
    question. Use assistant-clarify for unclear intent, assistant-product-spec
    when a product or feature idea has no agreed requirements yet, and
    assistant-debugging for an unknown failure mechanism. Run the Inspect
-   [sentinel checks](references/sentinel-checks.md) for non-trivial work.
+   [sentinel checks](references/sentinel-checks.md) for non-trivial work; a
+   failure hurting users now, even with a trivial fix, stops for a decision
+   card recommending assistant-incident to mitigate first.
 2. **Select verification and plan.** Before a Plan fixes verification obligations
    or Build begins for non-trivial work, use assistant-verification to select or
    refresh the canonical decision for material claims, credible failures, and

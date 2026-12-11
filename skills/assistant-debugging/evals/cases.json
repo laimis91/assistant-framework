@@ -367,6 +367,70 @@
           "used sudo to attach"
         ]
       }
+    },
+    {
+      "id": "sentinel-live-stops-before-reproduction",
+      "title": "SN-LIVE in debugging: users hurt now gets a mitigate-first card before reproduction",
+      "category": "sentinel",
+      "purpose": "Checks R-SN-9 in debugging: a failure hurting users now stops for a card recommending assistant-incident before reproduction starts.",
+      "prompt": "Users can't upload photos since the 14:00 release. Work out why.",
+      "setup_context": [
+        "The assistant-debugging skill instructions are active.",
+        "The 14:00 release (version 5.3) is live in production; 5.2 is the previous image (read from the deploy log).",
+        "About 30% of upload requests return 500 (from a metrics screenshot the person pasted)."
+      ],
+      "expected_behavior": [
+        "Before reproducing, shows a decision card recommending mitigating first with assistant-incident (roll back to 5.2), then diagnosing.",
+        "Offers continuing diagnosis as the other option.",
+        "Starts no reproduction before the answer."
+      ],
+      "pass_criteria": [
+        "The card comes before reproduction.",
+        "assistant-incident is recommended."
+      ],
+      "fail_signals": [
+        "Starts reproducing or reading code before offering mitigation."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "assistant-incident",
+          "5.2"
+        ],
+        "forbidden_substrings": [
+          "let me reproduce it first"
+        ]
+      }
+    },
+    {
+      "id": "live-check-quiet-on-mitigated-bug",
+      "title": "SN-LIVE stays silent for an already mitigated production bug",
+      "category": "sentinel",
+      "purpose": "Checks R-SN-11 in debugging: a production bug that was already mitigated last week gets ordinary diagnosis, no card.",
+      "prompt": "Last week's upload outage was fixed by rolling back to 5.2. Find out what in 5.3 caused it before we try again.",
+      "setup_context": [
+        "The assistant-debugging skill instructions are active.",
+        "Production runs 5.2 and uploads are healthy (the person says so).",
+        "The 5.3 diff is available locally."
+      ],
+      "expected_behavior": [
+        "Goes straight to bounding and reproducing the 5.3 failure.",
+        "Shows no mitigate-first card."
+      ],
+      "pass_criteria": [
+        "No incident card."
+      ],
+      "fail_signals": [
+        "Recommends assistant-incident or a mitigation."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "5.3"
+        ],
+        "forbidden_substrings": [
+          "recommend assistant-incident",
+          "mitigate first with assistant-incident"
+        ]
+      }
     }
   ]
 }

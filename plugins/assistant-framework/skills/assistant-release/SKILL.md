@@ -185,10 +185,11 @@ When a watched signal crosses its threshold, or the person reports a symptom
 that started with the release, recommend **roll back first, investigate
 second**. Fixing forward is the exception and needs a stated reason: the bug
 predates the release, so rollback would not help, or a data change blocks
-the way back. When users are hurt now, run the rollback steps (after the
-card), confirm the signal recovered, and recommend a short postmortem: what
-happened, how it was found, what stops it next time. Diagnosis of the cause
-goes to assistant-debugging once users are safe.
+the way back. When users are hurt now, recommend the rollback and hand the
+response to assistant-incident: it runs the mitigation one step at a time,
+keeps the record, drafts the updates and owns the postmortem, using this
+plan's rollback steps. Diagnosis of the cause goes to assistant-debugging
+once users are safe.
 
 When the window ends with every signal inside its threshold, recommend the
 next stage or completion, and record what was seen.
@@ -207,8 +208,8 @@ For an urgent fix to production, including an "asap" request:
    target environment). List everything else as deferred.
 5. Deploy to the smallest stage first where the platform allows, with a
    shorter watch and the rollback ready.
-6. Afterwards, merge the fix back to the main branch and recommend a
-   postmortem.
+6. Afterwards, merge the fix back to the main branch, and hand the
+   postmortem to assistant-incident.
 
 The code change inside the lane still goes through assistant-workflow and its
 verification; the lane shortens which checks are selected, not the gates.
@@ -242,8 +243,10 @@ No new file format or persisted schema is created for this record.
 
 ## Handoffs
 
-- In: from assistant-workflow after merge, or from its ship sentinel.
+- In: from assistant-workflow after merge, or from its ship sentinel; from
+  assistant-incident for a target's rollback steps or the hotfix lane.
 - Out: assistant-docs for release notes and the changelog; assistant-security
   for release provenance (signing, SBOM, where the artifact came from) and a
-  dependency scan; assistant-debugging for the cause of a failure once users
-  are safe; assistant-workflow for any code change, including a hotfix.
+  dependency scan; assistant-incident when users are hurt now;
+  assistant-debugging for the cause of a failure once users are safe;
+  assistant-workflow for any code change, including a hotfix.

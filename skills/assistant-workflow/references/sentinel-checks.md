@@ -1,9 +1,9 @@
 # Sentinel checks
 
 Sentinels are cheap, bounded checks that run during work Workflow already
-does. They catch problems nobody asked about (a vulnerable package, an
-irreversible data change, a code path nobody can see failing, finished work
-that never ships) and recommend the skill that owns the fix. They report and
+does. They catch problems nobody asked about (users hurt now, a vulnerable
+package, an irreversible data change, a code path nobody can see failing,
+finished work that never ships) and recommend the skill that owns the fix. They report and
 recommend; fixing is the target skill's job.
 
 ## Bounds
@@ -12,7 +12,8 @@ recommend; fixing is the target skill's job.
 - Use evidence the session already has, or a tool already installed. Install
   nothing and change no tracked file.
 - Skip all sentinels on trivial work that skips verification selection, such
-  as a one-word typo.
+  as a one-word typo, except SN-LIVE: a one-line fix for a failure hurting
+  users now still gets its card.
 - A check that sends data out or downloads runs only when the session already
   has that network authorization, as assistant-security's dependency audit
   requires: `npm audit` sends the dependency tree to the registry, and
@@ -27,6 +28,10 @@ recommend; fixing is the target skill's job.
   feature"), and Build waits for the user's answer. A finding at Inspect is
   carried into the plan the same way. This is the refactor-first principle:
   fix what the change stands on before building on it.
+- **Immediate stop** (SN-LIVE only): users are hurt now, so the stop comes
+  before any plan instead of becoming an owed Decisions row. One decision card
+  offers "Mitigate first with assistant-incident (recommended), then fix" and
+  "Continue; the harm is acceptable for now", and work waits for the answer.
 - **Finding outside the change**: one line, labelled as an additional finding.
   Work continues.
 - **Nothing found**: no output at all. Do not report that a sentinel passed.
@@ -39,6 +44,7 @@ recommend; fixing is the target skill's job.
 
 | ID | Step | Fires on | Blocks when | Recommends |
 |---|---|---|---|---|
+| SN-LIVE | 1 Inspect | The request is about a failure in production or in users' hands that is hurting users now: a production alert or log, user reports, "since the deploy", lost or corrupted user data, a shipped app or device failing for customers. Silent for a local or test-environment failure, or one already mitigated | Always when it fires: before the plan (immediate stop) | assistant-incident, to mitigate first |
 | SN-DEP | 1 Inspect | A known vulnerable or end-of-life dependency or runtime in a touched project, from open security alerts the session can read, CI audit output, or an installed audit command (`dotnet list package --vulnerable`, `npm audit`) | Severity critical or high, in a package the change uses. An end-of-life runtime or package with no known critical or high vulnerability does not block; it is one additional-finding line | assistant-security's dependency audit |
 | SN-DATA | 2 Plan | A schema migration, stored-format or save-file change, or a removed API field in the plan or diff | The removal and the code that stops using it are in the same pull request or deploy unit | assistant-release, to plan the rollback order: tolerate both shapes, change the data, then remove the old shape in a later release |
 | SN-SIGNAL | 5 Review self-check | A new endpoint, background job or failure mode with no log, metric or error signal | Never; advisory | The readiness checklist line "Observability: new code paths have logging and/or metrics" |
@@ -50,6 +56,11 @@ internal tooling or documentation only is not user-facing.
 
 ## Examples
 
+- SN-LIVE: "Fix the checkout bug, customers have been getting errors since
+  this morning's deploy." Before planning the fix, a card offers "Mitigate
+  first with assistant-incident (recommended): roll back or turn off the flag,
+  then fix" or "Continue with the fix; the harm is acceptable for now". A
+  report that a test fails on a developer's machine gets no card.
 - SN-DEP blocking: the feature adds a JSON export using `Newtonsoft.Json`
   12.0.1, which the audit marks high severity. The plan's Decisions gains
   "Upgrade Newtonsoft.Json first (recommended) or build on the vulnerable
