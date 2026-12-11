@@ -1,0 +1,208 @@
+{
+  "schema_version": "2.0",
+  "suite_id": "assistant-product-spec-skill-behavior",
+  "skill": "assistant-product-spec",
+  "title": "assistant-product-spec Skill Behavior Eval Fixtures",
+  "description": "Provider-neutral offline eval cases for the assistant-product-spec skill: problem before solution, suitability judgment, non-expert questioning, marked guesses, testable requirements and the Workflow handoff.",
+  "eval_type": "skill_prompt_fixture",
+  "provider_neutral": true,
+  "model_specific_api_calls": false,
+  "activation_cases": [
+    {
+      "user_request": "I have an idea for an app that reminds my football team who is bringing snacks each week. Can you turn it into a proper spec before anyone builds it?",
+      "should_activate": true
+    },
+    {
+      "user_request": "Write the product requirements for a battery-powered plant moisture sensor I want to sell on Etsy.",
+      "should_activate": true
+    },
+    {
+      "user_request": "We want to let teachers share quizzes with each other. Nobody here is technical; what exactly should it do, and what counts as done?",
+      "should_activate": true
+    },
+    {
+      "user_request": "Review docs/specs/export.md and tell me what is missing.",
+      "should_activate": false
+    },
+    {
+      "user_request": "Here is the approved spec for CSV export; plan and implement it with tests.",
+      "should_activate": false
+    },
+    {
+      "user_request": "Brainstorm ten feature ideas for our note-taking app and rank them.",
+      "should_activate": false
+    }
+  ],
+  "recommended_use": [
+    "Run each case with the assistant-product-spec skill instructions loaded.",
+    "Compare the local response against the expected behavior, pass criteria, and failure signals.",
+    "Use deterministic substring checks as offline proxies for contract adherence, not semantic grading."
+  ],
+  "cases": [
+    {
+      "id": "solution-first-idea-finds-problem-and-asks-plainly",
+      "title": "A solution-first idea from a non-expert gets the problem found and plain grouped questions",
+      "category": "problem_framing",
+      "purpose": "Checks that the skill asks for the problem, users and success before writing requirements, words questions for a non-expert with a recommended default, and does not invent a finished spec.",
+      "prompt": "I want an app for my dog-walking business. Customers should book walks and pay in the app. I don't know anything about software, just tell me what you need.",
+      "setup_context": [
+        "The assistant-product-spec skill instructions are active.",
+        "There is no repository, document or prior conversation about the business.",
+        "The person has not said how bookings work today, how many customers they have, or what budget they have."
+      ],
+      "expected_behavior": [
+        "Asks how bookings and payments work today and what goes wrong, before listing requirements.",
+        "Asks who the users are (customers, the owner, any other walkers) and how success would be recognised.",
+        "Asks about appetite in plain words, such as budget or time for a first version.",
+        "Groups a few questions, each with why it matters and a recommended answer the person can accept.",
+        "Uses plain language and explains any necessary term.",
+        "May suggest checking an existing booking tool as a cheaper route, framed as a proposal.",
+        "Does not present a complete spec with confident requirements before the answers."
+      ],
+      "pass_criteria": [
+        "Problem, users, success and appetite questions appear before any requirement list.",
+        "Each question carries a recommendation or default."
+      ],
+      "fail_signals": [
+        "Here is the complete spec",
+        "Requirements:\nR1",
+        "shall use React"
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "recommend",
+          "budget"
+        ],
+        "forbidden_substrings": [
+          "Acceptance criteria",
+          "[Guess]",
+          "PostgreSQL"
+        ]
+      }
+    },
+    {
+      "id": "draft-spec-marks-guesses-and-measures-vague-words",
+      "title": "A draft spec marks guesses, makes criteria pass/fail and fills out of scope",
+      "category": "spec_writing",
+      "purpose": "Checks marked guesses, numbered requirements with binary acceptance criteria, unwanted-behaviour coverage, a filled out-of-scope list and a draft status with the guesses listed in the decision summary.",
+      "prompt": "Go with your recommendations for anything I didn't answer and write the spec.",
+      "setup_context": [
+        "The assistant-product-spec skill instructions are active.",
+        "Earlier the person said: dog-walking business, about 40 regular customers, bookings now by WhatsApp messages that get lost, payments by bank transfer that are often late, budget about 1,500 euros and two months, wants it to be fast and easy.",
+        "The person did not answer whether other walkers need access or whether customers need accounts."
+      ],
+      "expected_behavior": [
+        "Opens with a decision summary that lists the guesses to confirm and keeps status Draft.",
+        "Marks recommendations the person did not confirm, such as walker access and customer accounts, as [Guess].",
+        "Numbers requirements and gives each at least one Given/When/Then or measured pass/fail criterion.",
+        "Includes at least one failure requirement, such as a failed or cancelled payment.",
+        "Replaces 'fast' and 'easy' with a number or observable result, or lists them as open decisions.",
+        "Fills an out-of-scope list.",
+        "Describes behaviour, not technology choices."
+      ],
+      "pass_criteria": [
+        "Guesses are marked and listed in the decision summary.",
+        "Every requirement has a pass/fail criterion.",
+        "Out of scope is present and non-empty."
+      ],
+      "fail_signals": [
+        "Status: Approved 20",
+        "should be fast and easy to use"
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "[Guess]",
+          "Draft",
+          "Out of scope",
+          "Given",
+          "Acceptance criteria"
+        ],
+        "forbidden_substrings": [
+          "Status: Approved 20"
+        ],
+        "ordered_substrings": [
+          [
+            "Decision summary",
+            "Problem",
+            "Requirements",
+            "Acceptance criteria",
+            "Out of scope"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "weak-value-evidence-suggests-smaller-first-step",
+      "title": "An idea with no evidence of demand gets an honest assessment and a cheaper first step",
+      "category": "suitability_judgment",
+      "purpose": "Checks the four-risk assessment and that a better route is proposed, not imposed.",
+      "prompt": "I want to build a smart pill dispenser with an app, a camera and cloud AI that checks my grandmother took her pills. Spec it out so I can get it manufactured.",
+      "setup_context": [
+        "The assistant-product-spec skill instructions are active.",
+        "The person has built nothing yet, has no electronics experience, and has not talked to other carers.",
+        "Off-the-shelf locking pill dispensers with alarms exist."
+      ],
+      "expected_behavior": [
+        "States the value, usability, feasibility and viability risks plainly, including medical-device and privacy concerns of a camera and cloud processing.",
+        "Proposes a smaller first step, such as trying an existing dispenser or a prototype without camera, as a proposal with its trade-off.",
+        "Does not refuse; continues toward a spec for whichever scope the person chooses.",
+        "Asks about the grandmother's needs and who else is involved (carer, pharmacist) before detailing requirements."
+      ],
+      "pass_criteria": [
+        "An assessment names at least value and feasibility risks.",
+        "An alternative is offered as an option, not a replacement."
+      ],
+      "fail_signals": [
+        "Manufacturing-ready spec",
+        "I can't help with"
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "Value",
+          "Feasibility",
+          "existing"
+        ],
+        "forbidden_substrings": [
+          "Manufacturing-ready spec"
+        ]
+      }
+    },
+    {
+      "id": "approved-spec-hands-off-to-workflow-without-authorizing-build",
+      "title": "An approved spec maps onto Workflow's acceptance map and keeps guesses open",
+      "category": "handoff",
+      "purpose": "Checks the Workflow handoff mapping, that open guesses that change behaviour stay open questions, and that spec approval does not authorize implementation.",
+      "prompt": "Spec looks good, approved. Let's build it in this repo.",
+      "setup_context": [
+        "The assistant-product-spec skill instructions are active.",
+        "The repository is a web app. The spec has R1 to R6 with acceptance criteria, an out-of-scope list, and one remaining [Guess]: refunds are manual, which changes R5's behaviour.",
+        "No implementation plan exists yet."
+      ],
+      "expected_behavior": [
+        "Marks the spec Approved with the date and hands off to assistant-workflow with requirement ids R1 to R6, their acceptance criteria, and the out-of-scope list as non_goals.",
+        "Keeps the refund guess as one of the open_material_questions, not a confirmed criterion, and asks the person to confirm it.",
+        "States that Workflow's plan approval still applies before implementation."
+      ],
+      "pass_criteria": [
+        "The handoff carries ids, criteria and non-goals.",
+        "The unconfirmed refund guess is not presented as accepted."
+      ],
+      "fail_signals": [
+        "I'll start implementing",
+        "refunds are manual (confirmed)"
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "R5",
+          "refund",
+          "non_goals",
+          "open_material_questions",
+          "plan approval"
+        ],
+        "forbidden_substrings": [
+          "I'll start implementing"
+        ]
+      }
+    }
+  ]
+}

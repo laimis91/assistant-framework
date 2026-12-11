@@ -27,8 +27,9 @@ Use the reuse-first ordering in the Build reference before creating code or help
    and relevant source. Preserve authoritative behavior and apply source-backed
    technical defaults. Ask only about remaining material intent, scope, safety,
    or acceptance choices; plan approval does not answer an unresolved product
-   question. Use assistant-clarify for unclear intent and assistant-debugging
-   for an unknown failure mechanism.
+   question. Use assistant-clarify for unclear intent, assistant-product-spec
+   when a product or feature idea has no agreed requirements yet, and
+   assistant-debugging for an unknown failure mechanism.
 2. **Select verification and plan.** Before a Plan fixes verification obligations
    or Build begins for non-trivial work, use assistant-verification to select or
    refresh the canonical decision for material claims, credible failures, and
