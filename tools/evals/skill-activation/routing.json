@@ -1,15 +1,16 @@
 {
   "_comment": "The routing oracle from docs/specs/skill-activation.md as data. A test keeps it equal to the spec's table.",
   "body_directs": {
-    "assistant-workflow": ["assistant-review", "assistant-verification", "assistant-tdd", "assistant-clarify", "assistant-product-spec", "assistant-debugging", "assistant-security", "assistant-release"],
-    "assistant-debugging": ["assistant-review", "assistant-verification", "assistant-tdd"],
+    "assistant-workflow": ["assistant-review", "assistant-verification", "assistant-tdd", "assistant-clarify", "assistant-product-spec", "assistant-debugging", "assistant-security", "assistant-release", "assistant-incident"],
+    "assistant-debugging": ["assistant-review", "assistant-verification", "assistant-tdd", "assistant-incident"],
     "assistant-skill-creator": ["assistant-verification"],
     "assistant-advisory-triage": ["assistant-security", "assistant-workflow"],
     "assistant-security": ["assistant-advisory-triage"],
     "assistant-spike": ["assistant-workflow"],
     "assistant-product-spec": ["assistant-clarify", "assistant-spike", "assistant-research", "assistant-workflow"],
     "assistant-ui-qa": ["assistant-workflow", "assistant-debugging"],
-    "assistant-release": ["assistant-workflow", "assistant-docs", "assistant-security", "assistant-debugging"]
+    "assistant-release": ["assistant-workflow", "assistant-docs", "assistant-security", "assistant-debugging", "assistant-incident"],
+    "assistant-incident": ["assistant-release", "assistant-debugging", "assistant-workflow", "assistant-security", "assistant-docs"]
   },
   "rows": {
     "implement": {"situation": "Feature, fix, refactor or migration, including right after plan approval", "required": ["assistant-workflow", "assistant-verification"], "optional": ["assistant-tdd"], "forbidden": []},
@@ -33,7 +34,8 @@
     "research": {"situation": "Source-backed research or option comparison", "required": ["assistant-research"], "optional": [], "forbidden": []},
     "product_spec": {"situation": "Product or feature idea to turn into a reviewable product spec before it is built", "required": ["assistant-product-spec"], "optional": ["assistant-clarify", "assistant-research", "assistant-thinking"], "forbidden": []},
     "spike": {"situation": "Feasibility question settled by a disposable experiment before a real build", "required": ["assistant-spike"], "optional": ["assistant-research", "assistant-verification", "assistant-workflow"], "forbidden": []},
-    "release": {"situation": "Release, deploy, publish or rollback of merged work, including an urgent production hotfix", "required": ["assistant-release"], "optional": ["assistant-workflow", "assistant-verification", "assistant-docs", "assistant-security"], "forbidden": []},
+    "release": {"situation": "Release, deploy, publish or rollback of merged work with no users hurt now, including an urgent production hotfix", "required": ["assistant-release"], "optional": ["assistant-workflow", "assistant-verification", "assistant-docs", "assistant-security"], "forbidden": []},
+    "incident": {"situation": "Live incident: users hurt now by an outage, a bad production release, data loss or an urgent user report, or a postmortem of one", "required": ["assistant-incident"], "optional": ["assistant-release", "assistant-debugging", "assistant-workflow", "assistant-security"], "forbidden": []},
     "security_change": {"situation": "Change touching auth, external input, secrets, sensitive data, persistence, network or shell calls, dependencies or config, or external integrations", "required": ["assistant-workflow", "assistant-verification", "assistant-security"], "optional": ["assistant-tdd"], "forbidden": []},
     "security_audit": {"situation": "Threat model, vulnerability audit, dependency audit or attack-surface analysis", "required": ["assistant-security"], "optional": [], "forbidden": []},
     "advisory_triage": {"situation": "Triage of a security advisory or vulnerability report", "required": ["assistant-advisory-triage"], "optional": ["assistant-security"], "forbidden": []},

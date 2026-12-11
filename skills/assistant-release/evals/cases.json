@@ -17,7 +17,7 @@
       "should_activate": true
     },
     {
-      "user_request": "Checkout is failing for everyone since this morning's deploy. Roll it back now.",
+      "user_request": "Roll the reports service back from 2.4 to 2.3 today; we decided to ship 2.4 next month instead.",
       "should_activate": true
     },
     {

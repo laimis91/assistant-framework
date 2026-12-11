@@ -1,6 +1,6 @@
 # Incident skill and live-failure sentinel
 
-Status: **Accepted** 2026-12-11 by the user (decisions D-IN-1 to D-IN-5 as recommended); skill not built yet. Baseline: cac9312 (#138, v0.2.7). Source design: *Release and operations skills: design proposal* (https://claude.ai/artifact/72aJ6f49PGLwsrPGDqMto8), approved by the user 2026-12-11, including its answers on offline apps, urgent email reports, mitigating first and proactive detection. That link is private to the owner; this specification restates every design fact it relies on and is the authoritative copy. The release specification ([release-skill.md](release-skill.md)) is the dependency: its rollback steps, hotfix lane and decision-card rules are reused, not restated.
+Status: **Accepted** 2026-12-11 by the user (decisions D-IN-1 to D-IN-5 as recommended, #139); implemented 2026-12-11 on branch `claude/project-thread-qbq0xi`, v0.2.8, pending its pull request. Baseline: cac9312 (#138, v0.2.7). Source design: *Release and operations skills: design proposal* (https://claude.ai/artifact/72aJ6f49PGLwsrPGDqMto8), approved by the user 2026-12-11, including its answers on offline apps, urgent email reports, mitigating first and proactive detection. That link is private to the owner; this specification restates every design fact it relies on and is the authoritative copy. The release specification ([release-skill.md](release-skill.md)) is the dependency: its rollback steps, hotfix lane and decision-card rules are reused, not restated.
 
 ## Decision summary
 
@@ -156,5 +156,13 @@ Opened 2026-12-11.
 | Held-out refreeze | After the user's R-EVAL-3 review |
 | One fresh independent review of the diff | Before the implementation pull request is marked ready |
 | Behaviour evals for R-IN-21 and R-SN-11, live activation trial | Owed; budget decided by the user |
+
+## Implementation notes (2026-12-11)
+
+- **Files.** `skills/assistant-incident/` holds SKILL.md, `references/incident-record.md` (live record and postmortem shapes) and `evals/cases.json` (11 behaviour cases covering every R-IN-21 outcome, 4 positive and 5 negative activation cases). Workflow's `references/sentinel-checks.md` gains the SN-LIVE row, the immediate-stop outcome and an example; Workflow step 1 and debugging step 1 each gain one SN-LIVE line; Workflow and debugging each gain one firing and one silent case (R-SN-11).
+- **Release swap (R-SN-10).** Release step 6 now hands users-hurt-now to `assistant-incident`, hotfix step 6 hands it the postmortem, and the handoffs name it in both directions. One release activation case ("Checkout is failing for everyone since this morning's deploy. Roll it back now.") was a live incident under the narrowed routing row, so it became a planned rollback with no user harm.
+- **Record path.** The skill names the committed postmortem as `incidents/YYYY-MM-DD-<slug>.md` in the project's docs folder, because the containment check rejects a backtick path that starts with `docs/` inside a skill.
+- **Description.** The R-IN-20 draft gained the product list ("for services and offline products such as desktop and mobile apps, games and devices") and "an urgent user report that the product is broken", and "a live production incident" became "a live incident". It is 526 characters; total first-class description characters rose from 5,540 to 6,066 (+526). The crowded-listing check was not run.
+- **Activation suite.** An `incident` routing row, the `release` row narrowed to "with no users hurt now", `body_directs` for Workflow, debugging and release (`assistant-incident`) and for the incident skill (release, debugging, Workflow, security, docs), two neighbour pairs in `suite.py` and R-EVAL-7, three development cases and five held-out cases, and `h-release-2` relabelled from `release` to `incident`. The branch refreezes the held-out set so the suite validates; the pull request waits for the user's R-EVAL-3 review of the five new cases and the relabel. Activation test counts moved from 87 to 96 cases (55 positive).
 
 Return to the [specification index](README.md).
