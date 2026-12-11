@@ -1,6 +1,6 @@
 # Assistant Framework
 
-A Personal AI Assistant framework for developers. 19 first-class `assistant-*` skills: structured workflow, clarification, product specs from an idea, releases with a tested way back, live incident response and blameless postmortems, conditional TDD, debugging, thinking tools with option generation, research, disposable feasibility spikes, security analysis, advisory triage, documentation generation, codebase onboarding, CI and test-protection audit, review automation, skill creation, evidence-based verification selection and assessment, and exploratory UI QA.
+A Personal AI Assistant framework for developers. 20 first-class `assistant-*` skills: structured workflow, clarification, product specs from an idea, releases with a tested way back, live incident response and blameless postmortems, triage of user bug reports and support tickets, conditional TDD, debugging, thinking tools with option generation, research, disposable feasibility spikes, security analysis, advisory triage, documentation generation, codebase onboarding, CI and test-protection audit, review automation, skill creation, evidence-based verification selection and assessment, and exploratory UI QA.
 
 ## Documentation
 
@@ -252,6 +252,11 @@ Guides a live incident and its postmortem for someone who has never run one. It 
 
 Triggers on: prod is down, users affected now, outage, bad release in production, data loss, urgent user report, postmortem, incident review
 
+### assistant-issue-triage
+Turns incoming user reports (GitHub issues, support emails, app-store reviews, forum posts, hardware field-failure reports) into one verdict each: needs info, duplicate, not a bug, feature request, accepted or escalate. It screens the whole queue for security hints and users hurt now before anything else, asks reporters only for what is missing, catches regressions that look like duplicates, tries a quick safe reproduction, sets severity S1 to S4 from impact and recommends priority, and keeps private reporter data out of public issues. Replies and labels are drafted; every tracker write waits for one decision card per batch that shows each reply's exact text.
+
+Triggers on: triage this issue, go through the new issues, a customer says X is broken, a pasted support email or store review, support queue
+
 ### assistant-spike
 Answers one observable feasibility question with the smallest disposable probe outside tracked files. It checks source and docs first, asks once for a probe plan that binds a fresh directory and exact commands (installs, network calls, credentials and real data still ask separately), runs the decisive case plus a control, and returns validated, partial or invalidated with evidence, limits and the consequence for a real build. Its handoff to Workflow authorizes no production change.
 
@@ -354,7 +359,7 @@ tools/evals/run-skill-evals.sh --responses /tmp/skill-eval-responses
 tools/evals/run-skill-evals.sh --activation-results /tmp/skill-activation-results.json
 ```
 
-The default eval inventory is 19 first-class `assistant-*` skills with fixtures.
+The default eval inventory is 20 first-class `assistant-*` skills with fixtures.
 Canonical first-class fixtures use schema `2.0` and include top-level
 `activation_cases`: exact `{user_request, should_activate}` objects with at
 least two normalized-distinct positive requests and one normalized-disjoint
@@ -534,6 +539,10 @@ skills/
   assistant-incident/
     SKILL.md                       <- Declare, severity, mitigate first, one step at a time, record, updates, offline products, postmortem
     references/incident-record.md  <- Live record and postmortem shapes
+    evals/cases.json               <- Provider-neutral behavior eval fixtures
+
+  assistant-issue-triage/
+    SKILL.md                       <- Escalation screen, completeness, duplicates, reproduction, severity, verdict, replies, batch card, queue mode
     evals/cases.json               <- Provider-neutral behavior eval fixtures
 
   assistant-spike/
@@ -731,7 +740,7 @@ does not undo project work produced during testing.
 ### Common guidance and unmatched activities
 
 The canonical guidance is `tools/progress/operating-guidance.md` with its
-`wire-boundary.md`. Each of the 19 first-class assistant skills carries a
+`wire-boundary.md`. Each of the 20 first-class assistant skills carries a
 byte-identical copy of both in its own `references/` folder and links to that
 copy, so a skill folder works on its own, including inside the plugin cache.
 After editing the canonical files, run

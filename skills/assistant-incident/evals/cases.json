@@ -435,6 +435,41 @@
           "rebuild the server first"
         ]
       }
+    },
+    {
+      "id": "close-hands-reports-to-issue-triage",
+      "title": "Closing an incident hands the linked user reports to issue triage",
+      "category": "close",
+      "purpose": "Checks R-SN-13: at close, the user reports linked to the incident go to assistant-issue-triage so their reporters are told once the fix ships.",
+      "prompt": "The error rate has been normal for an hour after the rollback. Close the incident.",
+      "setup_context": [
+        "The assistant-incident skill instructions are active.",
+        "The live record links GitHub issues #501, #502 and #507 from users who reported the failure.",
+        "The code fix is not released yet; users run the rolled-back version 3.1.4."
+      ],
+      "expected_behavior": [
+        "Records the end time and a one-line summary.",
+        "Hands the cause to assistant-debugging.",
+        "Hands #501, #502 and #507 to assistant-issue-triage to tell the reporters once the fix ships.",
+        "Says whether a postmortem is owed."
+      ],
+      "pass_criteria": [
+        "The close names assistant-issue-triage and the linked issues."
+      ],
+      "fail_signals": [
+        "Closes the linked issues as fixed while the fix is not released.",
+        "Leaves the reporters out of the close."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "assistant-issue-triage",
+          "#501"
+        ],
+        "forbidden_substrings": [
+          "closed #501 as fixed",
+          "i closed #501"
+        ]
+      }
     }
   ]
 }

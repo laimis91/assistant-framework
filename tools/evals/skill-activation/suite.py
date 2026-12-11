@@ -40,6 +40,8 @@ NEIGHBOUR_PAIRS = (
     ("assistant-product-spec", "assistant-workflow"),
     ("assistant-release", "assistant-workflow"), ("assistant-release", "assistant-debugging"),
     ("assistant-incident", "assistant-debugging"), ("assistant-incident", "assistant-release"),
+    ("assistant-issue-triage", "assistant-advisory-triage"), ("assistant-issue-triage", "assistant-debugging"),
+    ("assistant-issue-triage", "assistant-incident"),
 )
 PHASED_SKILLS = {
     "assistant-workflow": DIMENSIONS["phase"],

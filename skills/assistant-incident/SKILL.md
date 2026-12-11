@@ -187,9 +187,10 @@ through step 6.
 The incident ends when user harm has stopped and the signal has stayed at its
 normal level for a stated window. Record the end time and a one-line summary,
 draft the final update, and hand the cause to assistant-debugging with the
-evidence gathered. List every temporary mitigation still in place (a
-disabled feature, a blocked client, an extra instance) as an open item with
-its owner. Say whether a postmortem is owed (step 11).
+evidence gathered. Hand the user reports linked to the incident to
+assistant-issue-triage, which tells those reporters once the fix ships. List
+every temporary mitigation still in place (a disabled feature, a blocked
+client, an extra instance) as an open item with its owner. Say whether a postmortem is owed (step 11).
 
 ## Offline products, urgent reports and field failures
 
@@ -277,10 +278,12 @@ one-line explanation at its first use.
 ## Handoffs
 
 - In: from assistant-release when its watch finds user impact; from the
-  live-failure sentinel in assistant-debugging or assistant-workflow; from a
-  pasted alert, urgent email or support message.
+  live-failure sentinel in assistant-debugging or assistant-workflow; from
+  assistant-issue-triage when reports show users hurt now, with their links
+  and count; from a pasted alert, urgent email or support message.
 - Out: assistant-release for a target's rollback steps and the hotfix lane;
   assistant-debugging for the cause once users are safe; assistant-workflow
   for each code fix and postmortem action; assistant-security when there are
   signs of a breach or exposed data; assistant-docs for public incident notes
-  or changelog entries.
+  or changelog entries; assistant-issue-triage to tell the linked reporters
+  once the fix ships.
