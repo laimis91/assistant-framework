@@ -12,7 +12,7 @@ Status: **Proposed** 2026-12-11, first version implemented in PR #136; the user 
   | D-PS-1 | Skill name | `assistant-product-spec`; `assistant-spec`; `assistant-requirements` | Decided 2026-12-11 by the user on PR #136: `assistant-product-spec`. |
   | D-PS-2 | Scope beyond software | Software only; software plus physical products, 3D objects and hardware | Decided 2026-12-11 by the user: both, as recommended. |
   | D-PS-3 | Handoff when there is no repository or the product is not software | Force a Workflow handoff; hand the spec back with a fitting next step | Owed. Recommendation: hand back with a next step (technical plan, prototype, supplier quote); the skill does this today. |
-  | D-PS-4 | Activation cases | Keep the four held-out and two development cases added here and refreeze; rewrite them | Decided 2026-12-11 by the user: the cases are approved under R-EVAL-3 and the recommendation applies (refreeze with `suite.py freeze --refreeze`). See Verification for whether the refreeze has run. |
+  | D-PS-4 | Activation cases | Keep the four held-out and two development cases added here and refreeze; rewrite them | Decided 2026-12-11 by the user: the cases are approved under R-EVAL-3 and the recommendation applies (refreeze with `suite.py freeze --refreeze`). Refrozen the same day. |
   | D-PS-5 | Workflow pointer | Leave Workflow unchanged; add one line in Workflow step 1 pointing a spec-less product idea to this skill | Decided 2026-12-11 by the user: add the line. Workflow step 1 now names this skill, and `routing.json` lists it among Workflow's body directions. |
 
 - **How sure**: the method rests on published practice (sources below), not on a measured behaviour gain. No behaviour eval or live activation trial has run. Description routing against `assistant-clarify`, `assistant-thinking` and Workflow preparation is untested.
@@ -77,7 +77,7 @@ These sources motivate the method. They do not show that the skill improves resu
 | `tools/evals/run-skill-evals.sh --validate-fixture` | 17 fixtures valid |
 | `check-skill-containment.py`, operating-guidance and role-prompt parity, `sync-plugin.py --check` | Pass |
 | `tools/evals/skill-activation/test_skill_activation.py` | 184 pass, 1 fails (`test_a_secret_in_a_sealed_directory_is_found_after_unsealing`), which fails the same way on main without this change |
-| Held-out freeze | Not refrozen (D-PS-4) |
+| Held-out freeze | Refrozen 2026-12-11 with `suite.py freeze --refreeze` after the user's approval (D-PS-4); `suite.py validate` reports OK |
 | Description listing size (R-DESC-7) | Total first-class description characters 4,645 before, 5,124 after (+479), far under the 40,000-character listing budget. The crowded-listing check was not run. |
 | Independent review | One fresh reviewer, 2026-12-11: 3 high, 6 medium, 6 low findings; all fixed in this version except the crowded-listing run (not run) and a validator change to reject cases where a skill is both excused and forbidden (proposed, not made). |
 | Behaviour evals, live activation trials | Not run |
