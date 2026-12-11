@@ -702,7 +702,9 @@ Codex), which skill text keeps as written.
 For requests no skill matches, the [optional instruction block](#optional-instruction-block)
 carries the short working rules: follow matched skills to their handoff, and
 limit user interruptions to open decisions, risky or external actions, required
-plan approval, a stagnation stop, and the final report.
+plan approval, a stagnation stop, an instruction it believes is wrong, and the
+final report. Each stop, unlike the final report, leads with the decision and a
+recommendation, or says there is none.
 
 Workflow v16 validates/migrates original v14/v15 authority, retaining original and
 normalized digests, execution, actors, selected TDD and results. Review v10 and

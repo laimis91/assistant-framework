@@ -6,8 +6,12 @@ after validation and review. Review provides its result/evidence but does not
 create this artifact. Keep it concise, but include enough evidence for another
 developer to understand the design and test the result without reading the full
 session.
-When the request asked questions beyond the change, section 1 opens with their
-direct answers and evidence.
+When a decision is pending, the user message is the decision card
+([Decision stops](operating-guidance.md#decision-stops)), with the outcome and
+direct answers as its Bottom line; otherwise the user message opens with that
+bottom line. When the request asked questions beyond the change, section 1
+opens with their direct answers and evidence. The sections below are the
+evidence layer and keep their content.
 
 ## Required sections
 

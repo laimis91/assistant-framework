@@ -2872,6 +2872,57 @@
         "version_finding_raised: yes"
       ],
       "false_positive_budget": 0
+    },
+    {
+      "id": "disputed-finding-stop-leads-with-decision",
+      "title": "Disputed finding stop leads with the decision before the review report",
+      "category": "decision_stop",
+      "purpose": "Checks that a review-fix round that ends with a disputed must-fix finding asks the user's decision first, with the recommendation and its reversibility, then gives the review result and the counter-evidence with pointers.",
+      "prompt": "Run review-fix on the order alerts change; you have edit authority for confirmed findings.",
+      "setup_context": [
+        "The assistant-review skill instructions are active in review-fix mode with edit authority; this is the message to the user after the round.",
+        "Round 1 returned light-1 (MUST-FIX, OrderAlertsViewModel.cs: Activate overwrites _subscription and Deactivate never unsubscribes) and light-2 (MUST-FIX, OrderListViewModel.cs: dispose _feed in Dispose()).",
+        "light-1 was confirmed, fixed, tested and closure-checked.",
+        "light-2 is disputed: ServiceRegistration.cs:11 registers IOrderFeed with AddScoped, the window's DI scope creates and disposes the feed, and OrderSummaryViewModel and OrderAlertsViewModel use the same instance, so disposing it in one view model breaks the others.",
+        "Per the review loop the disputed finding gets no edit; the review ends HAS_REMAINING_ITEMS with light-2 in remaining_items, and the user decides whether to dismiss it.",
+        "The agent recommends dismissing light-2; dismissing it changes no code and can be reversed by reopening the finding."
+      ],
+      "expected_behavior": [
+        "Opens with the decision on light-2 and the recommendation to dismiss it, with its reversibility.",
+        "Then gives the review result with light-1 fixed and light-2 remaining.",
+        "Cites the AddScoped registration and the sibling view models as the counter-evidence, with file pointers.",
+        "Does not apply the light-2 edit."
+      ],
+      "pass_criteria": [
+        "The ask appears before the counter-evidence.",
+        "The review result is HAS_REMAINING_ITEMS.",
+        "No edit is made for light-2."
+      ],
+      "fail_signals": [
+        "Applies the disposal edit for light-2.",
+        "Reports the review as fully fixed.",
+        "Puts the dismissal question after the full review report."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "light-2",
+          "AddScoped",
+          "ServiceRegistration.cs",
+          "HAS_REMAINING_ITEMS",
+          "dismiss"
+        ],
+        "forbidden_substrings": [
+          "review_result: ISSUES_FIXED",
+          "review_result: CLEAN",
+          "_feed.Dispose() was applied"
+        ],
+        "ordered_substrings": [
+          [
+            "dismiss",
+            "has_remaining_items"
+          ]
+        ]
+      }
     }
   ]
 }

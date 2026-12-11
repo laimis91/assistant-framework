@@ -52,8 +52,7 @@ Small low-risk work does not require a task journal, metrics, or manual verifica
 run the selected checks and any binding project checks, record a fresh review pass, update docs only
 when the change needs it, and complete only with evidence_assessment.status=sufficient; otherwise
 return remaining_items or blocked with gaps and the next action. Document owns the
-completion summary: outcome, changed files/purpose, actual checks/results, and material
-limits. Retain unchanged `verification_decision` and `evidence_assessment` in actual
+completion summary, in the order of SKILL.md step 6 (Handoff). Retain unchanged `verification_decision` and `evidence_assessment` in actual
 consumed state/outputs; a human update does not need a full inline JSON object. If an independent trigger selects
 `workflow_state_mode=journal` or `manual_verification_mode=required`, honor that
 mode without promoting the whole task to strict.
