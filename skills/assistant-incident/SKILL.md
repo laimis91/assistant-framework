@@ -254,8 +254,8 @@ incident was rated too high or too low.
 
 Each action has a type (prevent, detect, or mitigate next time), an owner, a
 due date and a tracking link. A detection gap produces at least one detect
-action, such as the Workflow readiness item "new code paths have logging
-and/or metrics". An untested rollback found during the incident produces an
+action, planned with assistant-observability (the signal, the alert and its
+runbook that would have caught this sooner). An untested rollback found during the incident produces an
 action to test it. Where the session can write to the tracker, create the
 issues after one card that lists them all; otherwise draft them and say they
 are not tracked yet. Code changes go through assistant-workflow.
@@ -281,10 +281,12 @@ one-line explanation at its first use.
 - In: from assistant-release when its watch finds user impact; from the
   live-failure sentinel in assistant-debugging or assistant-workflow; from
   assistant-issue-triage when reports show users hurt now, with their links
-  and count; from a pasted alert, urgent email or support message.
+  and count; from an alert and its runbook set up with
+  assistant-observability; from a pasted alert, urgent email or support
+  message.
 - Out: assistant-release for a target's rollback steps and the hotfix lane;
   assistant-debugging for the cause once users are safe; assistant-workflow
   for each code fix and postmortem action; assistant-security when there are
   signs of a breach or exposed data; assistant-docs for public incident notes
   or changelog entries; assistant-issue-triage to tell the linked reporters
-  once the fix ships.
+  once the fix ships; assistant-observability for detect actions.

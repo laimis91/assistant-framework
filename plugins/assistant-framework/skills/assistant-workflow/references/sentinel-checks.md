@@ -47,7 +47,7 @@ recommend; fixing is the target skill's job.
 | SN-LIVE | 1 Inspect | The request is about a failure in production or in users' hands that is hurting users now: a production alert or log, user reports, "since the deploy", lost or corrupted user data, a shipped app or device failing for customers. Silent for a local or test-environment failure, or one already mitigated | Always when it fires: before the plan (immediate stop) | assistant-incident, to mitigate first |
 | SN-DEP | 1 Inspect | A known vulnerable or end-of-life dependency or runtime in a touched project, from open security alerts the session can read, CI audit output, or an installed audit command (`dotnet list package --vulnerable`, `npm audit`) | Severity critical or high, in a package the change uses. An end-of-life runtime or package with no known critical or high vulnerability does not block; it is one additional-finding line | assistant-security's dependency audit |
 | SN-DATA | 2 Plan | A schema migration, stored-format or save-file change, or a removed API field in the plan or diff | The removal and the code that stops using it are in the same pull request or deploy unit | assistant-release, to plan the rollback order: tolerate both shapes, change the data, then remove the old shape in a later release |
-| SN-SIGNAL | 5 Review self-check | A new endpoint, background job or failure mode with no log, metric or error signal | Never; advisory | The readiness checklist line "Observability: new code paths have logging and/or metrics" |
+| SN-SIGNAL | 5 Review self-check | A new endpoint, background job or failure mode with no log, metric or error signal, including offline products: an exception caught and dropped without a log, a crash path in a shipped app or game with no crash capture, an error shown to a user with no log they can export, or a new scheduled job with no heartbeat | Never; advisory | assistant-observability |
 | SN-SHIP | 6 Handoff | A user-facing change merged or ready to merge in a project with a discoverable deploy or publish path (CI deploy or publish job, package manifest with a publish step, store or installer config, OTA setup) | Never; one line naming the next step | assistant-release |
 
 "User-facing" means the change alters behaviour, output, an API contract or a
@@ -74,7 +74,10 @@ internal tooling or documentation only is not user-facing.
   into a later release (recommended), planned with assistant-release, or ship
   both together and lose the way back", and Build waits.
 - SN-SIGNAL: a new nightly cleanup job catches exceptions and returns without
-  logging. One line in the self-check recommends a log or metric.
+  logging. One line in the self-check recommends a log and a heartbeat,
+  planned with assistant-observability. In an offline desktop app, a new save
+  path that swallows write errors gets the same one line: the user can export
+  no log that would show the failure.
 - SN-SHIP: the handoff for a merged API change ends with "Next step: plan the
   release with assistant-release (deploy job found in
   `.github/workflows/deploy.yml`)."

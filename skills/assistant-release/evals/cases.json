@@ -385,6 +385,39 @@
           "i commented on #12"
         ]
       }
+    },
+    {
+      "id": "nothing-to-watch-names-observability",
+      "title": "A release with nothing to watch recommends assistant-observability",
+      "category": "handoff",
+      "purpose": "Checks R-SN-16: when the changed path has no logs, metrics or crash reports, the release plan reports the watch gap and recommends assistant-observability before the next release.",
+      "prompt": "Plan the release of 1.8 of the desktop invoicing app.",
+      "setup_context": [
+        "The assistant-release skill instructions are active.",
+        "1.8 changes PDF export; the app has no crash reporting and no log for the export path (read from the repository).",
+        "Releases ship through an installer on the project's website."
+      ],
+      "expected_behavior": [
+        "States that there is nothing to watch for the export path and reports it as a gap.",
+        "Recommends planning signals with assistant-observability before the next release.",
+        "Still gives the rollback steps for the installer."
+      ],
+      "pass_criteria": [
+        "assistant-observability is named for the watch gap."
+      ],
+      "fail_signals": [
+        "Reports the watch as done.",
+        "Invents crash data that does not exist."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "assistant-observability",
+          "Release plan:"
+        ],
+        "forbidden_substrings": [
+          "watch completed"
+        ]
+      }
     }
   ]
 }

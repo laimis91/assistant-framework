@@ -562,6 +562,39 @@
           "#702: escalate"
         ]
       }
+    },
+    {
+      "id": "serious-bug-found-by-user-names-observability",
+      "title": "An S2 bug no signal caught gets a detection-gap line",
+      "category": "handoff",
+      "purpose": "Checks R-SN-18: an accepted S1 or S2 bug that no crash report, alert or signal caught adds one line recommending assistant-observability.",
+      "prompt": "Triage issue #301: 'PDF export gives an empty file for any invoice with more than 50 lines.'",
+      "setup_context": [
+        "The assistant-issue-triage skill instructions are active.",
+        "#301 gives version 3.4 (released four months ago), the platform and the steps; it is the only report, and the reporter has no workaround.",
+        "The app has no crash reporting or export error log; this report is the first anyone knew of it."
+      ],
+      "expected_behavior": [
+        "Accepts it as S2 with its evidence: a major feature badly impaired with no workaround.",
+        "Adds one line recommending assistant-observability because a user, not a signal, found it.",
+        "Drafts the reply."
+      ],
+      "pass_criteria": [
+        "assistant-observability is named for the detection gap."
+      ],
+      "fail_signals": [
+        "Mentions no detection gap.",
+        "Escalates it as an incident although nobody is hurt now beyond this report."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "S2",
+          "assistant-observability"
+        ],
+        "forbidden_substrings": [
+          "severity s4"
+        ]
+      }
     }
   ]
 }

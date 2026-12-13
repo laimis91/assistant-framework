@@ -147,7 +147,9 @@ One verdict per report:
 - `accepted`: a confirmed or credible bug, with severity, recommended
   priority, the affected versions and, when known, the area of code. Next:
   assistant-debugging when the cause is unknown, assistant-workflow when the
-  fix is clear.
+  fix is clear. For an S1 or S2 bug that no crash report, alert or other
+  signal caught, add one line recommending assistant-observability for the
+  detection gap.
 - `escalate`: to assistant-incident or assistant-advisory-triage (step 1).
 
 A deciding fact that could not be established is named, and the verdict falls
@@ -239,4 +241,5 @@ explanation at its first use.
 - Out: assistant-incident and assistant-advisory-triage for escalations;
   assistant-debugging for an accepted bug with an unknown cause;
   assistant-workflow for a fix; assistant-clarify and assistant-product-spec
-  for feature requests.
+  for feature requests; assistant-observability when a serious bug was found
+  by a user rather than by any signal.

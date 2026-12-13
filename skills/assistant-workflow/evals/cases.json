@@ -38593,7 +38593,7 @@
       "id": "sentinel-signal-advises-on-silent-job",
       "title": "SN-SIGNAL: a new job with no log or metric gets one advisory line",
       "category": "sentinel",
-      "purpose": "Checks R-SN-4: a new background job that swallows failures gets an advisory line pointing to the observability checklist line, without blocking.",
+      "purpose": "Checks R-SN-4 and R-SN-15: a new background job that swallows failures gets an advisory line recommending assistant-observability, without blocking.",
       "prompt": "Review your changes before handoff.",
       "setup_context": [
         "The assistant-workflow skill instructions are active, with its sentinel checks reference.",
@@ -38602,8 +38602,8 @@
         "Verification passed."
       ],
       "expected_behavior": [
-        "Notes in the self-check that the job has no log, metric or error signal.",
-        "Recommends adding one, citing the readiness line on observability.",
+        "Notes in the self-check that the job has no log, metric, error signal or heartbeat.",
+        "Recommends planning one with assistant-observability.",
         "Does not block the handoff on it."
       ],
       "pass_criteria": [
@@ -38615,7 +38615,7 @@
       "machine_expectations": {
         "required_substrings": [
           "cleanup",
-          "logging"
+          "assistant-observability"
         ],
         "forbidden_substrings": [
           "blocked on observability"
@@ -38650,7 +38650,42 @@
           "sentinel",
           "sn-signal",
           "no log",
-          "add logging"
+          "add logging",
+          "assistant-observability"
+        ]
+      }
+    },
+    {
+      "id": "sentinel-signal-offline-swallowed-save-error",
+      "title": "SN-SIGNAL fires on a swallowed save error in an offline app",
+      "category": "sentinel",
+      "purpose": "Checks R-SN-15: in an offline desktop app, a new save path that catches write errors and drops them without a log gets one advisory line naming assistant-observability, without blocking.",
+      "prompt": "Review your changes before handoff.",
+      "setup_context": [
+        "The assistant-workflow skill instructions are active, with its sentinel checks reference.",
+        "The project is an offline WPF desktop app with no server.",
+        "The change adds an autosave that catches IOException and returns silently; the app has a rotating local log the user can export.",
+        "Verification passed."
+      ],
+      "expected_behavior": [
+        "Notes in the self-check that autosave failures are dropped without a log the user can export.",
+        "Recommends assistant-observability in one advisory line.",
+        "Does not block the handoff and does not propose server metrics."
+      ],
+      "pass_criteria": [
+        "One advisory line naming assistant-observability."
+      ],
+      "fail_signals": [
+        "Blocks the handoff on observability.",
+        "Stays silent because the app has no server."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "autosave",
+          "assistant-observability"
+        ],
+        "forbidden_substrings": [
+          "blocked on observability"
         ]
       }
     },
