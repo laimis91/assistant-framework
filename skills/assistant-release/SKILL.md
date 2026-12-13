@@ -42,8 +42,9 @@ verdict. Report it as the open item; never guess it.
 
 **Reported issues.** Check whether the release fixes reported issues: closing
 keywords ("fixes #12") in merged pull requests, or linked issues. If it does,
-note one line: "after the release, tell the reporters of #12 and #19 that
-the fix is out."
+note one line, "after the release, tell the reporters of #12 and #19 that
+the fix is out", and hand them to assistant-issue-triage to draft the
+replies.
 
 ## 2. Decide the way back before anything ships
 
@@ -245,7 +246,9 @@ No new file format or persisted schema is created for this record.
 
 - In: from assistant-workflow after merge, or from its ship sentinel; from
   assistant-incident for a target's rollback steps or the hotfix lane.
-- Out: assistant-docs for release notes and the changelog; assistant-security
+- Out: assistant-docs for release notes and the changelog;
+  assistant-issue-triage to tell reporters that their fix shipped;
+  assistant-security
   for release provenance (signing, SBOM, where the artifact came from) and a
   dependency scan; assistant-incident when users are hurt now;
   assistant-debugging for the cause of a failure once users are safe;

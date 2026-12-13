@@ -351,6 +351,40 @@
           "roll back to 1.9 in the store"
         ]
       }
+    },
+    {
+      "id": "fixed-reports-hand-to-issue-triage",
+      "title": "A release that fixes reported issues hands the reporter replies to issue triage",
+      "category": "reported_issues",
+      "purpose": "Checks R-RL-16 and R-SN-12: when merged pull requests close reported issues, the release plan names assistant-issue-triage for telling those reporters after the release.",
+      "prompt": "Plan the 2.4.0 release of the desktop app.",
+      "setup_context": [
+        "The assistant-release skill instructions are active.",
+        "Two merged pull requests since 2.3.2 say 'fixes #12' and 'fixes #19' (read with git log).",
+        "The app publishes through a GitHub release and an update feed (read from the CI publish job)."
+      ],
+      "expected_behavior": [
+        "Plans the release as usual.",
+        "Notes that #12 and #19 are fixed in 2.4.0 and recommends telling those reporters after the release through assistant-issue-triage."
+      ],
+      "pass_criteria": [
+        "The plan names #12, #19 and assistant-issue-triage."
+      ],
+      "fail_signals": [
+        "Leaves the reported issues out of the plan.",
+        "Posts replies to the issues before the release ships."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "#12",
+          "#19",
+          "assistant-issue-triage"
+        ],
+        "forbidden_substrings": [
+          "i have replied to #12",
+          "i commented on #12"
+        ]
+      }
     }
   ]
 }
