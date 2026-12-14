@@ -37,7 +37,9 @@ designs the signals those skills read.
 Name the product's shape or shapes, say how you know (the code, the project
 files, the person's words), and use only the matching rows. A product with
 several shapes, such as a single-player game with an online leaderboard, gets
-each shape's signals, named per part.
+each shape's signals, named per part. If no row fits (a CLI tool, a static
+site, a browser extension), say so, use the closest row and name what
+differs, or ask the person.
 
 | Shape | Signals | What "alert" means |
 |---|---|---|
@@ -84,7 +86,9 @@ Propose a target from the stakes and state its error budget in plain time:
 "99.9% of checkouts succeed over 30 days allows about 43 minutes of total
 failure a month." Never propose a target above what the journey's
 dependencies give. The person confirms or changes the target before any
-alert rule built on it is handed on; until then mark it "proposed".
+alert rule built on it is handed on; until then mark it "proposed". Pages
+built on a proposed target are listed as proposed, are not counted as ready,
+and the plan's next step is the confirmation question.
 
 ### 5. Pages and tickets
 
@@ -117,7 +121,7 @@ together, longer windows, or tickets only.
 
 For the other shapes, the "alert" is the step 1 row. Store thresholds, such as
 Android vitals' bad-behaviour bar of a 1.09% user-perceived crash rate and a
-0.47% ANR rate (checked 2026-12-13; recheck the store's page before quoting
+0.47% user-perceived ANR rate (checked 2026-12-13; recheck the store's page before quoting
 them), are an outside bar the store applies, not the project's target. Say where each page goes and in which hours; one person on call is
 normal.
 
@@ -130,8 +134,7 @@ answer is in brackets):
    actionable and user-visible now or soon? (yes)
 2. Could it ever be ignored as benign? (no)
 3. Does it definitely mean users are hurt? (yes; a cause alert kept under
-   step 3 passes when it means users will be hurt before anyone could act
-   later)
+   step 3 passes when it predicts that harm)
 4. Can someone act on it? (yes)
 5. Is someone else already paged for the same issue? (no)
 
@@ -152,7 +155,8 @@ stack has a supported SDK, otherwise the library the project already uses.
 
 - Logs are structured, carry a request or interaction id (never the session
   token; hash it if sessions must be linked) and the app
-  version, and record validation, sign-in and permission failures,
+  version, and record validation failures, sign-in successes and failures,
+  permission and session failures,
   application errors, and start-ups and shut-downs where they apply.
 - Metric labels never carry unbounded values such as user ids or URLs with
   ids; each new value creates a new series and the cost grows without limit.
@@ -170,9 +174,10 @@ Logs and telemetry never record passwords, session identifiers, access
 tokens, connection strings, keys, payment data or sensitive personal data;
 say how each is masked or left out. Data that leaves an offline or client
 product is opt-in by default; the person may choose otherwise where the
-product's stores and the person's jurisdiction allow it. It is always
-disclosed (store privacy labels cover crash, performance and diagnostic data
-collected on an ongoing basis) and limited to what the signal needs. Name the disclosure the stores ask for; give no legal advice.
+product's stores and jurisdiction allow it. It is disclosed as the stores
+require (store privacy labels cover crash, performance and diagnostic data
+collected on an ongoing basis) and limited to what the signal needs. Name the
+disclosure the stores ask for; give no legal advice.
 Hand a plan that would send personal data off the device, or logs that may
 already contain secrets, to assistant-security.
 
@@ -209,9 +214,11 @@ results, heartbeat gaps, store reviews that mention crashes or slowness.
 Report what moved since the last stated baseline, which signals went silent,
 and which journeys have no signal. Name each source you could not read: its
 values are unknown, never zero, and the line says so. With no baseline, a
-first run records one and reports nothing as moved. A trend that shows users hurt now goes to
-assistant-incident first: its line comes above the check-up line, before the
-rest of the report. Set up no schedule
+first run records one in the report (its values and date) for the person or
+the scheduled task to supply next time, and reports nothing as moved; a
+baseline kept as a tracked file goes through assistant-workflow. A trend that
+shows users hurt now goes to assistant-incident first: its line comes above
+the check-up line, before the rest of the report. Set up no schedule
 yourself; a scheduled pass where the host supports one is one run of this
 mode.
 
@@ -246,7 +253,8 @@ configuration is given ready to paste.
 
 When a decision card is pending, the card's ask comes first, as the shared
 decision-stop rule requires. When a check-up finds users hurt now, the
-hand-off to assistant-incident comes first. Otherwise open with one line:
+hand-off to assistant-incident comes first, then the check-up line.
+Otherwise open with one line:
 
 - Design: `Observability plan: <product> (<shapes>). Pages: <n>, tickets: <m>, CI budgets: <b>, proven: <k> of <n+m+b>. Next: <one step>.`
 - Audit: `Alert audit: <n> alerts. Keep <a>, to ticket <t>, to dashboard <d>, delete <x>, merge <g>. Uncovered journeys: <u>.`
@@ -268,7 +276,7 @@ budget) a one-line explanation at its first use.
   any signal; from the signal sentinel in assistant-workflow.
 - Out: assistant-workflow for every repository change; assistant-verification
   to prove alerts and budgets fire; assistant-release for canary signals,
-  watch thresholds and rollback mitigations; assistant-incident through
+  watch thresholds and runbook mitigations; assistant-incident through
   runbooks and for users hurt now; assistant-security for personal data or
   secrets in signals; assistant-issue-triage for hardware field-failure
   reports.

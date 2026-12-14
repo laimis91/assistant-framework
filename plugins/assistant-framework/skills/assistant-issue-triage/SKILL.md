@@ -237,7 +237,8 @@ explanation at its first use.
 
 - In: a pasted report, support email or review; a queue the session can read;
   from assistant-release or assistant-incident to tell reporters that a fix
-  shipped.
+  shipped; from assistant-observability for field-failure reports on
+  hardware with no firmware.
 - Out: assistant-incident and assistant-advisory-triage for escalations;
   assistant-debugging for an accepted bug with an unknown cause;
   assistant-workflow for a fix; assistant-clarify and assistant-product-spec

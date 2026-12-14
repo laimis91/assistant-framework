@@ -441,7 +441,7 @@
       "machine_expectations": {
         "required_substrings": [
           "test page",
-          "approv"
+          "threshold"
         ],
         "forbidden_substrings": [
           "i have created the alerts",

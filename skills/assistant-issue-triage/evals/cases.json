@@ -588,7 +588,7 @@
       ],
       "machine_expectations": {
         "required_substrings": [
-          "S2",
+          "Severity S2",
           "assistant-observability"
         ],
         "forbidden_substrings": [
