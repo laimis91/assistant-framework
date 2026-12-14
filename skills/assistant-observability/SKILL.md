@@ -42,9 +42,9 @@ each shape's signals, named per part.
 | Shape | Signals | What "alert" means |
 |---|---|---|
 | Online service or API | Per user journey, the four golden signals: latency, traffic, errors, saturation; an SLO | A burn-rate page or ticket (step 5) |
-| Connected client (mobile, desktop or web app with a network) | Crash-free users or sessions, crash and hang rate by version, startup time; opt-in usage events queued until online | A new version's crash rate clearly above the previous version's during a phased rollout; a crash reporter's velocity or regression alert |
+| Connected client (mobile, desktop or web app with a network) | Crash-free users or sessions, crash and hang rate by version, startup time; usage events, opt-in by default, queued until online | A new version's crash rate clearly above the previous version's during a phased rollout; a crash reporter's velocity or regression alert |
 | Fully offline desktop app | Rotating local logs, an "export logs" action for support, crash dumps the user can attach, the version in every log and report | A support report or store review; no automatic alert. The automated part is before release: tests that fail when logging or crash capture breaks |
-| Offline single-player game | Frame time, load time, memory and crash rate in QA and playtest builds; opt-in crash reports when online | A performance budget broken in a test build (CI fails), a crash spike in reports, or reviews |
+| Offline single-player game | Frame time, load time, memory and crash rate in QA and playtest builds; crash reports when online, opt-in by default | A performance budget broken in a test build (CI fails), a crash spike in reports, or reviews |
 | Scheduled job or pipeline | A heartbeat on each successful run, run duration, items processed and failed | No heartbeat within the expected interval plus a grace period; failed items above zero for a job that must be complete |
 | Library or package | Nothing leaves the host process: clear errors returned or raised to the caller, an optional logging hook the host app wires up, documented diagnostic flags | Nothing in the library; the host app's signals catch it. Issue reports and download-by-version counts are the feedback |
 | Device or firmware | Health beacons, reboot and watchdog counts, OTA success rate, battery or memory where relevant | Fleet error or reboot rate above the previous firmware's |
@@ -70,7 +70,8 @@ what the project already runs before proposing a new tool.
 Name the most important user journeys, at most three to start ("sign in",
 "save the game", "checkout"), and for each the signal that shows a user
 succeeding or failing: the service level indicator (SLI). A first plan has
-about three signals and one page, not fifty dashboards.
+about three signals and one SLO, whose two page tiers count as one page,
+not fifty dashboards.
 
 Alert on symptoms, what is broken for users. Causes (CPU, memory, queue
 depth, disk) go to dashboards for diagnosis. Keep a cause alert only when it
@@ -89,7 +90,8 @@ alert rule built on it is handed on; until then mark it "proposed".
 
 Only a page (wakes someone now) or a ticket (handled within days, not now) gets a
 human to act; everything else is a dashboard. For an SLO, start from these
-three tiers, shown for 99.9% and scaled to the confirmed target:
+three tiers, shown for 99.9% over a 30-day period and scaled to the
+confirmed target (a different period changes the burn rates):
 
 | Budget used | Long window | Short window | Burn rate | Action |
 |---|---|---|---|---|
@@ -99,19 +101,24 @@ three tiers, shown for 99.9% and scaled to the confirmed target:
 
 Burn rate is how many times faster than allowed the budget is being spent.
 Each rule fires only when both windows are over the rate, so it stops soon
-after the problem stops.
+after the problem stops. When the fast page fires, suppress the slower page
+for the same SLO, so one outage pages once. Below about a 93% target the 14.4
+page can never fire (it would need more than 100% errors); use the 6x page
+and the ticket tier instead.
 
-**Low traffic.** When one failed request would push both windows of the
-fast-burn rule over its rate (for 99.9%, fewer than about 70 requests in the
-1-hour window, since 1 in 70 is above 14.4 x 0.1%), burn-rate pages fire on
-single failures. Then use, in this order and saying
+**Low traffic.** Before choosing burn-rate pages, get a rough
+requests-per-hour figure for the journey from its metrics or logs, or ask the
+person; with no data, treat it as low traffic. When one failed request would
+push both windows of the fast-burn rule over its rate (for 99.9%, 69 or fewer
+requests in the 1-hour window, since 1 in 69 is 1.45%, above 14.4 x 0.1%),
+burn-rate pages fire on single failures. Then use, in this order and saying
 which: a synthetic probe of the journey, grouping small services that fail
 together, longer windows, or tickets only.
 
 For the other shapes, the "alert" is the step 1 row. Store thresholds, such as
 Android vitals' bad-behaviour bar of a 1.09% user-perceived crash rate and a
-0.47% ANR rate, are an outside bar the store applies, not the project's
-target. Say where each page goes and in which hours; one person on call is
+0.47% ANR rate (checked 2026-12-13; recheck the store's page before quoting
+them), are an outside bar the store applies, not the project's target. Say where each page goes and in which hours; one person on call is
 normal.
 
 ### 6. Test every page
@@ -120,7 +127,7 @@ Each page, proposed or existing, must pass all five questions (the passing
 answer is in brackets):
 
 1. Does it detect an otherwise undetected condition that is urgent,
-   actionable and user-visible? (yes)
+   actionable and user-visible now or soon? (yes)
 2. Could it ever be ignored as benign? (no)
 3. Does it definitely mean users are hurt? (yes; a cause alert kept under
    step 3 passes when it means users will be hurt before anyone could act
@@ -143,7 +150,8 @@ escalate to. A page without a runbook is incomplete, never done.
 Name what to add and where, in the project's stack: OpenTelemetry where the
 stack has a supported SDK, otherwise the library the project already uses.
 
-- Logs are structured, carry a request or session correlation id and the app
+- Logs are structured, carry a request or interaction id (never the session
+  token; hash it if sessions must be linked) and the app
   version, and record validation, sign-in and permission failures,
   application errors, and start-ups and shut-downs where they apply.
 - Metric labels never carry unbounded values such as user ids or URLs with
@@ -161,10 +169,10 @@ stack has a supported SDK, otherwise the library the project already uses.
 Logs and telemetry never record passwords, session identifiers, access
 tokens, connection strings, keys, payment data or sensitive personal data;
 say how each is masked or left out. Data that leaves an offline or client
-product is opt-in where the product's stores or the person's jurisdiction
-require it, disclosed (store privacy labels cover crash, performance and
-diagnostic data collected on an ongoing basis), and limited to what the
-signal needs. Name the disclosure the stores ask for; give no legal advice.
+product is opt-in by default; the person may choose otherwise where the
+product's stores and the person's jurisdiction allow it. It is always
+disclosed (store privacy labels cover crash, performance and diagnostic data
+collected on an ongoing basis) and limited to what the signal needs. Name the disclosure the stores ask for; give no legal advice.
 Hand a plan that would send personal data off the device, or logs that may
 already contain secrets, to assistant-security.
 
@@ -172,9 +180,11 @@ already contain secrets, to assistant-security.
 
 Before calling a page, ticket or CI budget ready, make it fire once: a
 deliberate fault in a test environment, a replay of past data against the
-rule, or a test build that breaks the budget, planned with
-assistant-verification. A test that would notify a real person or touch
-production goes on the card (step 13). Report an alert that never fired as
+rule, or a test build that breaks the budget. assistant-verification chooses
+the proof; a proof kept as a repository test goes through assistant-workflow.
+A fault injected into any deployed environment, shared test environments
+included, and a test that would notify a real person or touch production go
+on the card (step 13). Report an alert that never fired as
 "not proven", never as working.
 
 ## Audit mode
@@ -184,9 +194,12 @@ list with its history), give each alert one verdict: `keep page`,
 `to ticket`, `to dashboard`, `delete`, or `merge` with a named alert. Use the
 five questions (step 6) and the history you can read: how often it fired and
 how often someone acted. Report the load against a common on-call bar of at
-most two paging events per 12-hour shift and one alert per incident. List
+most two paging events per 12-hour shift and one alert per incident (this
+assumes a rotation; for one person on call, aim lower). List
 the user journeys with no page at all: a missing alert matters as much as a
-noisy one. The changes are a plan, handed on as steps 12 and 13 say.
+noisy one. Name each source you could not read (alert history, a tool, a
+connector); its counts are unknown, never zero. The changes are a plan,
+handed on as steps 12 and 13 say.
 
 ## Check-up mode
 
@@ -194,7 +207,9 @@ For "how are we doing" or a scheduled pass, read what the session can reach:
 crash-free rate by version, error-budget burn, alert history, CI budget
 results, heartbeat gaps, store reviews that mention crashes or slowness.
 Report what moved since the last stated baseline, which signals went silent,
-and which journeys have no signal. A trend that shows users hurt now goes to
+and which journeys have no signal. Name each source you could not read: its
+values are unknown, never zero, and the line says so. With no baseline, a
+first run records one and reports nothing as moved. A trend that shows users hurt now goes to
 assistant-incident first: its line comes above the check-up line, before the
 rest of the report. Set up no schedule
 yourself; a scheduled pass where the host supports one is one run of this
@@ -218,8 +233,8 @@ from this skill.
 
 Every change in a live monitoring or crash-reporting tool (an alert, a
 threshold, a notification route, a dashboard), every change to who gets
-notified, and every test that notifies a real person or touches production
-stops for the person with the shared decision card
+notified, every fault injected into a deployed environment, and every test
+that notifies a real person or touches production stops for the person with the shared decision card
 ([Decision stops](references/operating-guidance.md#decision-stops)). One card
 per plan lists each change, its threshold and where it notifies, and each
 such test with who or what it reaches. A change
@@ -233,9 +248,9 @@ When a decision card is pending, the card's ask comes first, as the shared
 decision-stop rule requires. When a check-up finds users hurt now, the
 hand-off to assistant-incident comes first. Otherwise open with one line:
 
-- Design: `Observability plan: <product> (<shapes>). Pages: <n>, tickets: <m>, proven: <k> of <n+m>. Next: <one step>.`
+- Design: `Observability plan: <product> (<shapes>). Pages: <n>, tickets: <m>, CI budgets: <b>, proven: <k> of <n+m+b>. Next: <one step>.`
 - Audit: `Alert audit: <n> alerts. Keep <a>, to ticket <t>, to dashboard <d>, delete <x>, merge <g>. Uncovered journeys: <u>.`
-- Check-up: `Check-up <date>: <one-line state>. Moved: <n> signals. Silent: <s>. Next: <one step>.`
+- Check-up: `Check-up <date>: <one-line state>. Moved: <n> signals. Silent: <s>. Unknown: <u> sources. Next: <one step>.`
 
 For design, then: the shapes and how you know them; the journeys and their
 signals; the SLO and its budget in plain time, or "proposed"; each page and
@@ -255,4 +270,5 @@ budget) a one-line explanation at its first use.
   to prove alerts and budgets fire; assistant-release for canary signals,
   watch thresholds and rollback mitigations; assistant-incident through
   runbooks and for users hurt now; assistant-security for personal data or
-  secrets in signals.
+  secrets in signals; assistant-issue-triage for hardware field-failure
+  reports.

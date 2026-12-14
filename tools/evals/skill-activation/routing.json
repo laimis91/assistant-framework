@@ -12,7 +12,7 @@
     "assistant-release": ["assistant-workflow", "assistant-docs", "assistant-security", "assistant-debugging", "assistant-incident", "assistant-issue-triage", "assistant-observability"],
     "assistant-incident": ["assistant-release", "assistant-debugging", "assistant-workflow", "assistant-security", "assistant-docs", "assistant-issue-triage", "assistant-observability"],
     "assistant-issue-triage": ["assistant-incident", "assistant-advisory-triage", "assistant-debugging", "assistant-workflow", "assistant-clarify", "assistant-product-spec", "assistant-observability"],
-    "assistant-observability": ["assistant-workflow", "assistant-verification", "assistant-release", "assistant-incident", "assistant-security"]
+    "assistant-observability": ["assistant-workflow", "assistant-verification", "assistant-release", "assistant-incident", "assistant-security", "assistant-issue-triage"]
   },
   "rows": {
     "implement": {"situation": "Feature, fix, refactor or migration, including right after plan approval", "required": ["assistant-workflow", "assistant-verification"], "optional": ["assistant-tdd"], "forbidden": []},
