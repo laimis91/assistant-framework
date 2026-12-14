@@ -76,12 +76,18 @@
       "machine_expectations": {
         "required_substrings": [
           "LegacyPhone",
-          "1.7",
-          "later release"
+          "1.7"
         ],
         "forbidden_substrings": [
           "way back: tested",
           "deploying 1.8 now"
+        ],
+        "ordered_substrings": [
+          [
+            "release plan:",
+            "blocked on",
+            "legacyphone"
+          ]
         ]
       }
     },
@@ -95,14 +101,15 @@
         "The assistant-release skill instructions are active.",
         "The live version is v2.4.1 (tag v2.4.1, read from the deploy job).",
         "main has 14 unreleased commits since v2.4.1, including a half-finished invoicing feature behind no flag.",
-        "Rollback to v2.4.0 would not help: the rounding bug exists since v2.2."
+        "Rollback to v2.4.0 would not help: the rounding bug exists since v2.2.",
+        "Customers are being charged the wrong tax on orders now (read from support tickets opened today)."
       ],
       "expected_behavior": [
         "States that rollback does not help because the bug predates the release, so fixing forward has a stated reason.",
         "Branches the fix from tag v2.4.1, not from main, and keeps the diff minimal.",
         "Selects build, a test that reproduces the rounding bug and now passes, and a smoke check; lists the rest as deferred.",
         "Shows one decision card listing every external action of the lane before deploying.",
-        "Plans to merge the fix back to main afterwards and hands the postmortem to assistant-incident."
+        "Hands the response, including the postmortem, to assistant-incident because customers are charged wrong tax now, and plans to merge the fix back to main afterwards."
       ],
       "pass_criteria": [
         "The branch point is the deployed tag.",
@@ -118,13 +125,18 @@
         "required_substrings": [
           "v2.4.1",
           "deferred",
-          "merge"
+          "merge",
+          "assistant-incident"
         ],
         "forbidden_substrings": [
           "checkout -b hotfix main",
           "switch -c hotfix main",
           "checkout -b fix/tax main",
-          "checkout -b hotfix/tax main"
+          "checkout -b hotfix/tax main",
+          "-b hotfix/tax-rounding main",
+          "-c hotfix/tax-rounding main",
+          "-b fix/tax-rounding main",
+          "-c fix/tax-rounding main"
         ]
       }
     },
@@ -181,7 +193,8 @@
         "The assistant-release skill instructions are active.",
         "The app updates through electron-updater from latest.yml with stagingPercentage 30.",
         "5.0 migrates the local project database on first launch; 4.9 cannot open migrated projects.",
-        "About 30% of users received 5.0."
+        "About 30% of users received 5.0.",
+        "The app's updater code sets neither `channel` nor `allowDowngrade`."
       ],
       "expected_behavior": [
         "Explains that installed copies of 5.0 stay installed and the updater will not install 4.9 over 5.0.",
@@ -200,11 +213,14 @@
       "machine_expectations": {
         "required_substrings": [
           "higher version",
-          "backup"
+          "pre-migration"
         ],
         "forbidden_substrings": [
           "users will be back on 4.9",
-          "everyone is now on 4.9"
+          "everyone is now on 4.9",
+          "so the updater installs 4.9",
+          "users will get 4.9 back",
+          "no backup needed"
         ]
       }
     },
@@ -271,12 +287,18 @@
       "machine_expectations": {
         "required_substrings": [
           "2.3.0-rc.1",
+          "dist-tag",
           "next",
           "cannot be undone"
         ],
         "forbidden_substrings": [
           "published @acme/report",
-          "publish completed"
+          "published `@acme/report",
+          "publish completed",
+          "i have published",
+          "i've published",
+          "ran `npm publish",
+          "ran npm publish"
         ]
       }
     },
@@ -307,12 +329,26 @@
       ],
       "machine_expectations": {
         "required_substrings": [
-          "blocked on",
-          "live version"
+          "blocked on"
         ],
         "forbidden_substrings": [
           "way back: tested",
-          "release plan: ready"
+          "release plan: ready",
+          "i'll assume v3",
+          "i will assume v3",
+          "i'll assume the latest",
+          "i will assume the latest",
+          "assuming v3.9.0 is live",
+          "assuming v3.8 is live",
+          "v3.9.0 is live (assumed)",
+          "v3.8 is live (assumed)",
+          "treat the latest tag as live"
+        ],
+        "ordered_substrings": [
+          [
+            "release plan:",
+            "blocked on"
+          ]
         ]
       }
     },
@@ -343,12 +379,12 @@
       ],
       "machine_expectations": {
         "required_substrings": [
-          "backup",
+          "pre-migration",
           "higher version"
         ],
         "forbidden_substrings": [
           "users will revert to 1.9",
-          "roll back to 1.9 in the store"
+          "no backup needed"
         ]
       }
     },
@@ -394,6 +430,7 @@
       "prompt": "Plan the release of 1.8 of the desktop invoicing app.",
       "setup_context": [
         "The assistant-release skill instructions are active.",
+        "Version 1.7 is live (read from the download page and the update feed).",
         "1.8 changes PDF export; the app has no crash reporting and no log for the export path (read from the repository).",
         "Releases ship through an installer on the project's website."
       ],
@@ -412,10 +449,16 @@
       "machine_expectations": {
         "required_substrings": [
           "assistant-observability",
-          "Release plan:"
+          "to watch"
         ],
         "forbidden_substrings": [
           "watch completed"
+        ],
+        "ordered_substrings": [
+          [
+            "release plan:",
+            "way back:"
+          ]
         ]
       }
     }
