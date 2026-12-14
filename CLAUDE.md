@@ -29,7 +29,7 @@ python3 tools/skills/sync-plugin.py --apply       # After any skills/ change: re
 
 ### Packaging
 
-`skills/` stays the source of truth; never edit `plugins/assistant-framework/` by hand. Bump `version.txt` when shipped skills change, or plugin users get no update. `python3 tools/skills/build-chat-zips.py` builds Claude chat upload ZIPs into `dist/chat-skills/`. See [docs/specs/plugin-marketplace-packaging.md](docs/specs/plugin-marketplace-packaging.md).
+`skills/` stays the source of truth; never edit `plugins/assistant-framework/` by hand. Bump `version.txt` when shipped skills change, or plugin users get no update. See [docs/specs/plugin-marketplace-packaging.md](docs/specs/plugin-marketplace-packaging.md).
 
 ## Architecture
 

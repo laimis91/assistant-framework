@@ -25,7 +25,7 @@ Start with the [documentation map](docs/README.md) for task-specific guides, [du
 
 ## Install from the marketplace
 
-This repository is a plugin marketplace for Claude Code and Codex. It ships one plugin, `assistant-framework`, with every skill in `skills/`.
+This repository is a plugin marketplace for Claude Code, Claude chat and Codex. It ships one plugin, `assistant-framework`, with every skill in `skills/`.
 
 **Claude Code** (CLI and the desktop app's Code tab):
 
@@ -47,7 +47,7 @@ codex plugin marketplace add laimis91/assistant-framework
 
 Then install `assistant-framework` from the Plugins Directory in the Codex app, or with the CLI. Refresh with `codex plugin marketplace upgrade`.
 
-**One copy of each skill.** Remove a manual install (below) before installing the plugin, so the same skill is not loaded twice. If you also upload the chat skills to your Claude account, see [Claude chat skills](#claude-chat-skills).
+**One copy of each skill.** Remove a manual install (below) before installing the plugin, so the same skill is not loaded twice. If you also add the plugin to your claude.ai account, see [Claude chat skills](#claude-chat-skills).
 
 **Agents are optional.** The plugin does not ship the subagent definitions in `agents/`. Without them, Workflow builds hands-on and gives each formal reviewer the role prompt shipped in the owning skill (`references/roles/`). You can copy `agents/claude/*.md` into `~/.claude/agents/` or `agents/codex/*.toml` into `~/.codex/agents/`, or use your own subagent setup.
 
@@ -55,15 +55,13 @@ Then install `assistant-framework` from the Plugins Directory in the Codex app, 
 
 ### Claude chat skills
 
-Three skills work in Claude chat on the web, desktop and mobile apps, with no repository and no subagents: `assistant-research`, `assistant-thinking` and `assistant-clarify`. Build their upload ZIPs:
+Claude chat on the web, desktop and mobile apps gets the skills from the same marketplace. On claude.ai, open the plugins page (**Customize → Plugins**, or **Plugins** in the sidebar), select **Add → Add marketplace**, enter `laimis91/assistant-framework`, then add the `assistant-framework` plugin. Skills need code execution, so keep it turned on in Settings.
 
-```bash
-python3 tools/skills/build-chat-zips.py
-```
+New releases reach your account when the marketplace syncs. Select **Check for updates** on the marketplace to pull one now, or turn on **Sync automatically**.
 
-Upload each ZIP from `dist/chat-skills/` under **Customize → Skills → + → Create skill → Upload a skill**, with code execution turned on. Uploads are manual, so repeat them after each release. Mobile availability is not yet confirmed.
+A plugin on your claude.ai account also syncs into Claude Code (v2.1.273 or later). If the plugin is installed in Claude Code from the marketplace too, Claude Code loads that install and reports the synced copy as not loaded, so one copy runs. To stop the sync, set `syncClaudeAiPlugins` to `false` in your Claude Code user settings.
 
-Skills on your account also sync into Claude Code (v2.1.273 or later). With the plugin installed too, Claude Code then has two copies of these three skills. Keep one: delete the account copy in Customize → Skills if you use Claude Code mainly, at the cost of losing it in chat.
+If you uploaded the chat skill ZIPs from an earlier release, delete those uploaded skills from your claude.ai account, so they do not run next to the plugin's copies.
 
 ### Optional instruction block
 
@@ -610,7 +608,6 @@ tools/
     sync-operating-guidance.sh     <- Copies tools/progress guidance into every skill
     sync-role-prompts.sh           <- Copies reconciled agent bodies into skills' references/roles/
     sync-plugin.py                 <- Builds plugins/assistant-framework/ and the marketplace files
-    build-chat-zips.py             <- Builds Claude chat upload ZIPs into dist/chat-skills/
   evals/
     run-skill-evals.sh             <- Provider-neutral per-skill eval fixture helper
     run-framework-instruction-evals.sh <- Provider-neutral framework instruction eval helper
