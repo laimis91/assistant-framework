@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Plugin marketplace packaging: docs/specs/plugin-marketplace-packaging.md slices B-D.
+# Plugin marketplace packaging: docs/specs/plugin-marketplace-packaging.md slices B and D (the Slice C chat ZIP check was removed 2026-12-14).
 
 if [[ -z "${P0P4_HARNESS_LOADED:-}" ]]; then
     source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/p0p4-harness.sh"

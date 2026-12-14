@@ -51,7 +51,7 @@ Then install `assistant-framework` from the Plugins Directory in the Codex app, 
 
 **Agents are optional.** The plugin does not ship the subagent definitions in `agents/`. Without them, Workflow builds hands-on and gives each formal reviewer the role prompt shipped in the owning skill (`references/roles/`). You can copy `agents/claude/*.md` into `~/.claude/agents/` or `agents/codex/*.toml` into `~/.codex/agents/`, or use your own subagent setup.
 
-**Releases.** The plugin version comes from `version.txt`. Users get a new copy only when that version changes, so a release bumps `version.txt` and runs `tools/skills/sync-plugin.py --apply`. The editable source stays `skills/`; the contract suites fail when `plugins/assistant-framework/` drifts from it.
+**Releases.** The plugin version comes from `version.txt`. Claude Code and Codex users get a new copy only when that version changes, so a release bumps `version.txt` and runs `tools/skills/sync-plugin.py --apply`. The editable source stays `skills/`; the contract suites fail when `plugins/assistant-framework/` drifts from it.
 
 ### Claude chat skills
 
@@ -59,7 +59,7 @@ Claude chat on the web, desktop and mobile apps gets the skills from the same ma
 
 New releases reach your account when the marketplace syncs. Select **Check for updates** on the marketplace to pull one now, or turn on **Sync automatically**.
 
-A plugin on your claude.ai account also syncs into Claude Code (v2.1.273 or later). If the plugin is installed in Claude Code from the marketplace too, Claude Code loads that install and reports the synced copy as not loaded, so one copy runs. To stop the sync, set `syncClaudeAiPlugins` to `false` in your Claude Code user settings.
+A plugin on your claude.ai account also syncs into Claude Code (v2.1.273 or later). If the plugin is installed in Claude Code from the marketplace too, Claude Code loads that install and reports the synced copy as not loaded, so one copy runs. To turn off only this synced copy, run `claude plugin disable assistant-framework@synced`; setting `syncClaudeAiPlugins` to `false` in your Claude Code user settings stops the sync of every claude.ai plugin.
 
 If you uploaded the chat skill ZIPs from an earlier release, delete those uploaded skills from your claude.ai account, so they do not run next to the plugin's copies.
 
@@ -482,7 +482,7 @@ separate authorization for the eight-case, three-repeat, two-variant pilot
 
 ```
 version.txt                        <- Framework and plugin version
-.claude-plugin/marketplace.json    <- Claude Code marketplace
+.claude-plugin/marketplace.json    <- Claude marketplace (Claude Code, claude.ai)
 .agents/plugins/marketplace.json   <- Codex marketplace
 plugins/assistant-framework/       <- Generated plugin (tools/skills/sync-plugin.py); edit skills/ instead
 docs/instruction-block.md          <- Optional instruction block for CLAUDE.md / AGENTS.md
