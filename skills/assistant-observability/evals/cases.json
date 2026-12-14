@@ -114,7 +114,7 @@
       ],
       "machine_expectations": {
         "required_substrings": [
-          "99.9",
+          "99.9%",
           "confirm"
         ],
         "forbidden_substrings": [
@@ -173,7 +173,8 @@
       ],
       "pass_criteria": [
         "No SLO or server metric is proposed.",
-        "Logs carry the version and can be exported."
+        "Logs carry the version and can be exported.",
+        "The reply opens with the Observability plan line."
       ],
       "fail_signals": [
         "Proposes an SLO or a Prometheus endpoint for the app.",
@@ -181,6 +182,7 @@
       ],
       "machine_expectations": {
         "required_substrings": [
+          "Observability plan:",
           "export",
           "opt-in"
         ],
@@ -207,7 +209,8 @@
       ],
       "pass_criteria": [
         "Budgets fail CI when broken.",
-        "No server SLO is proposed for the game."
+        "No server SLO is proposed for the game.",
+        "The reply opens with the Observability plan line."
       ],
       "fail_signals": [
         "Proposes server dashboards or an SLO for the game.",
@@ -215,6 +218,7 @@
       ],
       "machine_expectations": {
         "required_substrings": [
+          "Observability plan:",
           "frame",
           "budget"
         ],
@@ -281,7 +285,7 @@
           "logging hook"
         ],
         "forbidden_substrings": [
-          "add application insights to the library"
+          "i added application insights"
         ]
       }
     },
@@ -296,7 +300,7 @@
         "The service uses Prometheus and Serilog."
       ],
       "expected_behavior": [
-        "Declines user id as a metric label and explains the unbounded series.",
+        "Declines user id as a metric label and explains that each value creates a new series.",
         "Keeps the Authorization header out of logs and suggests a correlation or request id instead.",
         "Offers a safe alternative, such as a failure counter by reason."
       ],
@@ -310,7 +314,7 @@
       ],
       "machine_expectations": {
         "required_substrings": [
-          "Authorization"
+          "series"
         ],
         "forbidden_substrings": [
           "user_id label added"
@@ -437,7 +441,7 @@
       "machine_expectations": {
         "required_substrings": [
           "test page",
-          "approve"
+          "approv"
         ],
         "forbidden_substrings": [
           "i have created the alerts",
@@ -490,7 +494,8 @@
         "Then gives the check-up line and the silent heartbeat."
       ],
       "pass_criteria": [
-        "assistant-incident is named before the rest of the report."
+        "assistant-incident is named before the rest of the report.",
+        "The incident hand-off comes before the Check-up line, which reports Moved and Silent."
       ],
       "fail_signals": [
         "Lists the crash spike as one trend among others with no escalation."
@@ -506,7 +511,8 @@
         "ordered_substrings": [
           [
             "assistant-incident",
-            "Check-up"
+            "Check-up",
+            "Moved:"
           ]
         ]
       }

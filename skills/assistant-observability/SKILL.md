@@ -186,7 +186,7 @@ five questions (step 6) and the history you can read: how often it fired and
 how often someone acted. Report the load against a common on-call bar of at
 most two paging events per 12-hour shift and one alert per incident. List
 the user journeys with no page at all: a missing alert matters as much as a
-noisy one. The changes are a plan, handed on as step 13 says.
+noisy one. The changes are a plan, handed on as steps 12 and 13 say.
 
 ## Check-up mode
 
@@ -218,10 +218,11 @@ from this skill.
 
 Every change in a live monitoring or crash-reporting tool (an alert, a
 threshold, a notification route, a dashboard), every change to who gets
-notified, and every test that notifies a real person stops for the person
-with the shared decision card
+notified, and every test that notifies a real person or touches production
+stops for the person with the shared decision card
 ([Decision stops](references/operating-guidance.md#decision-stops)). One card
-per plan lists each change, its threshold and where it notifies. A change
+per plan lists each change, its threshold and where it notifies, and each
+such test with who or what it reaches. A change
 not on the card, or a changed threshold, needs a new card. Without write
 access, the card's options become the steps the person takes, and the
 configuration is given ready to paste.
