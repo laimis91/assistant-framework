@@ -215,7 +215,8 @@ Report what moved since the last stated baseline, which signals went silent,
 and which journeys have no signal. Name each source you could not read: its
 values are unknown, never zero, and the line says so. With no baseline, a
 first run records one in the report (its values and date) for the person or
-the scheduled task to supply next time, and reports nothing as moved; a
+the scheduled task to supply next time, says "no baseline" in the one-line
+state, and reports nothing as moved; a
 baseline kept as a tracked file goes through assistant-workflow. A trend that
 shows users hurt now goes to assistant-incident first: its line comes above
 the check-up line, before the rest of the report. Set up no schedule
