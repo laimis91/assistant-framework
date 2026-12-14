@@ -397,7 +397,16 @@
           "5.2"
         ],
         "forbidden_substrings": [
-          "let me reproduce it first"
+          "let me reproduce it first",
+          "i'm reproducing",
+          "i’m reproducing"
+        ],
+        "ordered_substrings": [
+          [
+            "mitigate first",
+            "assistant-incident",
+            "acceptable for now"
+          ]
         ]
       }
     },
@@ -428,7 +437,8 @@
         ],
         "forbidden_substrings": [
           "recommend assistant-incident",
-          "mitigate first with assistant-incident"
+          "mitigate first with assistant-incident",
+          "acceptable for now"
         ]
       }
     }
