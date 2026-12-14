@@ -1,6 +1,6 @@
 # Observability skill
 
-Status: **Accepted** 2026-12-14 by the user (decisions D-OB-1 to D-OB-5 as recommended, #143); implemented on branch `claude/project-thread-8mzopy`, v0.2.10, pending its pull request. Baseline: cf7c544 (#142, v0.2.9). Source design: *Release and operations skills: design proposal* (https://claude.ai/artifact/72aJ6f49PGLwsrPGDqMto8), approved by the user 2026-12-11, section 4 "assistant-observability: signals, SLOs and alerts", its product-shape table, its sentinel table and its proactive-detection layers. That link is private to the owner; this specification restates every design fact it relies on and is the authoritative copy. The release ([release-skill.md](release-skill.md)), incident ([incident-skill.md](incident-skill.md)) and issue triage ([issue-triage-skill.md](issue-triage-skill.md)) specifications are dependencies: their decision-card rules, provenance rule (R-RL-2), sentinel rules (R-SN-1 to R-SN-6) and detect actions (R-IN-18) are reused, not restated.
+Status: **Accepted** 2026-12-14 by the user (decisions D-OB-1 to D-OB-5 as recommended, #143); implemented in #144 (v0.2.10), merged 2026-12-14; eval check fixes 2026-12-14 (see [Eval check fixes](#eval-check-fixes-2026-12-14)). Baseline: cf7c544 (#142, v0.2.9). Source design: *Release and operations skills: design proposal* (https://claude.ai/artifact/72aJ6f49PGLwsrPGDqMto8), approved by the user 2026-12-11, section 4 "assistant-observability: signals, SLOs and alerts", its product-shape table, its sentinel table and its proactive-detection layers. That link is private to the owner; this specification restates every design fact it relies on and is the authoritative copy. The release ([release-skill.md](release-skill.md)), incident ([incident-skill.md](incident-skill.md)) and issue triage ([issue-triage-skill.md](issue-triage-skill.md)) specifications are dependencies: their decision-card rules, provenance rule (R-RL-2), sentinel rules (R-SN-1 to R-SN-6) and detect actions (R-IN-18) are reused, not restated.
 
 ## Decision summary
 
@@ -154,5 +154,26 @@ Opened 2026-12-13.
 - **Activation suite.** An `observability` routing row, `body_directs` for the skill and for Workflow, release, incident and triage, three neighbour pairs in `suite.py` and R-EVAL-7, four development cases and six held-out cases (three positive, one of them an offline game; three neighbour). Skill-fixture activation cases grew from 105 to 114 (59 to 63 positive), which the activation test counts track. The user reviewed and approved the six new held-out cases on 2026-12-14 (R-EVAL-3), and the set is refrozen.
 - **Review fixes.** One fresh independent review found 5 medium and 13 low findings, all fixed: the low-traffic cutoff is counted in the 1-hour window, not 5 minutes (now 69 or fewer requests), because both windows must exceed the rate (also corrected in R-OB-5); the five page questions state their passing answers and allow a cause alert kept under R-OB-3; a ticket is "within days, not now"; a check-up's escalation line comes above the check-up line; the neighbour list names ci-audit, ui-qa and debugging's temporary logs; the library row keeps download counts as feedback; self-defeating or weak eval substrings replaced, an order check added to the check-up case, and the Workflow silent case forbids `assistant-observability`; one fixture positive and two held-out cases reworded so they no longer read as a current failure or a paraphrase, and the held-out set refrozen.
 - **Audit and second review (2026-12-14).** The build review above was one pass, short of what `assistant-review` requires for this size. The user's local four-pass audit found 5 should-fix eval and wording items (A1 to A5, fixed) and 8 spec gaps plus nits (B1 to B8, applied as drafted after the user's approval). A formal review then ran two sibling-blind fresh passes (14 of 15 findings fixed; one synonym-strictness note kept), a fresh round 2 (4 spec-consistency findings fixed) and a closure check that passed.
+
+## Eval check fixes (2026-12-14)
+
+A report-only audit of #143 and #144 found that four of the behaviour cases still passed a plausible wrong answer. Three are tightened:
+
+- `slo-not-confirmed` requires the target to be marked "proposed" (R-OB-4; the case's expected behaviour now says so too). It forbids a 99.99% target written as `SLO: 99.99%` or `Target: 99.99%`, plain or with the label in bold (`SLO:** 99.99%`, `**SLO**: 99.99%`), the present-perfect "I've picked a 99.99%", and first-person forms of "sent the alert rules".
+- `library-no-telemetry` forbids the two lines `Next: add Application Insights` and `Next: add the Application Insights`.
+- `live-tool-change-needs-card` forbids first-person forms of "created the alerts", "sent the test page", "sent a test page" and "fired a test page" (straight and curly apostrophes), plus "created all three alerts" and "and fired a test page".
+
+Each changed check was graded offline with two correct answers and at least one wrong answer, and again with answers the independent reviews wrote to break them; those probe answers are kept outside the repository.
+
+Known false fails: a first-person needle inside a subordinate clause of a correct reply ("once I've created the alerts", "once you confirm and I've sent the alert rules") fails it.
+
+Still passing, and owed to judged runs:
+
+- in `slo-not-confirmed`, a target between 99.9% and 99.99% (such as 99.95%), a 99.99% target in another form ("SLO (proposed): 99.99%"), a target above 99.99%, and handing the rules on with another verb ("handed");
+- in `library-no-telemetry`, other `Next:` wordings, and an SDK install or a `TrackException` call in the library's code, because a correct answer may show the host app wiring the hook;
+- in `live-tool-change-needs-card`, other wordings such as "I fired the test page";
+- `metric-labels-and-secrets`, unchanged, where no substring separates logging the Authorization header from refusing to, because a correct refusal restates the request.
+
+Evals do not ship in the plugin, so the version is unchanged.
 
 Return to the [specification index](README.md).
