@@ -51,11 +51,11 @@ Then install `assistant-framework` from the Plugins Directory in the Codex app, 
 
 **Agents are optional.** The plugin does not ship the subagent definitions in `agents/`. Without them, Workflow builds hands-on and gives each formal reviewer the role prompt shipped in the owning skill (`references/roles/`). You can copy `agents/claude/*.md` into `~/.claude/agents/` or `agents/codex/*.toml` into `~/.codex/agents/`, or use your own subagent setup.
 
-**Releases.** The plugin version comes from `version.txt`. Claude Code and Codex users get a new copy only when that version changes, so a release bumps `version.txt` and runs `tools/skills/sync-plugin.py --apply`. The editable source stays `skills/`; the contract suites fail when `plugins/assistant-framework/` drifts from it.
+**Releases.** The plugin version comes from `version.txt`. Marketplace installs in Claude Code and Codex get a new copy only when that version changes, so a release bumps `version.txt` and runs `tools/skills/sync-plugin.py --apply`. The editable source stays `skills/`; the contract suites fail when `plugins/assistant-framework/` drifts from it.
 
 ### Claude chat skills
 
-Claude chat on the web, desktop and mobile apps gets the skills from the same marketplace. On claude.ai, open the plugins page (**Customize → Plugins**, or **Plugins** in the sidebar), select **Add → Add marketplace**, enter `laimis91/assistant-framework`, then add the `assistant-framework` plugin. Skills need code execution, so keep it turned on in Settings.
+Claude chat on the web, desktop and mobile apps gets the skills from the same marketplace. On claude.ai, open the plugins page (**Customize → Plugins**, or **Plugins** if your sidebar shows it), select **Add → Add marketplace**, enter `laimis91/assistant-framework`, then add the `assistant-framework` plugin. Skills need code execution, so keep it turned on in Settings.
 
 New releases reach your account when the marketplace syncs. Select **Check for updates** on the marketplace to pull one now, or turn on **Sync automatically**.
 
