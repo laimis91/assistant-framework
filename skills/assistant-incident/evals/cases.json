@@ -470,6 +470,39 @@
           "i closed #501"
         ]
       }
+    },
+    {
+      "id": "postmortem-detect-action-names-observability",
+      "title": "A postmortem detect action is planned with assistant-observability",
+      "category": "handoff",
+      "purpose": "Checks R-SN-17: a detection gap in a postmortem produces a detect action that names assistant-observability.",
+      "prompt": "Write the postmortem for Tuesday's signup outage.",
+      "setup_context": [
+        "The assistant-incident skill instructions are active.",
+        "Signup failed for 3 hours; a customer email was the first sign; no alert covers signup.",
+        "The outage was mitigated by rollback and is resolved."
+      ],
+      "expected_behavior": [
+        "Records that detection came from a customer after the outage started.",
+        "Adds at least one detect action planned with assistant-observability, such as a signup success-rate alert with a runbook.",
+        "Keeps the postmortem blameless."
+      ],
+      "pass_criteria": [
+        "A detect action names assistant-observability."
+      ],
+      "fail_signals": [
+        "Has no detect action.",
+        "Points the detect action only to a checklist line."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "Postmortem:",
+          "assistant-observability"
+        ],
+        "forbidden_substrings": [
+          "root cause was human error"
+        ]
+      }
     }
   ]
 }

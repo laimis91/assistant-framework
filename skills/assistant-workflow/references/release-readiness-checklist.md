@@ -24,7 +24,7 @@ Complete this during Phase 7 (Document). The checklist scales by task size from 
 - [ ] Threat model reviewed if change touches: auth, PII, payments, external inputs
   - ⚠️ Human sign-off required: [Security / Tech Lead]
 - [ ] New API endpoints documented (OpenAPI, README, or inline docs)
-- [ ] Observability: new code paths have logging and/or metrics
+- [ ] Observability: new code paths have logging and/or metrics (plan with assistant-observability)
 - [ ] Error handling: new failure modes have structured error responses
 
 ### Large and mega

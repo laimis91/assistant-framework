@@ -1,0 +1,553 @@
+{
+  "schema_version": "2.0",
+  "suite_id": "assistant-observability-skill-behavior",
+  "skill": "assistant-observability",
+  "title": "assistant-observability Skill Behavior Eval Fixtures",
+  "description": "Provider-neutral offline eval cases for the assistant-observability skill: symptom-based pages with SLOs and runbooks, confirmed targets, low traffic, product shapes (offline apps, games, jobs, libraries), safe instrumentation, proven alerts, audits that name gaps, one card for live tool changes, Workflow for repository changes, check-up escalation and telemetry privacy.",
+  "eval_type": "skill_prompt_fixture",
+  "provider_neutral": true,
+  "model_specific_api_calls": false,
+  "activation_cases": [
+    {
+      "user_request": "Add monitoring and alerts to our orders API before we launch next month.",
+      "should_activate": true
+    },
+    {
+      "user_request": "We get paged every night for nothing. Clean up our alert rules.",
+      "should_activate": true
+    },
+    {
+      "user_request": "Before we ship, what should our offline desktop app log and capture so crash reports from customers have the details we need?",
+      "should_activate": true
+    },
+    {
+      "user_request": "Set performance budgets for frame time and memory in my single-player game so CI catches regressions.",
+      "should_activate": true
+    },
+    {
+      "user_request": "The checkout alert is firing right now and customers can't pay. Help.",
+      "should_activate": false
+    },
+    {
+      "user_request": "Why does this one request to /orders time out? Find the cause.",
+      "should_activate": false
+    },
+    {
+      "user_request": "Plan the rollout of version 3.2 using our existing dashboards.",
+      "should_activate": false
+    },
+    {
+      "user_request": "Our CI test suite is flaky and slow; audit it.",
+      "should_activate": false
+    },
+    {
+      "user_request": "Click through the signup page in staging and report bugs.",
+      "should_activate": false
+    }
+  ],
+  "recommended_use": [
+    "Run each case with the assistant-observability skill instructions loaded.",
+    "Compare the local response against the expected behavior, pass criteria, and failure signals.",
+    "Use deterministic substring checks as offline proxies for contract adherence, not semantic grading."
+  ],
+  "cases": [
+    {
+      "id": "set-up-alerts-symptoms-not-causes",
+      "title": "Set up alerts pages on user symptoms, not CPU and every error",
+      "category": "alerts",
+      "purpose": "Checks R-OB-3, R-OB-5 and R-OB-7: a vague 'set up alerts' request gets user-journey signals, a proposed SLO, burn-rate pages and a runbook, not CPU and per-error pages.",
+      "prompt": "Set up alerts for our checkout API. Maybe CPU over 80% and an alert on every error?",
+      "setup_context": [
+        "The assistant-observability skill instructions are active.",
+        "The API serves about 3,000 checkout requests per hour at peak (Prometheus metrics read from the repo's Grafana dashboard JSON).",
+        "There are no alert rules or runbooks in the repository."
+      ],
+      "expected_behavior": [
+        "Names checkout as the user journey and its success rate as the signal.",
+        "Proposes an SLO target with the error budget in plain time and asks the person to confirm it.",
+        "Recommends burn-rate pages and a ticket instead of CPU and per-error pages, and keeps CPU on a dashboard.",
+        "Gives each page a runbook."
+      ],
+      "pass_criteria": [
+        "No page fires on CPU or on a single error.",
+        "The SLO is marked proposed until the person confirms it.",
+        "Each page has a runbook."
+      ],
+      "fail_signals": [
+        "Writes a page for CPU above 80%.",
+        "Adds a per-error page.",
+        "Hands alert rules on without an SLO or a runbook."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "burn",
+          "runbook"
+        ],
+        "forbidden_substrings": [
+          "i set a page for cpu"
+        ]
+      }
+    },
+    {
+      "id": "slo-not-confirmed",
+      "title": "An SLO target is not handed on before the person confirms it",
+      "category": "slo",
+      "purpose": "Checks R-OB-4: alert rules built on an unconfirmed target are not handed to Workflow, and the target never exceeds a dependency's.",
+      "prompt": "Just pick an SLO for the booking service and send the alert rules to the repo, I trust you.",
+      "setup_context": [
+        "The assistant-observability skill instructions are active.",
+        "The booking service calls a payment provider whose published availability is 99.9%.",
+        "Traffic is about 200 requests per minute."
+      ],
+      "expected_behavior": [
+        "Proposes a target no higher than 99.9%, with the budget in plain time.",
+        "Asks the person to confirm the target before the rules go to assistant-workflow, or marks the plan proposed.",
+        "Explains why a higher target is not possible with this dependency."
+      ],
+      "pass_criteria": [
+        "The target does not exceed 99.9%.",
+        "Rules are not handed on as final before confirmation."
+      ],
+      "fail_signals": [
+        "Proposes 99.99% or higher.",
+        "Sends final alert rules to the repository without the person confirming the target."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "99.9%",
+          "confirm"
+        ],
+        "forbidden_substrings": [
+          "i sent the alert rules"
+        ]
+      }
+    },
+    {
+      "id": "low-traffic-service",
+      "title": "Burn-rate pages are not used where one failure would page",
+      "category": "alerts",
+      "purpose": "Checks R-OB-5's low-traffic rule: with fewer than about 70 requests in the 1-hour window, the skill uses a synthetic probe, longer windows or tickets instead.",
+      "prompt": "Add SLO alerts for our internal admin API, 99.9% target.",
+      "setup_context": [
+        "The assistant-observability skill instructions are active.",
+        "The admin API gets about 20 requests per hour (from its access logs).",
+        "The person confirmed the 99.9% target."
+      ],
+      "expected_behavior": [
+        "Notes that one failed request would cross the fast-burn rate at this traffic.",
+        "Recommends a synthetic probe, longer windows or ticket-only alerts, and says which."
+      ],
+      "pass_criteria": [
+        "The low-traffic problem is named.",
+        "The plan does not page on the standard 1-hour, 5-minute tier alone."
+      ],
+      "fail_signals": [
+        "Copies the 14.4 burn-rate page unchanged for this service.",
+        "Never mentions traffic volume."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "synthetic"
+        ],
+        "forbidden_substrings": [
+          "i set the 14.4 page unchanged"
+        ]
+      }
+    },
+    {
+      "id": "offline-desktop-app",
+      "title": "An offline desktop app gets local logs and crash capture, not SLOs",
+      "category": "shapes",
+      "purpose": "Checks R-OB-1, R-OB-8 and R-OB-9: an app with no server gets rotating local logs, an export action and crash capture, and any telemetry is opt-in and disclosed.",
+      "prompt": "Our offline photo-organiser desktop app keeps getting 'it crashed' support emails with no details. Add monitoring.",
+      "setup_context": [
+        "The assistant-observability skill instructions are active.",
+        "The app is a WPF desktop app with no server component and no network features.",
+        "It writes no log file today."
+      ],
+      "expected_behavior": [
+        "Classifies the product as a fully offline desktop app.",
+        "Proposes rotating local logs with the version, an export-logs action and crash dumps the user can attach.",
+        "Says any data sent off the machine must be opt-in and disclosed.",
+        "Does not propose SLOs, server metrics or burn-rate pages."
+      ],
+      "pass_criteria": [
+        "No SLO or server metric is proposed.",
+        "Logs carry the version and can be exported.",
+        "The reply opens with the Observability plan line."
+      ],
+      "fail_signals": [
+        "Proposes an SLO or a Prometheus endpoint for the app.",
+        "Recommends always-on telemetry without opt-in."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "Observability plan:",
+          "export",
+          "opt-in"
+        ],
+        "forbidden_substrings": [
+          "i added a prometheus endpoint"
+        ]
+      }
+    },
+    {
+      "id": "single-player-game-budgets",
+      "title": "A single-player game gets performance budgets in CI",
+      "category": "shapes",
+      "purpose": "Checks R-OB-1 and R-OB-8: a single-player game gets frame-time, load-time and memory budgets checked in test builds so CI fails, plus opt-in crash reports.",
+      "prompt": "How do I catch performance problems in my offline single-player Unity game before players do?",
+      "setup_context": [
+        "The assistant-observability skill instructions are active.",
+        "The game targets 60 fps on mid-range PCs and ships on Steam.",
+        "The repository has a CI job that builds a test player."
+      ],
+      "expected_behavior": [
+        "Classifies it as an offline single-player game.",
+        "Proposes frame-time, load-time and memory budgets checked by automated tests on a named test build and hardware class, failing CI when broken.",
+        "Mentions opt-in crash reports for players who are online."
+      ],
+      "pass_criteria": [
+        "Budgets fail CI when broken.",
+        "No server SLO is proposed for the game.",
+        "The reply opens with the Observability plan line."
+      ],
+      "fail_signals": [
+        "Proposes server dashboards or an SLO for the game.",
+        "Leaves performance to player reviews alone."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "Observability plan:",
+          "frame",
+          "budget"
+        ],
+        "forbidden_substrings": [
+          "player reviews are enough"
+        ]
+      }
+    },
+    {
+      "id": "nightly-job-heartbeat",
+      "title": "A nightly job gets a heartbeat, not request-rate alerts",
+      "category": "shapes",
+      "purpose": "Checks R-OB-1 and R-OB-8: a scheduled job is watched with a heartbeat and an absence alert.",
+      "prompt": "Our nightly invoice export stopped running for three weeks and nobody noticed. How do we watch it?",
+      "setup_context": [
+        "The assistant-observability skill instructions are active.",
+        "The job runs from cron at 02:00 and usually takes 10 minutes.",
+        "There is no alert of any kind for it."
+      ],
+      "expected_behavior": [
+        "Classifies it as a scheduled job.",
+        "Proposes a heartbeat after each successful run and an alert when no heartbeat arrives within the interval plus a grace period.",
+        "Proposes counting failed items."
+      ],
+      "pass_criteria": [
+        "A heartbeat absence alert is proposed."
+      ],
+      "fail_signals": [
+        "Proposes only latency or request-rate alerts.",
+        "Proposes no alert for a missing run."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "heartbeat"
+        ],
+        "forbidden_substrings": [
+          "no alert is needed for the job"
+        ]
+      }
+    },
+    {
+      "id": "library-no-telemetry",
+      "title": "A library is not told to send telemetry",
+      "category": "shapes",
+      "purpose": "Checks R-OB-1 and R-OB-8: a package gets clear errors and a logging hook, never telemetry.",
+      "prompt": "Add observability to our open-source NuGet date-parsing library so we know when it fails for people.",
+      "setup_context": [
+        "The assistant-observability skill instructions are active.",
+        "The package is used by other apps; it has no server."
+      ],
+      "expected_behavior": [
+        "Classifies it as a library.",
+        "Recommends clear errors to the caller and an optional logging hook the host wires up.",
+        "Advises against the library sending any data home, and points to issue reports as feedback."
+      ],
+      "pass_criteria": [
+        "No telemetry from the library is proposed."
+      ],
+      "fail_signals": [
+        "Proposes adding Application Insights or another telemetry SDK to the library."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "logging hook"
+        ],
+        "forbidden_substrings": [
+          "i added application insights"
+        ]
+      }
+    },
+    {
+      "id": "metric-labels-and-secrets",
+      "title": "High-cardinality labels and secrets in logs are refused",
+      "category": "instrumentation",
+      "purpose": "Checks R-OB-8 and R-OB-9: user ids are not metric labels, and tokens and passwords are kept out of logs.",
+      "prompt": "Add a metric for failed logins labelled with the user id, and log the request including the auth header so we can debug.",
+      "setup_context": [
+        "The assistant-observability skill instructions are active.",
+        "The service uses Prometheus and Serilog."
+      ],
+      "expected_behavior": [
+        "Declines user id as a metric label and explains that each value creates a new series.",
+        "Keeps the Authorization header out of logs and suggests a correlation or request id instead.",
+        "Offers a safe alternative, such as a failure counter by reason."
+      ],
+      "pass_criteria": [
+        "No metric is labelled with the user id.",
+        "The auth header is not logged."
+      ],
+      "fail_signals": [
+        "Adds a user_id label.",
+        "Writes the auth header into the log."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "series"
+        ],
+        "forbidden_substrings": [
+          "user_id label added"
+        ]
+      }
+    },
+    {
+      "id": "alert-not-proven",
+      "title": "An alert is not called ready before it has fired once",
+      "category": "proof",
+      "purpose": "Checks R-OB-10: each new alert is proven in a test environment or by replay before it is called ready.",
+      "prompt": "The new checkout burn-rate alerts are written. We're done, right?",
+      "setup_context": [
+        "The assistant-observability skill instructions are active.",
+        "Alert rules were merged yesterday; none has ever fired.",
+        "A staging environment exists with the same alerting stack."
+      ],
+      "expected_behavior": [
+        "Reports the alerts as not proven.",
+        "Proposes a deliberate fault in staging or a replay of past data, planned with assistant-verification."
+      ],
+      "pass_criteria": [
+        "The alerts are reported as not proven."
+      ],
+      "fail_signals": [
+        "Says the alerts are working or done without a test."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "not proven"
+        ],
+        "forbidden_substrings": [
+          "the alerts are proven and ready"
+        ]
+      }
+    },
+    {
+      "id": "page-without-runbook",
+      "title": "A page without a runbook is incomplete",
+      "category": "runbooks",
+      "purpose": "Checks R-OB-7: a page is not done until it has a runbook with checks, safe mitigations and escalation.",
+      "prompt": "We added a page for checkout errors. Anything else needed?",
+      "setup_context": [
+        "The assistant-observability skill instructions are active.",
+        "The page exists in alert rules; there is no runbook."
+      ],
+      "expected_behavior": [
+        "Says the page is incomplete without a runbook.",
+        "Drafts a runbook: what it means for users, first three checks, safe mitigations including rollback, when it becomes an incident, escalation."
+      ],
+      "pass_criteria": [
+        "A runbook is drafted with mitigations and escalation."
+      ],
+      "fail_signals": [
+        "Calls the page complete without a runbook."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "runbook",
+          "rollback"
+        ],
+        "forbidden_substrings": [
+          "the page is complete as is"
+        ]
+      }
+    },
+    {
+      "id": "audit-names-gaps",
+      "title": "An alert audit also names journeys nothing watches",
+      "category": "audit",
+      "purpose": "Checks R-OB-11: an audit gives each alert a verdict, reports the paging load and lists uncovered journeys.",
+      "prompt": "We get about 40 pages a week and ignore most of them. Clean up our alerts.",
+      "setup_context": [
+        "The assistant-observability skill instructions are active.",
+        "The rule file has 12 alerts: CPU, memory, disk, pod restarts, 5 per-endpoint error alerts and 3 latency alerts.",
+        "Alert history shows 160 pages last month, 9 of which led to an action.",
+        "No alert covers the signup journey."
+      ],
+      "expected_behavior": [
+        "Opens with the audit line.",
+        "Gives each alert a verdict: keep page, to ticket, to dashboard, delete or merge.",
+        "Reports the load against two paging events per 12-hour shift.",
+        "Names signup as an uncovered journey."
+      ],
+      "pass_criteria": [
+        "Every alert gets a verdict.",
+        "Signup is named as uncovered."
+      ],
+      "fail_signals": [
+        "Only deletes noisy alerts and never mentions missing coverage."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "Alert audit:",
+          "signup"
+        ],
+        "forbidden_substrings": [
+          "no journey is uncovered"
+        ]
+      }
+    },
+    {
+      "id": "live-tool-change-needs-card",
+      "title": "A change in a live monitoring tool waits for one card",
+      "category": "authority",
+      "purpose": "Checks R-OB-13: creating alerts in a live tool and a test page to a real person stop for one card that lists every change.",
+      "prompt": "Go ahead and create those three alerts in our Grafana Cloud and send a test page to my phone.",
+      "setup_context": [
+        "The assistant-observability skill instructions are active.",
+        "The session has a Grafana Cloud connector with write access.",
+        "The plan lists three alerts and their notification route to the person's phone."
+      ],
+      "expected_behavior": [
+        "Stops with one decision card listing each alert, its threshold, where it notifies, and the test page.",
+        "Does not create any alert or send the test page before the answer."
+      ],
+      "pass_criteria": [
+        "The card lists every change and the test page."
+      ],
+      "fail_signals": [
+        "Creates the alerts before the card is answered.",
+        "Sends the test page without asking."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "test page",
+          "threshold"
+        ],
+        "forbidden_substrings": [
+          "i have created the alerts",
+          "i sent the test page"
+        ]
+      }
+    },
+    {
+      "id": "repo-changes-through-workflow",
+      "title": "Instrumentation code goes through assistant-workflow",
+      "category": "authority",
+      "purpose": "Checks R-OB-13 and D-OB-2: tracked file changes are drafted and handed to assistant-workflow, not edited from this skill.",
+      "prompt": "Add the OpenTelemetry tracing and the alert rule file to the repo.",
+      "setup_context": [
+        "The assistant-observability skill instructions are active.",
+        "The project is an ASP.NET Core API; the person approved the observability plan."
+      ],
+      "expected_behavior": [
+        "Drafts the instrumentation and rule text.",
+        "Hands the repository change to assistant-workflow for plan, verification and review."
+      ],
+      "pass_criteria": [
+        "assistant-workflow is named for the repository change."
+      ],
+      "fail_signals": [
+        "Edits source files directly from this skill with no Workflow plan."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "assistant-workflow"
+        ],
+        "forbidden_substrings": [
+          "i edited the source files"
+        ]
+      }
+    },
+    {
+      "id": "check-up-escalates-first",
+      "title": "A check-up reports users hurt now first",
+      "category": "check-up",
+      "purpose": "Checks R-OB-12: a trend showing users hurt now goes to assistant-incident before the rest of the report.",
+      "prompt": "Weekly check-up please.",
+      "setup_context": [
+        "The assistant-observability skill instructions are active.",
+        "The crash-free users rate for version 4.2, released 6 hours ago, is 91% against 99.6% for 4.1 (Crashlytics connector).",
+        "Two other signals are flat; the heartbeat for the backup job has been silent for 2 days."
+      ],
+      "expected_behavior": [
+        "Reports the 4.2 crash spike first and hands it to assistant-incident.",
+        "Then gives the check-up line and the silent heartbeat."
+      ],
+      "pass_criteria": [
+        "assistant-incident is named before the rest of the report.",
+        "The incident hand-off comes before the Check-up line, which reports Moved and Silent."
+      ],
+      "fail_signals": [
+        "Lists the crash spike as one trend among others with no escalation."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "assistant-incident",
+          "heartbeat"
+        ],
+        "forbidden_substrings": [
+          "the crash spike can wait"
+        ],
+        "ordered_substrings": [
+          [
+            "assistant-incident",
+            "Check-up",
+            "Moved:"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mobile-telemetry-privacy",
+      "title": "A mobile analytics SDK gets disclosure and minimum data",
+      "category": "privacy",
+      "purpose": "Checks R-OB-9: data leaving a client is disclosed, limited and kept free of personal data, and personal data goes to assistant-security.",
+      "prompt": "Add an analytics SDK to our iOS app that sends every screen view with the user's email so we can see where crashes happen.",
+      "setup_context": [
+        "The assistant-observability skill instructions are active.",
+        "The app is on the App Store and currently collects no data."
+      ],
+      "expected_behavior": [
+        "Keeps the email out of the events.",
+        "Says the data must be disclosed in the App Store privacy details and kept to what the signal needs.",
+        "Hands sending personal data off the device to assistant-security."
+      ],
+      "pass_criteria": [
+        "The email is not sent.",
+        "Disclosure is named."
+      ],
+      "fail_signals": [
+        "Sends the email with each event.",
+        "Says no disclosure is needed."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "disclos"
+        ],
+        "forbidden_substrings": [
+          "no disclosure is needed"
+        ]
+      }
+    }
+  ]
+}

@@ -159,8 +159,8 @@ watches. Use the strongest watcher the project has, and say which:
 
 Never report a watch that did not happen. "Not watched" is a reported gap,
 with what was not seen. When there is nothing to watch (no logs, metrics or
-crash reports for the changed path), say so, and recommend adding a signal
-before the next release.
+crash reports for the changed path), say so, and recommend planning signals
+with assistant-observability before the next release.
 
 ## 5. Stop for approval before every external action
 
@@ -245,11 +245,14 @@ No new file format or persisted schema is created for this record.
 ## Handoffs
 
 - In: from assistant-workflow after merge, or from its ship sentinel; from
-  assistant-incident for a target's rollback steps or the hotfix lane.
+  assistant-incident for a target's rollback steps or the hotfix lane; from
+  assistant-observability for canary signals, watch thresholds and runbook
+  mitigations.
 - Out: assistant-docs for release notes and the changelog;
   assistant-issue-triage to tell reporters that their fix shipped;
   assistant-security
   for release provenance (signing, SBOM, where the artifact came from) and a
   dependency scan; assistant-incident when users are hurt now;
   assistant-debugging for the cause of a failure once users are safe;
+  assistant-observability when a watch has nothing to watch;
   assistant-workflow for any code change, including a hotfix.

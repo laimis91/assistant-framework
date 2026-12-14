@@ -1,7 +1,7 @@
 {
   "_comment": "The routing oracle from docs/specs/skill-activation.md as data. A test keeps it equal to the spec's table.",
   "body_directs": {
-    "assistant-workflow": ["assistant-review", "assistant-verification", "assistant-tdd", "assistant-clarify", "assistant-product-spec", "assistant-debugging", "assistant-security", "assistant-release", "assistant-incident"],
+    "assistant-workflow": ["assistant-review", "assistant-verification", "assistant-tdd", "assistant-clarify", "assistant-product-spec", "assistant-debugging", "assistant-security", "assistant-release", "assistant-incident", "assistant-observability"],
     "assistant-debugging": ["assistant-review", "assistant-verification", "assistant-tdd", "assistant-incident"],
     "assistant-skill-creator": ["assistant-verification"],
     "assistant-advisory-triage": ["assistant-security", "assistant-workflow"],
@@ -9,9 +9,10 @@
     "assistant-spike": ["assistant-workflow"],
     "assistant-product-spec": ["assistant-clarify", "assistant-spike", "assistant-research", "assistant-workflow"],
     "assistant-ui-qa": ["assistant-workflow", "assistant-debugging"],
-    "assistant-release": ["assistant-workflow", "assistant-docs", "assistant-security", "assistant-debugging", "assistant-incident", "assistant-issue-triage"],
-    "assistant-incident": ["assistant-release", "assistant-debugging", "assistant-workflow", "assistant-security", "assistant-docs", "assistant-issue-triage"],
-    "assistant-issue-triage": ["assistant-incident", "assistant-advisory-triage", "assistant-debugging", "assistant-workflow", "assistant-clarify", "assistant-product-spec"]
+    "assistant-release": ["assistant-workflow", "assistant-docs", "assistant-security", "assistant-debugging", "assistant-incident", "assistant-issue-triage", "assistant-observability"],
+    "assistant-incident": ["assistant-release", "assistant-debugging", "assistant-workflow", "assistant-security", "assistant-docs", "assistant-issue-triage", "assistant-observability"],
+    "assistant-issue-triage": ["assistant-incident", "assistant-advisory-triage", "assistant-debugging", "assistant-workflow", "assistant-clarify", "assistant-product-spec", "assistant-observability"],
+    "assistant-observability": ["assistant-workflow", "assistant-verification", "assistant-release", "assistant-incident", "assistant-security", "assistant-issue-triage"]
   },
   "rows": {
     "implement": {"situation": "Feature, fix, refactor or migration, including right after plan approval", "required": ["assistant-workflow", "assistant-verification"], "optional": ["assistant-tdd"], "forbidden": []},
@@ -38,6 +39,7 @@
     "release": {"situation": "Release, deploy, publish or rollback of merged work with no users hurt now, including a production hotfix once users are safe", "required": ["assistant-release"], "optional": ["assistant-workflow", "assistant-verification", "assistant-docs", "assistant-security"], "forbidden": []},
     "incident": {"situation": "Live incident: users hurt now by an outage, a bad production release, data loss or an urgent user report, or a postmortem of one", "required": ["assistant-incident"], "optional": ["assistant-release", "assistant-debugging", "assistant-workflow", "assistant-security"], "forbidden": []},
     "issue_triage": {"situation": "Incoming user bug reports, support tickets, reviews or field-failure reports to sort, with no users hurt now", "required": ["assistant-issue-triage"], "optional": ["assistant-debugging", "assistant-clarify"], "forbidden": []},
+    "observability": {"situation": "Designing, auditing or checking signals, SLOs, logs, crash reporting, alerts, dashboards, runbooks or performance budgets, with no users hurt now and no specific failure to diagnose", "required": ["assistant-observability"], "optional": ["assistant-workflow", "assistant-verification", "assistant-release"], "forbidden": []},
     "security_change": {"situation": "Change touching auth, external input, secrets, sensitive data, persistence, network or shell calls, dependencies or config, or external integrations", "required": ["assistant-workflow", "assistant-verification", "assistant-security"], "optional": ["assistant-tdd"], "forbidden": []},
     "security_audit": {"situation": "Threat model, vulnerability audit, dependency audit or attack-surface analysis", "required": ["assistant-security"], "optional": [], "forbidden": []},
     "advisory_triage": {"situation": "Triage of a security advisory or vulnerability report", "required": ["assistant-advisory-triage"], "optional": ["assistant-security"], "forbidden": []},
