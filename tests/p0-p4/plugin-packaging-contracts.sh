@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Plugin marketplace packaging: docs/specs/plugin-marketplace-packaging.md slices B-D.
+# Plugin marketplace packaging: docs/specs/plugin-marketplace-packaging.md slices B and D (the Slice C chat ZIP check was removed 2026-12-14).
 
 if [[ -z "${P0P4_HARNESS_LOADED:-}" ]]; then
     source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/p0p4-harness.sh"
@@ -7,7 +7,6 @@ fi
 p0p4_bootstrap_suite "${BASH_SOURCE[0]}"
 
 plugin_sync_tool="$FRAMEWORK_DIR/tools/skills/sync-plugin.py"
-chat_zip_tool="$FRAMEWORK_DIR/tools/skills/build-chat-zips.py"
 containment_tool="$FRAMEWORK_DIR/tools/skills/check-skill-containment.py"
 plugin_dir="$FRAMEWORK_DIR/plugins/assistant-framework"
 
@@ -111,31 +110,6 @@ if command -v claude >/dev/null 2>&1; then
 else
     echo "(claude CLI not installed; skipped)" >&2
     pass
-fi
-
-test_start "chat ZIPs carry exactly the three suitable skills, one folder each, without evals (R-MP-10, R-MP-11)"
-zip_out="$(mktemp -d)"
-p0p4_register_cleanup "$zip_out"
-zip_failures=()
-python3 "$chat_zip_tool" --check >/dev/null 2>&1 || zip_failures+=("the chat set failed validation")
-python3 "$chat_zip_tool" --check assistant-workflow >/dev/null 2>&1 && zip_failures+=("accepted assistant-workflow, which declares requires")
-python3 "$chat_zip_tool" --out "$zip_out" >/dev/null 2>&1 || zip_failures+=("build failed")
-for skill in assistant-clarify assistant-research assistant-thinking; do
-    archive="$zip_out/$skill.zip"
-    if [[ ! -f "$archive" ]]; then
-        zip_failures+=("$skill.zip missing")
-        continue
-    fi
-    tops="$(python3 -c 'import sys,zipfile; print(" ".join(sorted({n.split("/",1)[0] for n in zipfile.ZipFile(sys.argv[1]).namelist()})))' "$archive")"
-    [[ "$tops" == "$skill" ]] || zip_failures+=("$skill.zip has top-level entries: $tops")
-    python3 -c 'import sys,zipfile; sys.exit(any("/evals/" in n for n in zipfile.ZipFile(sys.argv[1]).namelist()))' "$archive" \
-        || zip_failures+=("$skill.zip ships evals/")
-done
-[[ "$(find "$zip_out" -name '*.zip' | wc -l | tr -d ' ')" == 3 ]] || zip_failures+=("expected exactly three ZIPs")
-if [[ "${#zip_failures[@]}" -eq 0 ]]; then
-    pass
-else
-    fail "${zip_failures[*]}"
 fi
 
 test_start "instruction block is one agent-neutral file with the four sections and no installed path (R-MP-14, R-MP-15)"
