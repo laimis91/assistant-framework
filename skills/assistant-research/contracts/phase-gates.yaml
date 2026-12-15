@@ -153,12 +153,12 @@ gates:
     exit_assertions:
 
       - id: VR1
-        check: "Every URL to be presented to the user has been verified as accessible"
-        on_fail: "Verify URLs via fetch/head request. Remove or flag unverified URLs."
+        check: "Every URL to be presented to the user has been verified as url-verify.md requires: its body contains the expected title or claim-bearing text; a status code alone never counts"
+        on_fail: "Verify the URL under url-verify.md. For a failed source of a material claim follow fetch-recovery.md and cite the recovered source. Remove any URL still unverified and report the gap."
 
       - id: VR2
-        check: "No AI-hallucinated URLs are included — every URL came from a search result"
-        on_fail: "Remove any URL not found in search results. AI agents routinely hallucinate plausible URLs."
+        check: "No AI-hallucinated URLs are included — a URL the agent found or recalled, whatever its source (a search result, an official alternative or archive snapshot found under fetch-recovery.md, or memory), is presented only after it passes VR1"
+        on_fail: "Verify the URL under url-verify.md or remove it. AI agents routinely hallucinate plausible URLs."
 
       - id: VR3
         check: "Low-confidence findings are explicitly flagged in the output"

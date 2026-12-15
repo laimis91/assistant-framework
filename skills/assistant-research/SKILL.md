@@ -79,11 +79,14 @@ an independent v5 run. Source research stays direct-capable.
 
 ## Consumer and compatibility boundaries
 
-For structured consumers/persisted packets/audits/evals/handoffs, load
-`contracts/index.yaml` and needed entry/method, phase, handoff/completion sets.
+For structured consumers, persisted packets, audits and evals, and the handoff
+records they consume, load `contracts/index.yaml` and needed entry/method, phase,
+handoff/completion sets.
 Invalid selectors load the full named contract. Preserve frozen packet digests,
 accepted results/follow-ups, synthesis, peer-input preimages, revision closure,
-high-stakes bindings and schemas.
+high-stakes bindings and schemas. A human-only five-lens run dispatches its
+lenses and peer with plain assignments ([five-lens-briefing.md](five-lens-briefing.md))
+and loads none of these contracts.
 
 Compatibility fixtures retain tier budgets/source-count rules and consumed
 process evidence. Human answers may summarize findings, conflicts, peer critique,
