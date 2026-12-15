@@ -271,7 +271,8 @@ fields:
     description: "Whether every existing-system behavior claim and carried Product question has complete admissible feature-preparation evidence"
     validation: "current requires every carried Product question and behavior-preservation claim to resolve to a complete canonical evidence row. incomplete blocks writing the preparation claim regardless of whether an Architecture Decision Pack applies."
     enum_values: [current, incomplete]
-    on_missing: fail
+    on_missing: infer
+    infer_from: "Infer current only when feature_preparation_evidence_refs carries at least one binding and every carried behavior claim and Product question has an exact admissible {evidence_ref, item_id, claim_or_question} binding; otherwise infer incomplete, which returns blocked_incomplete_evidence with request_complete_evidence and no documentation write."
 
   - name: feature_preparation_evidence_refs
     type: object[]

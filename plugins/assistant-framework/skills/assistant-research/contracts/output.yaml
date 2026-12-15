@@ -61,8 +61,8 @@ artifacts:
       - name: verified_urls
         type: string[]
         required: false
-        description: "URLs that were verified as accessible"
-        validation: "Every URL listed here was checked and returned a valid response, and resolves by canonical identity to an accepted collected URL or a typed verified_source_evidence public_url row."
+        description: "URLs verified as accessible under url-verify.md: the fetched body contained the expected title or claim-bearing text"
+        validation: "Every URL listed here was checked by its body under url-verify.md (a status code or a valid response alone never counts), and resolves by canonical identity to an accepted collected URL or a typed verified_source_evidence public_url row."
 
   - name: candidate_mechanisms
     type: object[]
