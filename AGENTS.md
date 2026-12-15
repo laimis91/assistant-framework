@@ -1,5 +1,9 @@
 # AGENTS.md
 
+## Project goal
+
+Accepted 2026-12-14 in [docs/project-goal.md](docs/project-goal.md): code and other research and development work produced by AI should reach the level of a very experienced professional, so any person without that knowledge gets results of top quality and performance. The main users are the project owner and other developers. The skills should supply whatever expertise the person lacks, without the person having to say in advance how much that is, so the goal is written for any person. This is direction, not current capability (see the goal file's dated notes). In software it spans intent and specs, tasks and tickets, code, maintenance, support, monitoring and debugging. Beyond code it covers any area, such as UI, 3D, physical-object or PCB design, supported by research and evidence; work in those areas is not forced through the software lifecycle. The skills are used in Claude Code and Codex, locally and in the cloud, and in Claude chat, and the goal covers all of them. Improvements go into the skills whenever possible; only what skills cannot do falls back to local Claude Code and Codex (for example hooks or global instructions), as the last resort. Read the goal file before planning, prioritizing or designing framework work.
+
 ## Documentation maintenance
 
 Start repository work at [docs/README.md](docs/README.md), then load the task guide, relevant [specification](docs/specs/README.md) and owning source. For features and relevant bug fixes, update affected durable specs and guides in the same change, or report why they remain accurate. Before handoff, check changed claims against source, verify changed links, and name the documentation updated. Index new durable documents with explicit status. Keep development plans, task journals and per-run evidence in local Git-ignored state; commit durable requirements under `docs/specs/`. Historical plans and proposals do not establish implemented behavior.
