@@ -12,7 +12,7 @@ Status: **Accepted** by the user 2026-12-15 (the fix was approved on a decision 
   | D-WL-2 | Who routes to Verification and Review | Workflow; Verification routes on to Review | Made 2026-12-15: Workflow, as skill-creator's ownership line already says. Verification stays a selector; its own text says its result "does not establish independent review". |
   | D-WL-3 | Whether an accepted spec approves the build plan | Yes, as existing approval; no, it approves what to build | Made 2026-12-15: no. Where Workflow requires an approved plan, the plan still goes for approval. Test runs reused the spec as approval ("The spec is accepted, so it serves as the approved design") under "Reuse existing approval within its scope". |
 
-- **How sure**: the cause is supported by few runs of a headless Claude Code CLI on the owner's Mac, not a cloud thread; the cloud thread's own context (task prompt, platform instructions, a spec row reading "One fresh independent review") was not reproduced. Whether the fix makes runs load `assistant-review` and use two or more passes is not yet measured: a rerun of the review-stage test against this change is owed.
+- **How sure**: the cause is supported by 12 runs (9 in the first test, 3 in the review-stage test) of a headless Claude Code CLI on the owner's Mac, not a cloud thread; the cloud thread's own context (task prompt, platform instructions, a spec row reading "One fresh independent review") was not reproduced. Whether the fix makes runs load `assistant-review` and use two or more passes is not yet measured: a rerun of the review-stage test against this change is owed.
 
 ## Problem
 
@@ -28,7 +28,7 @@ Limits are stated under How sure.
 ## Requirements
 
 - **R-WL-1.** Workflow step 2 opens with an instruction to load `assistant-verification` before the plan and the first edit, except for trivial work.
-- **R-WL-2.** Workflow step 5 opens with an instruction to load `assistant-review`, and names its pass rule: medium or larger work gets at least two sibling-blind fresh passes, and any size gets a fresh round 2 after fixes.
+- **R-WL-2.** Workflow step 5 opens with an instruction to load `assistant-review`, and names its pass rule: medium or larger work gets at least two sibling-blind fresh passes, and any size gets a fresh round 2 after fixes. The Review phase reference describes the final acceptance review as a batch with the passes `assistant-review` sets, not as one review.
 - **R-WL-3.** Where Workflow requires an approved plan, step 2 and the Plan phase reference say an accepted specification or design approves what to build, not the implementation plan.
 - **R-WL-4.** `assistant-skill-creator` has a "Before the first edit" section, before "Choose the operation", that loads `assistant-workflow` and `assistant-verification` for repository skill changes.
 - **R-WL-5.** Skill specification verification tables name review as "Formal review as `assistant-review` requires", never a fixed count of one.

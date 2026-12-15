@@ -21,7 +21,8 @@ and safety requirements unless explicitly changed.
 ## Before the first edit
 
 When a skill change is delivered in a repository, load assistant-workflow and
-assistant-verification now, before reading further or editing anything.
+assistant-verification now, before continuing with this skill or editing
+anything (Workflow step 2 lets trivial work, such as a typo, skip Verification).
 Workflow owns the plan, approvals, verification, review and handoff; this skill
 does not replace those gates.
 
