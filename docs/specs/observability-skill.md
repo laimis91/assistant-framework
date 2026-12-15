@@ -143,7 +143,7 @@ Opened 2026-12-13.
 | `tools/evals/run-skill-evals.sh --validate-fixture` for observability, Workflow, release, incident and triage cases | Implementation pull request |
 | `python3 tools/evals/skill-activation/test_skill_activation.py` and the R-DESC-7 listing report | Implementation pull request |
 | Held-out refreeze | After the user's R-EVAL-3 review |
-| Formal review as `assistant-review` requires (at least two sibling-blind fresh passes for this size, then a fresh round 2 after fixes) | Before the implementation pull request is marked ready |
+| Formal review as `assistant-review` requires (the sibling-blind fresh passes it sets for this size, then a fresh complete round 2 after fixes) | Before the implementation pull request is marked ready |
 | Behaviour evals for R-OB-17 and R-SN-19, live activation trial | Owed; budget decided by the user |
 
 ## Implementation notes (2026-12-13)

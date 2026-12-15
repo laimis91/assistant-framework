@@ -69,9 +69,11 @@ Use the reuse-first ordering in the Build reference before creating code or help
    evidence, assess the results, and report gaps. Active TDD also requires
    passing GREEN and executed REFACTOR verification or explicit validated unchanged GREEN reuse.
 5. **Review.** Load assistant-review now; it sets the number of passes and
-   rounds: medium or larger work gets at least two sibling-blind fresh passes,
-   and any size gets a fresh round 2 after fixes. A local self-check prepares
-   review. Every formal completion review uses a newly created
+   rounds: light trivial or small work gets one fresh pass, standard or strict
+   trivial or small work two sibling-blind fresh passes, medium work three and
+   large work four, and any size gets a fresh complete round 2 after fixes.
+   A local self-check prepares
+   review. Every formal completion review pass uses a newly created
    independent agent with fresh context after verification; expanded
    change impact also retains its canonical review evidence. QA runs only when
    required by its acceptance triggers. Fixes require current verification and
