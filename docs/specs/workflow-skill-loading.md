@@ -1,6 +1,6 @@
 # Workflow loads Verification and Review by name
 
-Status: **Accepted** by the user 2026-12-15 (the fix was approved on a decision card after the root-cause experiments below). Implemented in `assistant-workflow` and `assistant-skill-creator`, v0.2.13, pending its pull request.
+Status: **Accepted** by the user 2026-12-15 (the fix was approved on a decision card after the root-cause experiments below). Implemented in `assistant-workflow` and `assistant-skill-creator`, v0.2.14, pending its pull request.
 
 ## Decision summary
 

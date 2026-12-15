@@ -176,7 +176,7 @@ A report-only audit of #139 and #140 (with the later #142 and #144 changes) on 2
 - **Skill.** Debugging's method step 1 restores "a production URL" to the SN-LIVE list (R-SN-9); the Workflow row is restored by the release audit fixes, a separate pull request.
 - **Record.** The status line; R-IN-7 now points to R-IN-10; R-SN-9 says "fifth outcome" and records the trivial-work exception the review fixes made; R-SN-10 and the release-swap note both name the hotfix lane (step 7) item 6; R-IN-13 and R-IN-20 list the triage and observability handoffs, and R-IN-18 points to the observability detect actions; the checks-run note carries #140's caveat. The R-EVAL-3 review timing for the five held-out cases is self-reported in #140 and waits for the user's confirmation.
 
-## Verification row amended (2026-12-15, v0.2.13)
+## Verification row amended (2026-12-15, v0.2.14)
 
 The review row now reads as `assistant-review` requires ([workflow skill loading](workflow-skill-loading.md), R-WL-5). The build review recorded under Implementation notes was one pass, short of that rule; the later report-only audit is recorded under Audit fixes.
 
