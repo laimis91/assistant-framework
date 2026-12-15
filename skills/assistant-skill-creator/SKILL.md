@@ -18,6 +18,13 @@ explicit schema request. Utility, Analysis, and Process describe work, not file
 quotas. Preserve the target's name, metadata, dependencies, invocation policy,
 and safety requirements unless explicitly changed.
 
+## Before the first edit
+
+When a skill change is delivered in a repository, load assistant-workflow and
+assistant-verification now, before reading further or editing anything.
+Workflow owns the plan, approvals, verification, review and handoff; this skill
+does not replace those gates.
+
 ## Choose the operation
 
 Infer the requested operation from context. Ask only when the choice materially
@@ -87,8 +94,8 @@ secrets, logs, and stale facts. Otherwise return a revision checklist.
 
 When a skill change is delivered in a repository, this skill owns the skill's
 content, contracts and guide parity, and assistant-workflow owns the plan,
-approvals, verification, review and handoff. Load both before the first edit, in
-either order; neither replaces the other's gates.
+approvals, verification, review and handoff, as loaded under "Before the first
+edit"; neither replaces the other's gates.
 
 Follow the guide's metadata rules. Omitted update dependencies preserve canonical
 `requires`; explicit dependencies (including empty) replace/remove them. New

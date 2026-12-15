@@ -152,7 +152,7 @@ These sources motivate the method. They do not show that the skill improves resu
 | `tools/evals/run-skill-evals.sh --validate-fixture` for release and Workflow cases | Implementation pull request |
 | `python3 tools/evals/skill-activation/test_skill_activation.py` and the R-DESC-7 listing report | Implementation pull request |
 | Held-out refreeze | After the user's R-EVAL-3 review |
-| One fresh independent review of the diff | Before the implementation pull request is marked ready |
+| Formal review as `assistant-review` requires (at least two sibling-blind fresh passes for this size, then a fresh round 2 after fixes) | Before the implementation pull request is marked ready |
 | Behaviour evals for R-RL-18 and R-SN-8, live activation trial | Owed; budget decided by the user |
 
 ## Implementation notes (2026-12-11)
