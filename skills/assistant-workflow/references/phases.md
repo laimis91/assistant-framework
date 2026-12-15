@@ -252,7 +252,8 @@ batch. Then present the
 concrete plan with the decision card
 ([Decision stops](operating-guidance.md#decision-stops)), linking the plan
 document when one exists, and wait before Build. Reuse existing approval for its unchanged
-scope; a material change returns to Discover/Plan and reapproval as needed.
+scope; a material change returns to Discover/Plan and reapproval as needed. An
+accepted specification or design approves what to build, not this plan.
 A readiness plan authorizes no implementation.
 
 Print: `--- PHASE: PLAN COMPLETE ---`

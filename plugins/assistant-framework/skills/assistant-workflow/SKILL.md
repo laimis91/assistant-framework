@@ -46,8 +46,10 @@ Use the reuse-first ordering in the Build reference before creating code or help
    small work can then use a short inline plan without waiting. Medium+, risky,
    destructive, public-contract/data/security, or material scope changes require
    an approved plan before implementation. Reuse existing approval within its
-   scope. An accepted specification or design approves what to build, not this
-   implementation plan; present the plan and wait for its approval. Split coherent work only for an actual acceptance, dependency,
+   scope. When this step requires an approved plan, an accepted specification or
+   design does not supply it: it approves what to build, not the implementation
+   plan, so present the reviewed plan for approval unless that plan already has
+   approval within its scope. Split coherent work only for an actual acceptance, dependency,
    ownership/context, recovery, or protocol reason. Run the Plan sentinel
    checks against the plan; a blocking finding becomes an owed Decisions row.
 3. **Implement.** For selected checks with active TDD, obtain meaningful
@@ -64,7 +66,8 @@ Use the reuse-first ordering in the Build reference before creating code or help
    passing GREEN and executed REFACTOR verification or explicit validated unchanged GREEN reuse.
 5. **Review.** Load assistant-review now; it sets the number of passes and
    rounds: medium or larger work gets at least two sibling-blind fresh passes,
-   then a fresh round 2 after fixes. A local self-check prepares review. Every formal completion review uses a newly created
+   and any size gets a fresh round 2 after fixes. A local self-check prepares
+   review. Every formal completion review uses a newly created
    independent agent with fresh context after verification; expanded
    change impact also retains its canonical review evidence. QA runs only when
    required by its acceptance triggers. Fixes require current verification and
