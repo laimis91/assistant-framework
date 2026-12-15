@@ -35,16 +35,20 @@ hour?", not "canary or blue-green?". Give each question a recommended answer.
 
 **Fact provenance.** Every deciding fact says how it was established: "1.4.2
 is live (read from the registry)", "previous image tag `api:2026-12-01`
-(read from the deploy job log)", or "assumed". A deciding fact that is not
-established, such as which version is live now, which data shape the live
-version reads, or whether a rollback was ever tested, blocks the plan's
-verdict. Report it as the open item; never guess it.
+(read from the deploy job log)", "1.4.2 is live (you said so)", or
+"assumed". A deciding fact that is not established, such as which version is
+live now or which data shape the live version reads, blocks the plan's
+verdict. Report it as the open item; never guess it. Not knowing whether a
+rollback was ever tested does not block: the way back is then untested
+(step 2).
 
 **Reported issues.** Check whether the release fixes reported issues: closing
 keywords ("fixes #12") in merged pull requests, or linked issues. If it does,
-note one line, "after the release, tell the reporters of #12 and #19 that
-the fix is out", and hand them to assistant-issue-triage to draft the
-replies.
+note one line: "after the release ships, hand #12 and #19 to
+assistant-issue-triage to tell the reporters". The handoff itself waits for
+close-out (step 9). When the merged pull requests or issues cannot be read,
+say so in one line, "reported-issues check not run: <reason>", because
+silence would read as no reported issues.
 
 ## 2. Decide the way back before anything ships
 
@@ -55,7 +59,8 @@ within 2 minutes"). Then state which of these is true:
 
 - **tested**: the steps were run, on this project, against a comparable
   environment, and worked;
-- **untested**: the steps are written down but were never run;
+- **untested**: the steps are written down but were never run, or nobody
+  knows whether they were;
 - **none**: there is no way back.
 
 Untested and none are reported as such, with the cheapest fix ("put the new
@@ -138,13 +143,17 @@ current source when the reference is older than the release.
 **Offline products.** For a product with no server (desktop app, mobile app,
 game, firmware, package), "roll back" means stop the spread as far as the
 platform allows and then ship a higher version that restores the last good
-behaviour. Never claim that installed copies revert or that a lower version
-number will install. Where the release migrates user data on the device (a
-local database, settings, save games), the plan includes a backup of the
-pre-migration data before the new version writes it, and the first message to
-affected users says how to protect their data. The watch uses crash reports,
-store reviews, update-feed or store statistics and support mail, and says so
-plainly when there is no signal at all.
+behaviour. Never plan on installed copies reverting, or on a lower version
+installing over the bad one unless the platform reference names a supported
+way (such as setting a previous Steam build live). Wherever a lower version
+can install and the release migrated data, warn that the old version would
+then run on data the bad version already migrated. Where the release
+migrates user data on the device (a local database, settings, save games),
+the plan includes a backup of the pre-migration data before the new version
+writes it, and the first message to affected users says how to protect their
+data. The watch uses crash reports, store reviews, update-feed or store
+statistics and support mail, and says so plainly when there is no signal at
+all.
 
 ## 4. Plan the watch and name the watcher
 
@@ -193,14 +202,18 @@ plan's rollback steps. Diagnosis of the cause goes to assistant-debugging
 once users are safe.
 
 When the window ends with every signal inside its threshold, recommend the
-next stage or completion, and record what was seen.
+next stage or completion, and record what was seen. With no signal to read,
+the window showed nothing: report the stage as not watched (step 4), with
+what was not seen, and never call it clean.
 
 ## 7. Hotfix lane
 
 For an urgent fix to production, including an "asap" request:
 
-1. If users are hurt now, roll back or turn off the flag when that stops the
-   harm. That comes before any code.
+1. If users are hurt now, hand the response (record, status updates,
+   postmortem) to assistant-incident, unless it already owns it, and
+   recommend rolling back or turning off the flag when that stops the harm.
+   That comes before any code.
 2. Fix forward only when rollback cannot help.
 3. Branch from the deployed tag or commit, not from the main branch, so
    unreleased work does not ship. Keep the diff minimal.
@@ -209,8 +222,8 @@ For an urgent fix to production, including an "asap" request:
    target environment). List everything else as deferred.
 5. Deploy to the smallest stage first where the platform allows, with a
    shorter watch and the rollback ready.
-6. Afterwards, merge the fix back to the main branch, and hand the
-   postmortem to assistant-incident.
+6. Afterwards, merge the fix back to the main branch, and recommend a short
+   postmortem. When users were hurt, assistant-incident owns it.
 
 The code change inside the lane still goes through assistant-workflow and its
 verification; the lane shortens which checks are selected, not the gates.
@@ -239,20 +252,23 @@ to check the plan is complete before showing it.
 Release notes go through assistant-docs. Record what shipped, where, which
 stages ran, what the watch saw or that it did not run, and any rollback, in
 the place the project already uses: the GitHub release body, a changelog
-entry or the pull request. Add the reporter note from step 1 when it applies.
-No new file format or persisted schema is created for this record.
+entry or the pull request. When step 1 found reported issues, hand them to
+assistant-issue-triage now, once the final stage has run and nothing was
+rolled back; after a rollback, keep the step 1 note open for the release that
+ships the fix. No new file format or persisted schema is created for this
+record.
 
 ## Handoffs
 
-- In: from assistant-workflow after merge, or from its ship sentinel; from
-  assistant-incident for a target's rollback steps or the hotfix lane; from
-  assistant-observability for canary signals, watch thresholds and runbook
-  mitigations.
+- In: from assistant-workflow after merge, or from its ship or data
+  sentinel; from assistant-incident for a target's rollback steps or the
+  hotfix lane; from assistant-observability for canary signals, watch
+  thresholds and runbook mitigations.
 - Out: assistant-docs for release notes and the changelog;
-  assistant-issue-triage to tell reporters that their fix shipped;
-  assistant-security
-  for release provenance (signing, SBOM, where the artifact came from) and a
-  dependency scan; assistant-incident when users are hurt now;
+  assistant-issue-triage at close-out to tell reporters that their fix
+  shipped; assistant-security for release provenance (signing, where the
+  artifact came from) and a dependency scan; assistant-incident when users
+  are hurt now;
   assistant-debugging for the cause of a failure once users are safe;
   assistant-observability when a watch has nothing to watch;
   assistant-workflow for any code change, including a hotfix.

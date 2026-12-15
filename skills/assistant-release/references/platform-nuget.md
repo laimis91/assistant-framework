@@ -25,8 +25,10 @@ deciding fact against the source when it is older than the release.
   disappears from search and the package manager UI, but a project that names
   the exact version still restores it, so builds that already use it keep
   working.
-- Deprecate the bad version with a reason and a suggested alternative; tools
-  show the warning.
+- Deprecate the bad version with a reason and a suggested alternative.
+  Visual Studio shows the warning on its Installed tab, and the .NET CLI lists
+  it with `dotnet list package --deprecated`; a custom message appears only on
+  nuget.org, not in those tools (checked 2026-12-14).
 - Publish a fixed higher version.
 - Deletion by the NuGet team happens only in exceptional cases such as
   copyright infringement or harmful content.

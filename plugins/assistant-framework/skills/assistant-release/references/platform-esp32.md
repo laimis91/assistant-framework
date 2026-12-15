@@ -2,7 +2,8 @@
 
 Sources retrieved 2026-12-11: ESP-IDF Programming Guide, *Over The Air
 Updates (OTA)*, v6.1
-(https://docs.espressif.com/projects/esp-idf/en/v6.1/esp32c2/api-reference/system/ota.html).
+(https://docs.espressif.com/projects/esp-idf/en/v6.1/esp32c2/api-reference/system/ota.html);
+its factory-partition and anti-rollback lines rechecked 2026-12-14.
 Recheck a deciding fact against the source when it is older than the release
 and against the ESP-IDF version the project uses.
 
@@ -33,7 +34,8 @@ and against the ESP-IDF version the project uses.
   the release changed (network join, sensor read, the OTA path itself).
 - After that point the only way back is stopping the campaign and shipping a
   higher version built from the last good code.
-- The factory partition is never rolled back to automatically.
+- Only OTA partitions take part in rollback; the factory partition is not
+  rolled back.
 
 ## Traps
 
@@ -42,7 +44,9 @@ and against the ESP-IDF version the project uses.
   confirmed. The eFuse field is small and its size depends on the chip (the
   ESP32-C2 page cited above gives 4 bits), so each raise spends one of a
   limited number of steps. Check the page for the project's own chip, and
-  raise it only for security fixes.
+  raise it only for security fixes. With anti-rollback, the partition table
+  must have no factory or test partition: neither is supported in that
+  scheme.
 - A one-way configuration or NVS migration that the previous image cannot
   read: rollback then boots into broken settings.
 - A new image that breaks the OTA client itself leaves devices unable to get

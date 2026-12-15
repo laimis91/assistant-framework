@@ -10,9 +10,9 @@ verdict line into `Release plan: blocked on <item>.`
 - [ ] What ships: version, artifact or build id, and the commit or tag it was
       built from (with how each was established).
 - [ ] Where it ships: environment, registry, store, channel or device group.
-- [ ] What is live now, read from the target, not assumed.
+- [ ] What is live now, read from the target or stated by the person (say
+      which), not assumed.
 - [ ] Who is affected and what breaks for them if the release is bad.
-- [ ] Reported issues this release fixes, if any, for the close-out note.
 
 ## Way back
 
@@ -51,8 +51,12 @@ verdict line into `Release plan: blocked on <item>.`
 - [ ] Release notes routed to assistant-docs.
 - [ ] Record of what shipped, stages run, what the watch saw, and any
       rollback, in the project's usual place.
-- [ ] Hotfix merged back to the main branch; after a rollback or user
-      impact, the response and postmortem handed to assistant-incident.
+- [ ] Reported issues this release fixes, noted at entry, or "reported-issues
+      check not run: <reason>"; handed to assistant-issue-triage once the
+      final stage ran, unless the release was rolled back.
+- [ ] Hotfix merged back to the main branch and a short postmortem
+      recommended; when users were hurt, the response and postmortem handed
+      to assistant-incident.
 
 ## Rollout items moved from merge-time readiness
 

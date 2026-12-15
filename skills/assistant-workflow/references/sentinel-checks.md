@@ -44,7 +44,7 @@ recommend; fixing is the target skill's job.
 
 | ID | Step | Fires on | Blocks when | Recommends |
 |---|---|---|---|---|
-| SN-LIVE | 1 Inspect | The request is about a failure in production or in users' hands that is hurting users now: a production alert or log, user reports, "since the deploy", lost or corrupted user data, a shipped app or device failing for customers. Silent for a local or test-environment failure, or one already mitigated | Always when it fires: before the plan (immediate stop) | assistant-incident, to mitigate first |
+| SN-LIVE | 1 Inspect | The request is about a failure in production or in users' hands that is hurting users now: a production URL, alert or log, user reports, "since the deploy", lost or corrupted user data, a shipped app or device failing for customers. Silent for a local or test-environment failure, or one already mitigated | Always when it fires: before the plan (immediate stop) | assistant-incident, to mitigate first |
 | SN-DEP | 1 Inspect | A known vulnerable or end-of-life dependency or runtime in a touched project, from open security alerts the session can read, CI audit output, or an installed audit command (`dotnet list package --vulnerable`, `npm audit`) | Severity critical or high, in a package the change uses. An end-of-life runtime or package with no known critical or high vulnerability does not block; it is one additional-finding line | assistant-security's dependency audit |
 | SN-DATA | 2 Plan | A schema migration, stored-format or save-file change, or a removed API field in the plan or diff | The removal and the code that stops using it are in the same pull request or deploy unit | assistant-release, to plan the rollback order: tolerate both shapes, change the data, then remove the old shape in a later release |
 | SN-SIGNAL | 5 Review self-check | A new endpoint, background job or failure mode with no log, metric or error signal, including offline products: an exception caught and dropped without a log, a crash path in a shipped app or game with no crash capture, an error shown to a user with no log they can export, or a new scheduled job with no heartbeat | Never; advisory | assistant-observability |
@@ -65,10 +65,11 @@ internal tooling or documentation only is not user-facing.
   12.0.1, which the audit marks high severity. The plan's Decisions gains
   "Upgrade Newtonsoft.Json first (recommended) or build on the vulnerable
   version", and Build waits.
-- SN-DEP outside the change: the audit marks `lodash` critical in the docs
-  site, which this change does not touch. One line: "Additional finding:
-  critical vulnerability in lodash in docs-site; recommend assistant-security's
-  dependency audit."
+- SN-DEP outside the change: the change adds an Export button to the reports
+  web front end, whose `lodash` the audit marks critical, but the new code
+  does not use lodash. One line: "Additional finding: critical vulnerability
+  in lodash in reports-web, not used by this change; recommend
+  assistant-security's dependency audit."
 - SN-DATA: the plan drops `Customers.LegacyPhone` in the same pull request as
   the code that stops reading it. The plan's Decisions gains "Split the drop
   into a later release (recommended), planned with assistant-release, or ship

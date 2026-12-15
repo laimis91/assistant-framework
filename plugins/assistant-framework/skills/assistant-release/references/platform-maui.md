@@ -5,6 +5,12 @@ update in phases*
 (https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases);
 Play Console Help, *Release app updates with staged rollouts*
 (https://support.google.com/googleplay/android-developer/answer/6346149).
+Retrieved 2026-12-14: Play Console Help, *Halting a fully rolled-out release*
+(https://support.google.com/googleplay/android-developer/answer/16285429);
+Android Developers, *Version your app*
+(https://developer.android.com/studio/publish/versioning);
+Apple Technical Note TN2420, *Version Numbers and Build Numbers* (archived,
+https://developer.apple.com/library/archive/technotes/tn2420/_index.html).
 Recheck a deciding fact against the source when it is older than the release.
 
 ## Find
@@ -33,6 +39,12 @@ Recheck a deciding fact against the source when it is older than the release.
   who already have it stay on it. Resume only if the build turns out fine;
   otherwise roll out a new release with a fixed build and a higher version
   code.
+- Google Play can also halt a release that is already at 100%, on any track
+  except internal testing, but not the first release on a track. The previous
+  fully rolled-out version then becomes available again to new users and to
+  anyone not on the halted version; the page does not say that installed
+  copies go back. A previous release with a policy violation cannot take its
+  place.
 - App Store: pause the phased release, then submit a new version with a
   higher version number built from the last good code. Expect review time.
 - There is no store-side downgrade for installed copies. Server-side flags or
@@ -45,7 +57,9 @@ Recheck a deciding fact against the source when it is older than the release.
   migrations additive.
 - Removing a backend field or endpoint that older installed versions still
   use; users update weeks or months late.
-- Reusing a build number: both stores reject it.
+- Reusing a build number: Google Play rejects a version code it has already
+  received, and App Store Connect rejects a build number already used for the
+  same version (iOS may reuse one under a different version, TN2420).
 
 ## Watch
 

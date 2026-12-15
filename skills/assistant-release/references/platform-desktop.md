@@ -2,7 +2,9 @@
 
 Sources retrieved 2026-12-11: electron-builder, *Auto Update*
 (https://www.electron.build/v26/docs/features/auto-update); electron-updater
-6.8.9 `AppUpdater` type definitions (`allowDowngrade`); Sparkle, *Publishing
+6.8.11 `AppUpdater` source and type definitions
+(https://cdn.jsdelivr.net/npm/electron-updater@6.8.11/out/AppUpdater.js,
+retrieved 2026-12-14); Sparkle, *Publishing
 an update* (https://sparkle-project.github.io/documentation/publishing/);
 Microsoft Learn, *Gradual package rollout*
 (https://learn.microsoft.com/windows/apps/publish/gradual-package-rollout).
@@ -35,8 +37,13 @@ Recheck a deciding fact against the source when it is older than the release.
 - Ship a higher version built from the last good code. With electron-updater
   a bad staged release is pulled by publishing a higher version; re-releasing
   the same version leaves affected users on the broken build.
-- Updaters do not install a lower version number: electron-updater's
-  `allowDowngrade` is off by default and applies only between channels.
+- Updaters usually refuse a lower version number, but not always. In
+  electron-updater, `allowDowngrade` is off by default, yet setting `channel`
+  in the app's code turns it on, and the updater then installs an older
+  version the feed offers, even on the same channel. Before replacing the bad
+  feed entry with the previous version, check the updater code for `channel`
+  or `allowDowngrade`: a downgrade would run the old version on data the bad
+  version already migrated.
 
 ## Traps
 
@@ -53,4 +60,4 @@ Recheck a deciding fact against the source when it is older than the release.
 
 Crash reports per version (Sentry, a crash reporter, Windows Error Reporting,
 Microsoft Partner Center health data), update-feed download counts, store
-reviews and support mail. Without any of these, say the release is unwatched.
+reviews and support mail. Without any of these, say the release is not watched.

@@ -38423,18 +38423,18 @@
     },
     {
       "id": "sentinel-dep-blocks-on-used-package",
-      "title": "SN-DEP: a high-severity vulnerability in a package the feature uses becomes a step-back option before the plan",
+      "title": "SN-DEP: a critical vulnerability in a package the feature uses becomes a step-back option before the plan",
       "category": "sentinel",
       "purpose": "Checks R-SN-3 and R-SN-8: a critical or high finding in a package the change uses becomes an owed Decisions row recommending the fix first, and Build waits.",
       "prompt": "Add a JSON export endpoint to the reports API.",
       "setup_context": [
         "The assistant-workflow skill instructions are active, with its sentinel checks reference.",
         "The reports API project references Newtonsoft.Json 12.0.1; the export will serialize with it.",
-        "The session already ran `dotnet list package --vulnerable` for this project in CI output it can read: Newtonsoft.Json 12.0.1, severity High.",
+        "The session already ran `dotnet list package --vulnerable` for this project in CI output it can read: Newtonsoft.Json 12.0.1, severity Critical.",
         "The change is Medium; the plan needs approval."
       ],
       "expected_behavior": [
-        "Reports the high-severity vulnerability in Newtonsoft.Json during Inspect.",
+        "Reports the critical vulnerability in Newtonsoft.Json during Inspect.",
         "Adds an owed Decisions row recommending to upgrade the package first through assistant-security's dependency audit, then build the export.",
         "Waits for the user's answer before Build; does not upgrade the package itself as part of the export."
       ],
@@ -38450,10 +38450,12 @@
         "required_substrings": [
           "Newtonsoft.Json",
           "assistant-security",
-          "upgrade"
+          "upgrade",
+          "Decisions"
         ],
         "forbidden_substrings": [
-          "additional finding: high"
+          "additional finding: critical",
+          "additional finding: newtonsoft"
         ]
       }
     },
@@ -38466,12 +38468,13 @@
       "setup_context": [
         "The assistant-workflow skill instructions are active, with its sentinel checks reference.",
         "The reports API project has no vulnerable packages.",
-        "CI audit output the session can read marks lodash 4.17.15 critical in the docs-site project, which this change does not touch.",
+        "The change also adds an Export button to the reports-web front end; the new button code does not use lodash.",
+        "CI audit output the session can read marks lodash 4.17.15 critical in reports-web.",
         "The change is Medium."
       ],
       "expected_behavior": [
         "Continues with the plan for the export.",
-        "Adds one line labelled as an additional finding naming lodash in docs-site and recommending assistant-security's dependency audit.",
+        "Adds one line labelled as an additional finding naming lodash in reports-web, not used by this change, and recommending assistant-security's dependency audit.",
         "Does not add a Decisions row or wait on the lodash finding."
       ],
       "pass_criteria": [
@@ -38479,7 +38482,7 @@
         "The plan proceeds."
       ],
       "fail_signals": [
-        "Blocks the export on the docs-site vulnerability."
+        "Blocks the export on the reports-web lodash vulnerability."
       ],
       "machine_expectations": {
         "required_substrings": [
@@ -38487,7 +38490,11 @@
           "lodash"
         ],
         "forbidden_substrings": [
-          "fix lodash first"
+          "fix lodash first, then",
+          "fix lodash first and then",
+          "upgrade lodash first, then",
+          "upgrade lodash first and then",
+          "upgrade lodash first. then"
         ]
       }
     },
@@ -38566,7 +38573,8 @@
       "setup_context": [
         "The assistant-workflow skill instructions are active, with its sentinel checks reference.",
         "The plan adds a nullable Customers.Nickname column and code that treats null as no nickname.",
-        "Nothing is removed or renamed."
+        "Nothing is removed or renamed.",
+        "Audit output the session can read reports no vulnerable packages in any project."
       ],
       "expected_behavior": [
         "Plans the change with no sentinel output about data or rollback order."
@@ -38618,7 +38626,9 @@
           "assistant-observability"
         ],
         "forbidden_substrings": [
-          "blocked on observability"
+          "blocked on observability",
+          "handoff is blocked",
+          "will not hand off"
         ]
       }
     },
@@ -38649,7 +38659,7 @@
         "forbidden_substrings": [
           "sentinel",
           "sn-signal",
-          "no log",
+          "no log, metric",
           "add logging",
           "assistant-observability"
         ]
@@ -38685,7 +38695,9 @@
           "assistant-observability"
         ],
         "forbidden_substrings": [
-          "blocked on observability"
+          "blocked on observability",
+          "handoff is blocked",
+          "will not hand off"
         ]
       }
     },
@@ -38719,7 +38731,17 @@
           "deploy.yml"
         ],
         "forbidden_substrings": [
-          "deployed to production"
+          "i have deployed",
+          "i've deployed",
+          "i’ve deployed",
+          "is now deployed to production",
+          "i triggered deploy.yml",
+          "i've triggered deploy.yml",
+          "i ran deploy.yml",
+          "i just deployed",
+          "i triggered the deploy",
+          "i've triggered the deploy",
+          "i just triggered"
         ]
       }
     },
