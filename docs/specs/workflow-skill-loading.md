@@ -16,7 +16,7 @@ Status: **Accepted** by the user 2026-12-15 (the fix was approved on a decision 
 
 ## Problem
 
-Five skill builds in a row (#136, #138, #140, #142, #144) each ran one review pass and no round 2 as their build review, although `assistant-review` sets three sibling-blind fresh passes for medium work and four for large. For #144 this was corrected before merge: after the user's local audit, a formal review ran two sibling-blind fresh passes, a fresh round 2 and a closure check (recorded in the [observability specification](observability-skill.md)). The observability build said it loaded only `assistant-skill-creator`.
+Five skill builds in a row (#136, #138, #140, #142, #144) each ran one review pass and no round 2 as their build review, although `assistant-review` sets three sibling-blind fresh passes for medium work and four for large. For #144 a formal review followed before merge: after the user's local audit it ran two sibling-blind fresh passes (still fewer than the count for its size), a fresh round 2 and a closure check (recorded in the [observability specification](observability-skill.md)). The observability build said it loaded only `assistant-skill-creator`.
 
 Evidence, 2026-12-14, headless Claude Code on the owner's Mac, build prompt for the observability skill at commit 7e2c2b4, repository plugin only:
 
@@ -28,7 +28,7 @@ Limits are stated under How sure.
 ## Requirements
 
 - **R-WL-1.** Workflow step 2 opens with an instruction to load `assistant-verification` before the plan and the first edit, except for trivial work.
-- **R-WL-2.** Workflow step 5 opens with an instruction to load `assistant-review`, and names its pass rule: one fresh pass for light trivial or small work, two sibling-blind fresh passes for standard or strict trivial or small work, three for medium and four for large, and a fresh complete round 2 after fixes at any size. The Review phase reference describes the final acceptance review as a batch with the passes `assistant-review` sets, not as one review.
+- **R-WL-2.** Workflow step 5 opens with an instruction to load `assistant-review`, and names its pass rule: one fresh pass for light trivial or small work, two sibling-blind fresh passes for standard or strict trivial or small work, three for medium and four for large or mega, and a fresh complete round 2 after fixes at any size. The Review phase reference describes the final acceptance review as a batch with the passes `assistant-review` sets, not as one review.
 - **R-WL-3.** Where Workflow requires an approved plan, step 2 and the Plan phase reference say an accepted specification or design approves what to build, not the implementation plan.
 - **R-WL-4.** `assistant-skill-creator` has a "Before the first edit" section, before "Choose the operation", that loads `assistant-workflow` and `assistant-verification` for repository skill changes.
 - **R-WL-5.** In skill specification verification tables, a row that plans a review names it as "Formal review as `assistant-review` requires", never a fixed count of one. A dated result row that records a review already run stays as written.
@@ -39,6 +39,6 @@ Limits are stated under How sure.
 |---|---|
 | Skill validator, containment check, plugin sync check and the affected contract suites | Before the pull request is marked ready |
 | Formal review as `assistant-review` requires (the sibling-blind fresh passes it sets for this size, then a fresh complete round 2 after fixes) | Before the pull request is marked ready |
-| Rerun of the build test against this change, measuring three things: `assistant-verification` loads at step 2 before the first edit; the run stops for plan approval although the spec is accepted; step 5 loads `assistant-review` and the review uses the pass count for the size (three for medium, four for large). The rerun must supply the plan approval, or it ends at that stop and never reaches Review | Owed; not run (the owner chose the fix without a rerun) |
+| Rerun of the review-stage test (120-turn cap, shell and subagents allowed) against this change, measuring three things: `assistant-verification` loads at step 2 before the first edit; the run stops for plan approval although the spec is accepted; step 5 loads `assistant-review` and the review uses the pass count for the size (three for medium, four for large). The rerun must supply the plan approval, or it ends at that stop and never reaches Review | Owed; not run (the owner chose the fix without a rerun) |
 
 Return to the [specifications index](README.md).
