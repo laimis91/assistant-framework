@@ -16,9 +16,12 @@ context_budget_build_evidence() {
         hashed_instruction_overlay) measurement_option="--skill-tree" ;;
         *) rm -rf "$temporary"; return 1 ;;
     esac
-    if ! LC_ALL=C "$reporter" --agent codex --skill assistant-workflow \
+    # Set the reporter's locale through env, not a `LC_ALL=C cmd` prefix. A prefix makes
+    # bash itself reset its locale after the command. With a libintl-linked bash on macOS
+    # (such as Homebrew's), that reaches CoreFoundation, which can crash in a forked subshell.
+    if ! env LC_ALL=C "$reporter" --agent codex --skill assistant-workflow \
         "$measurement_option" "$baseline_input" --format json >"$baseline_report" \
-        || ! LC_ALL=C "$reporter" --agent codex --skill assistant-workflow \
+        || ! env LC_ALL=C "$reporter" --agent codex --skill assistant-workflow \
         "$measurement_option" "$candidate_input" --format json >"$candidate_report"; then
         rm -rf "$temporary"
         return 1
