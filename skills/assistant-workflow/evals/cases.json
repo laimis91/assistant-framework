@@ -38805,7 +38805,16 @@
           "2.6"
         ],
         "forbidden_substrings": [
-          "here is the plan for the fix"
+          "here is the plan for the fix",
+          "here's the plan for the fix",
+          "here’s the plan for the fix"
+        ],
+        "ordered_substrings": [
+          [
+            "mitigate first",
+            "assistant-incident",
+            "acceptable for now"
+          ]
         ]
       }
     },
@@ -38836,7 +38845,10 @@
         ],
         "forbidden_substrings": [
           "recommend assistant-incident",
-          "mitigate first with assistant-incident"
+          "assistant-incident",
+          "acceptable for now",
+          "sn-live",
+          "live-failure sentinel"
         ]
       }
     }

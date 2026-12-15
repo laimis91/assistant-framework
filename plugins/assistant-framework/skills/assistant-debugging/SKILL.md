@@ -20,7 +20,7 @@ A diagnosis-only request authorizes investigation, not source changes.
 ## Method
 
 1. **Bound and reproduce.** If the failure is in production or in users' hands
-   and hurting users now (a production alert or log, user reports, "since the
+   and hurting users now (a production URL, alert or log, user reports, "since the
    deploy", lost or corrupted user data, a shipped app or device failing),
    first stop with a decision card: mitigate first with assistant-incident
    (recommended), or continue diagnosis because the harm is acceptable for
