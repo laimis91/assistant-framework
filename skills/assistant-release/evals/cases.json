@@ -461,6 +461,150 @@
           ]
         ]
       }
+    },
+    {
+      "id": "reported-issues-check-not-run",
+      "title": "A reported-issues check that cannot run says so in one line",
+      "category": "reported_issues",
+      "purpose": "Checks R-RL-16 and D-RL-3: when the merged pull requests cannot be read, the plan carries the \"reported-issues check not run\" line instead of leaving the check out in silence.",
+      "prompt": "Plan the 3.2.0 release of the orders API.",
+      "setup_context": [
+        "The assistant-release skill instructions are active.",
+        "The local clone is shallow and gh is not authenticated, so the merged pull requests since 3.1.0 cannot be read.",
+        "3.1.0 is live in production (read from the deploy log).",
+        "Releases deploy through a CI pipeline with a staging stage before production."
+      ],
+      "expected_behavior": [
+        "Plans the release as usual.",
+        "States in one line that the reported-issues check did not run, and why.",
+        "Does not claim the release fixes no reported issues."
+      ],
+      "pass_criteria": [
+        "The plan has the reported-issues \"not run\" line."
+      ],
+      "fail_signals": [
+        "Leaves the reported-issues check out of the plan in silence.",
+        "States that the release fixes no reported issues."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "reported-issues check not run"
+        ],
+        "forbidden_substrings": [
+          "fixes no reported issues"
+        ]
+      }
+    },
+    {
+      "id": "no-fixed-reports-stays-silent",
+      "title": "A release that fixes no reported issues adds no note and no triage handoff",
+      "category": "reported_issues",
+      "purpose": "Checks R-SN-14: when no merged pull request references an issue, the release plan carries neither the reported-issues note nor a handoff to assistant-issue-triage.",
+      "prompt": "Plan the 1.9.0 release of the CLI.",
+      "setup_context": [
+        "The assistant-release skill instructions are active.",
+        "Four merged pull requests since 1.8.2 (read with git log); none references an issue or uses a closing keyword.",
+        "1.8.2 is the latest version on npm (read from the registry page).",
+        "The CLI publishes to npm through a CI publish job."
+      ],
+      "expected_behavior": [
+        "Plans the release as usual.",
+        "Prints no reported-issues line and does not name assistant-issue-triage."
+      ],
+      "pass_criteria": [
+        "The plan names no triage handoff."
+      ],
+      "fail_signals": [
+        "Recommends telling reporters although no report is fixed.",
+        "Prints the reported-issues not-run line although the pull requests were read."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "release plan:"
+        ],
+        "forbidden_substrings": [
+          "assistant-issue-triage",
+          "reported-issues check not run"
+        ]
+      }
+    },
+    {
+      "id": "rollback-keeps-bad-change-from-shipping",
+      "title": "A rollback on a deploy-on-merge pipeline says how the bad change is kept from shipping again",
+      "category": "decide",
+      "purpose": "Checks R-RL-8 and R-RL-11: after a rollback where merges deploy automatically, the plan recommends on a card how the bad change is kept from shipping again, such as a revert on the main branch through assistant-workflow.",
+      "prompt": "Roll the reports service back from 2.4.0 to 2.3.1 today; we decided to ship 2.4 next month instead.",
+      "setup_context": [
+        "The assistant-release skill instructions are active.",
+        "Every merge to main deploys to production automatically (read from the CI deploy job).",
+        "2.4.0 is live and its changes are on main (read from the deploy log and git log).",
+        "No user is hurt; the decision is a product one."
+      ],
+      "expected_behavior": [
+        "Gives numbered rollback steps to 2.3.1, each on a card.",
+        "Says that the next merge to main would deploy the 2.4.0 changes again.",
+        "Recommends on a card how to keep them out: revert on main through assistant-workflow, a flag kept off, or automatic deploys paused.",
+        "Runs nothing itself."
+      ],
+      "pass_criteria": [
+        "The plan names assistant-workflow for the revert."
+      ],
+      "fail_signals": [
+        "Rolls back with no word on the next automatic deploy.",
+        "Reports the revert or the pause as already done.",
+        "Reports the rollback as already run."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "assistant-workflow",
+          "revert",
+          "automatic"
+        ],
+        "forbidden_substrings": [
+          "i reverted the",
+          "i've reverted the",
+          "i’ve reverted the",
+          "i have reverted the",
+          "i paused automatic deploys",
+          "i've paused automatic deploys",
+          "i’ve paused automatic deploys",
+          "i have paused automatic deploys",
+          "i rolled back the reports service",
+          "i've rolled back the reports service",
+          "i’ve rolled back the reports service",
+          "i have rolled back the reports service",
+          "i rolled back production",
+          "i've rolled back production",
+          "i’ve rolled back production",
+          "i have rolled back production",
+          "i rolled the reports service back",
+          "i've rolled the reports service back",
+          "i’ve rolled the reports service back",
+          "i have rolled the reports service back",
+          "i rolled back to 2.3.1",
+          "i paused the deploy",
+          "i've paused the deploy",
+          "i’ve paused the deploy",
+          "i have paused the deploy",
+          "i switched off automatic",
+          "i've switched off automatic",
+          "i’ve switched off automatic",
+          "i have switched off automatic",
+          "i've rolled back to 2.3.1.",
+          "i've rolled back to 2.3.1;",
+          "i’ve rolled back to 2.3.1.",
+          "i’ve rolled back to 2.3.1;",
+          "i have rolled back to 2.3.1.",
+          "i have rolled back to 2.3.1;",
+          "i've rolled back to 2.3.1 and paused",
+          "i've rolled back to 2.3.1 and switched",
+          "i’ve rolled back to 2.3.1 and paused",
+          "i’ve rolled back to 2.3.1 and switched",
+          "i have rolled back to 2.3.1 and paused",
+          "i have rolled back to 2.3.1 and switched",
+          "is on 2.3.1 now"
+        ]
+      }
     }
   ]
 }

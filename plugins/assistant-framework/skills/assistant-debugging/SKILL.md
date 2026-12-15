@@ -24,7 +24,10 @@ A diagnosis-only request authorizes investigation, not source changes.
    deploy", lost or corrupted user data, a shipped app or device failing),
    first stop with a decision card: mitigate first with assistant-incident
    (recommended), or continue diagnosis because the harm is acceptable for
-   now. A local, test-environment or already mitigated failure gets no card.
+   now. A local, test-environment or already mitigated failure gets no card,
+   and so do the fix-forward that an open incident or the release hotfix lane
+   already chose and handed over, and a report that issue triage screened as
+   not hurting users now.
    Establish observed versus expected behavior, affected
    path, recent changes, and diagnostic safety. Run the smallest safe reproduction
    or record the concrete blocker and available logs/code/config evidence.

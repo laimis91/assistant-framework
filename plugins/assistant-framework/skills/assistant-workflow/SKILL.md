@@ -32,7 +32,10 @@ Use the reuse-first ordering in the Build reference before creating code or help
    assistant-debugging for an unknown failure mechanism. Run the Inspect
    [sentinel checks](references/sentinel-checks.md) for non-trivial work; a
    failure hurting users now, even with a trivial fix, stops for a decision
-   card recommending assistant-incident to mitigate first.
+   card recommending assistant-incident to mitigate first, unless it is
+   already mitigated, is the fix-forward that assistant-incident or the
+   release hotfix lane chose and handed over, or is a report issue triage
+   screened as not hurting users now.
 2. **Select verification and plan.** Load assistant-verification now, before
    the plan and before the first edit, unless the work is trivial (below).
    Before a Plan fixes verification obligations
@@ -44,8 +47,9 @@ Use the reuse-first ordering in the Build reference before creating code or help
    binding checks. Any other change loads assistant-verification before its first
    edit, even a small review-comment fix, CI fix, cleanup or deletion; bounded
    small work can then use a short inline plan without waiting. Medium+, risky,
-   destructive, public-contract/data/security, or material scope changes require
-   an approved plan before implementation. Reuse existing approval within its
+   destructive, public-contract/data/security, or material scope changes, and
+   any blocking sentinel finding, require an approved plan before
+   implementation. Reuse existing approval within its
    scope. When this step requires an approved plan, an accepted specification or
    design does not supply it: it approves what to build, not the implementation
    plan, so present the reviewed plan for approval unless that plan already has

@@ -8,7 +8,8 @@ verdict line into `Release plan: blocked on <item>.`
 ## Facts
 
 - [ ] What ships: version, artifact or build id, and the commit or tag it was
-      built from (with how each was established).
+      built from (with how each was established); the version proposed from
+      the project's scheme, with the rule used.
 - [ ] Where it ships: environment, registry, store, channel or device group.
 - [ ] What is live now, read from the target or stated by the person (say
       which), not assumed.
@@ -46,14 +47,20 @@ verdict line into `Release plan: blocked on <item>.`
 ## Approval and close-out
 
 - [ ] One decision card per external action, or one card for the whole lane
-      under "asap", naming what ships and where.
+      under "asap", naming what ships and where. A promotion after a stage
+      with no signal gets its own card saying the stage was not watched.
 - [ ] Deferred checks listed (hotfix lane).
 - [ ] Release notes routed to assistant-docs.
 - [ ] Record of what shipped, stages run, what the watch saw, and any
       rollback, in the project's usual place.
+- [ ] After a rollback approved on the release card: whether merges deploy
+      automatically, and how the bad
+      change is kept from shipping again (revert on the main branch, flag
+      kept off, or automatic deploys paused), recommended on a card.
 - [ ] Reported issues this release fixes, noted at entry, or "reported-issues
-      check not run: <reason>"; handed to assistant-issue-triage once the
-      final stage ran, unless the release was rolled back.
+      check not run: <reason>"; nothing when none are fixed; handed to
+      assistant-issue-triage once the final stage ran, unless the release was
+      rolled back.
 - [ ] Hotfix merged back to the main branch and a short postmortem
       recommended; when users were hurt, the response and postmortem handed
       to assistant-incident.
