@@ -38,11 +38,13 @@ look for the two costly misses:
 - **Security.** A report that hints at a security hole (access to another
   user's data, a bypass of sign-in or permissions, injection, a leaked key or
   token, or a crash or hang on input that someone could send to another user
-  with signs of memory corruption or code execution) gets the verdict `escalate` and goes to assistant-advisory-triage. When the
-  report is public, the drafted reply thanks the reporter, asks them to
-  continue through the project's private reporting channel (its security
-  policy, or a private advisory) and repeats no exploit detail. Hiding or
-  locking the public report is a tracker write and goes on the card (step 10).
+  with signs of memory corruption or code execution; an ordinary crash on the
+  reporter's own file is not a security hint) gets the verdict `escalate` and
+  goes to assistant-advisory-triage. When the report is public, the drafted
+  reply thanks the reporter, asks them to continue through the project's
+  private reporting channel (its security policy, or a private advisory) and
+  repeats no exploit detail. Hiding or locking the public report is a tracker
+  write and goes on the card (step 10).
 - **Users hurt now.** Several reports of one symptom that started recently,
   one report of data lost, corrupted or exposed now, a core feature broken for
   many users, or a safety hazard in a physical product. That report, or the
@@ -67,7 +69,7 @@ read them, and say what you could not check.
 ### 3. Is it complete?
 
 A bug report needs what happened, what was expected, the steps, the version
-and the platform. For hardware, also the unit's revision or serial range and
+and the platform. For hardware, also the unit's revision and serial range and
 the conditions (power, temperature, how long it ran).
 
 When something is missing, the verdict is `needs info`: draft a request that
