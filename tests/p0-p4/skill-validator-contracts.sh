@@ -145,6 +145,23 @@ else
     fail "missing explicit contract lacked CONTRACT_MISSING diagnostic"
 fi
 
+# The harness exports RUBYOPT=-Ku, which would hide a locale-dependent read; unset it too.
+test_start "skill validator rejects a missing contract referenced by a non-ASCII SKILL.md without a UTF-8 locale"
+non_ascii_skill="$optional_contract_root/non-ascii-missing-contract-skill"
+p0p4_write_valid_skill_fixture "$non_ascii_skill"
+rm "$non_ascii_skill/contracts/output.yaml"
+printf '\nRoute the request — then return the result.\n' >>"$non_ascii_skill/SKILL.md"
+non_ascii_err="$optional_contract_root/non-ascii-missing.err"
+if env -u LANG -u LC_ALL -u LC_CTYPE -u RUBYOPT "$skill_validator" --skill "$non_ascii_skill" >/dev/null 2>"$non_ascii_err"; then
+    fail "validator accepted a missing contract referenced by a non-ASCII SKILL.md without a UTF-8 locale, stderr=$(cat "$non_ascii_err")"
+elif grep -Fq "CONTRACT_MISSING" "$non_ascii_err" \
+    && grep -Fq "output.yaml" "$non_ascii_err" \
+    && ! grep -Fq "invalid byte sequence" "$non_ascii_err"; then
+    pass
+else
+    fail "missing contract in a non-ASCII SKILL.md lacked a clean CONTRACT_MISSING diagnostic, stderr=$(cat "$non_ascii_err")"
+fi
+
 test_start "skill validator validates supplied contracts even without a root reference"
 p0p4_write_valid_skill_fixture "$optional_contract_root/supplied-contract-skill"
 sed '/## Contracts/,$d' "$optional_contract_root/supplied-contract-skill/SKILL.md" >"$optional_contract_root/skill.tmp"

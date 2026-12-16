@@ -50,6 +50,11 @@ When not loaded:
 
 ## Loop
 
+Step 1 dispatches the `qa-evaluator` role. Where the runtime has no installed
+agent of that name, which is normal for a plugin install, dispatch a newly
+created general-purpose agent with the full text of
+[roles/qa-evaluator.md](roles/qa-evaluator.md) in its dispatch prompt.
+
 ```text
 round = 1
 previously_failed_acceptance_items = []

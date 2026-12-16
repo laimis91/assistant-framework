@@ -324,6 +324,8 @@ Triggers on: verify a change, choose tests, test strategy, assess evidence, are 
 Source validator for first-class skill metadata and contract structure:
 
 Requires Ruby with Psych/YAML support (`ruby -ryaml`) for contract parsing.
+Its Ruby helpers read skill and contract files as UTF-8 under any locale, and a
+helper that fails counts as a validation error.
 The skill-eval runner requires Ruby with JSON and Psych/YAML support
 (`ruby -rjson -ryaml`); per-skill response grading additionally requires
 BigDecimal (`ruby -rbigdecimal`).
