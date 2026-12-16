@@ -153,8 +153,12 @@ gates:
     exit_assertions:
 
       - id: VR1
-        check: "Every URL to be presented to the user has been verified as url-verify.md requires: its body contains the expected title or claim-bearing text; a status code alone never counts"
-        on_fail: "Verify the URL under url-verify.md. For a failed source of a material claim follow fetch-recovery.md and cite the recovered source. Remove any URL still unverified and report the gap."
+        check: "Every URL the agent found or recalled that is to be presented to the user has been verified as url-verify.md requires: its body contains the expected title or claim-bearing text; a status code alone never counts"
+        on_fail: "Verify the found or recalled URL under url-verify.md. For a failed source of a material claim follow fetch-recovery.md and cite the recovered source. Remove any found or recalled URL still unverified and report the gap."
+
+      - id: VR_UNFETCHED_URLS
+        check: "Every URL presented without passing the content check is one the user gave, one from a local source such as git remote -v, or a localhost address; it carries a label naming where it came from and saying not fetched, no verified mark, and no credentials or tokens"
+        on_fail: "For a URL the user gave, a local one or a localhost address: add its origin label with not fetched, remove any verified mark and strip credentials or tokens. For any other such URL: verify it under VR1 or remove it."
 
       - id: VR2
         check: "No AI-hallucinated URLs are included — a URL the agent found or recalled, whatever its source (a search result, an official alternative or archive snapshot found under fetch-recovery.md, or memory), is presented only after it passes VR1"
@@ -189,9 +193,9 @@ gates:
 # ─────────────────────────────────────────────
 invariants:
   - id: INV1
-    check: "No unverified URL is ever presented to the user"
+    check: "No URL the agent found or recalled is presented to the user unverified, and no URL presented without passing the content check is marked verified"
     scope: all_phases
-    on_fail: "Verify or remove the URL. Dead links erode trust."
+    on_fail: "Verify or remove a found or recalled URL; give a URL the user gave, a local one or a localhost address its origin label with not fetched and no verified mark. Dead links erode trust."
 
   - id: INV2
     check: "Confidence levels are evidence-based: HIGH requires source_provenance with both at least three unique independence_key values and at least one primary/official authority row; one authoritative source is MEDIUM"

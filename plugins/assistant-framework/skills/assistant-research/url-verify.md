@@ -1,9 +1,9 @@
 # URL Verification Protocol
 
-AI agents routinely hallucinate plausible-looking URLs. Every URL must be verified before presenting to the user.
+AI agents routinely hallucinate plausible-looking URLs. Every URL you found or recalled must pass the content check below before it is shown to the user.
 
 ## Rule
-**Never present a URL to the user without first verifying it resolves to relevant content.**
+**Never present a URL you found or recalled without first verifying it resolves to relevant content.** A URL the user gave, one from a local source, or a localhost address may be shown without a fetch (see below); shown that way, it is labelled by where it came from and is never marked verified.
 
 ## Process
 
@@ -15,21 +15,32 @@ AI agents routinely hallucinate plausible-looking URLs. Every URL must be verifi
 4. If the URL resolves and content is relevant: keep it
 
 ## When to verify
-- Every URL from research agents
+Every URL you found or recalled, whatever its source:
+- URLs from research agents
 - URLs from WebSearch results (these are usually valid but still check)
+- an official alternative or archive snapshot found under [fetch-recovery.md](fetch-recovery.md)
 - URLs you construct from memory (e.g., "I think the docs are at...")
 - URLs from cached/learned knowledge (they may have moved)
 
-## When verification is optional
-- URLs the user provided (they know it works); a private, authenticated or other non-public URL, whoever supplied it, is never sent to a third-party archive, cache or render service
+## Shown without a fetch
+These may be shown without a fetch:
+- URLs the user provided
 - URLs from `git remote -v` or similar local sources
 - localhost URLs during development
 
+Label each by where it came from, with "not fetched" ("you provided; not fetched", "local; not fetched"), and never mark it verified. If the answer relies on what such a page says, read it with the process above like any other source; a page read that way and passing the content check may then be marked verified. If that read fails, handle it under step 2 like any other source, but keep the URL itself: it counts as not fetched, keeps its origin label, supports no claim, and the gap is reported. Remove any credentials or tokens before showing a URL (a `git remote -v` URL can carry them). A private, authenticated or other non-public URL, whoever supplied it, is never sent to a third-party archive, cache or render service.
+
+In a structured result, a URL shown without a fetch is not evidence: it never goes in `verified_urls` or a typed source field, which keep their own rules.
+
 ## Output
-Mark verified URLs in research output:
+Mark each URL in research output by how it was checked, and report a dropped URL as a gap without its link:
 ```
 Sources:
 - https://example.com/docs (verified)
 - https://web.archive.org/web/20260806000000/https://example.com/pricing (verified; archive snapshot captured 2026-08-06; live page returned 403)
-- https://example.com/old-page (404; no official alternative or snapshot found - dropped, reported as a gap)
+- https://wiki.example.com/team/runbook (you provided; not fetched)
+- http://localhost:3000/health (local; not fetched)
+
+Gaps:
+- The example.com changelog page returned 404 and no official alternative or snapshot was found, so it was dropped.
 ```

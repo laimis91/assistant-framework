@@ -61,8 +61,8 @@ artifacts:
       - name: verified_urls
         type: string[]
         required: false
-        description: "URLs verified as accessible under url-verify.md: the fetched body contained the expected title or claim-bearing text"
-        validation: "Every URL listed here was checked by its body under url-verify.md (a status code or a valid response alone never counts), and resolves by canonical identity to an accepted collected URL or a typed verified_source_evidence public_url row."
+        description: "URLs verified as accessible under url-verify.md: the fetched body contained the expected title or claim-bearing text. A URL shown without a fetch (one the user gave, a local source or a localhost address) is not evidence and is never listed here."
+        validation: "Every URL listed here was checked by its body under url-verify.md (a status code or a valid response alone never counts), and resolves by canonical identity to an accepted collected URL or a typed verified_source_evidence public_url row. A URL shown without a fetch is never listed here."
 
   - name: candidate_mechanisms
     type: object[]
@@ -855,7 +855,7 @@ artifacts:
 # - {source A} says X, {source B} says Y — {assessment}
 #
 # SOURCES / VERIFIED URLS
-# - {verified URL or source note with relevance}
+# - {verified URL, an unfetched URL the user gave or a local one with its origin label and "not fetched", or source note with relevance}
 #
 # GAPS
 # - {what we couldn't find}
@@ -863,7 +863,7 @@ artifacts:
 # Completeness check:
 # 1. findings[] has at least 1 source-backed entry, except a five-lens completion with every main and material follow-up source-empty inference/unresolved result may use [] with non-empty gaps[]
 # 2. Every finding has confidence assigned; HIGH has valid source_provenance
-# 3. Every URL presented was verified (no unverified URLs)
+# 3. Every found or recalled URL presented was verified; a URL shown without a fetch (user-given, local or localhost) carries its origin label, is not marked verified and is not in verified_urls
 # 4. conflicts[] is present (may be empty)
 # 5. gaps[] is present (may be empty)
 # 6. Low-confidence findings are explicitly flagged
