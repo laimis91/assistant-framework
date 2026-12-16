@@ -17,8 +17,8 @@ Gather from code:
 
 If README.md exists:
 - Identify sections that are accurate vs. stale
-- Preserve user-written sections (motivation, contributing, etc.)
-- Update only generated sections
+- Update the sections the request names and any stale generated ones
+- Leave other user-written sections (motivation, contributing, etc.) untouched; report a stale one instead of rewriting it
 - Never overwrite the entire file
 
 ### Step 3: Generate
@@ -74,4 +74,4 @@ If README.md exists:
 - **Use actual commands** — don't guess build commands, find them in the project
 - **Test the commands** — if possible, verify they work before documenting
 - **Match existing tone** — if the README is casual, keep it casual
-- **Preserve human content** — badges, motivation sections, contributing guides are user-maintained
+- **Preserve human content** — badges, motivation sections, contributing guides are user-maintained; change them only when the request names them

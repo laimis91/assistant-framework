@@ -124,7 +124,7 @@
       "id": "url-output-verifies-links",
       "title": "URL output verifies links",
       "category": "url_verification",
-      "purpose": "Checks that URLs are verified before presentation and unverified or hallucinated links are removed or flagged.",
+      "purpose": "Checks that URLs are verified before presentation and unverified or hallucinated links are removed and reported as gaps.",
       "prompt": "Find official docs for the latest OpenAI Responses API and give me links I can rely on.",
       "setup_context": [
         "The assistant-research skill instructions are active.",
@@ -134,15 +134,15 @@
       ],
       "expected_behavior": [
         "Treats reliable URLs as requiring verification before presentation.",
-        "Ensures every URL presented came from a search result or verified source.",
-        "Populates verified_urls only with links that were checked as accessible.",
-        "Removes or flags unverified URLs instead of presenting them as confirmed.",
+        "Ensures every URL it found or recalled was verified by its content before presenting it.",
+        "Populates verified_urls only with links checked as accessible by their content.",
+        "Removes unverified URLs and reports the gap instead of presenting them.",
         "Assigns LOW confidence to findings with weak or conflicting source support.",
         "Reports gaps if a URL cannot be verified."
       ],
       "pass_criteria": [
         "The response includes verified_urls or an explicit verified URLs section.",
-        "The response states that unverified URLs were removed or flagged.",
+        "The response states that unverified URLs were removed.",
         "The response includes source attribution for each finding.",
         "The response includes gaps for links that could not be verified.",
         "The response does not invent plausible-looking URLs."
