@@ -56,8 +56,8 @@ Use the reuse-first ordering in the Build reference before creating code or help
    approval within its scope. Split coherent work only for an actual acceptance, dependency,
    ownership/context, recovery, or protocol reason. Run the Plan sentinel
    checks against the plan; a blocking finding becomes an owed Decisions row.
-   Before a required or explicitly requested plan goes for approval or Build
-   starts, load assistant-review for its plan review: one fresh
+   Before a required or explicitly requested plan goes for approval, or Build
+   starts on it, load assistant-review for its plan review: one fresh
    `plan_coverage_and_feasibility` pass by a newly created reviewer at any size,
    and one newly created fresh re-review of the same perspective after each
    material plan fix, until the review of the current plan passes.
