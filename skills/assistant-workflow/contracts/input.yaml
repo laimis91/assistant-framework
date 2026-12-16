@@ -156,7 +156,7 @@ fields:
       - {name: gap_or_blocker_ref, type: string, required: conditional, condition: "status in [gaps_reported, blocked, invalid]"}
     default: null
     on_missing: infer
-    infer_from: "Use the expanded change-impact artifact recorded in the task journal or a carried preparation result, with its identity and refs unchanged; never build refs from change_impact_applicability alone. When none is recorded, use the default null. Null is complete for local or not_applicable impact. For shared or unresolved impact, or an explicitly carried expanded artifact, null is a gap, not a complete result: before any mutation, load references/change-impact.md and record the expanded-work checklist or report the blocker (B_CHANGE_IMPACT_PREBUILD, INV_CHANGE_IMPACT)."
+    infer_from: "Use the expanded change-impact artifact (handoffs and results carry it as change_impact_evidence) recorded in the task journal or its equivalent carried state, or in a carried preparation result, with its identity and refs unchanged; never build refs from change_impact_applicability alone. When none is recorded, use the default null. Null is complete for local or not_applicable impact. For shared or unresolved impact, or an explicitly carried expanded artifact, null is a gap, not a complete result: before any mutation, load references/change-impact.md and record the expanded-work checklist or report the blocker (B_CHANGE_IMPACT_PREBUILD, INV_CHANGE_IMPACT)."
 
   - name: tdd_mode
     type: boolean
