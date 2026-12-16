@@ -212,12 +212,13 @@ keeps the record, drafts the updates and owns the postmortem, using this
 plan's rollback steps. Diagnosis of the cause goes to assistant-debugging
 once users are safe.
 
-**Keep a rolled-back change from shipping again.** After a rollback approved
-on your card, the bad change is still on the main branch. Record whether merges deploy automatically
-(a deploy-on-merge pipeline), and recommend on a card how the bad change is
-kept from shipping again: revert it on the main branch through
-assistant-workflow, keep its feature flag off, or pause automatic deploys
-until the fix lands.
+**Keep a rolled-back change from shipping again.** While an incident is
+open, show no keep-out card: assistant-incident shows it. With no incident
+open, after a rollback approved on your card the bad change is still on the
+main branch. Record whether merges deploy automatically (a deploy-on-merge
+pipeline), and recommend on a card how the bad change is kept from shipping
+again: revert it on the main branch through assistant-workflow, keep its
+feature flag off, or pause automatic deploys until the fix lands.
 
 When the window ends with every signal inside its threshold, recommend the
 next stage or completion, and record what was seen. With no signal to read,
@@ -271,8 +272,8 @@ to check the plan is complete before showing it.
 
 Release notes go through assistant-docs. Record what shipped, where, which
 stages ran, what the watch saw or that it did not run, and any rollback
-approved on your card with how the bad change was kept from shipping again
-(step 6), in the place the
+approved on your card, and, for one with no incident open, how the bad change
+was kept from shipping again (step 6), in the place the
 project already uses: the GitHub release body, a changelog
 entry or the pull request. When step 1 found reported issues, hand them to
 assistant-issue-triage now, once the final stage has run and nothing was
