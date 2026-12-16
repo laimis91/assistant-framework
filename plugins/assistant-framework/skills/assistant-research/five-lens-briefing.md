@@ -28,6 +28,11 @@ briefly before choosing this method.
    source-backed evidence or an explicit gap, position, blind spots, and insights.
    Distinct native agents may use the same model. Capacity-bounded waves preserve
    isolation: later assignments cannot consume earlier returns or synthesis.
+   Each lens runs as the `lens-researcher` role. Where the runtime has no
+   installed agent of that name, which is normal for a plugin install, dispatch a
+   newly created general-purpose agent and put the full text of
+   [references/roles/lens-researcher.md](references/roles/lens-researcher.md)
+   in its dispatch prompt.
 3. **Validate evidence and follow-ups.** Check that each return answers its
    assignment and cites usable evidence. Retain every material follow-up question,
    answer or gap, sources, evidence status, and unresolved limits. No numeric
@@ -41,7 +46,11 @@ briefly before choosing this method.
    lens agents, checks the root synthesis for weak claims, bias/lens dominance,
    missing perspectives, and evidence that could falsify the recommendation.
    Address required revisions or downgrade claims before presenting. Preserve
-   valid lens evidence if only the peer stage needs recovery.
+   valid lens evidence if only the peer stage needs recovery. The peer runs as
+   the `research-peer-reviewer` role. Where no installed agent has that name,
+   dispatch a newly created general-purpose agent with the full text of
+   [references/roles/research-peer-reviewer.md](references/roles/research-peer-reviewer.md)
+   in its dispatch prompt.
 
 The method triggers delegation without separate spawn consent. Current v5 has no
 sequential fallback for lenses or peer review: when spawning is unavailable,
@@ -50,6 +59,16 @@ actual cause and an honest gap. An explicit user opt-out may change the method t
 ordinary source research; record that method change and do not present the result
 as a five-lens briefing. Never mix partial delegated/root lens results and claim
 an independent complete stage.
+
+**Human-only runs.** When the result goes only to the person, each lens dispatch
+prompt carries the frozen assignment: the lens kind and the frozen question,
+user context, scope, decision criteria and effort bound. It asks for the lens
+role's items as prose. The peer dispatch carries the frozen question, user
+context and decision criteria, the five lens returns, the contradiction map,
+the initial synthesis and which URLs were verified, and asks for the peer
+role's items as prose. Freeze the scope before the first dispatch and keep the lenses
+sibling-blind as in the method above. Such a run needs no packet digest, handoff
+schema or contract load.
 
 Check source identity, freshness, independence, and directness for each material
 claim; verify decision-critical claims and every presented URL per `url-verify.md`.

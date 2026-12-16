@@ -48,7 +48,7 @@ For each API surface, produce:
 **Body:**
 ```json
 {
-  "field": "example value from actual DTO"
+  "field": "value from a test, fixture, sample or documented default; otherwise labelled illustrative"
 }
 ```
 
@@ -57,7 +57,7 @@ For each API surface, produce:
 **200 OK**
 ```json
 {
-  "field": "example derived from return type"
+  "field": "value from a test, fixture, sample or documented default; otherwise labelled illustrative"
 }
 ```
 
@@ -72,7 +72,7 @@ For each API surface, produce:
 
 - Every documented endpoint exists in code
 - Every parameter type matches the actual type
-- Every example value is realistic for the field type
+- Every example value comes from source (a test, fixture, sample or documented default) or is labelled illustrative
 - Authentication requirements match middleware/attributes
 
 ### Output Location
