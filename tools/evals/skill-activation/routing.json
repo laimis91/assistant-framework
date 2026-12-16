@@ -4,7 +4,7 @@
     "assistant-workflow": ["assistant-review", "assistant-verification", "assistant-tdd", "assistant-clarify", "assistant-product-spec", "assistant-debugging", "assistant-security", "assistant-release", "assistant-incident", "assistant-observability"],
     "assistant-debugging": ["assistant-review", "assistant-verification", "assistant-tdd", "assistant-incident"],
     "assistant-skill-creator": ["assistant-verification"],
-    "assistant-advisory-triage": ["assistant-security", "assistant-workflow"],
+    "assistant-advisory-triage": ["assistant-security", "assistant-workflow", "assistant-issue-triage"],
     "assistant-security": ["assistant-advisory-triage"],
     "assistant-spike": ["assistant-workflow"],
     "assistant-product-spec": ["assistant-clarify", "assistant-spike", "assistant-research", "assistant-workflow"],
