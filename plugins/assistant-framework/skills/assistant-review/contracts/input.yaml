@@ -52,6 +52,7 @@ fields:
       - {name: gap_or_blocker_ref, type: string, required: conditional, condition: "status in [gaps_reported, blocked, invalid]"}
     default: null
     on_missing: infer
+    infer_from: "Use the expanded change-impact artifact that the caller's handoff or carried state supplies, with its identity and refs unchanged; never build refs from change_impact_applicability alone. When none is supplied, use the default null. Null is complete for local or not_applicable impact. For shared or unresolved impact, or an explicitly carried expanded artifact, null is a gap, not a clean result: keep the result incomplete, load references/change-impact.md and repair or report the missing evidence before dispatch (E_CHANGE_IMPACT)."
 
   - name: review_material_snapshot
     type: object
