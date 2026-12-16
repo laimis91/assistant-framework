@@ -40,7 +40,13 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
 
 - Formal review uses newly created independent actors and self-contained context
   (Codex `fork_turns=none`), bound to retained native creation/handoff/source
-  authority. Missing isolation stays incomplete; no author fallback.
+  authority. Missing isolation stays incomplete; no author fallback. Each pass
+  runs as the `code-reviewer` role, or as the `reviewer` compatibility role for
+  an existing handoff that names it. Where the runtime has no installed agent of
+  that name, which is normal for a plugin install, dispatch a newly created
+  general-purpose agent with the full text of
+  [references/roles/code-reviewer.md](references/roles/code-reviewer.md) (or
+  [references/roles/reviewer.md](references/roles/reviewer.md)) in its dispatch prompt.
 - Each frozen batch attempts every expected pass: trivial/small light review
   (controller_intensity light) uses one newly created reviewer covering both concerns
   (another after a fix); light review records the compact result unless admission, a Pack
