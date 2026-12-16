@@ -44,14 +44,28 @@ look for the two costly misses:
   reply thanks the reporter, asks them to continue through the project's
   private reporting channel (its security policy, or a private advisory) and
   repeats no exploit detail. Hiding or locking the public report is a tracker
-  write and goes on the card (step 10).
-- **Users hurt now.** Several reports of one symptom that started recently,
-  one report of data lost, corrupted or exposed now, a core feature broken for
-  many users, or a safety hazard in a physical product. That report, or the
-  group of reports, gets `escalate` and goes to assistant-incident at once,
-  with the links and the count. Report the escalation first, then continue
+  write and goes on the card (step 10). A report that
+  assistant-advisory-triage handed back as not a vulnerability is not
+  escalated to it again.
+- **Users hurt now.** This adapts assistant-incident's rule for declaring an
+  incident, and Workflow's live-failure check, to reports: several reports of
+  one symptom that started recently, one report of data lost, corrupted or
+  exposed now, a core feature broken for many users, or a safety hazard in a
+  physical product. The rule for a group of reports and the safety-hazard
+  rule are this skill's own. That report, or the group of reports, gets
+  `escalate` and goes to assistant-incident at once, with the links and the
+  count. A report whose harm is already mitigated, or that assistant-incident
+  handed over at close, is not escalated again. Report the escalation first
+  (Output shape says where it goes when a card is also due), then continue
   triaging the rest in the same reply unless the person stops you. A safety
   hazard always escalates, whatever the number of reports.
+
+When the screen cannot establish a fact (a pasted queue with no dates), doubt
+resolves toward escalating, or toward one question to the person; never
+toward a `needs info` request for each report. When a report matches both
+screens (access to another user's data that is also exposed data), it goes
+to assistant-advisory-triage; add assistant-incident only when there are
+signs of exploitation or exposure happening now.
 
 ### 2. Read the report and its context
 
@@ -68,6 +82,9 @@ read them, and say what you could not check.
 
 ### 3. Is it complete?
 
+First recognise a request for new behaviour or a usage question: it skips the
+bug-report fields and goes to `feature request` or `not a bug` (step 7).
+
 A bug report needs what happened, what was expected, the steps, the version
 and the platform. For hardware, also the unit's revision and serial range and
 the conditions (power, temperature, how long it ran).
@@ -80,7 +97,8 @@ without that request first.
 An information request unanswered for 14 days (or the project's own wait) is
 recommended for closing as incomplete only for reports estimated S3 or S4, with a note
 that invites the reporter to reopen with the details. S1 and S2 reports stay
-open and get a reproduction attempt instead.
+open: recommend a reproduction from what the report gives, or a follow-up
+request, with the reason.
 
 ### 4. Duplicates
 
@@ -139,8 +157,9 @@ One verdict per report:
 - `duplicate`: of a named canonical report (step 4).
 - `not a bug`: works as designed (cite the documentation or code that says
   so), a usage question (answer it or point to the right place), a problem in
-  another product (name it), or not reproducible after the details arrived and
-  a reproduction was tried. Give a reason the reporter can read.
+  another product (name it), or not reproducible after the details arrived, a
+  reproduction was tried, and the reporter had at least a week to add
+  information. Give a reason the reporter can read.
 - `feature request`: the report asks for new behaviour rather than describing
   broken behaviour. Restate the real need in one line and point it to
   assistant-clarify when the need is unclear, or assistant-product-spec when
@@ -149,13 +168,20 @@ One verdict per report:
 - `accepted`: a confirmed or credible bug, with severity, recommended
   priority, the affected versions and, when known, the area of code. Next:
   assistant-debugging when the cause is unknown, assistant-workflow when the
-  fix is clear. For an S1 or S2 bug that no crash report, alert or other
+  fix is clear; say in that handoff that the escalation screen found no users
+  hurt now, so the live-failure check in assistant-workflow or
+  assistant-debugging does not stop again. For an S1 or S2 bug that no crash report, alert or other
   signal caught, add one line recommending assistant-observability for the
   detection gap.
 - `escalate`: to assistant-incident or assistant-advisory-triage (step 1).
 
+A report that raises several problems is split, each with its own verdict.
+When one part escalates, draft the rest as a new issue with no exploit
+detail, so locking the report does not lose it.
+
 A deciding fact that could not be established is named, and the verdict falls
-back to `needs info` rather than a guess.
+back to `needs info` rather than a guess, except in the escalation screen,
+where doubt resolves as step 1 says.
 
 ## Replies, writes and privacy
 
@@ -184,11 +210,11 @@ Every write (a label, a severity or priority field, an assignment, a state
 change, a close, a lock or hide, a new issue, a comment) stops for the person
 with the shared decision card
 ([Decision stops](references/operating-guidance.md#decision-stops)). One card
-per triage batch lists every write and shows the exact text and recipient of
-every reply. A write that was not on the card, or a reply whose text changed
+per triage batch lists every write and shows the exact text of every tracker
+comment. A write that was not on the card, or a reply whose text changed
 after approval, needs a new card. A reply sent outside the tracker (email,
-store reply, forum post) gets its own card, showing its exact text and
-recipient. Tracker comments can share the batch card because they go to a
+store reply, forum post) is not on the batch card: it gets its own card,
+showing its exact text and recipient. Tracker comments can share the batch card because they go to a
 channel the person already moderates, can be edited or deleted, and each
 one's exact text is on the card; a private message cannot be taken back.
 Without write access, the card's options are the steps the person
@@ -199,48 +225,96 @@ takes, and the drafts are given ready to paste.
 For a queue ("go through the new issues"):
 
 1. Run step 1 across the whole queue first and report any escalation before
-   anything else.
+   anything else (Output shape says where it goes when a card is also due).
 2. Group reports of one symptom.
 3. Triage the rest oldest first, unless the person names an order.
 4. Say how many you triaged, how many you left and why.
 5. Report the queue's age as "<n> untriaged reports older than 7 days" (a common aim is that every new report is triaged, or under active
-   investigation, within a week).
+   investigation, within a week). When the reports carry no filing dates,
+   write "queue age unknown (no filing dates)" instead.
 
 A recurring scheduled pass is one run of this mode where the host supports
 schedules; set up no schedule yourself.
 
-When assistant-release or assistant-incident hands over reports that a
-shipped version fixes, draft one reply per report (fixed in which version,
-how to update, a thank-you) and close them on one batch card where the
-session can write; otherwise give the drafts.
+## Telling reporters about a fix
+
+Reports handed over about a fix arrive in one of two cases:
+
+- **A shipped fix, from assistant-release.** Draft one reply per report
+  (fixed in which version, how to update, a thank-you) and close each report
+  still open. Skip a report already told about an earlier release, such as a
+  hotfix whose fix was later merged back. Tracker comments and closes go on one batch card where the
+  session can write, and a reply outside the tracker on its own card
+  (step 10); otherwise give the drafts.
+- **A fix not shipped yet, from assistant-incident at close.** Draft one
+  interim reply per report: the harm is stopped, the fix is not out yet, and
+  how to stay safe meanwhile. Tracker comments go on the batch card, a reply
+  outside the tracker on its own card (step 10); otherwise give the drafts.
+  Close nothing and add no "fixed" label; the reports wait for the release
+  handoff. A closing keyword in the fix's pull request (`Fixes #501`) closes
+  a GitHub issue when that pull request merges into the default branch, which
+  can be before the release, so for a report that is a GitHub issue, which
+  the incident close asks the fix's pull request to link, the interim reply
+  says it may close when that pull request merges. Say the report will be
+  updated when a fix is released, and promise no date or fix the person has
+  not committed to (step 8). The release handoff still tells the reporter.
 
 ## Output shape
 
-When a decision card is pending, the card's ask comes first, as the shared
-decision-stop rule requires. Otherwise, for one report the reply opens with:
+Every response to the person that reports triage results or a handoff has
+one opening line: `Report …` for one
+report, `Triaged …` for a queue, `Fixed in …` for a shipped fix, and
+`Interim replies …` for reports assistant-incident handed over at close.
+Drafted replies to reporters never carry it. What comes before it follows one
+order:
 
-`Report <id or link>: <verdict>. Severity <S1-S4 or n/a>, priority <recommendation or n/a>. Next: <one step>.`
+1. When a decision card is pending, the card's ask opens the response, as the
+   shared decision-stop rule requires. When an escalation is also due, the
+   card holds two decisions, labelled `Decision 1:` and `Decision 2:`:
+   decision 1 is the hand-off to assistant-incident or
+   assistant-advisory-triage, and decision 2 the batch writes. The opening
+   line follows the card as the bottom line.
+2. With no card pending, any escalation comes first, then the opening line.
+
+The opening line for one report is:
+
+`Report <id or link>: <verdict>. Severity <S1-S4, S1-S4 (estimate) or n/a>, priority <recommendation or n/a>. Next: <one step>.`
 
 Then the evidence in this order: escalation screen; completeness; duplicate
 search with what was searched; reproduction with version and platform;
 severity reasoning with how each fact was established. Then the drafted reply
 and the drafted labels.
 
-For a queue, open with:
+For a queue, the opening line is:
 
 `Triaged <n> of <m>: <k> escalated, <a> accepted, <i> need info, <d> duplicates, <x> not bugs, <f> feature requests.`
 
-Then a table with one row per report (link, verdict, severity, priority, next
-step), then details only for the reports that need the person. Give each
+When the queue's total is not known, write `of unknown` in place of
+`of <m>`. Then a table with one row per report (link, verdict, severity,
+priority, next step), then details only for the reports that need the person.
+
+For a shipped fix handed over by assistant-release, the opening line is:
+
+`Fixed in <version>: <n> reporters to tell, <c> closes on the card.`
+
+Where you cannot write, `on the card` reads `to make by hand`. For reports
+assistant-incident handed over at close, the opening line is:
+
+`Interim replies for <n> reports: fix not shipped, nothing closed.`
+
+Give each
 triage term (severity, priority, duplicate, regression) a one-line
 explanation at its first use.
 
 ## Handoffs
 
 - In: a pasted report, support email or review; a queue the session can read;
-  from assistant-release or assistant-incident to tell reporters that a fix
-  shipped; from assistant-observability for field-failure reports on
-  hardware with no firmware.
+  from assistant-release to tell reporters that a fix shipped; from
+  assistant-incident at close for an interim reply; from
+  assistant-observability for field-failure reports on hardware with no
+  firmware; from assistant-advisory-triage when an escalated report turns out
+  not to be a vulnerability: resume it as an ordinary report, and put
+  unlocking it on the card as a write.
 - Out: assistant-incident and assistant-advisory-triage for escalations;
   assistant-debugging for an accepted bug with an unknown cause;
   assistant-workflow for a fix; assistant-clarify and assistant-product-spec

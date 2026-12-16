@@ -72,7 +72,7 @@ gates:
         on_fail: "Infer and record plan_mode plus the two additive completion modes from the input contract; do not infer journal or manual-verification ceremony from size alone."
 
       - id: T_PLAN_MODE
-        check: "prepare_only at any size retains none unless an optional readiness plan is explicitly requested; prepare_only uses inline only for that optional plan and never waits, even at high/critical risk. For execution_intent != prepare_only, approval_required is used for medium+, high/critical risk, destructive, public contract/data/security, material architecture/scope choices, repository policy, or explicit user approval requests; none is otherwise limited to trivial localized reversible low-risk work with an obvious path and verification and inline to bounded small no-approval work"
+        check: "prepare_only at any size retains none unless an optional readiness plan is explicitly requested; prepare_only uses inline only for that optional plan and never waits, even at high/critical risk. For execution_intent != prepare_only, approval_required is used for medium+, high/critical risk, destructive, public contract/data/security, material architecture/scope choices, a blocking sentinel finding, repository policy, or explicit user approval requests; none is otherwise limited to trivial localized reversible low-risk work with an obvious path and verification and inline to bounded small no-approval work"
         on_fail: "Promote plan_mode to inline or approval_required. Do not skip Plan when size, risk, uncertainty, policy, or user intent requires it."
 
       - id: T_ARCHITECTURE_DESIGN_MODE

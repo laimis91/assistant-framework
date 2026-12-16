@@ -28,10 +28,12 @@ Work through these checks in order. Each one can decide the verdict, so do not s
 ## Verdict
 
 - `close` only for one of these reasons: duplicate of an existing advisory or fixed issue (name it); invalid against shipped behaviour; out of scope under the project's security policy (cite it); or fixed before any affected release.
-- `keep open` when a shipped release on a published or supported line is affected, including when the fix exists only on main.
+- `keep open` when a shipped release on a published or supported line is affected, including when the fix exists only on main; also, with the hand-back note below, when a report `assistant-issue-triage` escalated is not a vulnerability.
 - `keep open but narrow` when the bug is real but the stated severity or impact is overstated; say what the narrowed impact is.
 
 If a deciding fact could not be established, say which and keep the advisory open rather than closing on an assumption.
+
+When `assistant-issue-triage` escalated an ordinary report here and it turns out not to be a vulnerability, hand it back to `assistant-issue-triage` to resume as an ordinary report rather than closing it as invalid. Print `Verdict: keep open (handed back to assistant-issue-triage: not a vulnerability)` and give the evidence as usual. Unlocking or reopening the report is a write the person approves on the issue-triage card.
 
 ## Hardening
 
@@ -43,4 +45,4 @@ Triage is read-only by default. Reading advisories, tags and published package v
 
 ## Output
 
-For each advisory, lead with its identifier or link, then a line of the form `Verdict: close`, `Verdict: keep open` or `Verdict: keep open but narrow`. Then give the evidence that decides it, in this order: trust-model reference; implicated code references; shipped-release facts with how each was established; duplicate search result. After that, the separate hardening note, any draft maintainer text, and what remains unverified.
+For each advisory, lead with its identifier or link, then a line of the form `Verdict: close`, `Verdict: keep open`, `Verdict: keep open but narrow` or, for a report handed back, `Verdict: keep open (handed back to assistant-issue-triage: not a vulnerability)`. Then give the evidence that decides it, in this order: trust-model reference; implicated code references; shipped-release facts with how each was established; duplicate search result. After that, the separate hardening note, any draft maintainer text, and what remains unverified.

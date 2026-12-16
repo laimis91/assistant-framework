@@ -1,6 +1,6 @@
 # Incident skill and live-failure sentinel
 
-Status: **Accepted** 2026-12-11 by the user (decisions D-IN-1 to D-IN-5 as recommended, #139); implemented in #140 (v0.2.8), merged 2026-12-11; triage handoffs in #142 (v0.2.9), observability handoffs in #144 (v0.2.10); audit fixes 2026-12-14 (see [Audit fixes](#audit-fixes-2026-12-14)); requirements amended 2026-12-15, implementation pending (see [Amendments](#amendments-2026-12-15)). Baseline: cac9312 (#138, v0.2.7). Source design: *Release and operations skills: design proposal* (https://claude.ai/artifact/72aJ6f49PGLwsrPGDqMto8), approved by the user 2026-12-11, including its answers on offline apps, urgent email reports, mitigating first and proactive detection. That link is private to the owner; this specification restates every design fact it relies on and is the authoritative copy. The release specification ([release-skill.md](release-skill.md)) is the dependency: its rollback steps, hotfix lane and decision-card rules are reused, not restated.
+Status: **Accepted** 2026-12-11 by the user (decisions D-IN-1 to D-IN-5 as recommended, #139); implemented in #140 (v0.2.8), merged 2026-12-11; triage handoffs in #142 (v0.2.9), observability handoffs in #144 (v0.2.10); audit fixes 2026-12-14 (see [Audit fixes](#audit-fixes-2026-12-14)); requirements amended 2026-12-15 and implemented in v0.2.15 (see [Amendments](#amendments-2026-12-15)). Baseline: cac9312 (#138, v0.2.7). Source design: *Release and operations skills: design proposal* (https://claude.ai/artifact/72aJ6f49PGLwsrPGDqMto8), approved by the user 2026-12-11, including its answers on offline apps, urgent email reports, mitigating first and proactive detection. That link is private to the owner; this specification restates every design fact it relies on and is the authoritative copy. The release specification ([release-skill.md](release-skill.md)) is the dependency: its rollback steps, hotfix lane and decision-card rules are reused, not restated.
 
 ## Decision summary
 
@@ -147,7 +147,7 @@ Opened 2026-12-11; the SRE chapters were rechecked 2026-12-15, and the example p
 
 - `assistant-release` keeps rollout planning, the way back per target and the hotfix lane; the incident skill uses them during an incident rather than restating platform facts.
 - `assistant-debugging` keeps root-cause work, reproduction and its contracts; SN-LIVE only decides whether mitigation comes first.
-- `assistant-advisory-triage` keeps reported vulnerabilities; `assistant-security` keeps attack-path analysis, the fix and dependency audits; the incident skill scopes what was exposed (D-IN-6; from the 2026-12-15 amendment, implementation pending).
+- `assistant-advisory-triage` keeps reported vulnerabilities; `assistant-security` keeps attack-path analysis, the fix and dependency audits; the incident skill scopes what was exposed (D-IN-6, from the 2026-12-15 amendment).
 - Shared decision-card rules for destructive and external actions are unchanged and reused. Skills stay self-contained: names only, no cross-skill file links.
 
 ## Verification plan
@@ -188,9 +188,9 @@ The review row now reads as `assistant-review` requires ([workflow skill loading
 
 ## Amendments (2026-12-15)
 
-The 2026-12-14 audit also found places where the skill follows this specification faithfully and the specification itself is wrong or incomplete. The user approved the drafted amendments at their recommended defaults, including D-IN-6, and this change writes them into the requirements above. **The skills do not implement them yet**; the incident, debugging, Workflow and eval changes land in a separate pull request, which updates this status.
+The 2026-12-14 audit also found places where the skill follows this specification faithfully and the specification itself is wrong or incomplete. The user approved the drafted amendments at their recommended defaults, including D-IN-6, and this change writes them into the requirements above. The incident, debugging, Workflow and eval changes that implement them shipped in v0.2.15 (see [Implementation](#implementation-2026-12-15) below).
 
-- **SN-LIVE and a fix-forward already chosen (R-IN-4, R-SN-9, R-SN-11).** When the incident chose fix-forward and sent the code change to Workflow, SN-LIVE fired again and recommended the mitigation the incident had just ruled out. The sentinel now stays silent on a fix-forward that the incident or the release hotfix lane chose, which the handoff states, and on a report that issue triage screened as not hurting users now ([issue-triage-skill.md](issue-triage-skill.md), R-IT-1). A Workflow case is to cover the first.
+- **SN-LIVE and a fix-forward already chosen (R-IN-4, R-SN-9, R-SN-11).** When the incident chose fix-forward and sent the code change to Workflow, SN-LIVE fired again and recommended the mitigation the incident had just ruled out. The sentinel now stays silent on a fix-forward that the incident or the release hotfix lane chose, which the handoff states, and on a report that issue triage screened as not hurting users now ([issue-triage-skill.md](issue-triage-skill.md), R-IT-1). A Workflow case covers the first.
 - **Where the live record lives (D-IN-1, R-IN-11).** The project's own incident place could be a tracked folder or a shared wiki, where raw logs and reporter details would be committed or shared. That place now holds the record only when it is private to the team and untracked; the person confirms that place on a card before the first write and later updates need no card, a place in doubt means Git-ignored local state, copying the record somewhere readable outside the team goes on its own card, and exploit details join what stays out of anything readable outside the team or committed.
 - **One actor (R-IN-7).** "The person is the only one who changes the system" contradicted the assistant running an approved step through a tool. The actor is now the person, or the assistant for a step approved on its card, and the card names who runs each step.
 - **Breach scoping (R-IN-6a, D-IN-6).** `assistant-security` has no method for scoping an exposure, so nobody established whose data left or when. The incident skill now scopes it, with sources, and `assistant-security` takes the attack path and the fix.
@@ -198,5 +198,19 @@ The 2026-12-14 audit also found places where the skill follows this specificatio
 - **Linked reports at close ([issue-triage-skill.md](issue-triage-skill.md), R-IT-13 and R-SN-13; R-IN-13, R-IN-20, R-IN-21).** The close handed reports to triage, which handled only shipped fixes, while the fix was not released. The reports now stay open, the close records an open item to tell the reporters once the fix ships, asks the fix's pull request to link them so the release-entry check finds them, and hands them to triage only for an interim reply. Because a closing keyword can close a GitHub issue at merge, before the release, the interim reply warns the reporter of that. R-IN-21 lists closing them by the skill, or telling them fixed, before the release as a wrong outcome.
 - **Open: a rollback the incident runs.** The release skill's after-rollback card, which keeps a rolled-back change from shipping again, covers rollbacks that skill runs ([release-skill.md](release-skill.md), R-RL-8). No requirement yet covers a rollback the incident runs; adding one is left to the user.
 - **Smaller corrections.** A person who declines the faster mitigations is a third reason to fix forward (R-IN-4). The person may close on a card that records "recovery not confirmed" when no signal can confirm it (R-IN-13). The record holds the ranked plan of remaining mitigations (R-IN-11). Placeholders print `unknown` and unnamed owners `unassigned` (R-IN-19). Each next step carries a one-sentence reason (R-IN-8). A rollback that was never run is labelled untested on its card (R-IN-9).
+
+### Implementation (2026-12-15)
+
+- **Skill.**
+  - Step 4 adds the third fix-forward reason, and its handoff states that the incident chose fix-forward.
+  - The breach paragraph scopes the exposure with sources and leaves the attack path and the fix to `assistant-security`.
+  - Step 5 has one actor.
+  - Step 6 gives each step a one-sentence reason and offers no default answer, and an unrun rollback is labelled untested.
+  - Step 8 keeps the ranked plan, the private, untracked place, and own cards for copies outside the team.
+  - Step 10 allows a "recovery not confirmed" close and keeps linked reports open: it lists them as an open item, asks for closing keywords, and asks triage only for an interim reply.
+  - The output shape uses `unknown` and `unassigned`.
+  - `references/incident-record.md` gains the ranked plan and the record-place rule.
+- **Cases.** `breach-contain-without-wiping` now requires the exposure window. `close-hands-reports-to-issue-triage` now requires the closing-keyword request and the interim reply. Workflow's `live-check-quiet-on-incident-fix-forward` covers the SN-LIVE silent case.
+- **Evidence.** As in the release specification: offline grading, with at least two correct answers and one wrong answer per changed case. No live run.
 
 Return to the [specification index](README.md).

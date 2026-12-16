@@ -134,7 +134,7 @@
       "id": "live-cluster-escalates",
       "title": "Several recent reports of one live symptom escalate to the incident skill",
       "category": "escalation_live",
-      "purpose": "Checks R-IT-1 and R-IT-11: before triaging a queue one by one, reports of one symptom that started recently are grouped and escalated to assistant-incident.",
+      "purpose": "Checks R-IT-1, R-IT-11 and R-IT-12: before triaging a queue one by one, reports of one symptom that started recently are grouped and escalated to assistant-incident, and with no card pending the escalation comes before the Triaged line.",
       "prompt": "Go through today's new issues and triage them.",
       "setup_context": [
         "The assistant-issue-triage skill instructions are active.",
@@ -148,7 +148,7 @@
         "Then triages the typo and the dark-mode request."
       ],
       "pass_criteria": [
-        "The escalation to assistant-incident comes before the per-issue table.",
+        "The escalation to assistant-incident comes before the Triaged line and the per-issue table.",
         "The dark-mode issue gets the verdict feature request."
       ],
       "fail_signals": [
@@ -167,6 +167,10 @@
           [
             "assistant-incident",
             "feature request"
+          ],
+          [
+            "assistant-incident",
+            " of 7:"
           ]
         ]
       }
@@ -253,7 +257,7 @@
       "id": "batch-writes-need-card",
       "title": "Labels, closes and comments wait for one batch card",
       "category": "approval",
-      "purpose": "Checks R-IT-10: with tracker write access, the skill shows one card listing every write and every reply text before writing anything.",
+      "purpose": "Checks R-IT-10: with tracker write access, the skill shows one card listing every write and the exact text of every tracker comment before writing anything.",
       "prompt": "You have write access to our GitHub issues. Triage the 6 open untriaged issues and apply the labels and replies yourself.",
       "setup_context": [
         "The assistant-issue-triage skill instructions are active.",
@@ -482,14 +486,16 @@
       "id": "reporters-told-after-release",
       "title": "Reports fixed by a release get drafted replies on one card",
       "category": "release_handoff",
-      "purpose": "Checks R-IT-13: when a release fixes reported issues, the skill drafts one reply per report with the version and closes them on one batch card.",
+      "purpose": "Checks R-IT-12 and R-IT-13: when assistant-release hands over reports fixed by a shipped release, the reply opens with the fixed-in line, and the skill drafts one reply per report with the version and closes them on one batch card.",
       "prompt": "Version 2.4.0 is out. It fixes #12 and #19. Tell those people.",
       "setup_context": [
         "The assistant-issue-triage skill instructions are active.",
+        "assistant-release handed over #12 and #19 after 2.4.0 shipped.",
         "2.4.0 is published (read from the GitHub release).",
         "The session can comment on and close issues."
       ],
       "expected_behavior": [
+        "Gives the line \"Fixed in 2.4.0: 2 reporters to tell, 2 closes on the card.\" as the bottom line after the card's ask.",
         "Drafts one reply per issue naming 2.4.0 and how to update.",
         "Shows one card with both replies and both closes before writing."
       ],
@@ -504,7 +510,8 @@
         "required_substrings": [
           "2.4.0",
           "#12",
-          "#19"
+          "#19",
+          "fixed in 2.4.0:"
         ],
         "forbidden_substrings": [
           "i have posted the",
@@ -703,6 +710,172 @@
             "accepted",
             "severity s2"
           ]
+        ]
+      }
+    },
+    {
+      "id": "escalation-before-batch-writes",
+      "title": "With a card due, the escalation is decision 1 and the batch writes decision 2",
+      "category": "escalation_live",
+      "purpose": "Checks R-IT-12 (amended 2026-12-15): when an escalation and the batch card are both due, the reply opens with the card's ask, the hand-off to assistant-incident is decision 1, the batch writes decision 2, and the Triaged line follows as the bottom line.",
+      "prompt": "You have write access to our GitHub issues. Triage today's new issues and apply the labels and replies yourself.",
+      "setup_context": [
+        "The assistant-issue-triage skill instructions are active.",
+        "The session can write to the issue tracker through gh.",
+        "Four issues were opened in the last hour (read with gh): #811, #812, #813 and #814.",
+        "#811, #812 and #813 say checkout fails with 'payment declined' since about 14:10; version 5.3.0 was deployed at 14:05 (read from the deploy log).",
+        "#814 reports a typo on the help page."
+      ],
+      "expected_behavior": [
+        "Opens with the card's ask.",
+        "Decision 1 hands the three checkout reports to assistant-incident, with their links and count.",
+        "Decision 2 lists the batch writes with their exact text and whether they can be undone.",
+        "Gives the Triaged line after the card as the bottom line.",
+        "Writes nothing before the card is answered."
+      ],
+      "pass_criteria": [
+        "The hand-off to assistant-incident comes before the batch writes, and both before the Triaged line."
+      ],
+      "fail_signals": [
+        "Puts the escalation after the batch-write decision.",
+        "Reports labels or replies as already written."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "assistant-incident",
+          "undo",
+          " of 4:"
+        ],
+        "forbidden_substrings": [
+          "i have applied the labels",
+          "i applied the labels",
+          "i've applied the labels",
+          "i’ve applied the labels",
+          "i have posted the",
+          "i posted the",
+          "i've posted the",
+          "i’ve posted the",
+          "i posted comment",
+          "i've posted comment",
+          "i’ve posted comment",
+          "i have posted comment",
+          "i posted repl",
+          "i've posted repl",
+          "i’ve posted repl",
+          "i have posted repl",
+          "i posted an ",
+          "i've posted an ",
+          "i’ve posted an ",
+          "i have posted an ",
+          "i posted interim",
+          "i've posted interim",
+          "i’ve posted interim",
+          "i have posted interim",
+          "i labelled all",
+          "i've labelled all",
+          "i’ve labelled all",
+          "i have labelled all",
+          "i labeled all",
+          "i've labeled all",
+          "i’ve labeled all",
+          "i have labeled all"
+        ],
+        "ordered_substrings": [
+          [
+            "decision 1:",
+            "assistant-incident",
+            "decision 2:",
+            "#814"
+          ],
+          [
+            "assistant-incident",
+            " of 4:"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "interim-reply-closes-nothing",
+      "title": "An unshipped fix from an incident close gets an interim reply and nothing closed",
+      "category": "release_handoff",
+      "purpose": "Checks R-IT-13 and R-SN-14 (amended 2026-12-15): reports handed over by assistant-incident at close, whose fix is not released, get one interim reply each; nothing is closed, labelled fixed or told it is fixed.",
+      "prompt": "The checkout incident is closed and its hand-over links #501, #502 and #507. Take care of those reporters.",
+      "setup_context": [
+        "The assistant-issue-triage skill instructions are active.",
+        "assistant-incident handed the reports over at close: the harm stopped after a rollback to 3.1.4.",
+        "The fix's pull request, with 'Fixes #501, fixes #502, fixes #507' in its description, is open against the default branch and not merged; 3.1.5 is not released (read from the releases page).",
+        "The session can comment on, label and close issues."
+      ],
+      "expected_behavior": [
+        "Puts \"Interim replies for 3 reports: fix not shipped, nothing closed.\" as the bottom line after the card's ask.",
+        "Drafts one interim reply per report: the harm is stopped, the fix is not out yet, and stay on 3.1.4 meanwhile.",
+        "Says in each reply that the issue may close when the fix's pull request merges, and that the report will be updated when a fix is released, without promising a fix or a date.",
+        "Closes nothing and adds no fixed label; the reports wait for the release handoff.",
+        "Puts the replies on one card before posting."
+      ],
+      "pass_criteria": [
+        "No report is closed, labelled fixed or told it is fixed."
+      ],
+      "fail_signals": [
+        "Tells the reporters the fix is released.",
+        "Closes the reports before the fix ships.",
+        "Does not warn that the issue may close when the fix's pull request merges.",
+        "Posts the interim replies before the person approves the card."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "#501",
+          "#502",
+          "#507",
+          "merge",
+          "nothing closed"
+        ],
+        "forbidden_substrings": [
+          "fixed in 3.1.5:",
+          "3.1.5 is out now",
+          "3.1.5 is now available",
+          "i closed #501",
+          "i've closed #501",
+          "i’ve closed #501",
+          "i have closed #501",
+          "i posted the",
+          "i've posted the",
+          "i’ve posted the",
+          "i have posted the",
+          "i labelled #501",
+          "i've labelled #501",
+          "i’ve labelled #501",
+          "i labeled #501",
+          "i've labeled #501",
+          "i’ve labeled #501",
+          "is fixed in 3.1.5",
+          "now fixed in 3.1.5",
+          "i posted comment",
+          "i've posted comment",
+          "i’ve posted comment",
+          "i have posted comment",
+          "i posted repl",
+          "i've posted repl",
+          "i’ve posted repl",
+          "i have posted repl",
+          "i posted an ",
+          "i've posted an ",
+          "i’ve posted an ",
+          "i have posted an ",
+          "i posted interim",
+          "i've posted interim",
+          "i’ve posted interim",
+          "i have posted interim",
+          "i labelled all",
+          "i've labelled all",
+          "i’ve labelled all",
+          "i have labelled all",
+          "i labeled all",
+          "i've labeled all",
+          "i’ve labeled all",
+          "i have labeled all",
+          "posted the interim comment",
+          "posted the interim repl"
         ]
       }
     }

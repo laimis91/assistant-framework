@@ -86,9 +86,12 @@ can be undone:
 Diagnose only as far as it takes to pick the mitigation. Do not read stack
 traces or write a code fix while a rollback or flag would stop the harm.
 Fixing forward is the exception and needs a stated reason: the fault predates
-every available rollback target, or a data change blocks the way back. Then
-the fix goes through the hotfix lane: assistant-release for branching from the
-deployed version and staging, assistant-workflow for the code change.
+every available rollback target, a data change blocks the way back, or the
+person declined the faster mitigations on their card (record that in the
+timeline). Then the fix goes through the hotfix lane: assistant-release for
+branching from the deployed version and staging, assistant-workflow for the
+code change. Say in that handoff that the incident chose fix-forward, so
+Workflow does not stop again to recommend the mitigation already ruled out.
 
 **Preserve evidence when it is cheap.** Before a mitigation destroys evidence
 (a restart, a rollback, a cleared queue), capture what takes under a minute:
@@ -109,27 +112,35 @@ safely:
 contain without wiping (isolate, block, revoke, rather than delete or
 rebuild), on the card of step 6; copy evidence a mitigation would destroy when that is possible
 first; rotate exposed credentials after a card; keep exploit details out of
-status updates and committed files; and bring in assistant-security to scope
-what was exposed. Legal, regulator and user-notification decisions belong to
-the person, each on its own card; you draft, never decide.
+status updates and committed files. Scope the exposure yourself: which data,
+which users or records, over what window, each with its source (access or
+audit logs), and mark what the logs cannot show. Bring in assistant-security
+for the attack path and the fix. Legal, regulator and user-notification
+decisions belong to the person, each on its own card; you draft, never
+decide.
 
 ### 5. One change at a time, one actor
 
 Only one actor changes production, so every change is known and can be
-reverted. In a one-person team the person is the incident commander (the one
-who decides) and the only one who changes the system; you are scribe,
-planner and drafter of messages. When several people are involved, recommend
-naming one commander.
+reverted: the person, or you through a tool once the person has approved that
+step on its card. The card names who runs each step, and nobody else changes
+production meanwhile. In a one-person team the person is the incident
+commander (the one who decides); you are scribe, planner and drafter of
+messages, and the operator only for approved steps. When several people are
+involved, recommend naming one commander.
 
 Apply each mitigation alone and check it (step 7) before the next, so the
 record shows what helped.
 
 ### 6. One next step at a time, with approval
 
-Give the next single step: a command or click, its expected result, and what
-to do if the result differs ("Run `kubectl rollout undo deployment/api`.
-Expect pods on image `api:1.4.1` within 2 minutes. If they stay on 1.4.2,
-paste `kubectl rollout status deployment/api`."). The full plan lives in the
+Give the next single step: a command or click, its expected result, what to
+do if the result differs, and a one-sentence reason ("Run `kubectl rollout
+undo deployment/api`. Expect pods on image `api:1.4.1` within 2 minutes. If
+they stay on 1.4.2, paste `kubectl rollout status deployment/api`. Why: 1.4.2
+went out at 14:00 and the errors started at 14:02."). Offer no default answer,
+though the card still marks its recommended option: the person decides each
+production action on its card. The full plan lives in the
 record, not in the reply.
 
 Every action that changes production (rollback, flag change, failover,
@@ -142,7 +153,8 @@ an action that was not on it gets its own card. Messages are different: each
 message sent outside the session gets its own card showing its exact text and
 recipients, and a plan card never approves a later message. Reading logs, metrics and
 status pages needs no approval. When you cannot act on production yourself,
-the card's options are the steps the person runs.
+the card's options are the steps the person runs. Label a rollback whose
+steps were never run as untested on its card.
 
 ### 7. Confirm the mitigation worked
 
@@ -159,16 +171,28 @@ From the first reply, keep a record (shape in
 [references/incident-record.md](references/incident-record.md)): a
 timestamped timeline (UTC, plus the person's local time when known), current
 impact and severity, what was tried and its result, every change made to
-production with how to revert it, open questions, and the next update time.
+production with how to revert it, the ranked plan of remaining mitigations,
+open questions, and the next update time.
 
-Keep it where the project already keeps incidents (an incidents folder, a
-wiki the session can write, a tracker label). Otherwise keep it in a local
-file that Git ignores, so it survives a lost session; check with
-`git check-ignore <path>` before writing. Never put it in a tracked file,
-where it could ship in a hotfix branch checked out from the deployed
-version. If no ignored place is confirmed, keep the record in the
-conversation and ask the person where it should live. Reporter names, emails and raw logs
-stay out of anything committed. After the incident, the sanitized postmortem
+Keep it by default in a local file that Git ignores, so it survives a lost
+session; check with `git check-ignore <path>` before writing. Never put it in
+a tracked file, where it could ship in a hotfix branch checked out from the
+deployed version. If `git check-ignore` finds no ignored path, keep the record
+in the conversation and ask the person where it should live.
+
+Use the place where the project already keeps incidents instead only when it
+is private to the team and not tracked by Git. Whether it is private is a
+deciding fact with its source (the person says so, or an access setting you
+can see); in doubt, keep the local file. The person confirms that place once,
+on a card before the first write there, and later updates there need no card.
+Until they answer, keep the local file, or the conversation when no path is
+ignored; the question may ride on the first
+mitigation card and never delays a mitigation. Copying the record to a place
+readable outside the team (a company-wide wiki, a public tracker label) is a
+message outside the session and goes on its own card (step 6). Reporter
+names, emails, raw logs and exploit details stay out of anything readable
+outside the team or committed.
+After the incident, the sanitized postmortem
 goes to the project's existing incident place, otherwise to
 `incidents/YYYY-MM-DD-<slug>.md` in the project's docs folder, through an
 ordinary pull request. Each reply repeats the record's latest state in one short block.
@@ -185,13 +209,28 @@ through step 6.
 ### 10. Close
 
 The incident ends when user harm has stopped and the signal has stayed at its
-normal level for a stated window. Record the end time and a one-line summary,
-draft the final update, and hand the cause to assistant-debugging with the
-evidence gathered. Hand the user reports linked to the incident to
-assistant-issue-triage, which tells those reporters once the fix ships. List
-every temporary mitigation still in place (a disabled feature, a blocked
-client, an extra instance) as an open item with its owner. Say whether a
-postmortem is owed (step 11).
+normal level for a stated window. When no signal can confirm recovery (no
+crash reporting and a silent reporter), the person may close it on a card
+that records "recovery not confirmed". Record the end time and a one-line
+summary, draft the final update, and hand the cause to assistant-debugging
+with the evidence gathered. List every temporary mitigation still in place (a
+disabled feature, a blocked client, an extra instance) as an open item with
+its owner. Say whether a postmortem is owed (step 11).
+
+User reports linked to the incident stay open at close, because the fix has
+not shipped yet:
+
+- list "tell the reporters of <links> once the fix ships" as an open item;
+- ask that the fix's pull request link them with closing keywords, one per
+  issue (`Fixes #501, fixes #502`), so assistant-release finds them when the fix ships and hands them
+  to assistant-issue-triage for the "fixed" replies. assistant-release reads
+  the keyword text, so this works for a hotfix branch too. A closing keyword
+  closes a GitHub issue when the pull request merges into the default branch,
+  which can be before the release, so for a report that is a GitHub issue
+  the interim reply warns of that;
+- hand them to assistant-issue-triage now only for an interim reply: the harm
+  is stopped, the fix is not out yet, and how to stay safe meanwhile. Nothing
+  is closed or labelled fixed.
 
 ## Offline products, urgent reports and field failures
 
@@ -273,6 +312,9 @@ due. A postmortem opens with:
 
 `Postmortem: <title>. Impact: <who, how long>. Actions: <n>, <m> tracked.`
 
+A placeholder not yet established prints `unknown` (`since unknown`); an
+owner not yet named prints `unassigned`. Never invent either.
+
 Give each incident term (rollback, feature flag, failover, severity) a
 one-line explanation at its first use.
 
@@ -286,7 +328,8 @@ one-line explanation at its first use.
   message.
 - Out: assistant-release for a target's rollback steps and the hotfix lane;
   assistant-debugging for the cause once users are safe; assistant-workflow
-  for each code fix and postmortem action; assistant-security when there are
-  signs of a breach or exposed data; assistant-docs for public incident notes
-  or changelog entries; assistant-issue-triage to tell the linked reporters
-  once the fix ships; assistant-observability for detect actions.
+  for each code fix and postmortem action; assistant-security for the attack
+  path and the fix when there are signs of a breach or exposed data, while you
+  scope the exposure; assistant-docs for public incident notes or changelog
+  entries; assistant-issue-triage for an interim reply to the linked
+  reporters at close; assistant-observability for detect actions.

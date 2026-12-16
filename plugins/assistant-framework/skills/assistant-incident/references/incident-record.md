@@ -2,7 +2,8 @@
 
 Use these shapes for the live record (step 8) and the postmortem (steps 11 to
 13). Leave out a section only when it has nothing yet; write "unknown" for a
-fact that is not established rather than guessing.
+fact that is not established and "unassigned" for an owner not yet named,
+rather than guessing.
 
 ## Live record
 
@@ -32,6 +33,10 @@ Next update due: <time>
 ## Tried and result
 - Restart of worker pool: no change in error rate
 
+## Plan (remaining mitigations, ranked)
+1. Turn off the `new_checkout` flag if errors return (fast, can be undone)
+2. Fail over to the standby region (slower; undone by failing back)
+
 ## Open questions
 - Which change in 1.4.2 caused the failures (for assistant-debugging)
 
@@ -40,7 +45,14 @@ Next update due: <time>
 ```
 
 Keep this file out of tracked files during the incident: the project's own
-incident place, or a Git-ignored local file.
+incident place only when it is private to the team and not tracked by Git,
+otherwise a Git-ignored local file. Privacy is a fact with its source; in
+doubt, use the local file. The person confirms the project's place on a card
+before the first write there, and later updates need no card; until then, and
+for a place in doubt, the record stays in the local file. Copying it to a place
+readable outside the team (a company-wide wiki, a public tracker label) goes
+on its own card. Reporter names, emails, raw logs and exploit
+details stay out of anything readable outside the team or committed.
 
 ## Postmortem
 

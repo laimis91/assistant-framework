@@ -65,8 +65,9 @@ file centralizes decision boundaries that cut across phase details while
 - `plan_mode=approval_required`: For `execution_intent != prepare_only`, use
   `plan_mode=approval_required` for medium+, high/critical risk, destructive
   effects, public contract/data/security changes, material architecture or
-  scope choices, repository approval policy, or an explicit user request. Wait
-  for approval before Build.
+  scope choices, a blocking sentinel finding (`sentinel-checks.md`),
+  repository approval policy, or an explicit user request. Wait for approval
+  before Build.
 
 - Before Plan or plan_mode=none dependent work, confirm a sufficient intended outcome and material behavior from relevant evidence. Use the Requirements sufficiency heading in references/phases.md for defaults and choice answers; missing or conflicting controlling authority remains evidence_gap/source_conflict, and an empty question list alone is not proof. Record the basis in existing criteria/map and task journal or carried state; keep small-work checks inline.
 

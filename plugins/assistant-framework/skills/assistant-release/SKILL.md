@@ -33,6 +33,13 @@ Ask only what you cannot discover, in words that need no release vocabulary:
 "How many people use this, and what breaks for them if it is down for an
 hour?", not "canary or blue-green?". Give each question a recommended answer.
 
+**Version number.** Propose the version from the project's scheme and say
+which rule you used. Under semantic versioning: a patch version for
+backward-compatible fixes, a minor version for backward-compatible additions,
+a major version for incompatible changes. A store build number is always
+higher than any build already submitted to that store, which every store
+accepts.
+
 **Fact provenance.** Every deciding fact says how it was established: "1.4.2
 is live (read from the registry)", "previous image tag `api:2026-12-01`
 (read from the deploy job log)", "1.4.2 is live (you said so)", or
@@ -43,12 +50,14 @@ rollback was ever tested does not block: the way back is then untested
 (step 2).
 
 **Reported issues.** Check whether the release fixes reported issues: closing
-keywords ("fixes #12") in merged pull requests, or linked issues. If it does,
+keywords ("fixes #12") in the text of merged pull requests, including those
+into a hotfix branch, where GitHub makes no link, or linked issues. If it does,
 note one line: "after the release ships, hand #12 and #19 to
 assistant-issue-triage to tell the reporters". The handoff itself waits for
 close-out (step 9). When the merged pull requests or issues cannot be read,
 say so in one line, "reported-issues check not run: <reason>", because
-silence would read as no reported issues.
+silence would read as no reported issues. When the check ran and no merged
+pull request fixes a reported issue, print nothing about it.
 
 ## 2. Decide the way back before anything ships
 
@@ -108,7 +117,7 @@ Every target names its way back:
 
 | Target | Stages | Way back | Trap a beginner misses |
 |---|---|---|---|
-| Web service or API (containers, App Service, static site) | Canary slice, deployment slot, or flag | Redeploy the previous artifact, or swap the slot back | A data or contract change the previous version cannot read |
+| Web service or API (containers, App Service, static site) | Canary slice, deployment slot, or flag; a static site's preview deploy | Redeploy the previous artifact, or swap the slot back | A data or contract change the previous version cannot read |
 | Package (npm, NuGet) | Pre-release version or dist-tag | Publish a new fixed version; deprecate or unlist the bad one | A published version number can never be reused; unpublishing is limited or impossible |
 | Mobile app (App Store, Google Play) | Phased or staged rollout | Halt or pause, then ship a new higher version | Users who already updated keep the bad version. A Play halt stops further spread; a paused App Store phased release limits only automatic updates, so people can still update by hand |
 | Desktop app or installer | Beta or insider channel, update-feed percentage | Pull the download, then ship a higher version built from the last good code | Installed copies stay; updaters usually refuse a lower version number |
@@ -186,7 +195,9 @@ Reading, planning and drafting need no approval.
 Under "asap" or "just ship it", one card lists every external action of the
 lane (for example deploy to the canary, promote to all, merge back) and
 nothing runs until the person answers it. An action that was not on that card
-gets its own card. When the watch shows a bad release, the card's recommended
+gets its own card. A promotion whose stage had no signal to read is not
+covered by that card either: it gets its own card that says the stage was not
+watched (step 4). When the watch shows a bad release, the card's recommended
 option is the rollback.
 
 ## 6. Decide: promote or roll back
@@ -200,6 +211,13 @@ response to assistant-incident: it runs the mitigation one step at a time,
 keeps the record, drafts the updates and owns the postmortem, using this
 plan's rollback steps. Diagnosis of the cause goes to assistant-debugging
 once users are safe.
+
+**Keep a rolled-back change from shipping again.** After a rollback approved
+on your card, the bad change is still on the main branch. Record whether merges deploy automatically
+(a deploy-on-merge pipeline), and recommend on a card how the bad change is
+kept from shipping again: revert it on the main branch through
+assistant-workflow, keep its feature flag off, or pause automatic deploys
+until the fix lands.
 
 When the window ends with every signal inside its threshold, recommend the
 next stage or completion, and record what was seen. With no signal to read,
@@ -226,7 +244,9 @@ For an urgent fix to production, including an "asap" request:
    postmortem. When users were hurt, assistant-incident owns it.
 
 The code change inside the lane still goes through assistant-workflow and its
-verification; the lane shortens which checks are selected, not the gates.
+verification; the lane shortens which checks are selected, not the gates. Say
+in that handoff that the hotfix lane chose fix-forward, so Workflow does not
+stop again for a mitigation the lane has already ruled out.
 
 ## 8. Write the plan in a fixed shape
 
@@ -250,8 +270,10 @@ to check the plan is complete before showing it.
 ## 9. Close out
 
 Release notes go through assistant-docs. Record what shipped, where, which
-stages ran, what the watch saw or that it did not run, and any rollback, in
-the place the project already uses: the GitHub release body, a changelog
+stages ran, what the watch saw or that it did not run, and any rollback
+approved on your card with how the bad change was kept from shipping again
+(step 6), in the place the
+project already uses: the GitHub release body, a changelog
 entry or the pull request. When step 1 found reported issues, hand them to
 assistant-issue-triage now, once the final stage has run and nothing was
 rolled back; after a rollback, keep the step 1 note open for the release that
