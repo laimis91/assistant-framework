@@ -53,13 +53,14 @@ Use the reuse-first ordering in the Build reference before creating code or help
    scope. When this step requires an approved plan, an accepted specification or
    design does not supply it: it approves what to build, not the implementation
    plan, so present the reviewed plan for approval unless that plan already has
-   approval within its scope. Before a required or explicitly requested plan
-   goes for approval, load assistant-review for its plan review: one fresh
-   `plan_coverage_and_feasibility` pass by a newly created reviewer at any size,
-   and one fresh re-review of the same perspective after a material plan fix.
-   Split coherent work only for an actual acceptance, dependency,
+   approval within its scope. Split coherent work only for an actual acceptance, dependency,
    ownership/context, recovery, or protocol reason. Run the Plan sentinel
    checks against the plan; a blocking finding becomes an owed Decisions row.
+   Before a required or explicitly requested plan goes for approval or Build
+   starts, load assistant-review for its plan review: one fresh
+   `plan_coverage_and_feasibility` pass by a newly created reviewer at any size,
+   and one newly created fresh re-review of the same perspective after each
+   material plan fix, until the review of the current plan passes.
 3. **Implement.** For selected checks with active TDD, obtain meaningful
    authorizing RED before the first production edit; assistant-tdd owns the
    RED/GREEN/REFACTOR cycle. Before writing or changing code, load
