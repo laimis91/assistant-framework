@@ -94,8 +94,9 @@ assistant-tdd (or its available fallback) without changing task-wide `tdd_mode`.
 ### Approval gate
 
 An inline bounded small plan proceeds without waiting. Medium+, risky,
-destructive, public-contract/data/security, material architecture/scope, explicit
-policy, or user approval triggers require `approval_required`. Before seeking
+destructive, public-contract/data/security, material architecture/scope, a
+blocking sentinel finding, explicit policy, or user approval triggers require
+`approval_required`. Before seeking
 approval, a requested/required plan needs a validated fresh independent plan
 review (PASS (compact) or CLEAN/ISSUES_FIXED (structured)) from a newly created reviewer through `assistant-review`
 with `review_subject=plan`, bound to the current plan identity, as one fresh

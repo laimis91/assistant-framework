@@ -27,7 +27,10 @@ recommend; fixing is the target skill's job.
   vulnerable package first through assistant-security, then build the
   feature"), and Build waits for the user's answer. A finding at Inspect is
   carried into the plan the same way. This is the refactor-first principle:
-  fix what the change stands on before building on it.
+  fix what the change stands on before building on it. A blocking finding is
+  an approval trigger: the plan becomes approval-required even for small
+  work that would otherwise use an inline plan, and the step back is its
+  first decision.
 - **Immediate stop** (SN-LIVE only): users are hurt now, so the stop comes
   before any plan instead of becoming an owed Decisions row. One decision card
   offers "Mitigate first with assistant-incident (recommended), then fix" and
@@ -44,9 +47,9 @@ recommend; fixing is the target skill's job.
 
 | ID | Step | Fires on | Blocks when | Recommends |
 |---|---|---|---|---|
-| SN-LIVE | 1 Inspect | The request is about a failure in production or in users' hands that is hurting users now: a production URL, alert or log, user reports, "since the deploy", lost or corrupted user data, a shipped app or device failing for customers. Silent for a local or test-environment failure, or one already mitigated | Always when it fires: before the plan (immediate stop) | assistant-incident, to mitigate first |
+| SN-LIVE | 1 Inspect | The request is about a failure in production or in users' hands that is hurting users now: a production URL, alert or log, user reports, "since the deploy", lost or corrupted user data, a shipped app or device failing for customers. Silent for a local or test-environment failure, one already mitigated, the fix-forward that assistant-incident or assistant-release's hotfix lane already chose and handed over, or a report that issue triage screened as not hurting users now and handed on | Always when it fires: before the plan (immediate stop) | assistant-incident, to mitigate first |
 | SN-DEP | 1 Inspect | A known vulnerable or end-of-life dependency or runtime in a touched project, from open security alerts the session can read, CI audit output, or an installed audit command (`dotnet list package --vulnerable`, `npm audit`) | Severity critical or high, in a package the change uses. An end-of-life runtime or package with no known critical or high vulnerability does not block; it is one additional-finding line | assistant-security's dependency audit |
-| SN-DATA | 2 Plan | A schema migration, stored-format or save-file change, or a removed API field in the plan or diff | The removal and the code that stops using it are in the same pull request or deploy unit | assistant-release, to plan the rollback order: tolerate both shapes, change the data, then remove the old shape in a later release |
+| SN-DATA | 2 Plan | A schema migration, stored-format or save-file change, or a removed API field, in the plan or diff, that the previous version cannot read. An additive change does not fire | The removal and the code that stops using it are in the same pull request or deploy unit | assistant-release, to plan the rollback order: tolerate both shapes, change the data, then remove the old shape in a later release |
 | SN-SIGNAL | 5 Review self-check | A new endpoint, background job or failure mode with no log, metric or error signal, including offline products: an exception caught and dropped without a log, a crash path in a shipped app or game with no crash capture, an error shown to a user with no log they can export, or a new scheduled job with no heartbeat | Never; advisory | assistant-observability |
 | SN-SHIP | 6 Handoff | A user-facing change merged or ready to merge in a project with a discoverable deploy or publish path (CI deploy or publish job, package manifest with a publish step, store or installer config, OTA setup) | Never; one line naming the next step | assistant-release |
 
@@ -60,11 +63,15 @@ internal tooling or documentation only is not user-facing.
   this morning's deploy." Before planning the fix, a card offers "Mitigate
   first with assistant-incident (recommended): roll back or turn off the flag,
   then fix" or "Continue with the fix; the harm is acceptable for now". A
-  report that a test fails on a developer's machine gets no card.
+  report that a test fails on a developer's machine gets no card, and neither
+  does a fix that assistant-incident hands over saying it chose fix-forward
+  because the fault predates every rollback target.
 - SN-DEP blocking: the feature adds a JSON export using `Newtonsoft.Json`
   12.0.1, which the audit marks high severity. The plan's Decisions gains
   "Upgrade Newtonsoft.Json first (recommended) or build on the vulnerable
-  version", and Build waits.
+  version", and Build waits. On small work the same finding makes the plan
+  approval-required: a one-line `--json` flag that serializes with the
+  vulnerable package still waits for the answer.
 - SN-DEP outside the change: the change adds an Export button to the reports
   web front end, whose `lodash` the audit marks critical, but the new code
   does not use lodash. One line: "Additional finding: critical vulnerability

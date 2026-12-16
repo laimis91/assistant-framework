@@ -32,7 +32,7 @@ unless isolated/covered.
 |---|---|
 | `none` | prepare_only at any size retains `none`, including high/critical risk, unless optional readiness planning is requested. |
 | `inline` | Bounded small, no approval trigger, or an explicitly requested prepare_only readiness plan; never waits. |
-| `approval_required` | For execution_intent != prepare_only, medium+ work, high/critical, destructive/public/data/security, material architecture/scope, policy, or explicit approval. |
+| `approval_required` | For execution_intent != prepare_only, medium+ work, high/critical, destructive/public/data/security, material architecture/scope, a blocking sentinel finding (`sentinel-checks.md`), policy, or explicit approval. |
 
 ## Controller Intensity Rules
 

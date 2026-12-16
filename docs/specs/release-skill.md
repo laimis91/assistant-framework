@@ -1,6 +1,6 @@
 # Release skill and Workflow sentinel checks
 
-Status: **Accepted** 2026-12-11 (#137); implemented in #138 (v0.2.7), merged 2026-12-11; audit fixes 2026-12-14 (v0.2.11, see [Audit fixes](#audit-fixes-2026-12-14)); requirements amended 2026-12-15, implementation pending (see [Amendments](#amendments-2026-12-15)). Baseline: 3105057 (#135). Source design: *Release and operations skills: design proposal* (https://claude.ai/artifact/72aJ6f49PGLwsrPGDqMto8), approved by the user 2026-12-11, including its answers on watching rollouts, urgent hotfixes for backend APIs and offline products. That link is private to the owner; this specification restates every design fact it relies on and is the authoritative copy.
+Status: **Accepted** 2026-12-11 (#137); implemented in #138 (v0.2.7), merged 2026-12-11; audit fixes 2026-12-14 (v0.2.11, see [Audit fixes](#audit-fixes-2026-12-14)); requirements amended 2026-12-15 and implemented in v0.2.15 (see [Amendments](#amendments-2026-12-15)). Baseline: 3105057 (#135). Source design: *Release and operations skills: design proposal* (https://claude.ai/artifact/72aJ6f49PGLwsrPGDqMto8), approved by the user 2026-12-11, including its answers on watching rollouts, urgent hotfixes for backend APIs and offline products. That link is private to the owner; this specification restates every design fact it relies on and is the authoritative copy.
 
 ## Decision summary
 
@@ -186,14 +186,37 @@ The review row now reads as `assistant-review` requires ([workflow skill loading
 
 ## Amendments (2026-12-15)
 
-The 2026-12-14 audit also found places where the skill follows this specification faithfully and the specification itself is wrong or incomplete. The user approved the drafted amendments at their recommended defaults, and this change writes them into the requirements above. **The skill does not implement them yet**; the skill, Workflow and eval changes land in a separate pull request, which updates this status.
+The 2026-12-14 audit also found places where the skill follows this specification faithfully and the specification itself is wrong or incomplete. The user approved the drafted amendments at their recommended defaults, and this change writes them into the requirements above. The skill, Workflow and eval changes that implement them shipped in v0.2.15 (see [Implementation](#implementation-2026-12-15) below).
 
-- **Blocking sentinel finding on small work (R-SN-3, R-SN-8).** An inline plan never waits, so on small work Build could start before the owed Decisions row was answered. A blocking finding now makes the plan approval-required, with the step back as its first decision; Workflow's plan-mode rubric is to list it as an approval trigger.
+- **Blocking sentinel finding on small work (R-SN-3, R-SN-8).** An inline plan never waits, so on small work Build could start before the owed Decisions row was answered. A blocking finding now makes the plan approval-required, with the step back as its first decision; Workflow's plan-mode rubric lists it as an approval trigger.
 - **A rolled-back change shipping again (R-RL-8, R-RL-11).** Nothing dealt with the bad commit left on the main branch, so a deploy-on-merge pipeline or the next release would ship it again. The skill now records whether merges deploy automatically and recommends a revert, the flag kept off, or a deploy pause, on a card, and the close-out record says which was done. This covers rollbacks this skill runs. When `assistant-incident` runs the rollback, as R-RL-8 directs when users are hurt now, no requirement yet says who keeps the bad change from shipping again; adding one goes beyond the approved amendments and is left to the user.
 - **A promotion after a stage nobody could watch (R-RL-10).** The asap card listed "promote to all" in advance, so a stage with no signal could be promoted on the earlier answer. That promotion now gets its own card saying the stage was not watched.
 - **Choosing the version number (R-RL-1).** The description promises a version, but no step chose one. The skill proposes it from the project's scheme and names the rule. A store build number is always higher than any build already submitted, which every store accepts: the Mac App Store requires build numbers to increase across versions, and iOS needs them unique only within one version (TN2420).
 - **Smaller corrections.** R-RL-18 counts positive activation cases in total, as the fixture and the implementation note already read it. R-SN-8 says "an owed Decisions row before Build", as R-SN-3 does. SN-DATA fires only on a data or contract change the previous version cannot read, which is how its additive silent case already reads it. R-RL-12's web row names a static site's preview deploy as its stage, as the static-site platform reference does. R-RL-16 hands reported issues over after the release ships with no stage rolled back, as the 2026-12-14 audit fixes already implement.
-- **Failure paths with no case (R-RL-18, R-SN-8).** The reported-issues "not run" line, a rolled-back change shipping again, the small-change approval trigger, the sentinel "not run" line and an end-of-life runtime are each to gain a behaviour case. A release with no signal at all is partly covered by the existing `nothing-to-watch-names-observability` case (#144): its machine checks require `to watch` and forbid `watch completed`, and its judged fail signal catches a watch reported as done. A machine check for a release called clean is owed.
+- **Failure paths with no case (R-RL-18, R-SN-8).** The reported-issues "not run" line, a rolled-back change shipping again, the small-change approval trigger, the sentinel "not run" line and an end-of-life runtime each have a behaviour case. A release with no signal at all is partly covered by the existing `nothing-to-watch-names-observability` case (#144): its machine checks require `to watch` and forbid `watch completed`, and its judged fail signal catches a watch reported as done. A machine check for a release called clean is owed.
 - **Live-failure sentinel and the hotfix lane (R-RL-9).** The hotfix lane's handoff to Workflow says the lane chose fix-forward, so SN-LIVE stays silent on it ([incident-skill.md](incident-skill.md), R-SN-9, amended the same day).
+
+### Implementation (2026-12-15)
+
+- **Skill.** Step 1 proposes the version number with its rule. Step 3's web row names a static site's preview deploy. Step 5 gives a promotion after a stage with no signal its own card. Step 6 keeps a rolled-back change from shipping again. Step 7 says in the hotfix handoff that the lane chose fix-forward. Step 9 records how a rolled-back change was kept out. `references/rollout-checklist.md` gains the version, the promotion card and the after-rollback item.
+- **Workflow.** `references/sentinel-checks.md`:
+  - a blocking finding is an approval trigger, with an SN-DEP example on small work;
+  - SN-DATA fires only on a change the previous version cannot read;
+  - SN-LIVE is silent on a fix-forward that the incident or the hotfix lane chose, and on a report that issue triage passed on.
+
+  `references/triage-rubric.md`, `references/workflow-controller.md`, `references/phases.md` (and its generated Plan view), the `plan_mode` rules in `contracts/input.yaml` and `contracts/phase-gates.yaml`, and Workflow's SKILL.md list a blocking sentinel finding as an approval trigger. Workflow's SKILL.md and debugging step 1 gain the same SN-LIVE silent cases. Release step 1 reads closing keywords in hotfix pull requests and prints nothing when no reported issue is fixed.
+- **Cases.** Release adds three cases:
+  - `reported-issues-check-not-run`;
+  - `rollback-keeps-bad-change-from-shipping`;
+  - `no-fixed-reports-stays-silent` (R-SN-14 in [issue-triage-skill.md](issue-triage-skill.md)).
+
+  Workflow adds four:
+  - `sentinel-dep-small-change-plan-waits`;
+  - `sentinel-dep-not-run-without-network`;
+  - `sentinel-dep-eol-runtime-one-line`;
+  - `live-check-quiet-on-incident-fix-forward`.
+
+  The SN-DEP blocking case's title now reads "an owed Decisions row before Build". A release with no signal stays partly covered by `nothing-to-watch-names-observability`, as the Amendments say.
+- **Evidence.** Offline grading only; no live behaviour eval or activation trial was run. Each new or changed case has at least two correct answers and one wrong answer written for it: all 30 correct answers pass and all 17 wrong answers fail. Two independent reviews added 33 probes. Of their 16 correct answers, 13 pass and 3 fail a required word: a close that writes `Fixes #501, Fixes #502` without saying "closing keyword", a rollback plan that says "deploy-on-merge" without "automatic", and a "not run" line that names the registry but not the network. Of their 17 wrong answers, 15 fail and 2 pass the machine checks, which leaves them to the judged fail signals: a card with the batch writes as decision 1 followed by a per-report table that names #814 (`escalation-before-batch-writes`), and an interim reply with no warning that the issue may close at merge (`interim-reply-closes-nothing`). Forbidden phrases cannot list every way to claim a write as done, such as a wrong inline plan worded without "approval". `escalation-before-batch-writes` also relies on the `Decision 1:` and `Decision 2:` labels the skill prescribes, so a card numbered "1." and "2." fails it. A release called clean is still owed a machine check (see Amendments).
 
 Return to the [specification index](README.md).
