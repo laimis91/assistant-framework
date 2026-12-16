@@ -2,6 +2,13 @@
 
 Load this reference before the first REVIEW step.
 
+Each Reviewer that REVIEW dispatches runs as the `code-reviewer` role, or as the
+`reviewer` compatibility role for an existing handoff that names it. Where the
+runtime has no installed agent of that name, which is normal for a plugin
+install, dispatch a newly created general-purpose agent with the full text of
+[roles/code-reviewer.md](roles/code-reviewer.md) (or
+[roles/reviewer.md](roles/reviewer.md)) in its dispatch prompt.
+
 ```
 round = 1
 previously_fixed = validated_entry.previously_fixed || []
