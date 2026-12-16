@@ -1,6 +1,6 @@
 # Workflow loads Verification and Review by name
 
-Status: **Accepted** by the user 2026-12-15 (the fix was approved on a decision card after the root-cause experiments below). Implemented in `assistant-workflow` and `assistant-skill-creator` by pull request #152 (v0.2.14).
+Status: **Accepted** by the user 2026-12-15 (the fix was approved on a decision card after the root-cause experiments below). Implemented in `assistant-workflow` and `assistant-skill-creator` by pull request #152 (v0.2.14). Review fixes 2026-12-16 (v0.2.17): step 5, the Review phase reference and R-WL-2 state the pass count per size, where v0.2.14 gave a floor of two.
 
 ## Decision summary
 
