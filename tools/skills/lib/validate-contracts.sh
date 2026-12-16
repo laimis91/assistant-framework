@@ -1,8 +1,10 @@
 # Only literal skill-local contract paths declare local files. Cross-skill paths
 # such as assistant-verification/contracts/output.yaml remain producer references.
+# Reads UTF-8 whatever the locale. Callers capture the output and check the exit
+# status: a failed scan prints nothing, which would otherwise look like "no references".
 skill_contract_references() {
     ruby -e '
-        text = File.read(ARGV.fetch(0))
+        text = File.read(ARGV.fetch(0), encoding: "UTF-8")
         puts text.scan(%r{(?<![[:alnum:]_./-])(?:\./)?(contracts/[[:alnum:]_.-]+\.ya?ml)(?![[:alnum:]_.-])}).flatten.uniq.sort
     ' "$1"
 }
@@ -10,7 +12,13 @@ skill_contract_references() {
 validate_required_contract_files() {
     local skill_file="$1"
     local contract_dir="$2"
+    local contract_references
     local relative_path
+
+    if ! contract_references="$(skill_contract_references "$skill_file")"; then
+        record_error "CONTRACT_REFERENCES" "$skill_file" "cannot scan SKILL.md for contract references; the Ruby error is printed above"
+        return
+    fi
 
     while IFS= read -r relative_path; do
         [[ -n "$relative_path" ]] || continue
@@ -19,7 +27,7 @@ validate_required_contract_files() {
         elif [[ "$relative_path" == *.yml ]]; then
             record_error "CONTRACT_EXTENSION" "$contract_dir/$(basename -- "$relative_path")" "unsupported contract extension .yml; use .yaml"
         fi
-    done < <(skill_contract_references "$skill_file")
+    done <<< "$contract_references"
 }
 
 validate_contract_header() {

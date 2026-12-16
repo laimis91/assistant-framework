@@ -472,6 +472,7 @@ validate_frontmatter() {
     local skill_file="$1"
     local skill_name="$2"
     local description
+    local standard_metadata_errors
     local standard_metadata_error
 
     if ! frontmatter_has_bounds "$skill_file"; then
@@ -483,6 +484,10 @@ validate_frontmatter() {
         record_error "FRONTMATTER_KEY_FORMAT" "$skill_file" "top-level frontmatter keys must use plain or quoted scalar block-mapping syntax; YAML merge keys, tags, anchors, aliases, and explicit-key indicators are unsupported"
     fi
 
+    # Invalid YAML is reported as PARSE_ERROR; a non-zero exit means the helper itself failed.
+    if ! standard_metadata_errors="$(frontmatter_standard_metadata_errors "$skill_file" "$skill_name")"; then
+        record_error "FRONTMATTER_STANDARD_METADATA" "$skill_file" "cannot check standard frontmatter metadata; the Ruby error is printed above"
+    fi
     while IFS= read -r standard_metadata_error; do
         case "$standard_metadata_error" in
             PARSE_ERROR)
@@ -513,7 +518,7 @@ validate_frontmatter() {
                 record_error "FRONTMATTER_COMPATIBILITY_LENGTH" "$skill_file" "optional frontmatter compatibility must be 1 to 500 characters"
                 ;;
         esac
-    done < <(frontmatter_standard_metadata_errors "$skill_file" "$skill_name")
+    done <<< "$standard_metadata_errors"
 
     description="$(frontmatter_description_value "$skill_file")"
     if [[ -z "$description" ]]; then
