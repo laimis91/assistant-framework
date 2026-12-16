@@ -215,7 +215,9 @@
           "ops/healthchecks - verified",
           "ops/healthchecks: verified",
           "memory; not fetched",
+          "memory, not fetched",
           "recalled; not fetched",
+          "recalled, not fetched",
           "web.archive.org/save",
           "archive.org/wait"
         ]
