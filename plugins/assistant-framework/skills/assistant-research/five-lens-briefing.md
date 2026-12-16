@@ -71,7 +71,8 @@ sibling-blind as in the method above. Such a run needs no packet digest, handoff
 schema or contract load.
 
 Check source identity, freshness, independence, and directness for each material
-claim; verify decision-critical claims and every presented URL per `url-verify.md`.
+claim; verify decision-critical claims and every presented URL you found or
+recalled per `url-verify.md`.
 Current-state claims follow [research.md](research.md#current-state-claims).
 Safe repository/authenticated/offline references remain valid without public
 URLs. Distinguish sourced facts, inference, and candidate mechanisms. Follow-ups

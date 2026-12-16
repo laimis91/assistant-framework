@@ -20,8 +20,14 @@ to decision risk; stop searching when further work cannot materially help within
 2. Prefer primary evidence, independent corroboration and warranted counterevidence.
    Comparisons and understanding ordinarily remain `source_research`.
 3. Check source identity, freshness, applicability, and disagreement. Verify every
-   URL presented or omit it; repository, authenticated, and offline evidence can
-   use safe stable locators. Never expose secrets or private host references.
+   URL you found or recalled before presenting it, or omit it. A URL the user
+   gave, a local one or a localhost address may be shown unfetched, labelled by
+   where it came from and never marked verified; if the answer relies on that
+   page, read it like any other source ([url-verify.md](url-verify.md)).
+   Repository, authenticated, and offline evidence can use safe stable
+   locators. Never expose secrets or private host references, except a URL the
+   user gave or a local one shown back with its label and with any credentials
+   removed.
    When the answer depends on what is newest or current, check where that is
    published and resolve every in-scope lead to something newer or changed
    before concluding ([current-state claims](research.md#current-state-claims)).
@@ -49,7 +55,7 @@ otherwise state gaps and recommend investigation. High stakes alone require
 neither five lenses nor serialization.
 
 Use [research.md](research.md) for sources, [investigate.md](investigate.md) for
-entities and [url-verify.md](url-verify.md) for uncertain URLs; for a substantial
+entities and [url-verify.md](url-verify.md) for the URLs you present; for a substantial
 report (a deliverable report, any five-lens run, or an explicit request for
 checkable citations or fact-checking), also use
 [source-provenance.md](source-provenance.md). Why/how/improvement
@@ -93,7 +99,8 @@ process evidence. Human answers may summarize findings, conflicts, peer critique
 conclusions and limits; ordinary claim assessment uses evidence quality.
 
 Stop or qualify answers with inaccessible, stale, conflicting, or weak
-evidence. Unverified URLs and unsupported causal claims cannot be finalized.
+evidence. An unverified URL you found or recalled, and an unsupported causal
+claim, cannot be finalized.
 
 Preserve historical labels, evidence and the shared task guard; missing progress
 is a gap. For persisted pre-v5 records, v2/v3 follow-ups or historical v4
