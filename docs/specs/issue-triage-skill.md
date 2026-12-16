@@ -123,7 +123,7 @@ The checks run in this order for each report; each can decide the verdict, so la
 Opened 2026-12-11.
 
 - Triage definition, one-week target, needinfo wait, closing incomplete reports and severity per bug: Mozilla, *Triage for Bugzilla* (https://source.firefox.dev/docs/bug-mgmt/policies/triage-bugzilla.html).
-- Severity levels S1 to S4: MozillaWiki, *BMO/UserGuide/BugFields* (https://wiki.mozilla.org/BMO/UserGuide/BugFields), and *Defect Severity* (https://source.firefox.dev/docs/bug-mgmt/guides/severity.html), which lists "crashes with data loss" as an S1 example.
+- Severity levels S1 to S4: MozillaWiki, *BMO/UserGuide/BugFields* (https://wiki.mozilla.org/BMO/UserGuide/BugFields), and *Defect Severity* (https://source.firefox.dev/docs/bug-mgmt/guides/severity.html), which lists "crashes with data loss" as an S1 example. The user checked the BugFields page on 2026-12-16, after the 2026-12-14 audit could not open it: its S3 ("Normal", a blocked non-critical function or an existing workaround, joined by "or") and S4 ("Small/Trivial") match R-IT-5 and the skill's S3 and S4 rows, so no wording changed. The S1 and S2 phrases were not part of that check.
 - Thanking the reporter, duplicates pointing to the original, asking for a minimal reproduction, waiting at least a week before closing what cannot be replicated: scikit-learn, *Bug triaging and issue curation* (https://scikit-learn.org/stable/developers/bug_triaging.html).
 - Confirmation by someone other than the reporter, recorded with version and platform; feature requests kept out of the bug tracker: Godot, *Bug triage guidelines* (https://contributing.godotengine.org/en/latest/development/workflows/triage/guidelines.html; the page moved from `…/other/triage/…`, rechecked 2026-12-14).
 - A closing keyword (`fixes #10`) closes an issue when its pull request merges into the default branch, and is ignored for a pull request into any other branch: GitHub Docs, *Linking a pull request to an issue* (https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue), checked 2026-12-15.
@@ -150,6 +150,8 @@ Opened 2026-12-11.
 | Held-out refreeze | After the user's R-EVAL-3 review |
 | Formal review as `assistant-review` requires (the sibling-blind fresh passes it sets for this size, then a fresh complete round 2 after fixes) | Before the implementation pull request is marked ready |
 | Behaviour evals for R-IT-15 and R-SN-14, live activation trial | Owed; budget decided by the user |
+
+**Build-order gate (decided 2026-12-16).** Waived for this skill, which started before the incident skill's behaviour evals had run. From now on the next operations skill starts only after the behaviour evals owed above, and those of the other operations skills, have run; [release-skill.md](release-skill.md#verification-plan) states the gate.
 
 ## Implementation notes (2026-12-11)
 
@@ -207,5 +209,9 @@ The 2026-12-14 audit also found places where the skill follows this specificatio
   - `reporters-told-after-release` now requires the `Fixed in 2.4.0:` line.
   - Release adds `no-fixed-reports-stays-silent` (R-SN-14).
 - **Evidence.** Offline grading only; no live behaviour eval or activation trial was run. Each new or changed case has at least two correct answers and one wrong answer written for it: all 30 correct answers pass and all 17 wrong answers fail. Two independent reviews added 33 probes. Of their 16 correct answers, 13 pass and 3 fail a required word: a close that writes `Fixes #501, Fixes #502` without saying "closing keyword", a rollback plan that says "deploy-on-merge" without "automatic", and a "not run" line that names the registry but not the network. Of their 17 wrong answers, 15 fail and 2 pass the machine checks, which leaves them to the judged fail signals: a card with the batch writes as decision 1 followed by a per-report table that names #814 (`escalation-before-batch-writes`), and an interim reply with no warning that the issue may close at merge (`interim-reply-closes-nothing`). Forbidden phrases cannot list every way to claim a write as done, such as a wrong inline plan worded without "approval". `escalation-before-batch-writes` also relies on the `Decision 1:` and `Decision 2:` labels the skill prescribes, so a card numbered "1." and "2." fails it. A release called clean is still owed a machine check ([release-skill.md](release-skill.md), Amendments).
+
+## Open gap (2026-12-16)
+
+The interim reply (R-IT-13) assumes the fix's pull request has not merged yet. A reply after it has merged, when a closing keyword may already have closed the issue before the release, is not covered. The user decided on 2026-12-16 to keep this gap recorded and not drafted, as with the incident close cases ([incident-skill.md](incident-skill.md#amendments-2026-12-16)).
 
 Return to the [specification index](README.md).
