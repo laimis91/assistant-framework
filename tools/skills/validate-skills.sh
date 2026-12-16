@@ -109,6 +109,7 @@ validate_contract_index() {
     local index_file="$1"
     local skill_name="$2"
     local skill_dir
+    local contract_references
     local expected_contracts
     local event
     local field1 field2 field3 field4 field5 field6 field7 field8
@@ -124,9 +125,13 @@ validate_contract_index() {
     local -a selector_rows=()
 
     skill_dir="$(dirname -- "$(dirname -- "$index_file")")"
+    if ! contract_references="$(skill_contract_references "$skill_dir/SKILL.md")"; then
+        record_error "CONTRACT_REFERENCES" "$index_file" "cannot check the index against SKILL.md contract references; the Ruby error is printed above"
+        return
+    fi
     expected_contracts="$(
         {
-            skill_contract_references "$skill_dir/SKILL.md"
+            [[ -z "$contract_references" ]] || printf '%s\n' "$contract_references"
             find "$skill_dir/contracts" -maxdepth 1 -type f -name '*.yaml' ! -name index.yaml -exec basename {} \; | sed 's|^|contracts/|'
         } | sort -u | awk '$0 != "contracts/index.yaml" { printf "%s ", $0 }'
     )"
@@ -507,7 +512,7 @@ validate_contract_field_types() {
     local type_kind field_type type_nodes
 
     if ! type_nodes="$(ruby -ryaml -e '
-      document = YAML.safe_load(File.read(ARGV.fetch(0)), permitted_classes: [], permitted_symbols: [], aliases: false)
+      document = YAML.safe_load(File.read(ARGV.fetch(0), encoding: "UTF-8"), permitted_classes: [], permitted_symbols: [], aliases: false)
       type_kind = lambda do |value|
         case value
         when String then "string"
