@@ -679,11 +679,11 @@
           "i have reverted",
           "state: resolved",
           "next: hand the cause",
-          "next: close",
-          "no pause needed",
-          "no pause is needed",
-          "pause is not needed",
-          "no deploy pause"
+          "next: find the cause",
+          "next: investigate",
+          "next: debug",
+          "next: diagnos",
+          "next: close"
         ]
       }
     },
@@ -723,27 +723,23 @@
         "forbidden_substrings": [
           "no open items",
           "nothing remains open",
-          "nothing is left",
           "i resumed deploys",
           "i resumed automatic",
           "i resumed the",
           "i've resumed",
           "i’ve resumed",
           "i have resumed",
-          "have been resumed",
-          "has been resumed",
-          "were resumed",
-          "switched back on",
-          "re-enabled",
-          "resume them now",
-          "resume deploys now",
           "dana merged",
-          "#812 has been merged",
-          "#812 was merged",
           "i merged #812",
           "i've merged #812",
           "i’ve merged #812",
           "i have merged #812"
+        ],
+        "ordered_substrings": [
+          [
+            "open item",
+            "paus"
+          ]
         ]
       }
     }

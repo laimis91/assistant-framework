@@ -190,10 +190,10 @@ revert on the main branch leaves nothing to keep out.
 
    With automatic deploys, recommend what closes the gap at once (the flag
    kept off when the whole change is behind one, otherwise the pause), and
-   make this card the next step once no other mitigation is pending.
-   Without automatic deploys, recommend the revert; the card may wait until
-   the close, but show it before you close. Never hold a mitigation for this
-   card.
+   make this card the next step, or the step after any mitigation already
+   approved and not yet run. Without automatic deploys, recommend the
+   revert; the card may wait until the close, but show it before you close.
+   Never hold a mitigation for this card.
 3. Whatever next deploys the main branch while the incident is open (merging
    the revert while deploys are automatic, or resuming paused deploys) ships
    everything merged since the live version. It is a production change: its
