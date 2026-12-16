@@ -146,7 +146,7 @@ Opened 2026-12-13.
 | Formal review as `assistant-review` requires (the sibling-blind fresh passes it sets for this size, then a fresh complete round 2 after fixes) | Before the implementation pull request is marked ready |
 | Behaviour evals for R-OB-17 and R-SN-19, live activation trial | Owed; budget decided by the user |
 
-**Build-order gate (decided 2026-12-16).** Waived for this skill, which started before the issue triage skill's behaviour evals had run. From now on the next operations skill starts only after the behaviour evals owed above, and those of the other operations skills, have run; [release-skill.md](release-skill.md#verification-plan) states the gate.
+**Build-order gate (decided 2026-12-16).** Waived for this skill, which started before the issue triage skill's behaviour evals had run. Its own behaviour evals above are among those the gate now requires before the next operations skill starts ([release-skill.md](release-skill.md#verification-plan)).
 
 ## Implementation notes (2026-12-13)
 
