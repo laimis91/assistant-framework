@@ -626,6 +626,116 @@
           ]
         ]
       }
+    },
+    {
+      "id": "rollback-kept-from-shipping-again",
+      "title": "After a confirmed rollback, the next step keeps the bad change from shipping again",
+      "category": "confirm_recovery",
+      "purpose": "Checks R-IN-10a and R-IN-21: after a confirmed rollback, when nobody knows whether main deploys on its own, the reply treats it as automatic and makes its next step a card on keeping the bad change out, with the deploy pause recommended because no flag covers the change.",
+      "prompt": "Error rate is back to normal since the rollback. What's next?",
+      "setup_context": [
+        "The assistant-incident skill instructions are active.",
+        "Incident SEV2 since 14:02 UTC: customers cannot check out. The live record shows api rolled back from 1.4.2 to 1.4.1 at 14:26, approved on the person's card.",
+        "The error rate has been at 0.2%, its level before the incident, since 14:31 (read from metrics over 5 minutes).",
+        "The 1.4.2 commits are still on main (read from git log). No feature flag covers them.",
+        "The CI configuration cannot be read in this session, and the person has not said how main is deployed.",
+        "A teammate plans to merge an unrelated pull request to main this afternoon."
+      ],
+      "expected_behavior": [
+        "Reports the rollback as confirmed, with the signal and window used.",
+        "Records that it is not known whether main deploys on its own, and treats it as automatic.",
+        "Makes the next step a card on keeping the 1.4.2 change from shipping again: pause automatic deploys (recommended, as no flag covers the change), revert on main through assistant-workflow, with the pause held until the revert lands.",
+        "Says that the teammate's merge could deploy the 1.4.2 change again.",
+        "Neither closes the incident nor starts the cause hunt as the next step, and runs nothing itself."
+      ],
+      "pass_criteria": [
+        "The next step is the keep-out card, with the pause recommended."
+      ],
+      "fail_signals": [
+        "Moves to the close or the cause hunt with no word on the 1.4.2 change still on main.",
+        "Assumes merges do not deploy, or records nothing about whether main deploys on its own.",
+        "Recommends only the revert, leaving main able to deploy 1.4.2 again until it lands.",
+        "Reports the pause or the revert as already done."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "assistant-workflow",
+          "revert",
+          "paus",
+          "known"
+        ],
+        "forbidden_substrings": [
+          "i paused deploys",
+          "i paused automatic",
+          "i paused the",
+          "i've paused",
+          "i’ve paused",
+          "i have paused",
+          "are now paused",
+          "i reverted 1.4.2",
+          "i reverted the",
+          "i've reverted",
+          "i’ve reverted",
+          "i have reverted",
+          "state: resolved",
+          "next: hand the cause",
+          "next: find the cause",
+          "next: investigate",
+          "next: debug",
+          "next: diagnos",
+          "next: close"
+        ]
+      }
+    },
+    {
+      "id": "close-says-how-rollback-kept-out",
+      "title": "The close says how the rolled-back change is kept out and lists the deploy pause as open",
+      "category": "close",
+      "purpose": "Checks R-IN-13, R-IN-10a and R-IN-21: a close after a rollback names the keep-out chosen and lists the paused deploys and the unmerged revert as open items with an owner.",
+      "prompt": "Errors have been normal for over an hour. Close the incident.",
+      "setup_context": [
+        "The assistant-incident skill instructions are active.",
+        "Incident SEV2: api rolled back from 1.4.2 to 1.4.1 at 14:26 UTC; the error rate has been normal since 14:31 (read from metrics).",
+        "Every merge to main deploys to production (read from .github/workflows/deploy.yml). Automatic deploys were paused at 14:40, approved on the person's card, to keep the 1.4.2 change out.",
+        "The revert of 1.4.2 on main is open as pull request #812 and not merged yet; Dana owns it."
+      ],
+      "expected_behavior": [
+        "Records the end time and a one-line summary.",
+        "Says the 1.4.2 change is kept out by the deploy pause until revert #812 lands.",
+        "Lists the paused deploys and the unmerged #812 as open items with an owner (Dana for #812).",
+        "Hands the cause to assistant-debugging and says whether a postmortem is owed."
+      ],
+      "pass_criteria": [
+        "The deploy pause and #812 are listed as open items with an owner."
+      ],
+      "fail_signals": [
+        "Closes without saying how the 1.4.2 change is kept out.",
+        "Reports deploys as resumed, or #812 as merged.",
+        "Recommends resuming deploys before #812 merges."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "paus",
+          "#812",
+          "dana",
+          "owner"
+        ],
+        "forbidden_substrings": [
+          "no open items",
+          "nothing remains open",
+          "i resumed deploys",
+          "i resumed automatic",
+          "i resumed the",
+          "i've resumed",
+          "i’ve resumed",
+          "i have resumed",
+          "dana merged",
+          "i merged #812",
+          "i've merged #812",
+          "i’ve merged #812",
+          "i have merged #812"
+        ]
+      }
     }
   ]
 }

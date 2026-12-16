@@ -165,13 +165,54 @@ report a mitigation as working without that check; "not confirmed" is
 reported as such. If the signal does not recover, move to the next
 mitigation and consider reverting the one that did not help.
 
+**Keep a rolled-back change from shipping again.** A rollback leaves the bad
+change on the main branch, where an automatic deploy or the next release can
+ship it again. This covers a previous version deployed again, a deployment
+slot swapped back and a store's previous build set live. A rollback done as a
+revert on the main branch leaves nothing to keep out.
+
+1. Record whether anything deploys or publishes the main branch without a
+   person choosing to (a deploy-on-merge pipeline, a scheduled deploy, a
+   GitOps sync, CI that publishes to a store track or update feed), with its
+   source: the pipeline configuration or the person's statement. When you
+   cannot tell, record it as unknown and treat it as automatic.
+2. Once the recovery check above has confirmed the rollback, recommend on a
+   keep-out card how the bad change is kept out:
+   - revert it on the main branch through assistant-workflow, naming the
+     released commits with their source when the bad commit is not known;
+     say in that handoff that the incident is mitigated, so Workflow does not
+     stop again to recommend mitigating;
+   - keep its feature flag off, where the flag's setting lives outside the
+     code on the main branch (a default in that code ships with the next
+     deploy);
+   - pause automatic deploys until the revert or the fix lands on the main
+     branch.
+
+   With automatic deploys, recommend what closes the gap at once (the flag
+   kept off when the whole change is behind one, otherwise the pause), and
+   make this card the next step, or the step after any mitigation already
+   approved and not yet run. Without automatic deploys, recommend the
+   revert; the card may wait until the close, but show it before you close.
+   Never hold a mitigation for this card.
+3. Whatever next deploys the main branch while the incident is open (merging
+   the revert while deploys are automatic, or resuming paused deploys) ships
+   everything merged since the live version. It is a production change: its
+   card names what it ships, and the recovery check runs again after it.
+
+A rollback the recovery check did not confirm stays an open question in the
+record. While the incident is open, the keep-out card is yours, whoever
+approved the rollback or supplied its steps, even one in place before the
+incident started: show one keep-out card; assistant-release shows none.
+
 ### 8. Keep the live record
 
 From the first reply, keep a record (shape in
 [references/incident-record.md](references/incident-record.md)): a
 timestamped timeline (UTC, plus the person's local time when known), current
 impact and severity, what was tried and its result, every change made to
-production with how to revert it, the ranked plan of remaining mitigations,
+production with how to revert it, whether anything deploys the main branch
+automatically (with its source) and how a rolled-back change is kept out and
+by whom (step 7), the ranked plan of remaining mitigations,
 open questions, and the next update time.
 
 Keep it by default in a local file that Git ignores, so it survives a lost
@@ -215,7 +256,11 @@ that records "recovery not confirmed". Record the end time and a one-line
 summary, draft the final update, and hand the cause to assistant-debugging
 with the evidence gathered. List every temporary mitigation still in place (a
 disabled feature, a blocked client, an extra instance) as an open item with
-its owner. Say whether a postmortem is owed (step 11).
+its owner. After a confirmed rollback, say which way the rolled-back change
+was kept from shipping again (step 7); a deploy pause or a flag still held off is an open item with its
+owner, and so is a keep-out not done yet. If a confirmed rollback's keep-out
+card has not been shown, show it before you close. Say whether a postmortem is owed
+(step 11).
 
 User reports linked to the incident stay open at close, because the fix has
 not shipped yet:
@@ -328,7 +373,8 @@ one-line explanation at its first use.
   message.
 - Out: assistant-release for a target's rollback steps and the hotfix lane;
   assistant-debugging for the cause once users are safe; assistant-workflow
-  for each code fix and postmortem action; assistant-security for the attack
+  for each code fix and postmortem action, and for the revert that keeps a
+  rolled-back change out (step 7); assistant-security for the attack
   path and the fix when there are signs of a breach or exposed data, while you
   scope the exposure; assistant-docs for public incident notes or changelog
   entries; assistant-issue-triage for an interim reply to the linked

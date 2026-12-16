@@ -53,7 +53,8 @@ verdict line into `Release plan: blocked on <item>.`
 - [ ] Release notes routed to assistant-docs.
 - [ ] Record of what shipped, stages run, what the watch saw, and any
       rollback, in the project's usual place.
-- [ ] After a rollback approved on the release card: whether merges deploy
+- [ ] After a rollback approved on the release card with no incident open
+      (assistant-incident keeps it out otherwise): whether merges deploy
       automatically, and how the bad
       change is kept from shipping again (revert on the main branch, flag
       kept off, or automatic deploys paused), recommended on a card.

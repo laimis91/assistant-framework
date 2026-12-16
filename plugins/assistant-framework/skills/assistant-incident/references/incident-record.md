@@ -30,6 +30,10 @@ Next update due: <time>
 |---|---|---|---|
 | 14:26 | api rolled back 1.4.2 -> 1.4.1 | Redeploy 1.4.2 | yes |
 
+## Kept from shipping again (step 7)
+- Main deploys without a person choosing to: yes | no | unknown (treated as yes); source: <pipeline config or the person>
+- Ways chosen, one line each with its owner: revert on main through assistant-workflow (<link>) | flag kept off | automatic deploys paused | not chosen yet; owner: <name or unassigned>
+
 ## Tried and result
 - Restart of worker pool: no change in error rate
 
