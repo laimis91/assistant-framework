@@ -22,11 +22,12 @@ to decision risk; stop searching when further work cannot materially help within
 3. Check source identity, freshness, applicability, and disagreement. Verify every
    URL you found or recalled before presenting it, or omit it. A URL the user
    gave, a local one or a localhost address may be shown unfetched, labelled by
-   where it came from and never marked verified; if the answer relies on that
-   page, read it like any other source ([url-verify.md](url-verify.md)).
-   Repository, authenticated, and offline evidence can use safe stable
-   locators. Never expose secrets or private host references, except a URL the
-   user gave or a local one shown back with its label and with any credentials
+   where it came from; shown unfetched, it is never marked verified. If the
+   answer relies on that page, read it like any other source
+   ([url-verify.md](url-verify.md)). Repository, authenticated, and offline
+   evidence can use safe stable locators. Never expose secrets. Never expose
+   private host references either, except a URL the user gave, a local one or a
+   localhost address shown back with its label and with credentials or tokens
    removed.
    When the answer depends on what is newest or current, check where that is
    published and resolve every in-scope lead to something newer or changed

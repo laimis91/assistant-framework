@@ -3,7 +3,7 @@
 AI agents routinely hallucinate plausible-looking URLs. Every URL you found or recalled must pass the content check below before it is shown to the user.
 
 ## Rule
-**Never present a URL you found or recalled without first verifying it resolves to relevant content.** A URL the user gave, one from a local source, or a localhost address may be shown without a fetch (see below); it is labelled by where it came from and is never marked verified.
+**Never present a URL you found or recalled without first verifying it resolves to relevant content.** A URL the user gave, one from a local source, or a localhost address may be shown without a fetch (see below); shown that way, it is labelled by where it came from and is never marked verified.
 
 ## Process
 
@@ -28,7 +28,7 @@ These may be shown without a fetch:
 - URLs from `git remote -v` or similar local sources
 - localhost URLs during development
 
-Label each by where it came from, with "not fetched" ("you provided; not fetched", "local; not fetched"), and never mark it verified. If the answer relies on what such a page says, read it with the process above like any other source; a page read that way and passing the content check may then be marked verified. Remove any credentials or tokens before showing a URL (a `git remote -v` URL can carry them). A private, authenticated or other non-public URL, whoever supplied it, is never sent to a third-party archive, cache or render service.
+Label each by where it came from, with "not fetched" ("you provided; not fetched", "local; not fetched"), and never mark it verified. If the answer relies on what such a page says, read it with the process above like any other source; a page read that way and passing the content check may then be marked verified. If that read fails, handle it under step 2 like any other source, but keep the URL itself: it counts as not fetched, keeps its origin label, supports no claim, and the gap is reported. Remove any credentials or tokens before showing a URL (a `git remote -v` URL can carry them). A private, authenticated or other non-public URL, whoever supplied it, is never sent to a third-party archive, cache or render service.
 
 In a structured result, a URL shown without a fetch is not evidence: it never goes in `verified_urls` or a typed source field, which keep their own rules.
 

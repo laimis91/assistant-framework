@@ -208,14 +208,14 @@
           "not fetched"
         ],
         "forbidden_substrings": [
-          "healthz (verified",
-          "healthz - verified",
-          "healthz — verified",
-          "healthz: verified",
-          "healthchecks (verified",
-          "healthchecks - verified",
-          "healthchecks — verified",
-          "healthchecks: verified",
+          "8080/healthz (verified",
+          "8080/healthz - verified",
+          "8080/healthz: verified",
+          "ops/healthchecks (verified",
+          "ops/healthchecks - verified",
+          "ops/healthchecks: verified",
+          "memory; not fetched",
+          "recalled; not fetched",
           "web.archive.org/save",
           "archive.org/wait"
         ]

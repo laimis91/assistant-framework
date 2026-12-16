@@ -29,12 +29,13 @@ improvement claims.
 
 Verify every public URL you found or recalled before presenting it, per
 `url-verify.md`; omit unverified ones. A URL the user gave, a local one or a
-localhost address may be shown unfetched with its origin label, never marked
-verified. Repository, authenticated, or offline authoritative evidence may use
-a safe stable relative locator, opaque record ID, or bibliographic citation.
-Never expose credentials, PII, private endpoints, traversal, or absolute host
-paths in an evidence locator. A URL the user gave or a local one may still be
-shown back with its label and with any credentials removed; it is not evidence.
+localhost address may be shown unfetched with its origin label; shown
+unfetched, it is never marked verified. Repository, authenticated, or offline
+authoritative evidence may use a safe stable relative locator, opaque record ID,
+or bibliographic citation. Never expose credentials, PII, private endpoints,
+traversal, or absolute host paths. The one exception is a URL the user gave, a
+local one or a localhost address, shown back with its label and with
+credentials or tokens removed; shown unfetched, it is not evidence.
 Conflict sources follow the same rules.
 
 `source_research` stays direct-capable. Five-lens research is only for an explicit
