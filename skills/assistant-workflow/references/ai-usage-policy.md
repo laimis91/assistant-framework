@@ -106,11 +106,11 @@ work tree: writing files, commits, branches, installs, and build or test
 scripts, but never code or a dependency that comes from a fork, from commits
 someone other than the run pushed after the selecting label or assignment, or
 only from the issue text or a page it links; committing or pushing such code
-where CI would run it counts as running it, and changing a label or field that
-starts a workflow or a merge is asked too. Those, and other external calls
-and scripts that change system state, are asked of the owners, and only an
-owner approves them, as [unattended runs](unattended-runs.md#writes)
-describes.
+where CI would run it counts as running it. Those are asked of the owners, and
+only an owner's reply approves them, never a label or assignment. Changing a
+label or field that starts a workflow or a merge, and other external calls and
+scripts that change system state, are asked of the owners, and only an owner
+approves them, as [unattended runs](unattended-runs.md#writes) describes.
 Reading the platforms the setup names needs no confirmation.
 The "Never allowed" list stays in force: an owner's approval does not open
 those items in a Workflow run, so such a step is prepared, handed over, and the
