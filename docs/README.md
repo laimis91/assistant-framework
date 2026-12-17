@@ -6,7 +6,7 @@ Start here for repository work. Select the relevant topic below and read only it
 
 | Task | Read | Update with changes to |
 |---|---|---|
-| Plan, prioritize or design framework work | [Project goal](project-goal.md) (accepted 2026-12-14; states direction, not implemented behaviour) | Goal text: only on a dated decision by the project owner, applied with the summaries in `CLAUDE.md` and `AGENTS.md`. Dated notes and repository notes: when a skill for an area beyond code ships, or when the state or platform fact a note records changes |
+| Plan, prioritize or design framework work | [Project goal](project-goal.md) (accepted 2026-12-14, amended 2026-12-17; states direction, not implemented behaviour) | Goal text: only on a dated decision by the project owner, applied with the summaries in `CLAUDE.md` and `AGENTS.md`. Dated notes and repository notes: when a skill for an area beyond code ships, or when the state or platform fact a note records changes |
 | Install, configure or understand the framework | [Repository README](../README.md) | Supported installation, user commands and public capabilities |
 | Understand durable requirements or design rationale | [Specifications](specs/README.md) | The affected specification and its current implementation status |
 | Create or change skills and contracts | [Skill contract design guide](skill-contract-design-guide.md) | Skill authoring rules; regenerate its portable mirror using the command in that guide |
