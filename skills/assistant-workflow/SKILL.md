@@ -64,7 +64,8 @@ Use the reuse-first ordering in the Build reference before creating code or help
    plan that this step requires to be approved waits for approval. In an
    unattended run ([the plan](references/unattended-runs.md#the-plan)), follow a
    provided plan or continue on your own reviewed plan without waiting; the
-   plan, its identity and its review result go in the handoff.
+   plan, its identity and its review result go in the pull request
+   description, or in the run report when there is none, as the plan of record.
 3. **Implement.** For selected checks with active TDD, obtain meaningful
    authorizing RED before the first production edit; assistant-tdd owns the
    RED/GREEN/REFACTOR cycle. Before writing or changing code, load

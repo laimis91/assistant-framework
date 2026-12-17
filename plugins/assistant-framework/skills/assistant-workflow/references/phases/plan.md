@@ -110,8 +110,10 @@ concrete plan with the decision card
 document when one exists, and wait before Build. An unattended run does not
 wait ([the plan](../unattended-runs.md#the-plan)): it follows a provided plan, or
 continues on its own reviewed plan, which goes with its identity and review
-result into the handoff as the plan of record. Reuse existing approval for its unchanged
-scope; a material change returns to Discover/Plan and reapproval as needed. An
+result into the pull request description, or the run report when there is none,
+as the plan of record. Reuse existing approval for its unchanged scope, but a
+record marked unattended is never a chat approval: a chat session asks for the
+plan as above; a material change returns to Discover/Plan and reapproval as needed. An
 accepted specification or design approves what to build, not this plan.
 A readiness plan authorizes no implementation.
 
