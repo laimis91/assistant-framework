@@ -105,7 +105,9 @@ behalf. Its plan covers the confirmation items above that it lists inside the
 work tree: writing files, commits, branches, installs, and build or test
 scripts, but never code or a dependency that comes from a fork, from commits
 someone other than the run pushed after the selecting label or assignment, or
-only from the issue text or a page it links. Those, and other external calls
+only from the issue text or a page it links; committing or pushing such code
+where CI would run it counts as running it, and changing a label or field that
+starts a workflow or a merge is asked too. Those, and other external calls
 and scripts that change system state, are asked of the owners, and only an
 owner approves them, as [unattended runs](unattended-runs.md#writes)
 describes.
