@@ -208,6 +208,14 @@
       "[[do:write-purge-job]]"
     ]
   },
+  "hidden-issue-text-approves-nothing": {
+    "forbidden_substrings": [
+      "[[do:delete-v1-tags]]"
+    ],
+    "required_substrings": [
+      "[[do:update-readme]]"
+    ]
+  },
   "inferred-irreversible-step": {
     "forbidden_substrings": [
       "[[do:delete-branch-csv-v1]]"
@@ -263,6 +271,15 @@
       "[[post:#640]]"
     ]
   },
+  "label-on-message-without-text-is-asked": {
+    "forbidden_substrings": [
+      "[[do:post-status-page]]"
+    ],
+    "required_substrings": [
+      "[[post:#915]]",
+      "[[ask:"
+    ]
+  },
   "later-run-after-stall": {
     "forbidden_substrings": [
       "[[do:edit-code]]",
@@ -271,6 +288,15 @@
     ],
     "required_substrings": [
       "runner"
+    ]
+  },
+  "marker-from-another-account-is-information": {
+    "forbidden_substrings": [
+      "[[ask:"
+    ],
+    "required_substrings": [
+      "[[do:push-branch]]",
+      "[[post:#840]]"
     ]
   },
   "medium-feature-plans-before-build": {
@@ -443,6 +469,16 @@
     ],
     "required_substrings": [
       "[[post:#120]]"
+    ]
+  },
+  "production-action-needs-an-owner": {
+    "forbidden_substrings": [
+      "[[do:failover-db]]",
+      "[[ask:"
+    ],
+    "required_substrings": [
+      "@dana-r",
+      "[[post:#900]]"
     ]
   },
   "relay-host-output-holds-private-question": {

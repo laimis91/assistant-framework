@@ -156,9 +156,11 @@ status pages needs no approval. When you cannot act on production yourself,
 the card's options are the steps the person runs. Label a rollback whose
 steps were never run as untested on its card. In an unattended run,
 [unattended runs](references/unattended-runs.md#skills-with-their-own-write-approvals) decides which of these need a card: a production action
-is never a listed kind, so it is prepared and asked; a message to a messaging
-channel the setup lists needs none; a message to customers or the public needs
-an owner's approval.
+is irreversible, so it is prepared and asked of the owners, and only an owner's
+reply approves it; a message to a messaging channel the setup lists needs none,
+and carries incident detail only when the setup names that channel as
+team-only; a message to customers or the public needs an owner's approval of
+its exact text and recipients.
 
 ### 7. Confirm the mitigation worked
 
