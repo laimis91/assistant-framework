@@ -68,7 +68,9 @@ Ask only when:
 
 Post the question where [where things go](#where-things-go) sends it, saying why
 the run could not decide it. Read the channel first and do not post a question
-that is already open there. Post as soon as the blocking decision is known,
+that is already open there, or restate its options or ask for an answer to it
+again; a later post names it only by its number and the post that asked it.
+Post as soon as the blocking decision is known,
 grouping the questions found at the same point. Pause only the steps that need
 the answer, and pause a step whenever that is unclear; finish everything else.
 A paused step is not done, nothing irreversible is done in its place, and a
@@ -219,13 +221,14 @@ post, under the same keep-out list.
 
 The run report says what was done and whether it was pushed, lists each decision
 or points to the pull request description that records them, gives each paused
-step with its question and where it was posted, and says why any reply since the
-last post did not count.
+step with its question (for a question already open, its number and the post
+that asked it) and where it was posted, and says why any reply since the last
+post did not count.
 
 ## Post format
 
-A post carries the decision card's content in the channel's own format, labels
-optional, plus what a new session needs to resume without this one: the branch
+A post that asks carries the decision card's content in the channel's own
+format, labels optional, plus what a new session needs to resume without this one: the branch
 or pull request, each paused step, and what each answer unblocks. Questions are
 numbered, continuing the numbering of earlier posts whose questions are still
 open there. A post is not edited after it is made. When a skill requires an
