@@ -9,7 +9,7 @@ p0p4_bootstrap_suite "${BASH_SOURCE[0]}"
 guidance_sync_tool="$FRAMEWORK_DIR/tools/skills/sync-operating-guidance.sh"
 containment_tool="$FRAMEWORK_DIR/tools/skills/check-skill-containment.py"
 
-test_start "every skill carries byte-identical synced operating guidance and wire boundary"
+test_start "every skill carries byte-identical synced operating guidance, wire boundary and unattended runs"
 if [[ -x "$guidance_sync_tool" ]] && "$guidance_sync_tool" --check >/dev/null 2>&1; then
     pass
 else
@@ -22,6 +22,7 @@ p0p4_register_cleanup "$fixture_root"
 mkdir -p "$fixture_root/source" "$fixture_root/skills/example-skill/references"
 printf 'canonical guidance\n' >"$fixture_root/source/operating-guidance.md"
 printf 'canonical boundary\n' >"$fixture_root/source/wire-boundary.md"
+printf 'canonical unattended runs\n' >"$fixture_root/source/unattended-runs.md"
 printf -- '---\nname: example-skill\n---\n' >"$fixture_root/skills/example-skill/SKILL.md"
 fixture_env=(OPERATING_GUIDANCE_SOURCE_DIR="$fixture_root/source" OPERATING_GUIDANCE_SKILLS_DIR="$fixture_root/skills")
 fixture_refs="$fixture_root/skills/example-skill/references"
@@ -38,8 +39,14 @@ if env "${fixture_env[@]}" "$guidance_sync_tool" --check >/dev/null 2>&1; then
     sync_failures+=("check accepted a missing wire-boundary copy")
 fi
 env "${fixture_env[@]}" "$guidance_sync_tool" --apply >/dev/null 2>&1
+rm -f "$fixture_refs/unattended-runs.md"
+if env "${fixture_env[@]}" "$guidance_sync_tool" --check >/dev/null 2>&1; then
+    sync_failures+=("check accepted a missing unattended-runs copy")
+fi
+env "${fixture_env[@]}" "$guidance_sync_tool" --apply >/dev/null 2>&1
 if ! cmp -s "$fixture_root/source/operating-guidance.md" "$fixture_refs/operating-guidance.md" \
-    || ! cmp -s "$fixture_root/source/wire-boundary.md" "$fixture_refs/wire-boundary.md"; then
+    || ! cmp -s "$fixture_root/source/wire-boundary.md" "$fixture_refs/wire-boundary.md" \
+    || ! cmp -s "$fixture_root/source/unattended-runs.md" "$fixture_refs/unattended-runs.md"; then
     sync_failures+=("apply did not restore exact parity")
 fi
 env "${fixture_env[@]}" "$guidance_sync_tool" --check >/dev/null 2>&1 || sync_failures+=("check failed after the final apply")

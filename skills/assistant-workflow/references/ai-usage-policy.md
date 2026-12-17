@@ -98,7 +98,12 @@ When AI has tool access (Claude Code, Codex CLI, MCP servers):
 - Modifying access controls or permissions
 - Sending emails, messages, or notifications on behalf of the user
 
-A decision-stop question posted to the task's own ticket or thread under
-[Where the question goes](operating-guidance.md#where-the-question-goes) is not
-such a message and needs no separate confirmation; every other message, post or
-external call keeps the rules above.
+In an unattended run ([unattended runs](unattended-runs.md#writes)), the write
+kinds the setup lists need no confirmation, and the run's questions, run reports
+and minimal note are its own authorized posts, not messages on the user's
+behalf. Its plan covers the confirmation items above that it lists inside the
+work tree: writing files, commits, branches, installs, and build or test
+scripts. Other external calls and scripts that change system state are asked.
+The "Never allowed" list stays in force: an owner's approval does not open
+those items in a Workflow run, so such a step is prepared, handed over, and the
+post says who must run it.

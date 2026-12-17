@@ -6,15 +6,15 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 SOURCE_DIR="${OPERATING_GUIDANCE_SOURCE_DIR:-$REPO_ROOT/tools/progress}"
 SKILLS_DIR="${OPERATING_GUIDANCE_SKILLS_DIR:-$REPO_ROOT/skills}"
-SYNCED_FILES=(operating-guidance.md wire-boundary.md)
+SYNCED_FILES=(operating-guidance.md wire-boundary.md unattended-runs.md)
 
 usage() {
     cat <<'EOF'
 Usage: sync-operating-guidance.sh --apply|--check
 
-Keep each skill's references/operating-guidance.md and references/wire-boundary.md
-byte-identical to the canonical copies in tools/progress/, so every skill folder
-is self-contained. Edit only the canonical copies, then run --apply.
+Keep each skill's references/operating-guidance.md, references/wire-boundary.md
+and references/unattended-runs.md byte-identical to the canonical copies in
+tools/progress/, so every skill folder is self-contained. Edit only the canonical copies, then run --apply.
 EOF
 }
 

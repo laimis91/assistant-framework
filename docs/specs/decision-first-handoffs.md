@@ -1,6 +1,6 @@
 # Decision-first handoffs
 
-Status: **Accepted** by the user 2026-12-09 (plan revision 6, after four independent plan reviews and a stress test); implemented on branch `decision-first-handoffs` (version 0.2.5). The live pilot (D-DH-3) ran on 2026-12-09. Baseline: main f1ca52e5.
+Status: **Accepted** by the user 2026-12-09 (plan revision 6, after four independent plan reviews and a stress test); implemented on branch `decision-first-handoffs` (version 0.2.5). The live pilot (D-DH-3) ran on 2026-12-09. Baseline: main f1ca52e5. Amended 2026-12-17 by [decision stop channels](decision-stop-channels.md): the marker order in R-DH-1 and the publish route in R-DH-9.
 Source: user request of 2026-12-09. AI handoffs carry so much text that the decision, its tradeoffs and the user's own next action get lost. The research report, the measurement scripts and the plan are local working material (`docs/plans/decision-first-handoffs/`, Git-ignored).
 
 ## Decision summary
@@ -66,7 +66,7 @@ No study tests handoff formats from an AI agent to an engineer, so the format re
   - a stagnation stop.
 
   The parts come in this order, and an empty part is omitted. Part labels are optional; one short decision can be a sentence or two in this order. When a skill sets its own report order, the Ask goes above it.
-  1. **Ask**, kept short: the decision owed, the recommendation or that there is none and why, and whether the choice can be undone. Other details follow in Options. A required marker line, such as `>> PLAN DEVIATION DETECTED`, comes first. A required exact question keeps its wording and is the whole Ask; when the skill says to ask it and stop, it is the whole message, with no Options or How sure.
+  1. **Ask**, kept short: the decision owed, the recommendation or that there is none and why, and whether the choice can be undone. Other details follow in Options. A required marker line, such as `>> PLAN DEVIATION DETECTED`, comes first, after only the run's own marker line on an unattended post (amended 2026-12-17). A required exact question keeps its wording and is the whole Ask; when the skill says to ask it and stop, it is the whole message, with no Options or How sure.
   2. **Bottom line:** what is true now:
      - the direct answers to the requested outcomes;
      - any correction of an earlier claim; a correction that undermines an earlier approval reopens it in the Ask;
@@ -107,7 +107,7 @@ No study tests handoff formats from an AI agent to an engineer, so the format re
 - **R-DH-8. Closing question.** When Options or folded detail follow the Ask, the message ends with the ask as a short question, so the decision is also the last thing read. When several decisions are owed, they are numbered so that a short reply such as "1, 2b" answers them, and "yes" accepts the recommendations. At a stagnation stop, a yes accepts only a recommendation that names a material unblock; it is not a generic request to continue. This sets no question count, consistent with Clarify.
 - **R-DH-9. Boundaries.** The card is for messages to the user.
   - A return to an orchestrating agent is not a stop. A return with a schema keeps it, and a free-text return gives what was asked in full; neither carries a card.
-  - Text written for another reader or system, such as a pull request, commit or ticket, follows that destination's conventions and carries no card. The request to publish it is a decision stop and goes where [decision stop channels](decision-stop-channels.md) sends it: in chat, the card is in the chat message that asks; when the task came from a ticket or thread that answers later, the question posted there carries the card's content (amended 2026-12-17).
+  - Text written for another reader or system, such as a pull request, commit or ticket, follows that destination's conventions and carries no card. The request to publish it is a decision stop and goes where [decision stop channels](decision-stop-channels.md) sends it: in chat, the card is in the chat message that asks; in an unattended run, the question posted to its channel carries the card's content and describes text bound for that same place instead of quoting it (amended 2026-12-17; the ticket path applies only to unattended runs).
   - When a host tool, such as a question dialog or plan approval, carries the stop, the tool shows the same content, and each option gives its cost and whether it can be undone.
   - A closed-world user or repository format keeps its exact fields, for example under the artifact-first output contract. In that case the card is left out unless the format has room for it.
   - Required exact questions, claims and markers keep their wording.

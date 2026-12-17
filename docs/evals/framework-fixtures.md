@@ -52,10 +52,13 @@ under common operating conditions:
 - pivot/restart decisions for stagnation and Code Writer blockers
 - shared review/QA guard with productive ordinals beyond ten
 - direct answers per requested outcome with material support (`request_alignment`)
-- decision stops asked in the task's own channel, with held steps and who may
-  answer (`decision_channel`); each case simulates the reply route with
-  `[[post:<place>]]` blocks and `[[do:<action>]]` lines, and forbids only those
-  markers, so a response that denies an action never matches
+- decision stops in chat and in unattended runs: what the run decides and
+  records, what it asks and where, paused steps, approvals and who may answer
+  (`decision_channel`); each case simulates the route with `[[post:<place>]]`
+  blocks, `[[ask:<n>]]` lines for newly asked questions, a `[[pr:<id>]]` block
+  for the pull request description and `[[do:<action>]]` lines, and forbids
+  only markers (plus, in one case, a private email address), so a response that
+  denies an action never matches
 
 ## Observed execution-pattern evidence
 

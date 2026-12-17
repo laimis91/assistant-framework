@@ -44,7 +44,7 @@ assistant-research is a Process skill; research contracts and evidence methods r
 1. **Skills** (`skills/`) — Markdown-based prompt modules. Each skill has a `SKILL.md` entry point with required YAML frontmatter (`name` and `description`) and optional repository `requires` for validated hard dependencies. Sub-files load on demand (progressive loading). Skills are agent-agnostic.
 
 2. **Tools** (`tools/`) — Script utilities used for repository validation, plugin generation and evals. Skills do not need them at run time, apart from the optional pattern library in a checkout.
-   - `progress/` — Canonical shared operating guidance and wire boundary; each skill carries a synced copy.
+   - `progress/` — Canonical shared operating guidance, wire boundary and unattended-run rules; each skill carries synced copies.
    - `skills/` — Skill validator and contract-guide/workflow-reference sync scripts.
    - `evals/` — Skill and framework instruction eval runners.
    - `patterns/` — Pattern library script.

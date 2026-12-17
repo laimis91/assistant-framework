@@ -190,7 +190,10 @@ exactly what ships and where ("publish `@acme/report@2.3.0` to npm with
 dist-tag `latest`"). The card says which parts cannot be undone: a
 published version number, a store submission, installed copies of an app or
 game, a confirmed firmware image, a data migration that already ran.
-Reading, planning and drafting need no approval.
+Reading, planning and drafting need no approval. In an unattended run every
+action in this step is irreversible: it needs an owner's approval as
+[unattended runs](references/unattended-runs.md#skills-with-their-own-write-approvals) describes, and a push the setup lists never covers a
+release-tag push, a stage promotion or an OTA campaign.
 
 Under "asap" or "just ship it", one card lists every external action of the
 lane (for example deploy to the canary, promote to all, merge back) and

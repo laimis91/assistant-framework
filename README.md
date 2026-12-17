@@ -748,8 +748,9 @@ does not undo project work produced during testing.
 ### Common guidance and unmatched activities
 
 The canonical guidance is `tools/progress/operating-guidance.md` with its
-`wire-boundary.md`. Each of the 21 first-class assistant skills carries a
-byte-identical copy of both in its own `references/` folder and links to that
+`wire-boundary.md` and `unattended-runs.md`. Each of the 21 first-class
+assistant skills carries a byte-identical copy of all three in its own
+`references/` folder and links to that
 copy, so a skill folder works on its own, including inside the plugin cache.
 After editing the canonical files, run
 `tools/skills/sync-operating-guidance.sh --apply`, then

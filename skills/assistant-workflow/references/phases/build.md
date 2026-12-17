@@ -167,7 +167,9 @@ Never silently deviate from the plan. If the selected recovery action changes
 approved scope, files, behavior, risk, verification, or acceptance criteria,
 record `pivot_restart_decision.reapproval_required=true`, update harness runtime
 artifacts when applicable, and wait for approval before continuing the changed
-path.
+path. In an unattended run, revise the plan, record the deviation and its
+reason, get a fresh re-review and continue; ask only as
+[the plan](../unattended-runs.md#the-plan) says.
 
 Summarize the completed change and observed verification once; omit empty test
 counts and internal result fields from ordinary human updates. Consumer evidence

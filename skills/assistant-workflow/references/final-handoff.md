@@ -9,10 +9,10 @@ session.
 When a decision is pending, the user message is the decision card
 ([Decision stops](operating-guidance.md#decision-stops)), with the outcome and
 direct answers as its Bottom line; otherwise the user message opens with that
-bottom line. When the task came from a ticket or thread that answers later,
-the pending decision is posted there as
-[Where the question goes](operating-guidance.md#where-the-question-goes)
-says, and the run's report lists what was done and each held step. When the
+bottom line. In an unattended run the handoff states the mode and carries the
+decision record and the plan review result, and pending questions and the run
+report go where [unattended runs](unattended-runs.md#where-things-go) sends
+them. When the
 request asked questions beyond the change, section 1
 opens with their direct answers and evidence. The sections below are the
 evidence layer and keep their content.

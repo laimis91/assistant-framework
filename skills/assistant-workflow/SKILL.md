@@ -60,12 +60,11 @@ Use the reuse-first ordering in the Build reference before creating code or help
    starts on it, load assistant-review for its plan review: one fresh
    `plan_coverage_and_feasibility` pass by a newly created reviewer at any size,
    and one newly created fresh re-review of the same perspective after each
-   material plan fix, until the review of the current plan passes. Ask for
-   approval in the channel the task came from, as
-   [Where the question goes](references/operating-guidance.md#where-the-question-goes)
-   says: in a ticket or thread the post carries the reviewed plan itself, and
-   Build is held until the requester or a named approver approves it in a
-   later reply.
+   material plan fix, until the review of the current plan passes. In chat,
+   ask for approval and wait. In an unattended run
+   ([the plan](references/unattended-runs.md#the-plan)), follow a provided plan
+   or continue on your own reviewed plan without waiting; the plan and its
+   review result go in the handoff.
 3. **Implement.** For selected checks with active TDD, obtain meaningful
    authorizing RED before the first production edit; assistant-tdd owns the
    RED/GREEN/REFACTOR cycle. Before writing or changing code, load
@@ -74,7 +73,9 @@ Use the reuse-first ordering in the Build reference before creating code or help
    Make the smallest durable change that meets the accepted criteria and the
    design guide. Preserve dirty work and user constraints. Stop dependent
    work for material unknowns or a scope/risk change; refresh the decision and
-   obtain renewed approval when required before further edits.
+   obtain renewed approval when required before further edits. In an
+   unattended run, a deviation is revised, recorded and re-reviewed instead,
+   and asked only as [the plan](references/unattended-runs.md#the-plan) says.
 4. **Verify.** Run the selected and binding checks or reuse adequate current
    evidence, assess the results, and report gaps. Active TDD also requires
    passing GREEN and executed REFACTOR verification or explicit validated unchanged GREEN reuse.
@@ -104,8 +105,11 @@ Use the reuse-first ordering in the Build reference before creating code or help
    rules govern required marker lines and exact questions, returns to an
    orchestrating agent, closed formats, pointers to evidence, and never
    inventing an option; its section on where the question goes decides whether
-   the card stops in chat or is posted to the task's ticket or thread, with the
-   held steps listed in the run's report. When nothing is pending, state the outcome and a direct
+   the card stops in chat. In an unattended run the pull request description
+   records each decision with its options, reason and reversal, and questions
+   and the run report go where
+   [unattended runs](references/unattended-runs.md#where-things-go) sends them.
+   When nothing is pending, state the outcome and a direct
    answer to each question the user asked, with its evidence (and any
    before/after comparison the user prefers), corrections, work that failed or
    was skipped, anything the user must do, material limits, checks and results,

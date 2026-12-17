@@ -154,7 +154,11 @@ message sent outside the session gets its own card showing its exact text and
 recipients, and a plan card never approves a later message. Reading logs, metrics and
 status pages needs no approval. When you cannot act on production yourself,
 the card's options are the steps the person runs. Label a rollback whose
-steps were never run as untested on its card.
+steps were never run as untested on its card. In an unattended run,
+[unattended runs](references/unattended-runs.md#skills-with-their-own-write-approvals) decides which of these need a card: a production action
+is never a listed kind, so it is prepared and asked; a message to a messaging
+channel the setup lists needs none; a message to customers or the public needs
+an owner's approval.
 
 ### 7. Confirm the mitigation worked
 
@@ -245,7 +249,8 @@ affected and how, what is being done, what users can do meanwhile, and when
 the next update comes. State facts, not guesses about the cause. If in doubt,
 post it out: a short early update beats silence. You never send an update
 yourself unless the person approves that update's text and recipients
-through step 6.
+through step 6; in an unattended run, step 6's rule for unattended runs
+decides instead.
 
 ### 10. Close
 

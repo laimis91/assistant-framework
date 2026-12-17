@@ -1,6 +1,7 @@
 # Issue triage skill
 
 Status: **Accepted** 2026-12-13 by the user (decisions D-IT-1 to D-IT-5 as recommended, #141); implemented in #142 (v0.2.9), merged 2026-12-13; audit fixes 2026-12-14 (see [Audit fixes](#audit-fixes-2026-12-14)); requirements amended 2026-12-15 and implemented in v0.2.15 (see [Amendments](#amendments-2026-12-15)). Baseline: 2a3cb51 (#140, v0.2.8). Source design: *Release and operations skills: design proposal* (https://claude.ai/artifact/72aJ6f49PGLwsrPGDqMto8), approved by the user 2026-12-11, section 3 "assistant-issue-triage: user bug reports and support tickets", its sentinel table and its scheduled-pass layer. That link is private to the owner; this specification restates every design fact it relies on and is the authoritative copy. The release ([release-skill.md](release-skill.md)) and incident ([incident-skill.md](incident-skill.md)) specifications are dependencies: their decision-card rules, provenance rule (R-RL-2) and sentinel rules (R-SN-1 to R-SN-6) are reused, not restated; their incident criteria (R-IN-1, R-SN-9) are adapted to reports (R-IT-1).
+Amended 2026-12-17 by [decision stop channels](decision-stop-channels.md) (R-UA-6, R-UA-11): in an unattended run the write kinds the setup lists replace the per-batch card, and a reply outside the tracker needs an owner's approval.
 
 ## Decision summary
 
