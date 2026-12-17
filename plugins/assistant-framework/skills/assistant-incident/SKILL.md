@@ -158,7 +158,7 @@ steps were never run as untested on its card. In an unattended run,
 [unattended runs](references/unattended-runs.md#skills-with-their-own-write-approvals) decides which of these need a card: a production action
 is irreversible, so it needs an owner's approval as
 [irreversible actions](references/unattended-runs.md#irreversible-actions)
-describes, and otherwise is prepared and asked of the owners; a message to a messaging channel the setup lists needs none,
+describes, and otherwise is prepared and asked of the owners; a message to a messaging channel the setup lists, and says only the organization reads, needs none,
 and carries incident detail only when the setup names that channel as
 team-only; a message to customers or the public needs an owner's approval of
 its exact text and recipients.

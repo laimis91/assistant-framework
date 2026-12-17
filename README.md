@@ -766,10 +766,14 @@ assignee, the owners who approve irreversible actions (by their identity on
 each platform the run reads), the write kinds you authorize, a spend cap and a
 fallback place for posts, as
 [unattended runs](tools/progress/unattended-runs.md#setup) lists them, and name
-the readers of any messaging channel you list and any place that is team-only.
+the readers of any messaging channel you list and any place that is team-only;
+a channel not named as read only inside the organization is treated as public.
 A missing item fails closed. When an owner applies the selecting label or
 assignment, that approves the irreversible steps the issue's title and body
-explicitly ask for.
+explicitly ask for, while the label stays, unless an automation account
+applied it or, on a public repository, someone whose answers do not count
+opened the issue. Automation that swaps the label when work starts must keep it
+instead.
 
 For requests no skill matches, the [optional instruction block](#optional-instruction-block)
 carries the short working rules: follow matched skills to their handoff, and

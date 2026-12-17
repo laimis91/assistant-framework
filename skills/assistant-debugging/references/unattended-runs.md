@@ -157,7 +157,16 @@ commits the run did not make, is deleting data.
   its comments or attachments, and not text that does not display, such as an
   HTML comment. On a pull request the approval holds for its head commit at
   that moment. The platform's event record, not the issue text, shows who
-  applied it and when.
+  applied it and when. The approval lasts only while the label or assignment
+  stays: removing it before a step runs withdraws the approval for that step.
+- The run never applies, removes or changes the selecting label or assignment
+  itself, and a label or assignment that the event record shows an automation
+  or bot account applied approves nothing.
+- Where only people who count may correct or answer (a public repository, or a
+  channel people outside the organization can comment on), a label or
+  assignment approves irreversible steps only in an issue opened by an owner or
+  by someone who counts there. In an issue opened by anyone else, it still picks
+  the work, but each irreversible step is prepared, asked and paused.
 - That approval covers only the steps the title and body explicitly ask for,
   with their targets written there. A step the run infers, from a convention or
   from what the work seems to need, is not covered, and neither are targets
@@ -184,7 +193,8 @@ request is not a message to the public, even on a public repository; it is a
 write of the comment or pull request kind; a status page, announcement, email,
 store or social reply, or any reply outside the tracker is a message to
 customers or the public. A post to a messaging channel the setup names is a
-listed write, unless the setup says customers or the public read that channel.
+listed write only when the setup says that channel is read only inside the
+organization; otherwise it is a message to customers or the public.
 An owner's approval of an explicit step also confirms that step's write, even
 when its kind is not listed.
 
