@@ -97,3 +97,8 @@ When AI has tool access (Claude Code, Codex CLI, MCP servers):
 - Deploying to any environment
 - Modifying access controls or permissions
 - Sending emails, messages, or notifications on behalf of the user
+
+A decision-stop question posted to the task's own ticket or thread under
+[Where the question goes](operating-guidance.md#where-the-question-goes) is not
+such a message and needs no separate confirmation; every other message, post or
+external call keeps the rules above.

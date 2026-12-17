@@ -107,7 +107,12 @@ unless persisted/executable admission applies, which keeps the structured plan
 batch. Then present the
 concrete plan with the decision card
 ([Decision stops](../operating-guidance.md#decision-stops)), linking the plan
-document when one exists, and wait before Build. Reuse existing approval for its unchanged
+document when one exists, and wait before Build. The task's own channel carries
+this request ([Where the question goes](../operating-guidance.md#where-the-question-goes)):
+in a ticket or thread the post holds the plan itself, its identity and its
+review result and becomes the plan of record, only the requester or a named
+approver can approve it by a later reply, and Build and every later phase stay
+held meanwhile. Reuse existing approval for its unchanged
 scope; a material change returns to Discover/Plan and reapproval as needed. An
 accepted specification or design approves what to build, not this plan.
 A readiness plan authorizes no implementation.

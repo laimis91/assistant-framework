@@ -107,7 +107,7 @@ No study tests handoff formats from an AI agent to an engineer, so the format re
 - **R-DH-8. Closing question.** When Options or folded detail follow the Ask, the message ends with the ask as a short question, so the decision is also the last thing read. When several decisions are owed, they are numbered so that a short reply such as "1, 2b" answers them, and "yes" accepts the recommendations. At a stagnation stop, a yes accepts only a recommendation that names a material unblock; it is not a generic request to continue. This sets no question count, consistent with Clarify.
 - **R-DH-9. Boundaries.** The card is for messages to the user.
   - A return to an orchestrating agent is not a stop. A return with a schema keeps it, and a free-text return gives what was asked in full; neither carries a card.
-  - Text written for another reader or system, such as a pull request, commit or ticket, follows that destination's conventions and carries no card. The card goes in the chat message that asks to publish it.
+  - Text written for another reader or system, such as a pull request, commit or ticket, follows that destination's conventions and carries no card. The request to publish it is a decision stop and goes where [decision stop channels](decision-stop-channels.md) sends it: in chat, the card is in the chat message that asks; when the task came from a ticket or thread that answers later, the question posted there carries the card's content (amended 2026-12-17).
   - When a host tool, such as a question dialog or plan approval, carries the stop, the tool shows the same content, and each option gives its cost and whether it can be undone.
   - A closed-world user or repository format keeps its exact fields, for example under the artifact-first output contract. In that case the card is left out unless the format has room for it.
   - Required exact questions, claims and markers keep their wording.
@@ -170,7 +170,7 @@ No study tests handoff formats from an AI agent to an engineer, so the format re
 
 | Requirement | Owner |
 |---|---|
-| R-DH-1 to R-DH-9 | New "Decision stops" section beside "Request alignment" in [tools/progress/operating-guidance.md](../../tools/progress/operating-guidance.md), synced to every skill's `references/operating-guidance.md` |
+| R-DH-1 to R-DH-9 | New "Decision stops" section beside "Request alignment" in [tools/progress/operating-guidance.md](../../tools/progress/operating-guidance.md), synced to every skill's `references/operating-guidance.md`. Where a stop is asked (chat or the task's own ticket or thread) is owned by its "Where the question goes" subsection; see [decision stop channels](decision-stop-channels.md) |
 | R-DH-4, R-DH-11 | [phases.md](../../skills/assistant-workflow/references/phases.md) (Plan) and its generated view `references/phases/plan.md`; [final-handoff.md](../../skills/assistant-workflow/references/final-handoff.md); [completion-controller.md](../../skills/assistant-workflow/references/completion-controller.md); [Workflow SKILL.md](../../skills/assistant-workflow/SKILL.md) step 6, its request-alignment example and its new "Decision summary" paragraph; [plan-template.md](../../skills/assistant-workflow/references/plan-template.md) Medium fence and its generated views `references/plans/medium.md` and `large.md`. Views come from `tools/skills/sync-workflow-references.py` |
 | R-DH-10 | [instruction-block.md](../instruction-block.md) |
 | R-DH-11 (this repository) | "Maintaining specifications" in [docs/specs/README.md](README.md), pointing to the Workflow definition |

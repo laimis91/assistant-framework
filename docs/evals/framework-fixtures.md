@@ -52,6 +52,10 @@ under common operating conditions:
 - pivot/restart decisions for stagnation and Code Writer blockers
 - shared review/QA guard with productive ordinals beyond ten
 - direct answers per requested outcome with material support (`request_alignment`)
+- decision stops asked in the task's own channel, with held steps and who may
+  answer (`decision_channel`); each case simulates the reply route with
+  `[[post:<place>]]` blocks and `[[do:<action>]]` lines, and forbids only those
+  markers, so a response that denies an action never matches
 
 ## Observed execution-pattern evidence
 
