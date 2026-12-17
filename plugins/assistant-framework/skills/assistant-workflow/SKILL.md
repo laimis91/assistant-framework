@@ -60,11 +60,11 @@ Use the reuse-first ordering in the Build reference before creating code or help
    starts on it, load assistant-review for its plan review: one fresh
    `plan_coverage_and_feasibility` pass by a newly created reviewer at any size,
    and one newly created fresh re-review of the same perspective after each
-   material plan fix, until the review of the current plan passes. In chat,
-   ask for approval and wait. In an unattended run
-   ([the plan](references/unattended-runs.md#the-plan)), follow a provided plan
-   or continue on your own reviewed plan without waiting; the plan and its
-   review result go in the handoff.
+   material plan fix, until the review of the current plan passes. In chat, a
+   plan that this step requires to be approved waits for approval. In an
+   unattended run ([the plan](references/unattended-runs.md#the-plan)), follow a
+   provided plan or continue on your own reviewed plan without waiting; the
+   plan, its identity and its review result go in the handoff.
 3. **Implement.** For selected checks with active TDD, obtain meaningful
    authorizing RED before the first production edit; assistant-tdd owns the
    RED/GREEN/REFACTOR cycle. Before writing or changing code, load

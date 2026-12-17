@@ -758,6 +758,15 @@ After editing the canonical files, run
 guidance also defines `{agent_state_dir}` (`.claude` on Claude Code, `.codex` on
 Codex), which skill text keeps as written.
 
+A run is unattended only when its setup says that nobody is watching the
+session or will answer in it; otherwise every decision stop is asked in chat,
+and the skill descriptions above describe chat. For an unattended run, write in
+its setup the cue that nobody is watching, a selection filter on a label or
+assignee, the owners who approve irreversible actions, the write kinds you
+authorize, a spend cap and a fallback place for posts, as
+[unattended runs](tools/progress/unattended-runs.md#setup) lists them. A missing
+item fails closed.
+
 For requests no skill matches, the [optional instruction block](#optional-instruction-block)
 carries the short working rules: follow matched skills to their handoff, and
 limit user interruptions to open decisions, risky or external actions, required
