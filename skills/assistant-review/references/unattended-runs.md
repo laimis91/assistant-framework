@@ -315,10 +315,10 @@ message or a suggested setup line, describe it in words. An ordinary comment, a
 mention of a person, a commit prefix or closing keyword that acts only when a
 person merges, and a reference such as "Duplicate of #250" are not commands,
 even where every comment starts a workflow. A closing keyword names only the
-picked issue, an issue that someone who counts asks to link, or one the pull
-request already links. When the run can see that such a keyword or prefix starts
-something at the merge, the pull request says so, and neither ever stands in for
-a change that is asked or paused.
+picked issue, an issue that someone who counts asks to link with one, or one the
+pull request already names in one. When the run can see that such a keyword or
+prefix starts something at the merge, the pull request says so, and neither ever
+stands in for a change that is asked or paused.
 
 Pushing to the work branch, opening the run's own pull request and updating its
 title and description belong to their own listed kinds although they start CI;
