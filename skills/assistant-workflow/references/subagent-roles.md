@@ -78,6 +78,8 @@ light work or of a plan, receives the fixed findings and verifies each one again
 the current snapshot. The structured path passes them as the immutable pre-fix
 ledger in previously_fixed; a compact review passes rows of aggregate_finding_id
 and description.
+That reviewer returns closure_results for each aggregate_finding_id and reports an
+incomplete or regressed fix again under that original ID.
 Keep discovery passes isolated from sibling results and return the canonical Reviewer schema.
 Confidence standards remain evidence-based and unchanged across round ordinals.
 ```
