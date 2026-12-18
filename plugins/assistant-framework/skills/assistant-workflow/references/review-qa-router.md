@@ -35,7 +35,11 @@ active approved implementation workflow with bounded in-scope repairs, selects
 review-fix. Authorship, branch/PR ownership, platform, and connector never
 authorize edits. If audit versus editing remains materially unresolved, ask
 exactly: "Should I only report findings, or also implement and verify fixes?"
-and stop before reviewing or changing source until the user answers.
+and stop before reviewing or changing source until the user answers. In an
+unattended run that question is posted as
+[post format](unattended-runs.md#post-format) says, and review and acceptance
+handoffs state the mode and carry the decision record and the plan review
+result ([gates that wait for a person](unattended-runs.md#gates-that-wait-for-a-person)).
 
 For light work, keep the review scope and evidence compact. A local self-check
 is useful preparation, but formal completion review always uses a newly created

@@ -1,6 +1,7 @@
 # Release skill and Workflow sentinel checks
 
 Status: **Accepted** 2026-12-11 (#137); implemented in #138 (v0.2.7), merged 2026-12-11; audit fixes 2026-12-14 (v0.2.11, see [Audit fixes](#audit-fixes-2026-12-14)); requirements amended 2026-12-15 and implemented in v0.2.15 (see [Amendments](#amendments-2026-12-15)); build-order gate and a rollback during an incident recorded 2026-12-16 (see [Verification plan](#verification-plan) and R-RL-8); the release side of the latter implemented in v0.2.24. Baseline: 3105057 (#135). Source design: *Release and operations skills: design proposal* (https://claude.ai/artifact/72aJ6f49PGLwsrPGDqMto8), approved by the user 2026-12-11, including its answers on watching rollouts, urgent hotfixes for backend APIs and offline products. That link is private to the owner; this specification restates every design fact it relies on and is the authoritative copy.
+Amended 2026-12-17 by [decision stop channels](decision-stop-channels.md) (R-UA-6, R-UA-11): in an unattended run every step-5 action is irreversible and needs an owner's approval; a listed push never covers a release-tag push, a stage promotion or an OTA campaign.
 
 ## Decision summary
 

@@ -9,7 +9,12 @@ session.
 When a decision is pending, the user message is the decision card
 ([Decision stops](operating-guidance.md#decision-stops)), with the outcome and
 direct answers as its Bottom line; otherwise the user message opens with that
-bottom line. When the request asked questions beyond the change, section 1
+bottom line. In an unattended run the handoff states the mode; the plan with
+its identity and review result, and the decision record, go in the pull request
+description, or in the run report when there is none, and pending questions and the run
+report go where [unattended runs](unattended-runs.md#where-things-go) sends
+them. When the
+request asked questions beyond the change, section 1
 opens with their direct answers and evidence. The sections below are the
 evidence layer and keep their content.
 

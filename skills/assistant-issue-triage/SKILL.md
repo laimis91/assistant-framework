@@ -218,7 +218,10 @@ showing its exact text and recipient. Tracker comments can share the batch card 
 channel the person already moderates, can be edited or deleted, and each
 one's exact text is on the card; a private message cannot be taken back.
 Without write access, the card's options are the steps the person
-takes, and the drafts are given ready to paste.
+takes, and the drafts are given ready to paste. In an unattended run,
+[unattended runs](references/unattended-runs.md#skills-with-their-own-write-approvals) decides which writes need a card: the kinds the setup
+lists need none, and a reply outside the tracker is a message to the public
+that needs an owner's approval.
 
 ## Queue mode
 

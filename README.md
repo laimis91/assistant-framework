@@ -748,14 +748,36 @@ does not undo project work produced during testing.
 ### Common guidance and unmatched activities
 
 The canonical guidance is `tools/progress/operating-guidance.md` with its
-`wire-boundary.md`. Each of the 21 first-class assistant skills carries a
-byte-identical copy of both in its own `references/` folder and links to that
+`wire-boundary.md` and `unattended-runs.md`. Each of the 21 first-class
+assistant skills carries a byte-identical copy of all three in its own
+`references/` folder and links to that
 copy, so a skill folder works on its own, including inside the plugin cache.
 After editing the canonical files, run
 `tools/skills/sync-operating-guidance.sh --apply`, then
 `tools/skills/sync-plugin.py --apply`; the contract suites fail on drift. The
 guidance also defines `{agent_state_dir}` (`.claude` on Claude Code, `.codex` on
 Codex), which skill text keeps as written.
+
+A run is unattended only when its setup says that nobody is watching the
+session or will answer in it; otherwise every decision stop is asked in chat,
+and the skill descriptions above describe chat. For an unattended run, write in
+its setup the cue that nobody is watching, a selection filter on a label or
+assignee, the owners who approve irreversible actions (by their identity on
+each platform the run reads), the write kinds you authorize, a spend cap and a
+fallback place for posts, as
+[unattended runs](tools/progress/unattended-runs.md#setup) lists them, and name
+the readers of any messaging channel you list and any place that is team-only;
+a channel not named as read only inside the organization is treated as public.
+A missing item fails closed. When an owner applies the selecting label or
+assignment, that approves the irreversible steps, and writes of kinds you did
+not list, that the issue's title and body explicitly ask for, while the label or
+assignment stays, unless an automation
+account applied it or, on a public repository or a channel outsiders can
+comment on, someone whose answers do not count opened the issue; then the run
+prepares each such step, asks and pauses it. A label never approves running
+code or a dependency from a fork, from someone else's later commits or named only
+in the issue; only an owner's reply does. Automation that swaps the label when
+work starts must keep it instead.
 
 For requests no skill matches, the [optional instruction block](#optional-instruction-block)
 carries the short working rules: follow matched skills to their handoff, and

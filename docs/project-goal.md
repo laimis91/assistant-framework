@@ -1,6 +1,6 @@
 # Project goal
 
-Status: **Accepted** by the project owner on 2026-12-14. It states where the framework is heading, not what it does today. Current behaviour lives in `skills/` and the [specification index](specs/README.md). Dated notes and repository notes record the repository's state or checked external facts on the date given; they are context, not part of the goal. Update a dated note or repository note when the state or external fact it records changes.
+Status: **Accepted** by the project owner on 2026-12-14, and amended by the project owner on 2026-12-17 to add [working on its own](#working-on-its-own). It states where the framework is heading, not what it does today. Current behaviour lives in `skills/` and the [specification index](specs/README.md). Dated notes and repository notes record the repository's state or checked external facts on the date given; they are context, not part of the goal. Update a dated note or repository note when the state or external fact it records changes.
 
 ## Goal
 
@@ -17,6 +17,12 @@ Audience: the main users are the project owner and other developers. The skills 
 - **Realign on new evidence.** When new evidence appears, review the documentation again from the beginning and bring all of it into line with the evidence.
 
 Two of these behaviours, **Check the request and warn** and **Name the risk of continuing**, are examples of signs to look for that a person without the expertise is getting professional-level results. Repository note, 2026-12-14: these signs alone do not show that a result reached that level; such a claim needs a bounded, matched observation of the result ([shared guidance](../tools/progress/operating-guidance.md#preserved-bounds-and-claims)).
+
+## Working on its own
+
+Added 2026-12-17. The skills should also let AI work on its own: take a task from a source the project defines, such as an issue that a trusted person labels or assigns, and carry it through to a working, verified change delivered for review, without a person in between. People work at the two ends: before the run they define the task, its source and what the run may do; afterwards they review what it delivered. During the run it decides what the request, the project and the evidence back, records each decision where the reviewer sees it, and asks only what it cannot decide; a question pauses only the work that depends on it, and the rest goes on. The behaviours in [What the skills must do for the person](#what-the-skills-must-do-for-the-person) still apply: their warnings and proposals reach the person through the delivered change and the questions the run posts. An action that cannot be undone still needs the approval of an owner the project names, given before the run or asked for during it.
+
+Dated note, 2026-12-17 (v0.2.27): the [decision stop channels](specs/decision-stop-channels.md) specification defines unattended runs. Their setup names the cue that nobody is watching, how work is picked, the owners, the write kinds the run may use, a spend cap and a fallback place for questions. Such a run decides and records instead of stopping, asks in the picked issue, and is resumed by the platform's triggers. The rules are instructed, not enforced. The only behavioural evidence is dry runs of written cases; no unattended run has yet taken a real task from a tracker to a delivered change. Starting runs and noticing replies are left to the platform.
 
 ## Scope
 

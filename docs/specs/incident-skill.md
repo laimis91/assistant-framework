@@ -1,6 +1,7 @@
 # Incident skill and live-failure sentinel
 
 Status: **Accepted** 2026-12-11 by the user (decisions D-IN-1 to D-IN-5 as recommended, #139); implemented in #140 (v0.2.8), merged 2026-12-11; triage handoffs in #142 (v0.2.9), observability handoffs in #144 (v0.2.10); audit fixes 2026-12-14 (see [Audit fixes](#audit-fixes-2026-12-14)); requirements amended 2026-12-15 and implemented in v0.2.15 (see [Amendments](#amendments-2026-12-15)); amended again 2026-12-16 (a rollback the incident runs, R-IN-10a) and implemented in v0.2.24 (see [Amendments (2026-12-16)](#amendments-2026-12-16)). Baseline: cac9312 (#138, v0.2.7). Source design: *Release and operations skills: design proposal* (https://claude.ai/artifact/72aJ6f49PGLwsrPGDqMto8), approved by the user 2026-12-11, including its answers on offline apps, urgent email reports, mitigating first and proactive detection. That link is private to the owner; this specification restates every design fact it relies on and is the authoritative copy. The release specification ([release-skill.md](release-skill.md)) is the dependency: its rollback steps, hotfix lane and decision-card rules are reused, not restated.
+Amended 2026-12-17 by [decision stop channels](decision-stop-channels.md) (R-UA-6, R-UA-11): in an unattended run a production action is prepared and asked, a message to a messaging channel the setup lists needs no card, and a message to customers or the public needs an owner's approval.
 
 ## Decision summary
 
