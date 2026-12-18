@@ -768,6 +768,13 @@ fallback place for posts, as
 [unattended runs](tools/progress/unattended-runs.md#setup) lists them, and name
 the readers of any messaging channel you list and any place that is team-only;
 a channel not named as read only inside the organization is treated as public.
+Name the exact label, status and field changes the run may make, or say which of
+them start nothing; the run asks about every other one. It also asks about any
+that it can see starting a workflow, a merge, a message to a customer or anything
+else beyond board moves, the item's own labels, status and fields and ordinary
+change notices, unless an owner already approved it knowing that; no setup line
+turns that off. A bot command in a comment follows the same rule, so naming one
+helps only when it just sets labels or fields.
 A missing item fails closed. When an owner applies the selecting label or
 assignment, that approves the irreversible steps, and writes of kinds you did
 not list, that the issue's title and body explicitly ask for, while the label or
