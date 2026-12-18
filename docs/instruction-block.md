@@ -5,6 +5,8 @@ This is the canonical text of the optional instruction block. The framework's sk
 - Claude Code: `~/.claude/CLAUDE.md` (all projects) or `CLAUDE.md` in a project.
 - Codex: `~/.codex/AGENTS.md` (all projects) or `AGENTS.md` in a project.
 
+If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, use the same file in that folder instead. Since Claude Code 2.1.347, setting `CLAUDE_CONFIG_DIR` stops `~/.claude/CLAUDE.md` from loading; to keep one copy, add the line `@~/.claude/CLAUDE.md` to the `CLAUDE.md` in that folder ([how Claude Code loads instructions](https://code.claude.com/docs/en/memory)).
+
 Nothing writes it for you, and no hook injects it. To remove it later, delete everything between the two marker comments, including the markers.
 
 This file is the only copy: the README links here, and `tests/p0-p4/plugin-packaging-contracts.sh` checks its shape.

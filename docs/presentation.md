@@ -274,7 +274,7 @@ Separation of concerns at the agent level.
 
 | Layer | Owner | What |
 |---|---|---|
-| **Skill discovery** | Provider runtime | Discovers installed skills from required name and description; body instructions apply after activation |
+| **Skill discovery** | Provider runtime | Lists installed skills by name and description (Codex CLI: by name only, by default); body instructions apply after activation |
 | **Permissions** | Provider runtime | Owns command and file-operation approvals |
 | **Subagents** | Provider runtime | Spawns configured specialist roles |
 | **Compaction** | Provider runtime | Manages context lifecycle and continuation |
@@ -296,7 +296,7 @@ codex plugin marketplace add laimis91/assistant-framework    # OpenAI Codex
 
 - Skills name the agent state directory as `{agent_state_dir}` (`.claude` or `.codex`)
 - Optional agent definitions per platform (`.md` for Claude, `.toml` for Codex)
-- Native skill routing discovers installed skills from required name and description; body instructions apply after activation
+- Native skill routing lists installed skills by name and description (Codex CLI: by name only, by default); body instructions apply after activation
 
 ---
 

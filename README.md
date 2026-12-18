@@ -47,6 +47,18 @@ codex plugin marketplace add laimis91/assistant-framework
 
 Then install `assistant-framework` from the Plugins Directory in the Codex app, or with the CLI. Refresh with `codex plugin marketplace upgrade`.
 
+**Turn skill descriptions on in Codex.** Since 0.176.0, Codex CLI shows the model only the names of your skills by default. These skills say when to use them in their descriptions, so many don't start on their own: in [our test on DeepSeek Flash](docs/specs/plugin-marketplace-packaging.md#codex-skill-listing-test-2026-12-18) half of the requests that should load a skill didn't, and plain change requests never loaded the workflow skill. With descriptions on, nearly all of them did. OpenAI models weren't tested. Run this, then restart Codex:
+
+```bash
+codex features disable omit_skill_descriptions
+```
+
+It writes `omit_skill_descriptions = false` to the `[features]` section of your Codex `config.toml`.
+
+If you can't change that setting, the [optional instruction block](#optional-instruction-block) helps too. To start a skill yourself, type its full name with a `$`, for example `$assistant-framework:assistant-review`.
+
+Codex Cloud doesn't use a plugin installed only on your computer; see [Cloud sessions](#cloud-sessions).
+
 **One copy of each skill.** Remove a manual install (below) before installing the plugin, so the same skill is not loaded twice. If you also add the plugin to your claude.ai account, see [Claude chat skills](#claude-chat-skills).
 
 **Agents are optional.** The plugin does not ship the subagent definitions in `agents/`. Without them, Workflow builds hands-on and gives each formal reviewer the role prompt shipped in the owning skill (`references/roles/`). You can copy `agents/claude/*.md` into `~/.claude/agents/` or `agents/codex/*.toml` into `~/.codex/agents/`, or use your own subagent setup.
@@ -63,13 +75,20 @@ A plugin on your claude.ai account also syncs into Claude Code (v2.1.273 or late
 
 If you uploaded the chat skill ZIPs from an earlier release, delete those uploaded skills from your claude.ai account, so they do not run next to the plugin's copies.
 
+### Cloud sessions
+
+A plugin installed only on your computer doesn't reach cloud sessions.
+
+- **Claude Code:** add the plugin to your claude.ai account as described in [Claude chat skills](#claude-chat-skills), then start a new cloud session.
+- **Codex Cloud:** it uses the plugins enabled for your ChatGPT account in the current workspace. OpenAI lets a workspace admin import a GitHub marketplace such as this repository. We haven't tried that with this plugin yet, and whether a personal account can add it is not confirmed.
+
 ### Optional instruction block
 
-The skills work without any instruction file. To apply the framework's routing and working rules before a skill loads, paste the block from [docs/instruction-block.md](docs/instruction-block.md) into `~/.claude/CLAUDE.md` or a project's `CLAUDE.md` (Claude Code), or `~/.codex/AGENTS.md` or a project's `AGENTS.md` (Codex). Nothing writes it for you.
+The skills work without any instruction file. To apply the framework's routing and working rules before a skill loads, paste the block from [docs/instruction-block.md](docs/instruction-block.md) into `~/.claude/CLAUDE.md` or a project's `CLAUDE.md` (Claude Code), or `~/.codex/AGENTS.md` or a project's `AGENTS.md` (Codex). If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, use the same file in that folder instead. Nothing writes it for you.
 
 ### Optional C# design rule
 
-The workflow loads its design guide (`references/prompts/solid-principles.md` in assistant-workflow) whenever it plans or builds code. To apply the same standard when Claude Code edits C# without the workflow, add a personal rule. Claude Code loads a rule with `paths` whenever it reads, writes or edits a matching file; plugins cannot install rules, so nothing writes it for you. Save as `~/.claude/rules/csharp-design.md`:
+The workflow loads its design guide (`references/prompts/solid-principles.md` in assistant-workflow) whenever it plans or builds code. To apply the same standard when Claude Code edits C# without the workflow, add a personal rule. Claude Code loads a rule with `paths` whenever it reads, writes or edits a matching file; plugins cannot install rules, so nothing writes it for you. Save as `~/.claude/rules/csharp-design.md`, or in the `rules` folder of your `CLAUDE_CONFIG_DIR` if you set one:
 
 ```markdown
 ---
@@ -687,8 +706,10 @@ Thinking skill: Uses the constraints to compare useful alternatives; expands the
 
 ## Native skill routing
 
-Each supported agent discovers installed skills from required native `name` and
-non-empty `description` fields. Body instructions apply after activation.
+Each supported agent lists installed skills to the model from the required native
+`name` and non-empty `description` fields. Claude Code normally shows both; Codex CLI
+0.176.0 and later shows only names by default ([install notes](#install-from-the-marketplace)).
+Body instructions apply after activation.
 Skill instructions, relevant references, evaluations, project guidance, and
 review provide the workflow discipline; there is no separate runtime router or
 lifecycle enforcement layer. Ordinary skills start with concise instructions.
@@ -709,8 +730,8 @@ description: "..."
 
 `name` and a non-empty `description` are required native discovery fields.
 Repository skills may add optional `requires` only for validated hard
-dependencies; omit it when none exist. Native discovery uses required `name`
-and `description`; optional repository `requires` is not an activation signal.
+dependencies; omit it when none exist. Codex CLI 0.176.0 and later shows the model
+only `name` by default; optional repository `requires` is not an activation signal.
 Agents apply body instructions only after activation.
 Top-level `effort` and `triggers` are retired and rejected by validation. Keep
 representative activation examples in relevant references and positive/negative evals,
