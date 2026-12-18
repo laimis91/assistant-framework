@@ -18,10 +18,11 @@ Each round uses a new reviewer with the same evidence-based confidence and
 severity standards. After fixes:
 
 - Discovery passes get the current snapshot and scope, with no earlier findings.
-- The pass that receives the fixed findings as `previously_fixed` checks every one
-  against the current code: the `closure_verification` pass, or the single fresh
-  re-review of light work. It reports an incomplete or regressed fix again under
-  its original finding ID.
+- Only the `closure_verification` pass, or the single fresh re-review of light work,
+  gets the fixed findings. The structured path passes them as `previously_fixed`; a
+  compact review passes rows of `aggregate_finding_id` and `description`. That
+  reviewer checks every one against the current code and reports an incomplete or
+  regressed fix again under its original finding ID.
 
 Dispatch and return fields follow assistant-review's
 [review loop](../../../assistant-review/references/review-loop.md) and

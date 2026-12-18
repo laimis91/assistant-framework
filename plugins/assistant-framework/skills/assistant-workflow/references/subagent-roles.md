@@ -74,8 +74,10 @@ Report at 80%+ confidence only.
 Use the code-reviewer agent. This is review round {N}.
 Discovery passes receive the current snapshot and assigned scope with no prior findings.
 Only the designated closure_verification pass, or the single fresh re-review of
-light work or of a plan, receives the immutable pre-fix ledger as previously_fixed
-and verifies those findings against the current snapshot.
+light work or of a plan, receives the fixed findings and verifies each one against
+the current snapshot. The structured path passes them as the immutable pre-fix
+ledger in previously_fixed; a compact review passes rows of aggregate_finding_id
+and description.
 Keep discovery passes isolated from sibling results and return the canonical Reviewer schema.
 Confidence standards remain evidence-based and unchanged across round ordinals.
 ```
