@@ -48,6 +48,24 @@ Codex CLI 0.179.0 with plugin v0.2.27, on `deepseek-flash` at high reasoning eff
 
 **Limits.** One model, and not an OpenAI one, so the size of the effect on OpenAI models is unknown. Two repeats per request. Some requests contain a word from the skill's name, which may help the names-only setup; all 21 skill requests are the skills' own activation cases, which may favor the setup with descriptions. Loading a skill doesn't show that it was followed. Only the CLI was tested, not the Codex app, the IDE extension or Codex Cloud.
 
+### Names-only follow-up test, 2026-12-18
+
+This test asked whether a change to the plugin can make skills start on their own when Codex shows only names. It used the same Codex version, model and sample project, with three repeats per request. Requests: five code changes that should load `assistant-workflow`, one request for each of seven other skills (clarify, docs, onboard, research, tdd, thinking, verification), and eight narrow questions that should load nothing. The rules were fixed before the first run. All 240 runs finished.
+
+Each cell shows how many runs loaded the expected skill, except the last column.
+
+| Setup | Code changes | The other five renamed skills | tdd and research, names unchanged | All 12 requests | Entry skill opened (requests and narrow questions) |
+|---|---|---|---|---|---|
+| v0.2.27 | 0 of 15 | 2 of 15 | 2 of 6 | 4 of 36 | none shipped |
+| Entry skill `assistant-start-here-to-pick-a-skill` that lists every skill and when to use it | 0 of 15 | 2 of 15 | 0 of 6 | 2 of 36 | 0 of 60 |
+| The same entry skill, named `assistant-guide-for-code-changes-docs-and-decisions` | 0 of 15 | 1 of 15 | 1 of 6 | 2 of 36 | 0 of 60 |
+| Six skills renamed to say when to use them, such as `assistant-implement-code-changes` for workflow and `assistant-write-or-update-docs` for docs | 2 of 15 | 9 of 15 | 0 of 6 | 11 of 36 | none shipped |
+
+- No narrow question opened a skill in any setup. One run opened the wrong skill: a research request in the renamed setup.
+- Neither entry skill met the rule to continue (at least 10 points more than v0.2.27). The renames beat v0.2.27 by 30 points on the ten requests whose skill they rename (11 of 30 against 2 of 30), which left the choice to the user: [D-MP-13](#decisions).
+
+**Limits.** The model is the same single, non-OpenAI one. Each renamed skill except workflow had one request, and repeats of one request are related, so the size of the rename effect is uncertain. A rule not met means the effect wasn't shown, not that there is none.
+
 ## What plugins cannot do that the installer does
 
 1. **Path substitution.** The installer rewrites `{agent_state_dir}` to `.claude` or `.codex` in every copied Markdown, YAML and JSON file (install.sh:822-829, :1360-1378). The token appears 26 times in 15 files under `skills/`: 25 in `assistant-workflow` and one in `assistant-review/contracts/input.yaml:21`. The Codex eval runner substitutes it too (`tools/evals/run-codex-framework-evals.sh:945-950`). A plugin copy would ship the token unresolved.
@@ -232,3 +250,4 @@ Implemented 2026-11-17 on branch `specs/plugin-marketplace-packaging`, all five 
 - **D-MP-10.** Decision, 2026-12-14: Claude chat on the web, desktop and mobile apps gets the skills through the plugin marketplace, like Claude Code and Codex (R-MP-24). This replaces the 2026-11-17 decision to reach chat by uploading skill ZIPs; that decision stays in the Source line and in Slice C as history. Basis: Anthropic's documentation, checked 2026-12-14, lets a claude.ai account add a GitHub marketplace and use its plugin's skills in chat (Platform facts), and the owner's account already gets the skills that way.
 - **D-MP-11.** Decision, 2026-12-14: there is no chat-only skill set. Every shipped skill reaches chat through the plugin; R-MP-10 and D-MP-4 are retired.
 - **D-MP-12.** Decision, 2026-12-14: the chat ZIP build is removed, together with `tools/skills/build-chat-zips.py`, its contract check and the `dist/` ignore entry (R-MP-25). R-MP-11 is retired; R-MP-24 replaces R-MP-12 and R-MP-13.
+- **D-MP-13.** Decision, 2026-12-18: the skills keep their names and the plugin ships no entry skill. The documented Codex setting stays the way to make skills start on their own there, with the instruction block as the fallback. Chosen by the user after the [names-only follow-up test](#names-only-follow-up-test-2026-12-18): no entry skill was opened, and the renames barely helped code changes while breaking calls by the old names.
