@@ -220,8 +220,9 @@ one's exact text is on the card; a private message cannot be taken back.
 Without write access, the card's options are the steps the person
 takes, and the drafts are given ready to paste. In an unattended run,
 [unattended runs](references/unattended-runs.md#skills-with-their-own-write-approvals) decides which writes need a card: the kinds the setup
-lists need none, and a reply outside the tracker is a message to the public
-that needs an owner's approval.
+lists need none, except a label, state or field change or a bot command that
+[its own rule](references/unattended-runs.md#labels-status-fields-and-commands) leaves to the owners, and a reply outside the tracker is a
+message to the public that needs an owner's approval.
 
 ## Queue mode
 

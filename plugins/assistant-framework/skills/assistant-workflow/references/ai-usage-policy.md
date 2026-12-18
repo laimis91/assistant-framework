@@ -108,9 +108,14 @@ someone other than the run pushed after the selecting label or assignment, or
 only from the issue text or a page it links; committing or pushing such code
 where CI would run it counts as running it. Those are asked of the owners, and
 only an owner's reply approves them, never a label or assignment. Changing a
-label or field that starts a workflow or a merge, and other external calls and
-scripts that change system state, are asked of the owners, and only an owner
-approves them, as [unattended runs](unattended-runs.md#writes) describes.
+label, status or field, or writing a command a bot acts on, is asked of the
+owners unless [the rule for such
+changes](unattended-runs.md#labels-status-fields-and-commands) makes it a
+listed write, and one that starts a deploy is a deploy, which the list above
+never allows. Other
+external calls and scripts that change system state are asked of the owners
+too. Only an owner approves these, as [unattended
+runs](unattended-runs.md#writes) describes.
 Reading the platforms the setup names needs no confirmation.
 The "Never allowed" list stays in force: an owner's approval does not open
 those items in a Workflow run, so such a step is prepared, handed over, and the
