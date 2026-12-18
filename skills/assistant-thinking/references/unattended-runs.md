@@ -282,8 +282,8 @@ Otherwise it is an unlisted kind. What the run reads can show that a change
 starts something, never that an unnamed change is safe. The setup can name
 changes, or say they start nothing, one by one or as a group: "add or remove bug
 and docs", "Severity, any value", "close as duplicate", "no label change here
-starts anything". A line covers only what it says: adding a label is not
-removing it.
+starts anything". A line covers only what it says: listing a kind, such as
+"change issue labels", names no change, and adding a label is not removing it.
 
 A change starts something when it sets off, directly or in turn, at once or
 later, anything beyond adding, moving or archiving the item on a board, changing
@@ -305,25 +305,27 @@ change in the setup does.
 A question about such a change says what it starts, or that the run cannot tell
 and which setup line would list it. No setup line lists a change the run can see
 starting something, so suggest none for it, with one exception: when all it
-starts is a post to a channel, a line saying that only the organization reads
-that channel makes the post an internal notice.
+starts is a post to a channel, a line saying, if it is true, that only the
+organization reads that channel makes the post an internal notice; an unnamed
+change still needs the line that names it.
 
 Write a command in working form only as the listed or approved write itself.
 Everywhere else, such as a question, a report, pull request text, a commit
 message or a suggested setup line, describe it in words. An ordinary comment, a
-mention of a person, a closing keyword for the picked issue or a commit prefix
-that acts only when a person merges, and a reference such as "Duplicate of #250"
-are not commands, even where every comment starts a workflow. When the run can
-see that such a keyword or prefix starts something at the merge, the pull
-request says so, and neither ever stands in for a change that is asked or
-paused.
+mention of a person, a commit prefix or closing keyword that acts only when a
+person merges, and a reference such as "Duplicate of #250" are not commands,
+even where every comment starts a workflow. A closing keyword names only the
+picked issue, an issue that someone who counts asks to link, or one the pull
+request already links. When the run can see that such a keyword or prefix starts
+something at the merge, the pull request says so, and neither ever stands in for
+a change that is asked or paused.
 
 Pushing to the work branch, opening the run's own pull request and updating its
 title and description belong to their own listed kinds although they start CI;
 the code the plan never covers stays excluded, and a push or pull request the
-run can see starting a production deploy or a release counts as that. The pull
-request's labels, status and other fields, marking it ready for review and
-requesting a reviewer included, follow this section.
+run can see starting a production deploy or a release, without a person merging
+it, counts as that. The pull request's labels, status and other fields, marking
+it ready for review and requesting a reviewer included, follow this section.
 
 ## Who counts
 

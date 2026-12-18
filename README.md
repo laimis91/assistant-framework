@@ -775,14 +775,14 @@ group; the run asks about every other one. For ordinary triage that can read:
 bug, docs and question; Severity, any value; close as duplicate." Moving a card
 on a board, marking a pull request ready and requesting a reviewer are such
 changes too. The label or assignment that picks the work is never changed, even
-when you name it. The run also asks about any change it can see starting more
-than board moves, changes to the item's own labels, status and fields, and
-ordinary change notices, such as a CI run, a deploy, a merge or a message to a
-customer, unless an owner approved it knowing that; no setup line turns that
-off, except that posts to a channel you name as read only inside the
-organization are ordinary notices. A bot command in a comment follows the same
-rule: list the kind of change it makes as well, and naming it does not help when
-the run can see it start anything more.
+when you name it. The run also asks about any change it can see starting a CI
+run, a deploy, a merge, a message to a customer or anything else beyond board
+moves, changes to the item's own labels, status and fields, and ordinary change
+notices, unless an owner approved it knowing that; no setup line turns that off,
+except that posts to a channel you name as read only inside the organization are
+ordinary notices. A bot command in a comment follows the same rule: list the
+kind of change it makes as well, and naming it does not help when the run can
+see it start anything more.
 A missing item fails closed. When an owner applies the selecting label or
 assignment, that approves the irreversible steps, and writes of kinds you did
 not list, that the issue's title and body explicitly ask for, while the label or
