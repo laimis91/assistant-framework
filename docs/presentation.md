@@ -111,7 +111,7 @@ Round 1: Dispatch fresh Reviewer → finds 4 evidence-backed issues
          Run tests → pass
 
 Round 2: Dispatch NEW Reviewer (fresh context)
-         Previously-fixed list provided → no re-reports
+         Each earlier fix is checked; a broken one is reported again
          Finds 1 more high-confidence should-fix
          Fix → test → pass
 

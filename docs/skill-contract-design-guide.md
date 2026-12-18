@@ -62,8 +62,11 @@ omit them; validate them when present and reject other schema versions. Derive
 adequate examples from an existing description and evals before asking for gaps.
 
 A skill's body loads only after activation, so native activation depends on its
-description. State what the skill does and when to use it, in third person, with
-the key use case first, and keep every trigger in `description`. Add state and
+name and description. Codex CLI 0.176.0 and later shows the model only the name
+by default, so give a new skill a name that says when to use it; a clear name
+helps there but does not replace the description. In the description, state what
+the skill does and when to use it, in third person, with the key use case first,
+and keep every trigger in `description`. Add state and
 target cues where work is easy to miss, such as review-comment, CI-fix or
 skill-file work. Change a guard word such as "explicit" per skill with a recorded
 reason, not across the board. Before changing a first-class description, read

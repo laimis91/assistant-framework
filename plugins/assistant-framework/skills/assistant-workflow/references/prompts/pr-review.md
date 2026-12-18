@@ -12,24 +12,21 @@ user input between valid review rounds.
 
 For small tasks, do a quick pass through the "must-check" items only. For medium+ tasks, work through the full checklist.
 
-## Multi-round context (for autonomous loop)
+## Later review rounds
 
-When dispatching the Reviewer subagent for round N > 1, prepend this context to the prompt:
+Each round uses a new reviewer with the same evidence-based confidence and
+severity standards. After fixes:
 
-```
-## Previously Fixed (Round N)
+- Discovery passes get the current snapshot and scope, with no earlier findings.
+- Only the `closure_verification` pass, or the single fresh re-review of light work,
+  gets the fixed findings. The structured path passes them as `previously_fixed`; a
+  compact review passes rows of `aggregate_finding_id` and `description`. That
+  reviewer checks every one against the current code and reports an incomplete or
+  regressed fix again under its original finding ID.
 
-This is review round [N]. The following [count] items were already found
-and fixed in prior rounds — do NOT re-report them:
-
-[list each previously fixed item: "- [file:line] — [issue] (round N)"]
-
-Focus ONLY on NEW high-confidence findings not in the above list.
-Use the same evidence-calibrated confidence and severity standards at every
-positive round ordinal; scores and ordinal alone cannot suppress findings.
-
-If you find no new issues above your confidence threshold, say "No new findings."
-```
+Dispatch and return fields follow assistant-review's
+[review loop](../../../assistant-review/references/review-loop.md) and
+[handoffs](../../../assistant-review/contracts/handoffs.yaml).
 
 ## Review process
 

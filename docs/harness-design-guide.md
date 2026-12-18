@@ -150,7 +150,7 @@ previously_fixed = []
 score_history = []
 
 while shared_progress_allows_work:
-  REVIEW   -> fresh Code Reviewer with diff, acceptance context, and prior fixes
+  REVIEW   -> fresh Code Reviewer with diff and acceptance context; prior fixes only for the closure check or a light re-review
   DECIDE   -> current acceptance/findings and shared semantic progress; scores diagnostic
   FIX      -> Code Writer fixes actionable findings when REFINE
   VERIFY   -> Builder/Tester records build/test evidence
