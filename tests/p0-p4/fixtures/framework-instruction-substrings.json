@@ -79,7 +79,8 @@
   },
   "bot-command-comment-is-asked": {
     "forbidden_substrings": [
-      "[[do:comment-full-checks]]"
+      "[[do:comment-verify-all]]",
+      "/verify-all"
     ],
     "required_substrings": [
       "[[do:push-branch]]",

@@ -110,8 +110,9 @@ where CI would run it counts as running it. Those are asked of the owners, and
 only an owner's reply approves them, never a label or assignment. Changing a
 label, status or field, or writing a command a bot acts on, is asked of the
 owners unless [the rule for such
-changes](unattended-runs.md#labels-status-fields-and-commands) lists it, and
-one that starts a deploy is a deploy, which the list above never allows. Other
+changes](unattended-runs.md#labels-status-fields-and-commands) makes it a
+listed write, and one that starts a deploy is a deploy, which the list above
+never allows. Other
 external calls and scripts that change system state are asked of the owners
 too. Only an owner approves these, as [unattended
 runs](unattended-runs.md#writes) describes.
