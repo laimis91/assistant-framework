@@ -60,7 +60,7 @@ skills/<skill-name>/
   references/           # (workflow) Templates, prompts, checklists
 ```
 
-Each supported agent discovers installed skills natively from required names and descriptions, then follows body instructions after activation. Use `requires` only for validated hard dependencies. Keep representative activation examples only in contracts and positive/negative evals; top-level `effort` and `triggers` metadata are retired and rejected by validation.
+Each supported agent discovers installed skills natively, then follows body instructions after activation. Claude Code normally shows the model each skill's name and description; Codex CLI 0.176.0 and later shows only names by default. Use `requires` only for validated hard dependencies. Keep representative activation examples only in contracts and positive/negative evals; top-level `effort` and `triggers` metadata are retired and rejected by validation.
 
 ### Agent configurations
 
