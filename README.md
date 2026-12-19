@@ -300,7 +300,9 @@ Decides what to do with an incoming security advisory or vulnerability report: `
 Triggers on: GHSA, CVE report, advisory triage, vulnerability report disposition
 
 ### assistant-review
-Evidence-bounded code review: trivial/small light review uses one fresh pass plus one fresh re-review after a fix, and plan review uses one fresh pass; medium+ audits use one frozen multi-pass batch at the canonical count of two independent narrow passes, plus integration for medium scope and architecture for large scope. Review-fix work normally uses an initial batch, authorized productive correction, and one fresh post-fix re-review batch. Additional rounds require new evidence and a recorded reason, under the same shared task guard. Prioritizes concrete bugs, regressions, risks, and missing tests.
+Evidence-bounded code review: trivial/small light review uses one fresh pass plus one fresh re-review after a fix, and plan review uses one fresh pass; medium+ audits use one frozen multi-pass batch at the canonical count of two independent narrow passes, plus integration for medium scope and architecture for large scope. Review-fix work normally uses an initial batch, authorized productive correction, and one fresh post-fix re-review batch. Additional rounds require new evidence and a recorded reason, under the same shared task guard. Prioritizes concrete bugs, regressions, risks, and missing tests. In every code review, a defect found in one place is searched for in the rest of the change and its connected code, and the report names changed files that nobody inspected.
+
+Ask for an exhaustive review, or for all findings at once, to repeat the whole report-only code review on the same commit until a review finds nothing new (at least 2 and at most 5 times, unless you set another limit). You get one merged report that says whether the search was exhausted. Give it the findings of an earlier run and it also reports the state of each one. This costs about 2 to 5 ordinary reviews.
 
 Triggers on: review, fresh review, code review, review this, check the code
 

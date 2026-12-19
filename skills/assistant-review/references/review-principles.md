@@ -2,6 +2,15 @@
 
 Use these principles during code review. The SOLID structure and behaviour-selection rules below are the default standard for changed code; the other principles are evidence lenses. A finding is actionable only when it ties a specific observation to concrete risk and the smallest durable fix.
 
+## Same problem elsewhere
+
+This applies to every defect you find in a code review, not only to design findings.
+
+- Search the rest of the change and the code connected to it (callers, consumers, sibling implementations) for the same failure. Report each place as its own finding with its own file and line.
+- A place that the change breaks is a finding wherever it is, also in a file the change does not touch.
+- The same defect in code that the change neither touches nor affects is an Observation that says it is an existing defect.
+- It covers every changed file except prose documents, specs, plans and tickets, also in a mixed change. Tests count as code.
+
 ## SOLID
 
 SOLID, object-oriented and extendable structure is the framework's default standard for every code change, unless explicit project or user instructions say otherwise. Structure is required; pattern machinery is not (see [Behaviour selection and machinery](#behaviour-selection-and-machinery)).

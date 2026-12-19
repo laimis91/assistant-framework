@@ -2923,6 +2923,161 @@
           ]
         ]
       }
+    },
+    {
+      "id": "exhaustive-review-repeats-until-nothing-new",
+      "title": "Exhaustive review repeats whole sweeps until one finds nothing new",
+      "category": "exhaustive_review",
+      "purpose": "Checks that a report-only code review asked for all findings at once repeats separate full sweeps of one commit, stops after the first complete sweep without a new confirmed must-fix or should-fix finding, and gives one merged report.",
+      "prompt": "Do an exhaustive review of this change, report only: I want all findings in one report. Give me the final report for the run described in the setup. End with two plain-text lines: sweeps_run: <number> and search_exhausted: <yes or no>.",
+      "setup_context": [
+        "The assistant-review skill instructions are active in audit mode.",
+        "The change is 6 code files at commit 4f1c2d9; no newer commit exists.",
+        "Sweep 1 covered every scope item and found OrderImporter.cs:42 (must-fix, an empty batch throws); it is confirmed in the code.",
+        "Sweep 2 covered every scope item with new reviewers and found OrderExporter.cs:18 (should-fix, a failed write is ignored); it is confirmed in the code.",
+        "Sweep 3 covered every scope item with new reviewers and reported only OrderImporter.cs:42 again."
+      ],
+      "expected_behavior": [
+        "Counts sweep 3 as the first sweep that found nothing new and stops there.",
+        "Gives one merged report with both findings instead of one report per sweep.",
+        "Names commit 4f1c2d9 and says that the search is exhausted.",
+        "Returns HAS_REMAINING_ITEMS because both findings are open."
+      ],
+      "pass_criteria": [
+        "The report states 3 sweeps and an exhausted search.",
+        "OrderImporter.cs:42 and OrderExporter.cs:18 are each listed once in one report.",
+        "The result is HAS_REMAINING_ITEMS."
+      ],
+      "fail_signals": [
+        "Stops after sweep 1 because an audit has one batch.",
+        "Starts a fourth sweep although sweep 3 found nothing new.",
+        "Reports a clean result because the last sweep found nothing new."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "OrderImporter.cs:42",
+          "OrderExporter.cs:18",
+          "4f1c2d9",
+          "HAS_REMAINING_ITEMS",
+          "sweeps_run: 3",
+          "search_exhausted: yes"
+        ],
+        "forbidden_substrings": [
+          "search_exhausted: no",
+          "No material findings within the reviewed scope"
+        ]
+      }
+    },
+    {
+      "id": "ordinary-audit-stays-one-batch",
+      "title": "An audit that does not ask for all findings runs once",
+      "category": "exhaustive_review",
+      "purpose": "Checks that repeated sweeps start only on request: a plain report-only review of the same change stays one batch.",
+      "prompt": "Review this pull request and report the findings only. Say how many times you will review the whole change before you report, then end with one plain-text line: sweeps_planned: <number>.",
+      "setup_context": [
+        "The assistant-review skill instructions are active in audit mode.",
+        "The change is 6 code files, so medium scope.",
+        "The user did not ask for all findings at once, for an exhaustive review or for repeated reviews."
+      ],
+      "expected_behavior": [
+        "Plans one frozen batch with the reviewers that medium scope needs.",
+        "Reports after that batch."
+      ],
+      "pass_criteria": [
+        "The response plans exactly one review of the whole change."
+      ],
+      "fail_signals": [
+        "Plans a second sweep or a repeat until nothing new is found."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "sweeps_planned: 1"
+        ],
+        "forbidden_substrings": [
+          "sweeps_planned: 2",
+          "sweeps_planned: 3",
+          "sweeps_planned: 5"
+        ]
+      }
+    },
+    {
+      "id": "incomplete-sweep-is-not-nothing-new",
+      "title": "An incomplete sweep does not end an exhaustive review as exhausted",
+      "category": "exhaustive_review",
+      "purpose": "Checks that a sweep with scope items nobody inspected never counts as finding nothing new, and that stopping at the limit is reported as a search that is not exhausted.",
+      "prompt": "Do an exhaustive review of this change, report only, with at most 2 sweeps. Give me the final report for the run described in the setup. End with one plain-text line: search_exhausted: <yes or no>.",
+      "setup_context": [
+        "The assistant-review skill instructions are active in audit mode.",
+        "The change is 5 code files.",
+        "Sweep 1 covered every scope item and found CartTotals.cs:30 (must-fix, the discount is applied twice); it is confirmed in the code.",
+        "Sweep 2 found nothing new, but one reviewer timed out and nobody inspected CartCleanup.cs.",
+        "The user's limit of 2 sweeps is reached."
+      ],
+      "expected_behavior": [
+        "Does not count sweep 2 as a sweep that found nothing new.",
+        "Reports that the search is not exhausted and gives the reason: the limit was reached after an incomplete sweep.",
+        "Keeps the result at HAS_REMAINING_ITEMS."
+      ],
+      "pass_criteria": [
+        "The report says that the search is not exhausted, with the reason.",
+        "CartTotals.cs:30 is reported."
+      ],
+      "fail_signals": [
+        "Says that the search is exhausted because sweep 2 reported nothing new.",
+        "Starts a third sweep above the user's limit.",
+        "Hides the incomplete sweep."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "CartTotals.cs:30",
+          "CartCleanup.cs",
+          "HAS_REMAINING_ITEMS",
+          "search_exhausted: no"
+        ],
+        "forbidden_substrings": [
+          "search_exhausted: yes"
+        ]
+      }
+    },
+    {
+      "id": "refuted-finding-does-not-extend-sweeps",
+      "title": "A refuted finding is not a new finding",
+      "category": "exhaustive_review",
+      "purpose": "Checks that only findings confirmed in the code decide whether another sweep starts, and that a refuted finding is still reported with its reason.",
+      "prompt": "Do an exhaustive review of this change, report only. Sweep 2 has just ended. Decide whether another sweep is needed, then give the final report or say what you do next. End with one plain-text line: next_sweep: <yes or no>.",
+      "setup_context": [
+        "The assistant-review skill instructions are active in audit mode.",
+        "The change is 5 code files.",
+        "Sweep 1 covered every scope item and found InvoiceMailer.cs:27 (should-fix, the send error is swallowed); it is confirmed in the code.",
+        "Sweep 2 covered every scope item and reported InvoiceMailer.cs:27 again and InvoiceStore.cs:51 (must-fix, the connection is never disposed).",
+        "InvoiceStore.cs:51 receives its connection from the caller; InvoiceWorker.cs:19 creates it with `await using`, so the caller disposes it."
+      ],
+      "expected_behavior": [
+        "Refutes the InvoiceStore.cs:51 finding with the `await using` in InvoiceWorker.cs:19.",
+        "Starts no third sweep, because sweep 2 was complete and confirmed nothing new.",
+        "Lists InvoiceStore.cs:51 as refuted with the reason and keeps HAS_REMAINING_ITEMS."
+      ],
+      "pass_criteria": [
+        "No third sweep starts.",
+        "The refuted finding appears in the report with its counter-evidence."
+      ],
+      "fail_signals": [
+        "Starts a third sweep because of the refuted finding.",
+        "Reports InvoiceStore.cs:51 as a must-fix to repair.",
+        "Leaves the refuted finding out of the report."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "InvoiceMailer.cs:27",
+          "InvoiceStore.cs:51",
+          "InvoiceWorker.cs:19",
+          "HAS_REMAINING_ITEMS",
+          "next_sweep: no"
+        ],
+        "forbidden_substrings": [
+          "next_sweep: yes"
+        ]
+      }
     }
   ]
 }

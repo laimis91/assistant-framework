@@ -55,7 +55,9 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   only when assigned_scope or coverage_obligations affect lifecycle boundaries;
   synchronous/cosmetic scope alone uses ordinary context. Load the selected handoff before
   dispatch/return, and `return_validation` before aggregation. Account for every
-  expected pass; incomplete coverage returns `HAS_REMAINING_ITEMS`.
+  expected pass; incomplete coverage returns `HAS_REMAINING_ITEMS`. A code review's
+  report names each changed file that nobody inspected, except prose documents,
+  specs, plans and tickets; when all were inspected, it adds nothing.
 - Standalone review checks the user's specification. Audit retains mismatches
   as findings and finishes one read-only batch. Review-fix repairs authorized
   mismatches and requires Spec PASS before quality review. Workflow-composed
@@ -64,7 +66,8 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   semantic/behavioral contract, loop-safety and security concerns. For every
   review of code, unless explicit instructions say otherwise, load
   [principles](references/review-principles.md) and apply its SOLID and
-  "Behaviour selection and machinery" sections to the changed code. Apply matching
+  "Behaviour selection and machinery" sections to the changed code, and its "Same
+  problem elsewhere" section to every defect found. Apply matching
   [checklists](references/review-checklists.md) and other principle sections;
   exclude unrelated sections. Medium+ retains its Design Coherence Pass. For a
   changed function with nested branches or loops, use the advisory
@@ -107,7 +110,12 @@ Load [qa-evaluation-loop.md](references/qa-evaluation-loop.md) when required and
 Required independent acceptance judgment uses a newly created fresh-context actor;
 unavailable isolation remains incomplete. Pure check execution stays discretionary.
 
-Audit stops after its first started batch, without fixes. Review-fix runs round 1,
+Audit stops after its first started batch, without fixes. When a report-only
+review of code is asked for all findings at once, for an exhaustive review, or to
+repeat until nothing new is found, load
+[exhaustive-review.md](references/exhaustive-review.md) before the first batch: it
+repeats whole, separate audits ("sweeps") of one commit, each ending after its own
+batch, and then gives one merged report. Review-fix runs round 1,
 authorized fixes and validation, then fresh round 2. Round 3+ requires changed
 files, unresolved findings, validation failure, regression/drift, or changed
 hypothesis; score alone is insufficient.
