@@ -82,7 +82,8 @@ Use the reuse-first ordering in the Build reference before creating code or help
    `plan_coverage_and_feasibility` pass by a newly created reviewer at any size,
    and one newly created fresh re-review of the same perspective after each
    material plan fix, until the review of the current plan passes. In chat, a
-   plan that this step requires to be approved waits for approval. In an
+   plan that this step requires to be approved waits for approval, unless it is the
+   person's own and meets [every condition](references/phases.md#a-provided-plan). In an
    unattended run ([the plan](references/unattended-runs.md#the-plan)), follow a
    provided plan or continue on your own reviewed plan without waiting; the
    plan, its identity and its review result go in the pull request

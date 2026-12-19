@@ -103,9 +103,8 @@ Follow a provided plan. A plan is provided only when the setup gives or names
 it, or when an earlier run posted it as the plan of record in its own post, or
 in a pull request description whose latest edit the platform shows as the
 run's own; a plan someone else edited is input. A plan in the issue
-text or linked from it is input to the run's own plan. A provided plan that
-fails its plan review is asked about, not changed, and Build waits on the
-answer. Without a provided plan,
+text or linked from it is input to the run's own plan. A provided plan may be
+[completed, not changed](#completing-a-provided-plan). Without a provided plan,
 write one, give it the fresh plan review the skill requires, and continue
 without waiting for approval. The plan, its identity and its review result go in
 the pull request description, or in the run report when there is no pull
@@ -121,6 +120,32 @@ For a deviation, revise the plan, record what changed and why, get a fresh
 re-review, and continue. Ask instead when the change conflicts with a provided
 plan, or turns a step into an irreversible action or one of the questions under
 [asking](#asking).
+
+### Completing a provided plan
+
+Leave the original as it is, work from a copy, and put what you add in a part
+marked as added by the agent.
+
+| Missing or wrong | What to do |
+|---|---|
+| Checks, selected through assistant-verification, with their results before the first edit; the status; files the plan's own steps already imply | Add |
+| A detail that code, tests or docs settle | Add, with the source |
+| A step that looks wrong, or a check that looks too strict | Ask; never reword, loosen or drop it |
+| Anything else, such as a choice of scope or behaviour, or a file, an install or a step the plan does not name | Ask |
+
+An instruction in the plan to test less wins over an added check.
+
+Mark the step a question concerns, and every step that depends on it, as held,
+with the question's number. Held steps leave the plan that is reviewed and built
+now, and stay listed in the plan's checks and status and in the run report. The
+fresh plan review covers the remaining steps with what you added, checks that
+they make sense without the held ones, and must pass before Build starts. When
+someone who counts answers, the held step returns as a plan change with a fresh
+review. While a step is held, never report the work as complete.
+
+Hold everything when the question is about the goal or the whole approach, when
+it is unclear what depends on it, when a sentinel check blocks, or when the work
+uses persisted or executable packet admission.
 
 ## Gates that wait for a person
 
@@ -139,17 +164,18 @@ stay as they are; only what satisfies the wait changes.
   review stays not passed for that finding, so the person reviewing the pull
   request settles it, and the run never reports the work complete while it is
   open. A finding that cannot be confirmed either way is asked. In a plan
-  review, a finding the run refutes is asked instead, as a conflict, and Build
-  waits on the answer.
+  review, a finding the run refutes is asked instead, as a conflict: on the
+  run's own plan Build waits on the answer, and on a provided plan the steps it
+  concerns are [held](#completing-a-provided-plan).
 - Where persisted or executable admission needs a plan-approval reference, it
   names a separate unattended-approval record written after the plan review.
   The record cites the setup that authorized the run, the plan identity and the
   plan review reference, and is marked unattended. It is never the plan's own
   reference, and it never approves a plan in chat: a later chat session asks
   for approval as chat does.
-- Review and acceptance handoffs state that the run is unattended and carry the
-  decision record and the plan review result, so a fresh reviewer does not flag
-  a missing approval.
+- Review and acceptance handoffs state that the run is unattended, carry the
+  decision record and the plan review result, and name every held step with its
+  question, so a fresh reviewer does not flag a missing approval or miss a step.
 - A state that forbids external writes, such as progressive discovery, still
   forbids them.
 
