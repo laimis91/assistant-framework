@@ -152,13 +152,10 @@ class Probe:
         block = next((text for text in texts if text.lstrip().startswith("<skill>")), None)
         if block is None:
             stop(f"Codex inserted nothing for ${plugin}:{skill}; the probe cannot measure this version")
-        if "</path>\n" not in block or "\n</skill>" not in block:
-            stop(f"Codex wraps ${plugin}:{skill} in a form this probe does not know; update inserted_bytes")
-        body = block.split("</path>\n", 1)[1].rsplit("\n</skill>", 1)[0].encode()
-        same = 0
-        while same < min(len(body), len(source)) and body[same] == source[same]:
-            same += 1
-        return same, TRUNCATION_WARNING in log
+        body = block.partition("</path>\n")[2].rpartition("\n</skill>")[0].encode()
+        if not body or not source.startswith(body):
+            stop(f"Codex inserted ${plugin}:{skill} in a form this probe does not know; update inserted_bytes")
+        return len(body), TRUNCATION_WARNING in log
 
     def report(self, label, checkout):
         """Print one line per long skill and return how many arrived cut."""
