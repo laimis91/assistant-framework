@@ -595,6 +595,12 @@ Store `implementation_steps` once; progress/worker views reference approved defi
 ## Task packets
 Use Executable Task Packet structure/order and approved-definition deep worker projections.
 
+## Work split
+[Only for two or more pieces, per `sub-task-brief-template.md` "Work split"; a view of `implementation_steps`, not a second list]
+
+| Piece | Who | Files it owns | Done when | Waits for | Delivered as |
+|---|---|---|---|---|---|
+
 ## Existing-system feature preparation (when `feature_preparation_scope=existing_system`)
 - Feature-preparation evidence ref: [stable `feature_preparation_evidence.ref`]
 - Behavior/work classification: [each scoped item id + behavior_status + work_status]

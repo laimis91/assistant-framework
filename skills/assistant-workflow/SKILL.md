@@ -73,7 +73,8 @@ Use the reuse-first ordering in the Build reference before creating code or help
    design does not supply it: it approves what to build, not the implementation
    plan, so present the reviewed plan for approval unless that plan already has
    approval within its scope. Split coherent work only for an actual acceptance, dependency,
-   ownership/context, recovery, or protocol reason. Run the Plan sentinel
+   ownership/context, recovery, or protocol reason, and show the
+   [work split](references/sub-task-brief-template.md#work-split). Run the Plan sentinel
    checks against the plan; a blocking finding becomes an owed Decisions row.
    Medium+, several-step, long-running and unattended plans go in the plan
    file, which opens with their checks and status.

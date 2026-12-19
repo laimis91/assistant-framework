@@ -2,6 +2,46 @@
 
 Use this template when decomposing mega tasks into strict slice packets. Each approved slice gets its own brief that can be pasted into a new conversation.
 
+## Work split
+
+Keep one session unless the work has at least two pieces that can be checked on
+their own and splitting them has a concrete benefit. Looking something up and
+formal reviews are steps of a piece, not pieces.
+
+For a real split, show this table in the plan. In chat, start no piece before a
+yes to it, unless the plan the person approved or gave already had it. Being
+asked to work in parallel is not that yes, because the person has not yet seen
+who does what.
+
+| Piece | Who | Files it owns | Done when | Waits for | Delivered as |
+|---|---|---|---|---|---|
+
+| Who | Use for |
+|---|---|
+| This session | The default, and pieces that share files or build on each other |
+| Sub-agent | Wide reading or review with a short result. A building piece only one at a time, or in a workspace the runtime proves separate |
+| Separate session | An independent piece with its own pull request that the person may want to steer or review apart, in its own worktree or clone |
+
+- "Done when" names the check and what it must show.
+- No two pieces own the same file; pieces that change the same file stay in one
+  session. At most three run at once unless the person asks for more.
+- Approval of the plan covers its split. A session working inside its brief does
+  not ask again for the same scope.
+- Each piece gets the brief below as its task context, its shared rules
+  included. A report without the check's output goes back: until that output is
+  there, the piece is not done and nothing that waits for it starts.
+- In a shared or unknown workspace, pieces that change source run one after the
+  other. Read-only pieces may run at the same time.
+- A piece in a separate session opens its own pull request. One that waits for
+  it starts after that pull request is merged. Inside one session, it starts
+  once the earlier piece is verified and takes over its verified output.
+- The person merges, in the table's order. After each merge the remaining
+  branches take in the new base and rerun their checks. After the last one, run
+  the full checks on the combined result.
+- An unattended run starts no separate session unless its setup says so, because
+  one run at a time works on an issue. Where the host cannot start sessions, give
+  the briefs ready to paste.
+
 ## Decomposition rules
 
 - Default to one coherent packet; extra packets require execution purpose, independent of size
@@ -88,10 +128,15 @@ This brief is a deep current_task_packet projection of the authoritative packet;
 Include the actual code/signatures or artifact paths, not just names.]
 
 ### Constraints
-- Must not modify: [files owned by other slice packets]
+- Must not modify: [files owned by other slice packets, and tests or files this piece must not change]
 - Must implement: [interface/contract/artifact from prerequisite slices]
 - Must follow the strict slice packet; do not use supporting context as permission to expand scope
 - Naming conventions: [from project]
+
+### Shared rules
+- Report what the done check printed, not only that it passed. A report without it goes back.
+- If something blocks you, stop and report it. Do not work around it.
+- Ask before anything leaves the repository, such as a push, a pull request or a message, apart from: [the delivery the plan approved]
 
 ### What to do
 Read configured project-local memory/context (for example `{agent_state_dir}/memory.md`, or another documented equivalent) when available and policy-allowed before starting.
@@ -170,20 +215,6 @@ debugging, explorer, architect, candidate search, replan, or restart.
 - deviation_rollback_rule applied: [yes/no + details]
 ```
 ````
-
-## Execution strategies
-
-**Parallel sessions (multiple conversations):**
-Use for read-only analysis. Source-changing packets may run in parallel only when the runtime explicitly proves isolated workspaces; otherwise sequence source-changing packets in the shared or unknown workspace.
-
-**Sequential sessions:**
-Best when slices depend on each other. Complete one, carry verified output to next.
-
-**Native subagents:**
-Each agent receives the packet as its task context. Keep source-changing packets
-sequential in a shared or unknown workspace. Dispatch independent source-changing
-slices in parallel only when the runtime explicitly proves isolated workspaces;
-keep dependent packets sequenced by `depends_on`.
 
 ## Decomposition rules
 

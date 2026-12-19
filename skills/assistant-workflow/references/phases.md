@@ -149,6 +149,11 @@ Layer-only, module-only, folder-only and broad feature/setup/component splits ne
 a concrete independently verifiable deliverable and execution purpose; enabling
 work otherwise stays with its consuming outcome.
 
+When pieces may go to sub-agents or separate sessions, use the
+[work split](sub-task-brief-template.md#work-split): it keeps one session by
+default, shows who does what in one table, and in chat starts nothing before a
+yes. When the plan waits for approval, that approval is the yes.
+
 Refine `implementation_steps` directly using `references/plan-template.md`.
 Dependencies name canonical `packet_id` values in prerequisite order; cycles,
 unknown IDs and unresolved allocation block. Do not create a separate manifest,
