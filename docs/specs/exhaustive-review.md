@@ -146,9 +146,8 @@ defects, among them one failure repeated in a second class and one in an unchang
   and two exhaustive ones, also asked five times, at least two. This shows that the rules are stated when asked, not
   that sweeps run.
 
-All runs and text cases came before D-EX-4. It did not change the cue in SKILL.md that starts an exhaustive review, but
-it added skill files to the paragraph in exhaustive-review.md that says when to use the mode, limited the SOLID rule in
-SKILL.md to program code, and shortened the R-ALL-2 sentence.
+All runs and text cases came before D-EX-4, which changed wording in SKILL.md, exhaustive-review.md and
+review-principles.md. The cue in SKILL.md that starts an exhaustive review did not change.
 
 These runs do not show that repeating finds more of the known defects: every exhaustive run found its known defects in
 the first sweep. In two of the five, the second sweep added one or two should-fix findings outside the known ones.

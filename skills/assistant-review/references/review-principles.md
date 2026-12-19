@@ -13,7 +13,7 @@ This applies to every defect you find in a code review, not only to design findi
 
 ## SOLID
 
-SOLID, object-oriented and extendable structure is the framework's default standard for every code change, unless explicit project or user instructions say otherwise. Structure is required; pattern machinery is not (see [Behaviour selection and machinery](#behaviour-selection-and-machinery)). Both sections are about program code, scripts in a skill included. A skill's other files count as code for a review, but these two sections do not apply to them; when a change has no program code, record them as not applicable.
+SOLID, object-oriented and extendable structure is the framework's default standard for every code change, unless explicit project or user instructions say otherwise. Structure is required; pattern machinery is not (see [Behaviour selection and machinery](#behaviour-selection-and-machinery)). Both sections are about program code, scripts in a skill included. A skill's other files count as code for a review, but these two sections do not apply to them.
 
 - Single Responsibility: a unit should have one cohesive reason to change. Flag classes or methods that mix policy, orchestration, I/O, formatting, persistence, or validation.
 - Open/Closed: a new kind should be addable without editing existing kinds. Flag switch/if growth on a type code, scattered feature edits, and changes that add a case to existing behaviour selection.
