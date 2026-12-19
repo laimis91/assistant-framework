@@ -123,12 +123,13 @@ defects, among them one failure repeated in a second class and one in an unchang
   name their result; that instruction was added before the Codex run, whose report does.
 - **Final wording:** the orchestrator also matches each finding of a sweep to a confirmed one before it decides to stop
   (R-EX-6), and the dispatch rule for R-ALL-1 was added, because in one run the dispatches left it out. In the live run
-  the situation that the first wording got wrong came up again and was handled correctly: the second sweep raised a
-  should-fix finding that the first had mentioned only in Observations and remarks, and the report called it new and the
-  search not finished, because the limit of 2 was reached. All eight dispatches named the R-ALL-1 rule. Shell commands
-  were partly refused: the first sweep's reviewers saw no base version, and the second's got the old text of one changed
-  file in their dispatch. The new finding does not depend on it. The report said "changes needed" instead of naming
-  `HAS_REMAINING_ITEMS`.
+  the second sweep raised a should-fix finding that the first had not reported: two serialized requests both renew the
+  loan. The first had written about the same lock only in Observations and remarks, and about other limits of it. The
+  report called the finding new and the search not finished, because the limit of 2 was reached. The exact situation
+  that the first wording got wrong did not come up again; only the text case covers it. All eight dispatches named the
+  R-ALL-1 rule. Shell commands were partly refused: the first sweep's reviewers saw no base version, and the second's
+  got the old text of one changed file in their dispatch. The new finding does not depend on it. The report said
+  "changes needed" instead of naming `HAS_REMAINING_ITEMS`.
 - **Earlier findings:** the one marked fixed was reported as broken again and the open one as still open. On Claude, git
   access was partly refused, so the review could not tell whether the code of the dismissed finding had changed and
   checked it again, as R-EX-7 asks. Its reviewers also saw no base version, so the report left open whether the change
@@ -151,9 +152,9 @@ the first sweep. In two of the five, the second sweep added one or two should-fi
   changes.
 - An exhaustive review costs about 2 to 5 ordinary reviews.
 - A very large change may reach the sweep limit. The report says so and suggests splitting it.
-- Not exercised in a live run: a later sweep that finds something new and starts another, a third sweep, an incomplete
-  sweep, files left unreviewed, the small-review path, commits that arrive during a run, a large real pull request, and
-  an OpenAI model in Codex.
+- Not exercised in a live run: the final stop rule on a finding that an earlier sweep had only as an Observation, a
+  later sweep that finds something new and starts another, a third sweep, an incomplete sweep, files left unreviewed,
+  the small-review path, commits that arrive during a run, a large real pull request, and an OpenAI model in Codex.
 - Codex CLI 0.179.0 inserts only the first 8,000 characters of a skill that the request names with `$`, and SKILL.md is
   longer. The cue that loads exhaustive-review.md and the R-ALL-2 rule sit before that point; keep them there. The cue
   ends 17 characters before it. The rule for review-and-fix rounds that follows was before that point and is now after
