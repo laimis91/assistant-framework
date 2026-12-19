@@ -4,7 +4,8 @@ One review finds only part of what is wrong in a change. This mode repeats the
 whole review on the same commit until a review finds nothing new, then gives one
 report. Use it for a report-only review of code when the user or the run's setup
 asks for all findings at once, for an exhaustive review, or to repeat until
-nothing new is found. Any other audit still runs once. Review-fix and reviews of
+nothing new is found. Asking for a careful or thorough review, or for every finding,
+is not such a request. Any other audit still runs once. Review-fix and reviews of
 documents, specs, plans, designs and tickets never use it.
 
 Load it before the first batch, together with [review-loop.md](review-loop.md) and
@@ -20,9 +21,10 @@ do not stop the next one. Starting the next sweep is what the user asked for, so
 needs no further approval.
 
 Every sweep is the same full review again. It runs every review perspective that the
-size of the change calls for, on every scope item. Never divide the perspectives or the
-scope items between sweeps: that is one review done in parts, and the last part finding
-nothing new does not show that a full review would find nothing new.
+size of the change calls for, and gives each perspective every scope item it applies
+to; every item has at least one. Never divide the perspectives or the scope items
+between sweeps: that is one review done in parts, and the last part finding nothing
+new does not show that a full review would find nothing new.
 
 Sweeps are not rounds. Each sweep:
 
@@ -51,10 +53,11 @@ Sweeps are not rounds. Each sweep:
 Run the ordinary audit on all scope items. Add this to every reviewer's dispatch,
 because reviewers do not load this file:
 
-> Return a status for every scope item you were given. If you found defects but could
-> not inspect every item, return `DONE_WITH_CONCERNS` with those findings and mark
-> each item you did not reach `blocked`. Never mark an item as inspected when you did
-> not inspect it, and never drop a finding because your coverage is incomplete.
+> Return a status for every scope item you were given. An item you inspected without
+> finding a problem is `inspected_no_risk`, not `not_applicable`. If you found defects
+> but could not inspect every item, return `DONE_WITH_CONCERNS` with those findings and
+> mark each item you did not reach `blocked`. Never mark an item as inspected when you
+> did not inspect it, and never drop a finding because your coverage is incomplete.
 
 In a compact light review there are no coverage entries: tell the reviewer to leave
 the items it did not reach out of `reviewed_scope` instead. Coverage is complete when
@@ -73,6 +76,10 @@ anything. Record each finding as:
 Only confirmed findings count when you decide whether to stop. A finding is **new**
 when no finding already confirmed in this run has the same place and the same failure.
 
+Match every confirmed must-fix and should-fix finding of the sweep, one by one, to a
+finding already confirmed in this run. One without a match is new, also when an earlier
+sweep mentioned it only as an Observation or as a remark inside another finding.
+
 ## When to stop
 
 Stop after a sweep that has complete coverage and no new confirmed must-fix or
@@ -80,7 +87,7 @@ should-fix finding. The search is then **exhausted**.
 
 - Run at least 2 sweeps, even when the first finds nothing.
 - Start at most 5 sweeps, incomplete ones included. This is a cost limit; the user can
-  set another.
+  set another. With a limit of 1, the search is not exhausted.
 - An incomplete sweep never counts as finding nothing new. Run another one if the
   limit allows it.
 - If you stop for any other reason (the limit, a reviewer that cannot be started, a
@@ -125,5 +132,7 @@ otherwise:
 - the search is not exhausted.
 
 Use "No material findings within the reviewed scope and available evidence" only when
-none of them is true, whatever the last sweep returned. If the limit was reached on a
-very large change, suggest splitting it.
+none of them is true, whatever the last sweep returned. This decides the result of the
+merged report: the rule in [review-loop.md](review-loop.md) that a dispute the user
+dismissed keeps `HAS_REMAINING_ITEMS` is for review-fix runs. If the limit was reached
+on a very large change, suggest splitting it.

@@ -67,7 +67,8 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   review of code, unless explicit instructions say otherwise, load
   [principles](references/review-principles.md) and apply its SOLID and
   "Behaviour selection and machinery" sections to the changed code, and its "Same
-  problem elsewhere" section to every defect found. Apply matching
+  problem elsewhere" section to every defect found. Each reviewer's dispatch
+  states both. Apply matching
   [checklists](references/review-checklists.md) and other principle sections;
   exclude unrelated sections. Medium+ retains its Design Coherence Pass. For a
   changed function with nested branches or loops, use the advisory
@@ -111,14 +112,15 @@ Required independent acceptance judgment uses a newly created fresh-context acto
 unavailable isolation remains incomplete. Pure check execution stays discretionary.
 
 Audit stops after its first started batch, without fixes. When a report-only
-review of code is asked for all findings at once, for an exhaustive review, or to
+review of code is asked to be exhaustive, to give all findings at once, or to
 repeat until nothing new is found, load
 [exhaustive-review.md](references/exhaustive-review.md) before the first batch: it
 repeats whole, separate audits ("sweeps") of one commit, each ending after its own
-batch, and then gives one merged report. Review-fix runs round 1,
-authorized fixes and validation, then fresh round 2. Round 3+ requires changed
-files, unresolved findings, validation failure, regression/drift, or changed
-hypothesis; score alone is insufficient.
+batch, and then gives one merged report. Asking for care or for every finding is
+not such a request. If it is asked for but does not apply, say that the review ran
+once. Review-fix runs round 1, authorized fixes and validation, then fresh round 2.
+Round 3+ requires changed files, unresolved findings, validation failure,
+regression/drift, or changed hypothesis; score alone is insufficient.
 Load [score-tracking.md](references/score-tracking.md) only at a structured
 boundary for score bookkeeping, where Review contracts load the `current_round`
 EXIT gate or the `completion` `rubric_summary` artifact: workflow-composed

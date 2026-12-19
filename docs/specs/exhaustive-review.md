@@ -26,32 +26,38 @@ new, and then to report once.
 ### Exhaustive review
 
 - **R-EX-1. When.** A report-only review of code where the user or the run's setup asks for all findings at once, an
-  exhaustive review, or repeating until nothing new is found.
+  exhaustive review, or repeating until nothing new is found. Asking for a careful or thorough review, or for every
+  finding, is not such a request. When it is asked for a review it does not apply to, the report says that the review
+  ran once.
 - **R-EX-2. Sweeps.** A sweep is one ordinary, complete report-only review of the whole change. Each sweep runs every
-  review perspective the size of the change calls for; perspectives and scope items are never divided between sweeps.
-  Each sweep has its own batch and snapshot ids, is dispatched as `round: 1`, and uses new reviewers who get no earlier
-  findings and are not told that earlier sweeps ran. The one-batch, round and coverage rules apply inside each sweep,
-  unchanged. The next sweep is a new review, not a replacement batch or a round 2, so it needs no
-  `additional_round_reason`.
+  review perspective the size of the change calls for, each perspective gets every scope item it applies to, and every
+  item has at least one perspective; perspectives and scope items are never divided between sweeps. Each sweep has its
+  own batch and snapshot ids, is dispatched as `round: 1`, and uses new reviewers who get no earlier findings and are
+  not told that earlier sweeps ran. The one-batch, round and coverage rules apply inside each sweep, unchanged. The next
+  sweep is a new review, not a replacement batch or a round 2, so it needs no `additional_round_reason`.
 - **R-EX-3. Same commit.** All sweeps review one fixed commit. New commits during the run do not invalidate it; the
   report names the reviewed commit and says that newer commits exist. For a change that is not committed, the frozen
   content takes the commit's place, and a change to it ends the run as not exhausted.
 - **R-EX-4. Scope items.** Each changed type, and each other changed or deleted file, is its own scope item; small
-  related ones may share one. Every item needs a coverage status in every sweep. In a compact light review, coverage is
+  related ones may share one. Every item needs a coverage status in every sweep; one inspected without a problem is
+  `inspected_no_risk`, because `not_applicable` leaves coverage incomplete. In a compact light review, coverage is
   complete when `reviewed_scope` names every scope item. A reviewer that found defects but could not reach every item
-  returns them as `DONE_WITH_CONCERNS` and marks the unreached items `blocked`; in a compact review it leaves them out of
-  `reviewed_scope`. The sweep is then incomplete and its findings are kept. The orchestrator states this in each
+  returns them as `DONE_WITH_CONCERNS` and marks the unreached items `blocked`; in a compact review it leaves them out
+  of `reviewed_scope`. The sweep is then incomplete and its findings are kept. The orchestrator states this in each
   reviewer's dispatch, because reviewers do not load the exhaustive-review reference.
 - **R-EX-5. Confirm.** After each sweep the orchestrator checks every finding in the code at file:line. It is confirmed,
   refuted with counter-evidence, or not confirmed with the missing fact. Only confirmed findings count for R-EX-6.
 - **R-EX-6. Stop.** A finding is new when no finding already confirmed in this run has the same place and the same
-  failure. The run stops after a sweep with complete coverage and no new confirmed must-fix or should-fix finding. It
-  runs at least 2 sweeps and starts at most 5, a cost limit the user can change. An incomplete sweep never counts as
-  finding nothing new. Stopping for any other reason is reported as a search that is not exhausted, with the reason.
+  failure, also when an earlier sweep mentioned it only as an Observation or as a remark inside another finding. The
+  orchestrator matches every confirmed must-fix and should-fix finding of the sweep one by one before it decides. The
+  run stops after a sweep with complete coverage and no new confirmed must-fix or should-fix finding. It runs at least 2
+  sweeps and starts at most 5, a cost limit the user can change; with a limit of 1, the search is not exhausted. An
+  incomplete sweep never counts as finding nothing new. Stopping for any other reason is reported as a search that is
+  not exhausted, with the reason.
 - **R-EX-7. Earlier findings.** When the caller supplies findings from an earlier run, the orchestrator checks each one
   in the code before the first sweep: fixed, still open, broken again, not confirmed, or not a defect, with evidence.
-  Those still open or broken again count as already confirmed in this run. If a sweep finds one that was marked fixed, it
-  is reported as broken again and counts as new. A finding the user dismissed is reported as dismissed and does not
+  Those still open or broken again count as already confirmed in this run. If a sweep finds one that was marked fixed,
+  it is reported as broken again and counts as new. A finding the user dismissed is reported as dismissed and does not
   count while neither its code nor the code its failure depends on has changed since the commit it was dismissed at,
   which the caller supplies. Otherwise, or when this cannot be told, it is checked like any other earlier finding.
   Reviewers never see the list. This is a status check, not a closure review, so it does not fill `previously_fixed`.
@@ -67,21 +73,21 @@ new, and then to report once.
 ### Every code review
 
 - **R-ALL-1. Same problem elsewhere.** A reviewer who finds a defect searches the change and its connected code for the
-  same failure and reports each place as its own finding. This covers every defect, not only design findings. A place the
-  change breaks is a finding wherever it is. The same defect in code the change does not touch or affect is an
-  Observation that says it is an existing defect.
+  same failure and reports each place as its own finding. This covers every defect, not only design findings. A place
+  the change breaks is a finding wherever it is. Each reviewer's dispatch names this rule. The same defect in code the
+  change does not touch or affect is an Observation that says it is an existing defect.
 - **R-ALL-2. Not reviewed.** When changed files were not inspected, the report names them. When all were, it adds
   nothing.
 
-Both apply to every changed file except prose documents, specs, plans and tickets, also in a mixed change. Tests count as
-code.
+Both apply to every changed file except prose documents, specs, plans and tickets, also in a mixed change. Tests count
+as code.
 
 ## Implementation
 
 | Requirement | Owner |
 |---|---|
 | R-EX-1 to R-EX-8 | [exhaustive-review.md](../../skills/assistant-review/references/exhaustive-review.md), loaded by the cue after the audit stop rule in [SKILL.md](../../skills/assistant-review/SKILL.md) |
-| R-ALL-1 | "Same problem elsewhere" in [review-principles.md](../../skills/assistant-review/references/review-principles.md), which every code reviewer loads, and the review-concerns rule in SKILL.md that names it |
+| R-ALL-1 | "Same problem elsewhere" in [review-principles.md](../../skills/assistant-review/references/review-principles.md), and the review-concerns rule in SKILL.md that applies it and puts it in each reviewer's dispatch |
 | R-ALL-2 | The coverage rule under Review process in SKILL.md |
 | Text cases | `exhaustive-review-repeats-until-nothing-new`, `ordinary-audit-stays-one-batch`, `incomplete-sweep-is-not-nothing-new` and `refuted-finding-does-not-extend-sweeps` in the [review evals](../../skills/assistant-review/evals/cases.json) |
 
@@ -101,35 +107,42 @@ defects, among them one failure repeated in a second class and one in an unchang
 | New | Claude Opus 5.5 | Ordinary review | 1 | 16 of 16 |
 | Before | Claude Haiku 5.5 | Ordinary review | 1 | 15 of 16 |
 | New | Claude Haiku 5.5 | Ordinary review | 1 | 14 of 16 |
-| New, first wording | Claude Opus 5.5 | Exhaustive | 2 | 16 of 16 |
-| New | Claude Opus 5.5 | Exhaustive | 2 | 16 of 16 |
-| New | Claude Opus 5.5 | Exhaustive, at most 3 sweeps, earlier findings supplied | 2 | 16 of 16 |
-| New | Codex CLI 0.179.0 with DeepSeek Flash | Exhaustive, at most 3 sweeps, earlier findings supplied | 2 | 15 of 16; the last one was an earlier finding, reported as dismissed |
+| New, first wording | Claude Opus 5.5 | Exhaustive | 2, stopped one too early | 16 of 16 |
+| New, second wording | Claude Opus 5.5 | Exhaustive | 2 | 16 of 16 |
+| New, second wording | Claude Opus 5.5 | Exhaustive, at most 3 sweeps, earlier findings supplied | 2 | 16 of 16 |
+| New, second wording | Codex CLI 0.179.0 with DeepSeek Flash | Exhaustive, at most 3 sweeps, earlier findings supplied | 2 | 15 of 16; the last one was an earlier finding, reported as dismissed |
 
-- Each exhaustive run stopped after a complete second sweep that confirmed nothing new, gave one merged report, used new
-  reviewers for each sweep and told them nothing about earlier sweeps or findings. Ordinary reviews still ran once.
-- With the first wording, the two sweeps divided the review perspectives between them. The wording was changed, and the
-  later runs gave every sweep every perspective.
-- Where earlier findings were supplied, the one marked fixed was reported as broken again and the open one as still
-  open. On Claude, git access was partly refused in that run, so the review could not tell whether the code of the
-  dismissed finding had changed and checked it again, as R-EX-7 asks.
-- The four text cases were answered once each by Claude Opus 5.5 from the final text, and all four answers were correct.
-  They show that the rules are stated when asked, not that sweeps run.
+- **First wording: failed.** The two sweeps divided the review perspectives between them, the batch ids told the second
+  reviewers that they were the second sweep, and the run stopped too early: its second sweep raised two should-fix
+  findings that the first had mentioned only as an Observation and as a remark inside another finding, but the report
+  called the search exhausted. Git access was also refused in that run, so its reviewers saw no base version.
+- **Second wording:** perspectives are never divided and ids do not name the sweep. All three runs gave every sweep
+  every perspective, used new reviewers for each sweep and told them nothing about earlier sweeps or findings. Each
+  stopped after a complete second sweep that raised nothing new and gave one merged report.
+- **Final wording:** the orchestrator also matches each finding of a sweep to a confirmed one before it decides to stop
+  (R-EX-6), and the dispatch rule for R-ALL-1 was added, because in one run the dispatches left it out.
+- **Earlier findings:** the one marked fixed was reported as broken again and the open one as still open. On Claude, git
+  access was partly refused, so the review could not tell whether the code of the dismissed finding had changed and
+  checked it again, as R-EX-7 asks. On Codex it was reported as dismissed.
+- **Ordinary reviews** still ran once. Neither Haiku run started any reviewer, with the old or the new skill, so those
+  two rows do not compare the review method. On Opus, the old skill used three reviewers and the new one two.
+- **Text cases:** Claude Opus 5.5 answered each of the four cases once from the final text, all correctly. Before that,
+  the ordinary-audit case failed: a request to review carefully and report every finding started an exhaustive review.
+  The trigger in R-EX-1 was narrowed, and then five ordinary requests each planned one review and five exhaustive ones
+  at least two. This shows that the rules are stated when asked, not that sweeps run.
 
-These runs show that the sweeps start, stop and merge as required. They do not show that repeating finds more: every
-exhaustive run found its defects in the first sweep. Two small edits followed the exhaustive runs on Claude: the merged
-report must name its result, and the R-ALL-2 rule moved up in SKILL.md. Only the Codex run and the text cases used that
-final text.
+These runs do not show that repeating finds more of the known defects: every exhaustive run found its known defects in
+the first sweep.
 
 ## Limits
 
 - No number of sweeps finds everything. In [SWR-Bench](https://arxiv.org/html/2509.01494v2), merging ten reviews by one
-  model raised recall from about 14% to about 30%, with little gain after five. That was one model on Python changes.
+  model raised recall from about 14% to about 30%; overall gains diminish after five. That was one model on Python
+  changes.
 - An exhaustive review costs about 2 to 5 ordinary reviews.
 - A very large change may reach the sweep limit. The report says so and suggests splitting it.
-- Not exercised in a live run: a later sweep that finds something new, a third sweep, reaching the limit, an incomplete
-  sweep, files left unreviewed, the small-review path, commits that arrive during a run, a large real pull request, and
-  an OpenAI model in Codex.
+- Not exercised in a live run: a third sweep, reaching the limit, an incomplete sweep, files left unreviewed, the
+  small-review path, commits that arrive during a run, a large real pull request, and an OpenAI model in Codex.
 - Codex CLI 0.179.0 inserts only the first 8,000 characters of a skill that the request names with `$`, and SKILL.md is
   longer. The cue that loads exhaustive-review.md and the R-ALL-2 rule sit before that point; keep them there.
 
