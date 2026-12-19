@@ -110,7 +110,7 @@ task guard using durable acceptance gains and useful new evidence.
 
 ## Reviewer Scoring Instructions
 
-When scoring, the reviewer MUST:
+So that scores can be compared between passes, the reviewer scores this way:
 
 1. **Score each dimension independently** — do not let one dimension's score influence another
 2. **Reference specific code** — each score must cite at least one example from the reviewed material

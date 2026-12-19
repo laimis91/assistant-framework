@@ -50,6 +50,10 @@ engineering contract: preserve pinned context exactly, summarize compressible
 logs/reasoning, prune stale or unsafe residue, and end with the exact next
 action.
 
+Before the first commit on a default, protected or release branch, create a work
+branch, unless the person or the repository's guidance says to commit there. When
+to commit does not change ([AI usage policy](../ai-usage-policy.md)).
+
 Capture **constraints** from Discovery/Plan (e.g. "don't touch ProjectA", "stay on .NET 8"). Check constraints before each step.
 
 ### Direct execution and plan review

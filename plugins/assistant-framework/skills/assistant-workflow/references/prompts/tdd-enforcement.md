@@ -15,7 +15,7 @@ For each selected TDD behavior:
 ### RED — Write a failing test
 
 1. Add or extend one behavior assertion from authoritative expected behavior; name a plausible wrong outcome it distinguishes
-2. Run it — it MUST fail
+2. Run it and see it fail; a test that already passes says nothing about the change
 3. Verify it fails for the RIGHT reason (not a syntax error or missing import)
 4. If it passes: the behaviour already exists or the test is wrong. Investigate.
 
