@@ -5,6 +5,9 @@ description: "Coordinates a live incident (assess impact, mitigate first, keep a
 
 # Incident
 
+This file ends with `End of assistant-incident.` If your copy does not, it was
+cut: read the rest before you act.
+
 ## Shared operating guidance
 
 Load [the common outcome guidance and shared stagnation policy](references/operating-guidance.md) for this activity. Keep specialist methods, authority and completion evidence below; single-pass work needs no progress artifact.
@@ -20,6 +23,33 @@ blameless review with a timeline, contributing causes and tracked actions.
 Finding the root cause is assistant-debugging's job once users are safe;
 writing a code fix is assistant-workflow's; the rollout and the way back per
 platform are assistant-release's.
+
+## Rules that always apply
+
+**Approval.** Every action that changes production (rollback, flag change,
+failover, restart, scaling, blocking traffic, restore, halting a rollout,
+pulling a download, stopping an OTA campaign) and every message sent outside
+the session stops for the person with the shared decision card
+([Decision stops](references/operating-guidance.md#decision-stops)), naming
+exactly what changes and where. One card may list the whole mitigation plan;
+an action that was not on it gets its own card. Messages are different: each
+message sent outside the session gets its own card showing its exact text and
+recipients, and a plan card never approves a later message. Label a rollback
+whose steps were never run as untested on its card. The card names who runs
+each step, and nobody else changes production meanwhile. In an unattended run,
+[unattended runs](references/unattended-runs.md#skills-with-their-own-write-approvals)
+and step 6 say which of these need a card.
+
+**Keep the record private.** Keep the incident record by default in a local
+file that Git ignores, so it survives a lost session; check with
+`git check-ignore <path>` before writing. Never put it in a tracked file,
+where it could ship in a hotfix branch checked out from the deployed version.
+Reporter names, emails, raw logs and exploit details stay out of anything
+readable outside the team or committed.
+
+**Protect user data first.** For an offline product, if data loss is possible,
+the first message to affected users says how to back up and what not to do
+("do not open the game until 1.4.3 is out; copy your save folder first").
 
 ## Live mode
 
@@ -83,51 +113,51 @@ can be undone:
 6. **degrade on purpose**: maintenance page, read-only mode, switch off the
    broken feature.
 
-Diagnose only as far as it takes to pick the mitigation. Do not read stack
-traces or write a code fix while a rollback or flag would stop the harm.
-Fixing forward is the exception and needs a stated reason: the fault predates
-every available rollback target, a data change blocks the way back, or the
-person declined the faster mitigations on their card (record that in the
-timeline). Then the fix goes through the hotfix lane: assistant-release for
-branching from the deployed version and staging, assistant-workflow for the
-code change. Say in that handoff that the incident chose fix-forward, so
-Workflow does not stop again to recommend the mitigation already ruled out.
-
-**Preserve evidence when it is cheap.** Before a mitigation destroys evidence
-(a restart, a rollback, a cleared queue), capture what takes under a minute:
-the running version or image tag, recent logs, a dump only if it is already
-scripted. Never delay a mitigation for evidence.
-
 **Data at risk.** When data is being lost or corrupted, stop further writes
-first (read-only mode, stop the job, take the instance out), on the card of
-step 6 like every production action. Then restore
-safely:
+first (read-only mode, stop the job, take the instance out), on the card that
+"Rules that always apply" describes, like every production action. Then
+restore safely:
 
 1. copy the current data before touching it;
 2. restore to a separate place and check the restored data before switching;
 3. name the backup used and how its time was established;
 4. list the writes made after that backup, so they are reconciled, not lost.
 
-**Signs of a breach** (exposed data, unknown access, a leaked secret):
-contain without wiping (isolate, block, revoke, rather than delete or
-rebuild), on the card of step 6; copy evidence a mitigation would destroy when that is possible
-first; rotate exposed credentials after a card; keep exploit details out of
-status updates and committed files. Scope the exposure yourself: which data,
-which users or records, over what window, each with its source (access or
-audit logs), and mark what the logs cannot show. Bring in assistant-security
-for the attack path and the fix. Legal, regulator and user-notification
-decisions belong to the person, each on its own card; you draft, never
-decide.
+**Signs of a breach** (exposed data, unknown access, a leaked secret): contain
+without wiping (isolate, block, revoke, rather than delete or rebuild), on the
+card that "Rules that always apply" describes; copy evidence a mitigation
+would destroy when that is possible first; rotate exposed credentials after a
+card; keep exploit details out of status updates and committed files. Scope
+the exposure yourself: which data, which users or records, over what window,
+each with its source (access or audit logs), and mark what the logs cannot
+show. Bring in assistant-security for the attack path and the fix. Legal,
+regulator and user-notification decisions belong to the person, each on its
+own card; you draft, never decide.
+
+**Keep diagnosis short.** Diagnose only as far as it takes to pick the
+mitigation. Do not read stack traces or write a code fix while a rollback or
+flag would stop the harm. Fixing forward is the exception and needs a stated
+reason: the fault predates every available rollback target, a data change
+blocks the way back, or the person declined the faster mitigations on their
+card (record that in the timeline). Then the fix goes through the hotfix lane:
+assistant-release for branching from the deployed version and staging,
+assistant-workflow for the code change. Say in that handoff that the incident
+chose fix-forward, so Workflow does not stop again to recommend the mitigation
+already ruled out.
+
+**Preserve evidence when it is cheap.** Before a mitigation destroys evidence
+(a restart, a rollback, a cleared queue), capture what takes under a minute:
+the running version or image tag, recent logs, a dump only if it is already
+scripted. Never delay a mitigation for evidence.
 
 ### 5. One change at a time, one actor
 
 Only one actor changes production, so every change is known and can be
 reverted: the person, or you through a tool once the person has approved that
-step on its card. The card names who runs each step, and nobody else changes
-production meanwhile. In a one-person team the person is the incident
-commander (the one who decides); you are scribe, planner and drafter of
-messages, and the operator only for approved steps. When several people are
-involved, recommend naming one commander.
+step on its card, as "Rules that always apply" says. In a one-person team the
+person is the incident commander (the one who decides); you are scribe,
+planner and drafter of messages, and the operator only for approved steps.
+When several people are involved, recommend naming one commander.
 
 Apply each mitigation alone and check it (step 7) before the next, so the
 record shows what helped.
@@ -143,18 +173,10 @@ though the card still marks its recommended option: the person decides each
 production action on its card. The full plan lives in the
 record, not in the reply.
 
-Every action that changes production (rollback, flag change, failover,
-restart, scaling, blocking traffic, restore, halting a rollout, pulling a
-download, stopping an OTA campaign) and every message sent outside the
-session stops for the person with the shared decision card
-([Decision stops](references/operating-guidance.md#decision-stops)), naming
-exactly what changes and where. One card may list the whole mitigation plan;
-an action that was not on it gets its own card. Messages are different: each
-message sent outside the session gets its own card showing its exact text and
-recipients, and a plan card never approves a later message. Reading logs, metrics and
+Each of these actions, and every message sent outside the session, stops for
+the card that "Rules that always apply" describes. Reading logs, metrics and
 status pages needs no approval. When you cannot act on production yourself,
-the card's options are the steps the person runs. Label a rollback whose
-steps were never run as untested on its card. In an unattended run,
+the card's options are the steps the person runs. In an unattended run,
 [unattended runs](references/unattended-runs.md#skills-with-their-own-write-approvals) decides which of these need a card: a production action
 is irreversible, so it needs an owner's approval as
 [irreversible actions](references/unattended-runs.md#irreversible-actions)
@@ -222,11 +244,9 @@ automatically (with its source) and how a rolled-back change is kept out and
 by whom (step 7), the ranked plan of remaining mitigations,
 open questions, and the next update time.
 
-Keep it by default in a local file that Git ignores, so it survives a lost
-session; check with `git check-ignore <path>` before writing. Never put it in
-a tracked file, where it could ship in a hotfix branch checked out from the
-deployed version. If `git check-ignore` finds no ignored path, keep the record
-in the conversation and ask the person where it should live.
+Keep it where "Rules that always apply" says. If `git check-ignore` finds no
+ignored path, keep the record in the conversation and ask the person where it
+should live.
 
 Use the place where the project already keeps incidents instead only when it
 is private to the team and not tracked by Git. Whether it is private is a
@@ -234,16 +254,14 @@ deciding fact with its source (the person says so, or an access setting you
 can see); in doubt, keep the local file. The person confirms that place once,
 on a card before the first write there, and later updates there need no card.
 Until they answer, keep the local file, or the conversation when no path is
-ignored; the question may ride on the first
-mitigation card and never delays a mitigation. Copying the record to a place
-readable outside the team (a company-wide wiki, a public tracker label) is a
-message outside the session and goes on its own card (step 6). Reporter
-names, emails, raw logs and exploit details stay out of anything readable
-outside the team or committed.
-After the incident, the sanitized postmortem
-goes to the project's existing incident place, otherwise to
+ignored; the question may ride on the first mitigation card and never delays a
+mitigation. Copying the record to a place readable outside the team (a
+company-wide wiki, a public tracker label) is a message outside the session
+and goes on its own card (step 6). After the incident, the sanitized
+postmortem goes to the project's existing incident place, otherwise to
 `incidents/YYYY-MM-DD-<slug>.md` in the project's docs folder, through an
-ordinary pull request. Each reply repeats the record's latest state in one short block.
+ordinary pull request. Each reply repeats the record's latest state in one
+short block.
 
 ### 9. Draft status updates on a cadence
 
@@ -300,9 +318,7 @@ needed. The mitigations change:
   otherwise. The exception is a store that can set a previous build live
   itself, such as Steam's default branch; assistant-release covers each
   store's rules.
-- **Protect user data first.** If data loss is possible, the first message to
-  affected users says how to back up and what not to do ("do not open the game
-  until 1.4.3 is out; copy your save folder first").
+- **Protect user data first,** as "Rules that always apply" says.
 - **Reach users without a server.** Reply to each reporter, add release notes
   or a pinned post, and use an in-app notice or remote config only if the app
   already checks in.
@@ -387,3 +403,5 @@ one-line explanation at its first use.
   scope the exposure; assistant-docs for public incident notes or changelog
   entries; assistant-issue-triage for an interim reply to the linked
   reporters at close; assistant-observability for detect actions.
+
+End of assistant-incident.

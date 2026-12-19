@@ -5,6 +5,9 @@ description: "Plans and runs a release: version, release notes, rollback plan, s
 
 # Release
 
+This file ends with `End of assistant-release.` If your copy does not, it was
+cut: read the rest before you act.
+
 ## Shared operating guidance
 
 Load [the common outcome guidance and shared stagnation policy](references/operating-guidance.md) for this activity. Keep specialist methods, authority and completion evidence below; single-pass work needs no progress artifact.
@@ -20,6 +23,46 @@ deployed service, a published package, a store or installer build, a game
 build, a firmware image or a hardware revision. Writing or fixing the change
 itself is assistant-workflow's job; finding out why a release misbehaves is
 assistant-debugging's. This skill plans, stages, watches and decides.
+
+## Rules that always apply
+
+**Approval before every external action.** Deploying, promoting a stage,
+rolling back production, publishing to a registry, submitting to a store,
+starting or widening an OTA campaign, and pushing a release tag each stop for
+the person with the shared decision card
+([Decision stops](references/operating-guidance.md#decision-stops)), naming
+exactly what ships and where ("publish `@acme/report@2.3.0` to npm with
+dist-tag `latest`"). The card says which parts cannot be undone: a published
+version number, a store submission, installed copies of an app or game, a
+confirmed firmware image, a data migration that already ran. Reading, planning
+and drafting need no approval. In an unattended run every one of these
+external actions is irreversible: it needs an owner's approval as
+[unattended runs](references/unattended-runs.md#skills-with-their-own-write-approvals)
+describes, and a push the setup lists never covers a release-tag push, a stage
+promotion or an OTA campaign.
+
+Under "asap" or "just ship it", one card lists every external action of the
+lane (for example deploy to the canary, promote to all, merge back) and
+nothing runs until the person answers it. An action that was not on that card
+gets its own card. A promotion whose stage had no signal to read is not
+covered by that card either: it gets its own card that says the stage was not
+watched. When the watch shows a bad release, the card's recommended option is
+the rollback.
+
+**Load before planning.** Before writing the plan, load the platform reference
+for the target: `references/platform-<name>.md`, where the name is dotnet-api,
+blazor-wasm, static-site, maui, esp32, mcp-server, npm, nuget, desktop or
+games (table in step 3). Use
+[references/rollout-checklist.md](references/rollout-checklist.md) to check
+the plan is complete before showing it.
+
+**Protect user data.** For a product with no server whose release migrates
+user data on the device (a local database, settings, save games), the plan
+includes a backup of the pre-migration data before the new version writes it,
+and the first message to affected users says how to protect their data.
+
+**Be honest about the watch.** Never report a watch that did not happen. "Not
+watched" is a reported gap, with what was not seen.
 
 ## 1. Discover before asking
 
@@ -129,7 +172,7 @@ An **A/B partition** layout keeps the previous firmware in a second slot so
 the device can boot it again; it helps only if the new image has not yet
 declared itself good.
 
-Load the platform reference that matches the target before writing the plan:
+The platform reference to load for each target before writing the plan:
 
 | Target | Reference |
 |---|---|
@@ -156,13 +199,10 @@ behaviour. Never plan on installed copies reverting, or on a lower version
 installing over the bad one unless the platform reference names a supported
 way (such as setting a previous Steam build live). Wherever a lower version
 can install and the release migrated data, warn that the old version would
-then run on data the bad version already migrated. Where the release
-migrates user data on the device (a local database, settings, save games),
-the plan includes a backup of the pre-migration data before the new version
-writes it, and the first message to affected users says how to protect their
-data. The watch uses crash reports, store reviews, update-feed or store
-statistics and support mail, and says so plainly when there is no signal at
-all.
+then run on data the bad version already migrated. Plan the backup that "Rules
+that always apply" requires. The watch uses crash reports, store reviews,
+update-feed or store statistics and support mail, and says so plainly when
+there is no signal at all.
 
 ## 4. Plan the watch and name the watcher
 
@@ -175,33 +215,14 @@ watches. Use the strongest watcher the project has, and say which:
 | You, during the session: bounded polling of rollout status, health endpoints, error counts or a metrics connector | Short windows, about 15 to 30 minutes, while the person is present |
 | The person, from a checklist: timed items ("at +1 h, open the error dashboard; above 1% failed requests, run rollback step 2"), plus a scheduled check-in where the host offers one | Long windows, phased store releases, firmware fleets |
 
-Never report a watch that did not happen. "Not watched" is a reported gap,
-with what was not seen. When there is nothing to watch (no logs, metrics or
-crash reports for the changed path), say so, and recommend planning signals
-with assistant-observability before the next release.
+Report the watch as "Rules that always apply" says. When there is nothing to
+watch (no logs, metrics or crash reports for the changed path), say so, and
+recommend planning signals with assistant-observability before the next
+release.
 
 ## 5. Stop for approval before every external action
 
-Deploying, promoting a stage, rolling back production, publishing to a
-registry, submitting to a store, starting or widening an OTA campaign, and
-pushing a release tag each stop for the person with the shared decision card
-([Decision stops](references/operating-guidance.md#decision-stops)), naming
-exactly what ships and where ("publish `@acme/report@2.3.0` to npm with
-dist-tag `latest`"). The card says which parts cannot be undone: a
-published version number, a store submission, installed copies of an app or
-game, a confirmed firmware image, a data migration that already ran.
-Reading, planning and drafting need no approval. In an unattended run every
-action in this step is irreversible: it needs an owner's approval as
-[unattended runs](references/unattended-runs.md#skills-with-their-own-write-approvals) describes, and a push the setup lists never covers a
-release-tag push, a stage promotion or an OTA campaign.
-
-Under "asap" or "just ship it", one card lists every external action of the
-lane (for example deploy to the canary, promote to all, merge back) and
-nothing runs until the person answers it. An action that was not on that card
-gets its own card. A promotion whose stage had no signal to read is not
-covered by that card either: it gets its own card that says the stage was not
-watched (step 4). When the watch shows a bad release, the card's recommended
-option is the rollback.
+Stop with the approval card that "Rules that always apply" describes.
 
 ## 6. Decide: promote or roll back
 
@@ -225,8 +246,8 @@ feature flag off, or pause automatic deploys until the fix lands.
 
 When the window ends with every signal inside its threshold, recommend the
 next stage or completion, and record what was seen. With no signal to read,
-the window showed nothing: report the stage as not watched (step 4), with
-what was not seen, and never call it clean.
+the window showed nothing: report the stage as not watched, with what was not
+seen, and never call it clean.
 
 ## 7. Hotfix lane
 
@@ -268,8 +289,8 @@ deferred checks. Each step carries a one-sentence reason and a default the
 person can accept. Each release term (canary, feature flag, phased release,
 A/B partition, dist-tag) gets a one-line explanation at its first use. Open
 items from fact provenance and blocking findings come right after the verdict
-line. Use [references/rollout-checklist.md](references/rollout-checklist.md)
-to check the plan is complete before showing it.
+line. Check the finished plan as "Rules that always apply" says before showing
+it.
 
 ## 9. Close out
 
@@ -298,3 +319,5 @@ record.
   assistant-debugging for the cause of a failure once users are safe;
   assistant-observability when a watch has nothing to watch;
   assistant-workflow for any code change, including a hotfix.
+
+End of assistant-release.

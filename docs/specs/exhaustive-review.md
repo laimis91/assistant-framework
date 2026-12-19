@@ -165,11 +165,10 @@ the first sweep. In two of the five, the second sweep added one or two should-fi
   OpenAI model in Codex.
 - Until 0.2.30, Codex CLI inserted only the first 8,000 bytes of this skill when a request named it with `$`, because
   of the plugin's manifest format. Since 0.2.31 it inserts the whole file (D-MP-14 in
-  [plugin marketplace packaging](plugin-marketplace-packaging.md)). The cue that loads exhaustive-review.md and the
-  R-ALL-2 rule end just before that point; keep them there, because Codex Cloud may still cut and OpenAI can extend the
-  cut. The rule for review-and-fix rounds comes after it;
-  [review-loop.md](../../skills/assistant-review/references/review-loop.md) states the same rule. In the live Codex run,
-  before 0.2.31, the model also read the whole file itself.
+  [plugin marketplace packaging](plugin-marketplace-packaging.md)). The cue that loads exhaustive-review.md, the
+  R-ALL-2 rule and, since 0.2.32, the rule for review-and-fix rounds come before that point. Keep them there, because
+  Codex Cloud may still cut and OpenAI can extend the cut; the packaging check guards the cue and the round rule
+  (R-MP-26). In the live Codex run, before 0.2.31, the model also read the whole file itself.
 - Codex was tried only with the second wording. The final stop rule, the narrower trigger and the dispatch rule for
   R-ALL-1 have not run there.
 

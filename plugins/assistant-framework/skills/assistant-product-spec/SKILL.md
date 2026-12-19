@@ -5,6 +5,9 @@ description: "Turns a product or feature idea into a reviewable product spec: wh
 
 # Product Spec
 
+This file ends with `End of assistant-product-spec.` If your copy does not, it
+was cut: read the rest before you act.
+
 ## Shared operating guidance
 
 Load [the common outcome guidance and shared stagnation policy](references/operating-guidance.md) for this activity. Keep specialist methods, authority and completion evidence below; single-pass work needs no progress artifact.
@@ -134,6 +137,13 @@ them in one pass.
 
 ## 7. Check before you hand it over
 
+Once it passes the checks below, deliver the spec as a document. It opens with
+the decision summary in the template, in Workflow's four slots; its status
+stays **Draft** until the person approves it, and every open guess is an owed
+row in the summary. Writing the spec into a repository is a repository change
+and goes through assistant-workflow. Spec approval settles the product
+decisions it records; it authorizes no implementation.
+
 Read the spec as a tester, a builder, and the intended user, and fix what
 fails:
 
@@ -143,11 +153,6 @@ fails:
 - no vague word remains unmeasured or unmarked;
 - out of scope is filled, and every guess is marked;
 - each question the person asked has an answer or is an open decision.
-
-Deliver the spec as a document. It opens with the decision summary in the
-template, in Workflow's four slots; its status stays **Draft** until the
-person approves it, and every open guess is an owed row in the summary. Writing the spec into a
-repository is a repository change and goes through assistant-workflow.
 
 ## 8. Hand off to build
 
@@ -176,9 +181,10 @@ request to plan or implement from the approved spec is Workflow's work.
   enter `entries` as accepted criteria.
 - `non_goals`: the out-of-scope list.
 
-Spec approval settles the product decisions it records; it authorizes no
-implementation. Workflow's own scope, verification selection, and plan
+Workflow's own scope, verification selection, and plan
 approval apply unchanged. For a product with no repository yet, or one that is
 not software (an enclosure, a circuit board, a printed part), give the person
 the spec and name the next step that fits it, such as a technical plan,
 a prototype, or a supplier quote, instead of forcing a Workflow handoff.
+
+End of assistant-product-spec.

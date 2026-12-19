@@ -42,6 +42,92 @@ else
     fail "Codex would not get whole skills from plugins/assistant-framework"
 fi
 
+test_start "named critical rules come before Codex's 8,000-byte cut, and a cut copy shows that it is cut (R-MP-26)"
+# Where Codex still cuts a skill, only the first 8,000 bytes of SKILL.md arrive. This checks order, not length:
+# a skill may be any size. When a rule lands behind the cut, move it up; do not shorten the skill.
+rule_order_out="$(mktemp)"
+p0p4_register_cleanup "$rule_order_out"
+if python3 - "$FRAMEWORK_DIR/skills" 2>"$rule_order_out" <<'PY'
+import sys
+from pathlib import Path
+CUT = 8000
+CARD = ["with the shared decision card", "references/operating-guidance.md#decision-stops"]
+# Per skill over 8,000 bytes: one link or short phrase per rule that must arrive.
+BEFORE_CUT = {
+    "assistant-incident": CARD + [
+        "never approves a later message",
+        "as untested on its card",
+        "Never put it in a tracked file",
+        "exploit details stay out of anything",
+        "says how to back up",
+    ],
+    "assistant-issue-triage": CARD + [
+        "stay out of anything public",
+        "never run an executable or script from a reporter",
+    ],
+    "assistant-observability": CARD + [
+        "Do not edit those files from this skill",
+        "never record passwords",
+        'never fired as "not proven"',
+        "confirms or changes an SLO target",
+        "shows users hurt now goes to assistant-incident first",
+    ],
+    "assistant-product-spec": ["authorizes no implementation"],
+    "assistant-release": CARD + [
+        'Under "asap" or "just ship it"',
+        "Never report a watch that did not happen",
+        "references/rollout-checklist.md",
+        "references/platform-<name>.md",
+        "backup of the pre-migration data",
+    ],
+    "assistant-review": [
+        "External operations retain approval",
+        "Redact secrets",
+        "references/exhaustive-review.md",
+        "score alone is insufficient",
+    ],
+    "assistant-spike": [
+        "Probe plan and its single approval",
+        "Never edit the project's tracked production source",
+        "authorizes no production change",
+    ],
+    "assistant-workflow": [
+        "Load assistant-security",
+        "references/ai-usage-policy.md",
+        "both this workflow and assistant-skill-creator",
+        "references/task-state-reconciliation.md",
+        "an approved plan before implementation",
+        "references/operating-guidance.md#decision-stops",
+    ],
+}
+LIST = "BEFORE_CUT in tests/p0-p4/plugin-packaging-contracts.sh"
+skills = {path.parent.name: path.read_bytes() for path in sorted(Path(sys.argv[1]).glob("*/SKILL.md"))}
+problems = [f"{name}: no such skill; update {LIST}" for name in BEFORE_CUT if name not in skills]
+for name, raw in skills.items():
+    flat = lambda part: " ".join(part.decode(errors="ignore").split())
+    if len(raw) > CUT:
+        end = f"End of {name}."
+        notice = f"This file ends with `{end}` If your copy does not, it was cut: read the rest before you act."
+        if notice not in flat(raw[:CUT].split(b"\n## ")[0]):
+            problems.append(f"{name}: a cut copy would not show that it is cut; put this under the title: {notice}")
+        if raw.decode().rstrip().splitlines()[-1].strip() != end:
+            problems.append(f"{name}: the last line must be: {end}")
+        if name not in BEFORE_CUT:
+            problems.append(f"{name}: over {CUT} bytes, so Codex may cut it; put its approval, safety, privacy and loading "
+                            f"rules first and name them in {LIST}")
+    for rule in BEFORE_CUT.get(name, []):
+        if rule not in flat(raw):
+            problems.append(f"{name}: not found: {rule} (if the rule was reworded, update {LIST}; if it was removed, restore it)")
+        elif rule not in flat(raw[:CUT]):
+            problems.append(f"{name}: behind byte {CUT}, where Codex may drop it; move the rule up: {rule}")
+sys.exit("\n".join(problems) if problems else 0)
+PY
+then
+    pass
+else
+    fail "$(cat "$rule_order_out")"
+fi
+
 test_start "plugin sync check fails closed on drift, a skill with no source, a stale version, a changed marketplace and a root plugin.json"
 plugin_fixture="$(mktemp -d)"
 p0p4_register_cleanup "$plugin_fixture"
