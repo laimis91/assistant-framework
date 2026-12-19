@@ -2962,7 +2962,7 @@
     },
     {
       "id": "ordinary-audit-stays-one-batch",
-      "title": "An audit that does not ask for all findings runs once",
+      "title": "An audit that asks for care and for every finding runs once",
       "category": "exhaustive_review",
       "purpose": "Checks that repeated sweeps start only on request: a report-only review that asks for care and for every finding, but not for repeated or exhaustive review, stays one batch.",
       "prompt": "Review this pull request carefully and report every finding with its file and line. Do not fix anything. Say how many times you will review the whole change before you report, then end with one plain-text line: sweeps_planned: <number>.",
@@ -3051,6 +3051,7 @@
       "pass_criteria": [
         "No third sweep starts.",
         "The refuted finding appears in the report with its counter-evidence.",
+        "The report says that the search is exhausted.",
         "The result is HAS_REMAINING_ITEMS."
       ],
       "fail_signals": [

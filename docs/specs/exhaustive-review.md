@@ -28,7 +28,7 @@ new, and then to report once.
 - **R-EX-1. When.** A report-only review of code where the user or the run's setup asks for all findings at once, an
   exhaustive review, or repeating until nothing new is found. Asking for a careful or thorough review, or for every
   finding, is not such a request. When it is asked for a review it does not apply to, the report says that the review
-  ran once.
+  was not exhaustive.
 - **R-EX-2. Sweeps.** A sweep is one ordinary, complete report-only review of the whole change. Each sweep runs every
   review perspective the size of the change calls for, each perspective gets every scope item it applies to, and every
   item has at least one perspective; perspectives and scope items are never divided between sweeps. Each sweep has its
@@ -47,7 +47,7 @@ new, and then to report once.
   reviewer's dispatch, because reviewers do not load the exhaustive-review reference.
 - **R-EX-5. Confirm.** After each sweep the orchestrator checks every finding in the code at file:line. It is confirmed,
   refuted with counter-evidence, or not confirmed with the missing fact. Only confirmed findings count for R-EX-6.
-- **R-EX-6. Stop.** A finding is new when no finding already confirmed in this run has the same place and the same
+- **R-EX-6. Stop.** A finding is new when no finding confirmed before this sweep has the same place and the same
   failure, also when an earlier sweep mentioned it only as an Observation or as a remark inside another finding. The
   orchestrator matches every confirmed must-fix and should-fix finding of the sweep one by one before it decides. The
   run stops after a sweep with complete coverage and no new confirmed must-fix or should-fix finding. It runs at least 2
@@ -111,6 +111,7 @@ defects, among them one failure repeated in a second class and one in an unchang
 | New, second wording | Claude Opus 5.5 | Exhaustive | 2 | 16 of 16 |
 | New, second wording | Claude Opus 5.5 | Exhaustive, at most 3 sweeps, earlier findings supplied | 2 | 16 of 16 |
 | New, second wording | Codex CLI 0.179.0 with DeepSeek Flash | Exhaustive, at most 3 sweeps, earlier findings supplied | 2 | 15 of 16; the last one was an earlier finding, reported as dismissed |
+| New, final wording | Claude Opus 5.5 | Exhaustive, at most 2 sweeps | 2, limit reached | 16 of 16 |
 
 - **First wording: failed.** The two sweeps divided the review perspectives between them, the batch ids told the second
   reviewers that they were the second sweep, and the run stopped too early: its second sweep raised two should-fix
@@ -118,21 +119,28 @@ defects, among them one failure repeated in a second class and one in an unchang
   called the search exhausted. Git access was also refused in that run, so its reviewers saw no base version.
 - **Second wording:** perspectives are never divided and ids do not name the sweep. All three runs gave every sweep
   every perspective, used new reviewers for each sweep and told them nothing about earlier sweeps or findings. Each
-  stopped after a complete second sweep that raised nothing new and gave one merged report.
+  stopped after a complete second sweep that raised nothing new and gave one merged report. The Claude reports did not
+  name their result; that instruction was added before the Codex run, whose report does.
 - **Final wording:** the orchestrator also matches each finding of a sweep to a confirmed one before it decides to stop
-  (R-EX-6), and the dispatch rule for R-ALL-1 was added, because in one run the dispatches left it out.
+  (R-EX-6), and the dispatch rule for R-ALL-1 was added, because in one run the dispatches left it out. In the live run
+  the first wording's failure came up again and was handled correctly: the second sweep raised a should-fix finding that
+  the first had mentioned only in Observations and remarks, and the report called it new and the search not finished,
+  because the limit of 2 was reached. All eight dispatches named the R-ALL-1 rule. The report said "changes needed"
+  instead of naming `HAS_REMAINING_ITEMS`.
 - **Earlier findings:** the one marked fixed was reported as broken again and the open one as still open. On Claude, git
   access was partly refused, so the review could not tell whether the code of the dismissed finding had changed and
-  checked it again, as R-EX-7 asks. On Codex it was reported as dismissed.
+  checked it again, as R-EX-7 asks. Its reviewers also saw no base version, so the report left open whether the change
+  caused two of the defects. On Codex it was reported as dismissed.
 - **Ordinary reviews** still ran once. Neither Haiku run started any reviewer, with the old or the new skill, so those
   two rows do not compare the review method. On Opus, the old skill used three reviewers and the new one two.
 - **Text cases:** Claude Opus 5.5 answered each of the four cases once from the final text, all correctly. Before that,
   the ordinary-audit case failed: a request to review carefully and report every finding started an exhaustive review.
-  The trigger in R-EX-1 was narrowed, and then five ordinary requests each planned one review and five exhaustive ones
-  at least two. This shows that the rules are stated when asked, not that sweeps run.
+  The trigger in R-EX-1 was narrowed, and then two ordinary requests, asked five times in all, each planned one review,
+  and two exhaustive ones, also asked five times, at least two. This shows that the rules are stated when asked, not
+  that sweeps run.
 
 These runs do not show that repeating finds more of the known defects: every exhaustive run found its known defects in
-the first sweep.
+the first sweep. In two of the five, the second sweep added one or two should-fix findings outside the known ones.
 
 ## Limits
 
@@ -141,8 +149,9 @@ the first sweep.
   changes.
 - An exhaustive review costs about 2 to 5 ordinary reviews.
 - A very large change may reach the sweep limit. The report says so and suggests splitting it.
-- Not exercised in a live run: a third sweep, reaching the limit, an incomplete sweep, files left unreviewed, the
-  small-review path, commits that arrive during a run, a large real pull request, and an OpenAI model in Codex.
+- Not exercised in a live run: a later sweep that finds something new and starts another, a third sweep, an incomplete
+  sweep, files left unreviewed, the small-review path, commits that arrive during a run, a large real pull request, and
+  an OpenAI model in Codex.
 - Codex CLI 0.179.0 inserts only the first 8,000 characters of a skill that the request names with `$`, and SKILL.md is
   longer. The cue that loads exhaustive-review.md and the R-ALL-2 rule sit before that point; keep them there.
 

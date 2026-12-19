@@ -74,10 +74,10 @@ anything. Record each finding as:
 - **not confirmed:** with the fact that is missing.
 
 Only confirmed findings count when you decide whether to stop. A finding is **new**
-when no finding already confirmed in this run has the same place and the same failure.
+when no finding confirmed before this sweep has the same place and the same failure.
 
 Match every confirmed must-fix and should-fix finding of the sweep, one by one, to a
-finding already confirmed in this run. One without a match is new, also when an earlier
+finding confirmed before this sweep. One without a match is new, also when an earlier
 sweep mentioned it only as an Observation or as a remark inside another finding.
 
 ## When to stop

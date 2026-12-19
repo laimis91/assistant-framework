@@ -68,7 +68,7 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   [principles](references/review-principles.md) and apply its SOLID and
   "Behaviour selection and machinery" sections to the changed code, and its "Same
   problem elsewhere" section to every defect found. Each reviewer's dispatch
-  states both. Apply matching
+  names all three. Apply matching
   [checklists](references/review-checklists.md) and other principle sections;
   exclude unrelated sections. Medium+ retains its Design Coherence Pass. For a
   changed function with nested branches or loops, use the advisory
@@ -117,10 +117,10 @@ repeat until nothing new is found, load
 [exhaustive-review.md](references/exhaustive-review.md) before the first batch: it
 repeats whole, separate audits ("sweeps") of one commit, each ending after its own
 batch, and then gives one merged report. Asking for care or for every finding is
-not such a request. If it is asked for but does not apply, say that the review ran
-once. Review-fix runs round 1, authorized fixes and validation, then fresh round 2.
-Round 3+ requires changed files, unresolved findings, validation failure,
-regression/drift, or changed hypothesis; score alone is insufficient.
+not such a request. If one is asked for where it does not apply, say that the review
+was not exhaustive. Review-fix runs round 1, authorized fixes and validation, then
+fresh round 2. Round 3+ requires changed files, unresolved findings, validation
+failure, regression/drift, or changed hypothesis; score alone is insufficient.
 Load [score-tracking.md](references/score-tracking.md) only at a structured
 boundary for score bookkeeping, where Review contracts load the `current_round`
 EXIT gate or the `completion` `rubric_summary` artifact: workflow-composed
