@@ -57,7 +57,7 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   dispatch/return, and `return_validation` before aggregation. Account for every
   expected pass; incomplete coverage returns `HAS_REMAINING_ITEMS`. A code review's
   report names each changed file nobody inspected, except prose documents, specs,
-  plans and tickets; when none, it adds nothing. Skill files count as code.
+  plans and tickets; otherwise it adds nothing. Skill files count as code.
 - Standalone review checks the user's specification. Audit retains mismatches
   as findings and finishes one read-only batch. Review-fix repairs authorized
   mismatches and requires Spec PASS before quality review. Workflow-composed
@@ -66,7 +66,7 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   semantic/behavioral contract, loop-safety and security concerns. For every
   review of code, unless explicit instructions say otherwise, load
   [principles](references/review-principles.md) and apply its SOLID and
-  "Behaviour selection and machinery" sections to the changed code, and its "Same
+  "Behaviour selection and machinery" sections to changed program code, and its "Same
   problem elsewhere" section to every defect found. Each reviewer's dispatch
   names all three. Apply matching
   [checklists](references/review-checklists.md) and other principle sections;

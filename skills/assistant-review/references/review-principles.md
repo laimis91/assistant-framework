@@ -9,11 +9,11 @@ This applies to every defect you find in a code review, not only to design findi
 - Search the rest of the change and the code connected to it (callers, consumers, sibling implementations) for the same failure. Report each place as its own finding with its own file and line.
 - A place that the change breaks is a finding wherever it is, also in a file the change does not touch.
 - The same defect in code that the change neither touches nor affects is an Observation that says it is an existing defect.
-- It covers every changed file except prose documents, specs, plans and tickets, also in a mixed change. Tests count as code, and so do skill files: a skill's `SKILL.md`, references, contracts, evals and prompts.
+- It covers every changed file except prose documents, specs, plans and tickets, also in a mixed change. Tests count as code, and so do skill files: every file in a skill's folder, such as `SKILL.md`, references, playbooks, contracts, evals and prompts.
 
 ## SOLID
 
-SOLID, object-oriented and extendable structure is the framework's default standard for every code change, unless explicit project or user instructions say otherwise. Structure is required; pattern machinery is not (see [Behaviour selection and machinery](#behaviour-selection-and-machinery)). Both sections are about program code, scripts in a skill included. A skill's instructions, contracts, evals and prompts count as code for a review, but these two sections do not apply to them.
+SOLID, object-oriented and extendable structure is the framework's default standard for every code change, unless explicit project or user instructions say otherwise. Structure is required; pattern machinery is not (see [Behaviour selection and machinery](#behaviour-selection-and-machinery)). Both sections are about program code, scripts in a skill included. A skill's other files count as code for a review, but these two sections do not apply to them; when a change has no program code, record them as not applicable.
 
 - Single Responsibility: a unit should have one cohesive reason to change. Flag classes or methods that mix policy, orchestration, I/O, formatting, persistence, or validation.
 - Open/Closed: a new kind should be addable without editing existing kinds. Flag switch/if growth on a type code, scattered feature edits, and changes that add a case to existing behaviour selection.

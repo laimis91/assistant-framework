@@ -20,10 +20,10 @@ new, and then to report once.
   earlier findings as input and stores nothing. A saved record format can be added later without changing this
   behaviour.
 - **D-EX-3. Code only.** Reviews of documents, specs, plans, designs and tickets are unchanged.
-- **D-EX-4. Skill files count as code.** A skill's `SKILL.md`, references, contracts, evals and prompts count as code
-  for exhaustive review, R-ALL-1 and R-ALL-2, because they decide what an agent does. Ordinary documentation stays
-  excluded. The SOLID and behaviour-selection rules still apply only to program code, scripts in a skill included.
-  Decided by the user 2026-12-19.
+- **D-EX-4. Skill files count as code.** Every file in a skill's folder, such as `SKILL.md`, references, playbooks,
+  contracts, evals and prompts, counts as code for exhaustive review, R-ALL-1 and R-ALL-2, because these files decide
+  what an agent does. Ordinary documentation stays excluded. The SOLID and behaviour-selection rules still apply only to
+  program code, scripts in a skill included. Decided by the user 2026-12-19.
 
 ## Requirements
 
@@ -146,8 +146,9 @@ defects, among them one failure repeated in a second class and one in an unchang
   and two exhaustive ones, also asked five times, at least two. This shows that the rules are stated when asked, not
   that sweeps run.
 
-All runs and text cases came before D-EX-4, which also shortened the R-ALL-2 sentence in SKILL.md. The text that starts
-an exhaustive review did not change.
+All runs and text cases came before D-EX-4. It did not change the cue in SKILL.md that starts an exhaustive review, but
+it added skill files to the paragraph in exhaustive-review.md that says when to use the mode, limited the SOLID rule in
+SKILL.md to program code, and shortened the R-ALL-2 sentence.
 
 These runs do not show that repeating finds more of the known defects: every exhaustive run found its known defects in
 the first sweep. In two of the five, the second sweep added one or two should-fix findings outside the known ones.
@@ -165,7 +166,7 @@ the first sweep. In two of the five, the second sweep added one or two should-fi
   OpenAI model in Codex.
 - Codex CLI 0.179.0 inserts only the first 8,000 characters of a skill that the request names with `$`, and SKILL.md is
   longer. The cue that loads exhaustive-review.md and the R-ALL-2 rule sit before that point; keep them there. The cue
-  ends 9 characters before it. The rule for review-and-fix rounds that follows was before that point and is now after
+  ends 6 characters before it. The rule for review-and-fix rounds that follows was before that point and is now after
   it; [review-loop.md](../../skills/assistant-review/references/review-loop.md) states the same rule. In the live Codex
   run the model also read the whole file itself.
 - Codex was tried only with the second wording. The final stop rule, the narrower trigger and the dispatch rule for

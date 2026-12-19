@@ -5,9 +5,10 @@ whole review on the same commit until a review finds nothing new, then gives one
 report. Use it for a report-only review of code when the user or the run's setup
 asks for all findings at once, for an exhaustive review, or to repeat until
 nothing new is found. Asking for a careful or thorough review, or for every finding,
-is not such a request. Any other audit still runs once. Skill files count as code: a
-skill's `SKILL.md`, references, contracts, evals and prompts. Review-fix and reviews
-of other documents, specs, plans, designs and tickets never use it.
+is not such a request. Any other audit still runs once. Skill files count as code:
+every file in a skill's folder, such as `SKILL.md`, references, playbooks, contracts,
+evals and prompts. Review-fix and reviews of documents, specs, plans, designs and
+tickets never use it.
 
 Load it before the first batch, together with [review-loop.md](review-loop.md) and
 [review-batch.md](review-batch.md), which define the audit that each sweep runs.
