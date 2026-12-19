@@ -125,8 +125,10 @@ defects, among them one failure repeated in a second class and one in an unchang
   (R-EX-6), and the dispatch rule for R-ALL-1 was added, because in one run the dispatches left it out. In the live run
   the situation that the first wording got wrong came up again and was handled correctly: the second sweep raised a
   should-fix finding that the first had mentioned only in Observations and remarks, and the report called it new and the
-  search not finished, because the limit of 2 was reached. All eight dispatches named the R-ALL-1 rule. The report said
-  "changes needed" instead of naming `HAS_REMAINING_ITEMS`.
+  search not finished, because the limit of 2 was reached. All eight dispatches named the R-ALL-1 rule. Shell commands
+  were partly refused: the first sweep's reviewers saw no base version, and the second's got the old text of one changed
+  file in their dispatch. The new finding does not depend on it. The report said "changes needed" instead of naming
+  `HAS_REMAINING_ITEMS`.
 - **Earlier findings:** the one marked fixed was reported as broken again and the open one as still open. On Claude, git
   access was partly refused, so the review could not tell whether the code of the dismissed finding had changed and
   checked it again, as R-EX-7 asks. Its reviewers also saw no base version, so the report left open whether the change
