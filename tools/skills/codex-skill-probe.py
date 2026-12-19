@@ -20,10 +20,12 @@ import subprocess
 import sys
 import tempfile
 import threading
+import traceback
 from pathlib import Path
 
 CODEX_LIMIT = 8000  # MAX_SKILL_PROMPT_BYTES in openai/codex codex-rs/ext/skills/src/render.rs
 MARKETPLACE_PARTS = (".agents", ".claude-plugin", "plugins")
+MARKETPLACE_FILE = ".agents/plugins/marketplace.json"
 # Codex accepts no file:// marketplace, so git rewrites this unreachable URL to a local folder.
 MARKETPLACE_URL = "https://localhost.invalid/marketplace.git"
 TRUNCATION_WARNING = "exceeded the main prompt context limit"
@@ -125,7 +127,7 @@ class Probe:
 
     def install(self, checkout):
         self.publish(checkout)
-        market = json.loads((checkout / ".agents/plugins/marketplace.json").read_text(encoding="utf-8"))
+        market = json.loads((checkout / MARKETPLACE_FILE).read_text(encoding="utf-8"))
         self.run(self.codex, "plugin", "marketplace", "add", MARKETPLACE_URL)
         self.run(self.codex, "plugin", "add", f"{market['plugins'][0]['name']}@{market['name']}")
 
@@ -147,15 +149,14 @@ class Probe:
             for part in item["content"]
             if "text" in part
         ]
-        bodies = [
-            t.split("</path>\n", 1)[1].rsplit("\n</skill>", 1)[0].encode()
-            for t in texts
-            if t.lstrip().startswith("<skill>")
-        ]
-        if not bodies:
+        block = next((text for text in texts if text.lstrip().startswith("<skill>")), None)
+        if block is None:
             stop(f"Codex inserted nothing for ${plugin}:{skill}; the probe cannot measure this version")
+        if "</path>\n" not in block or "\n</skill>" not in block:
+            stop(f"Codex wraps ${plugin}:{skill} in a form this probe does not know; update inserted_bytes")
+        body = block.split("</path>\n", 1)[1].rsplit("\n</skill>", 1)[0].encode()
         same = 0
-        while same < min(len(bodies[0]), len(source)) and bodies[0][same] == source[same]:
+        while same < min(len(body), len(source)) and body[same] == source[same]:
             same += 1
         return same, TRUNCATION_WARNING in log
 
@@ -189,8 +190,9 @@ def main():
     if not codex:
         parser.error(f"no Codex binary at {args.codex}")
     for checkout in filter(None, (args.checkout, args.upgrade_from)):
-        if not all((checkout / name).is_dir() for name in MARKETPLACE_PARTS):
-            parser.error(f"{checkout} has no {', '.join(MARKETPLACE_PARTS)} folders")
+        missing = [name for name in (*MARKETPLACE_PARTS, MARKETPLACE_FILE) if not (checkout / name).exists()]
+        if missing:
+            parser.error(f"{checkout} has no {', '.join(missing)}")
 
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FakeModel)
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -210,4 +212,8 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception:  # Python would exit 1, which here means "a skill was cut"
+        traceback.print_exc()
+        sys.exit(2)
