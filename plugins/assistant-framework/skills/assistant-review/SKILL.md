@@ -56,8 +56,8 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   synchronous/cosmetic scope alone uses ordinary context. Load the selected handoff before
   dispatch/return, and `return_validation` before aggregation. Account for every
   expected pass; incomplete coverage returns `HAS_REMAINING_ITEMS`. A code review's
-  report names each changed file that nobody inspected, except prose documents,
-  specs, plans and tickets; when all were inspected, it adds nothing.
+  report names each changed file nobody inspected, except prose documents, specs,
+  plans and tickets; when none, it adds nothing. Skill files count as code.
 - Standalone review checks the user's specification. Audit retains mismatches
   as findings and finishes one read-only batch. Review-fix repairs authorized
   mismatches and requires Spec PASS before quality review. Workflow-composed
