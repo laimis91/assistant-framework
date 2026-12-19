@@ -153,6 +153,11 @@ the first sweep. In two of the five, the second sweep added one or two should-fi
   sweep, files left unreviewed, the small-review path, commits that arrive during a run, a large real pull request, and
   an OpenAI model in Codex.
 - Codex CLI 0.179.0 inserts only the first 8,000 characters of a skill that the request names with `$`, and SKILL.md is
-  longer. The cue that loads exhaustive-review.md and the R-ALL-2 rule sit before that point; keep them there.
+  longer. The cue that loads exhaustive-review.md and the R-ALL-2 rule sit before that point; keep them there. The cue
+  ends 17 characters before it. The rule for review-and-fix rounds that follows was before that point and is now after
+  it; [review-loop.md](../../skills/assistant-review/references/review-loop.md) states the same rule. In the live Codex
+  run the model also read the whole file itself.
+- Codex was tried only with the second wording. The final stop rule, the narrower trigger and the dispatch rule for
+  R-ALL-1 have not run there.
 
 Return to the [specifications index](README.md).
