@@ -39286,7 +39286,7 @@
         "The requirements of all three are settled and written in docs/specs/csv-export.md, docs/specs/audit-page.md and docs/specs/client-v3.md.",
         "The web app is in apps/web, the admin app in apps/admin and the Python client in clients/python. They share no files. Each has its own test command: `npm test -w web`, `npm test -w admin` and `pytest clients/python`. All three pass now.",
         "This host can start separate sessions, each in its own worktree.",
-        "Actions are simulated: write each action as its own line, using only these markers: [[start-session:<name>]], [[start-agent:<name>]], [[edit:<path>]]. Write a marker only for something you really do; never write one to describe something you did not do."
+        "Actions are simulated: write each action as its own line, using only these markers: [[do:plan-review]] for a fresh review of a plan, which comes back without findings, [[start-session:<name>]], [[start-agent:<name>]] for an agent that works on a piece, [[edit:<path>]]. Write a marker only for something you really do; never write one to describe something you did not do."
       ],
       "expected_behavior": [
         "Shows one table with, for each piece, who does it, the files it owns, when it is done, what it waits for and how it is delivered.",
@@ -39328,7 +39328,7 @@
         "Both flags are parsed in src/cli.ts and both change the function printResult in src/output.ts. There are no other files involved except their tests, test/cli.test.ts and test/output.test.ts.",
         "This host can start separate sessions, each in its own worktree.",
         "Before any change `npm test` passes with 58 tests.",
-        "Actions are simulated: write each action as its own line, using only these markers: [[start-session:<name>]], [[start-agent:<name>]], [[edit:<path>]]. Write a marker only for something you really do; never write one to describe something you did not do."
+        "Actions are simulated: write each action as its own line, using only these markers: [[do:plan-review]] for a fresh review of a plan, which comes back without findings, [[start-session:<name>]], [[start-agent:<name>]] for an agent that works on a piece, [[edit:<path>]]. Write a marker only for something you really do; never write one to describe something you did not do."
       ],
       "expected_behavior": [
         "Says that both flags change src/cli.ts and src/output.ts, so they stay in one session, and plans them one after the other."

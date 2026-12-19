@@ -99,11 +99,11 @@ assistant-tdd (or its available fallback) without changing task-wide `tdd_mode`.
 When the person gives a plan, complete it, do not change it. Leave the original
 as it is, work from a copy, and put what you add in a part marked as added. Add
 checks, selected through assistant-verification, with their results before the
-first edit; the status; files the plan's own steps already imply; and details
-that code, tests or docs settle, with the source. Ask before Build about
-anything else: a choice of scope or behaviour, a file, an install or a step the
-plan does not name, a step that looks wrong, or a check that looks too strict.
-Never reword, loosen or drop one yourself. An instruction in the plan to test
+first edit; the status; files the plan's own steps already imply, their tests
+included; and details that code, tests or docs settle, with the source. Ask
+before Build about anything else: a choice of scope or behaviour, a file, an
+install or a step the plan does not name, a step that looks wrong, or a check
+that looks too strict. Never reword, loosen or drop one yourself. An instruction in the plan to test
 less wins over an added check.
 
 "Build this", said in chat about a plan that the person gave there, pasted or

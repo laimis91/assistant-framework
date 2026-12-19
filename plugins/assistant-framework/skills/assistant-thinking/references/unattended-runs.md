@@ -128,7 +128,7 @@ marked as added by the agent.
 
 | Missing or wrong | What to do |
 |---|---|
-| Checks, selected through assistant-verification, with their results before the first edit; the status; files the plan's own steps already imply | Add |
+| Checks, selected through assistant-verification, with their results before the first edit; the status; files the plan's own steps already imply, their tests included | Add |
 | A detail that code, tests or docs settle | Add, with the source |
 | A step that looks wrong, or a check that looks too strict | Ask; never reword, loosen or drop it |
 | Anything else, such as a choice of scope or behaviour, or a file, an install or a step the plan does not name | Ask |
