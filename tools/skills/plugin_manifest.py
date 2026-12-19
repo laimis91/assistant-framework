@@ -1,16 +1,17 @@
 """Shared plugin manifest writer for the marketplace plugin and eval plugins.
 
-Claude Code reads `.claude-plugin/plugin.json`; Codex reads the portable root
-`plugin.json`. Both carry the same name, version and description. Codex treats a
-root `plugin.json` as a manifest only when it declares the Agent Plugins
-`$schema`; without it Codex reports the plugin as missing or invalid.
+Claude Code reads `.claude-plugin/plugin.json`; Codex reads
+`.codex-plugin/plugin.json`. Both carry the same name, version and description.
+The plugin must not have a root `plugin.json`: Codex prefers one in the Agent
+Plugins format, and for such a plugin it inserts only the first 8,000 bytes of a
+skill named with `$` (D-MP-14 in docs/specs/plugin-marketplace-packaging.md).
 """
 import json
 from pathlib import Path
 
 CLAUDE_MANIFEST = Path(".claude-plugin") / "plugin.json"
-PORTABLE_MANIFEST = Path("plugin.json")
-AGENT_PLUGIN_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+CODEX_MANIFEST = Path(".codex-plugin") / "plugin.json"
+ROOT_MANIFEST = Path("plugin.json")
 
 
 def manifest_payloads(name, version, description=None, extra=None):
@@ -20,7 +21,7 @@ def manifest_payloads(name, version, description=None, extra=None):
         payload["description"] = description
     if extra:
         payload.update(extra)
-    return {CLAUDE_MANIFEST: dict(payload), PORTABLE_MANIFEST: {"$schema": AGENT_PLUGIN_SCHEMA, **payload}}
+    return {CLAUDE_MANIFEST: dict(payload), CODEX_MANIFEST: dict(payload)}
 
 
 def render(payload):
