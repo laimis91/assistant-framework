@@ -3,13 +3,18 @@
 Write to `{agent_state_dir}/task.md` in the project root when a local state directory is configured and policy allows. If none is safe, keep the same content in the response/plan packet. This framework-owned ignored artifact is a freshness-checked persisted claim that survives compression/continuation when reconciled, and may be updated by the orchestrator. Before using it, load `references/task-state-reconciliation.md` and compare it with the newest user request and current repository evidence.
 
 ## When to create
-- When `workflow_state_mode=journal`: during Discover before the first wait,
-  delegation handoff, cross-session/compaction boundary, or strict/harness/QA gate
+- When `workflow_state_mode=journal`: during Discover before the first strict,
+  harness or QA gate, or before a wait, delegation handoff or
+  cross-session/compaction boundary that no
+  [plan file](workflow-controller.md#plan-file) carries
+- Once a plan file exists, it holds the checks, results, finished steps, open
+  questions and next step. The journal keeps only the fields the plan file does
+  not have, and links to it
 - Clarification waits use journal mode when local state is available and allowed;
   otherwise carry the same state inline before waiting
 - Medium+ size alone does not require a task journal; `workflow_state_mode=inline`
   keeps carried Discover scope/criteria, any applicable plan, and evidence in
-  the active packet
+  the plan file, or in the reply for small work done in one go
 
 ## When to update
 - When deterministic safe defaults are applied, or clarification questions are asked/answered (including compatibility `defaults` acceptance)

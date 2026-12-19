@@ -86,8 +86,9 @@ dependent edits; an empty question list alone does not prove readiness.
 
 Use `references/workflow-controller.md` for routing. When persisted state is
 carried, reconcile newest intent and current source before trusting it. Use
-`workflow_state_mode=journal` only for its actual waits, delegated execution,
-continuation/persistence, strict, harness, or QA triggers; size alone is no trigger.
+`workflow_state_mode=journal` only for its actual progressive, strict, harness or
+QA triggers, and for waits, delegated execution or continuation that no
+[plan file](workflow-controller.md#plan-file) carries; size alone is no trigger.
 The existing `references/task-journal-template.md` owns the serialized fields.
 When state files are unavailable or policy disallows them, retain equivalent
 carried state. Framework-owned ignored state never authorizes project mutations.
@@ -199,6 +200,9 @@ Selected research lenses/peer retain their isolation. Load
 
 ### Execution plan
 
+When the work needs a [plan file](workflow-controller.md#plan-file), write the
+plan there, opening with its checks and status block.
+
 1. State the accepted outcome, affected files/consumers, concrete criteria,
    risks, and smallest implementation approach. Analyze alternatives only when
    they are viable. Preserve source-backed decisions and known limitations.
@@ -292,8 +296,12 @@ Print: `--- PHASE: BUILD ---`
 When `workflow_state_mode=journal`, create the task journal using
 `references/task-journal-template.md` and keep it current through Build. When
 `workflow_state_mode=inline`, keep carried Discover scope/criteria, any
-applicable plan, and evidence in the active packet without creating a journal.
-For cross-session handoffs when no task
+applicable plan, and evidence in the plan file, or in the reply for small work
+done in one go, without creating a journal.
+With a [plan file](workflow-controller.md#plan-file), run its existing checks
+once before the first edit; after each step run that step's checks and update
+its checks and status block.
+For cross-session handoffs when no plan file or task
 journal exists, use `references/context-handoff-templates.md` and its context
 engineering contract: preserve pinned context exactly, summarize compressible
 logs/reasoning, prune stale or unsafe residue, and end with the exact next

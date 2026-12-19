@@ -7,7 +7,7 @@
 # Defines required artifacts for consumed canonical workflow results.
 # Canonical completion verifies required artifacts before the completion marker.
 
-schema_version: "17.0"
+schema_version: "18.0"
 contract: output
 skill: assistant-workflow
 
@@ -183,7 +183,7 @@ artifacts:
         type: enum
         required: true
         enum_values: [inline, journal]
-        validation: "Matches canonical inference: for uncertainty_shape == progressive, journal only when local state artifacts are configured and policy allows them; unavailable/policy-disallowed progressive state uses equivalent carried-state fallback inline, including prepare_only. Otherwise inline requires uncertainty_shape == bounded absent clarification wait, delegated workflow roles during execution, cross-session/compaction continuation, explicit persisted state, controller_intensity == strict, harness_capable == true, or execution_intent != prepare_only and qa_evaluation_mode == required; those require journal. Size alone never requires journal."
+        validation: "Matches canonical inference: for uncertainty_shape == progressive, journal only when local state artifacts are configured and policy allows them; unavailable/policy-disallowed progressive state uses equivalent carried-state fallback inline, including prepare_only. Otherwise journal is required for controller_intensity == strict, harness_capable == true, or execution_intent != prepare_only and qa_evaluation_mode == required, and for a clarification wait, delegated workflow roles during execution, cross-session/compaction continuation, or explicit persisted state that no plan file carries. A plan file due at Plan carries later delegated work and continuation; a wait before it exists is not carried. Everything else is inline: the plan file carries the state, or the reply for small work done in one go. Size alone never requires journal."
       - name: manual_verification_mode
         type: enum
         required: true
@@ -277,7 +277,7 @@ artifacts:
         type: enum
         required: true
         enum_values: [inline, journal]
-        validation: "Matches canonical inference: for uncertainty_shape == progressive, journal only when local state artifacts are configured and policy allows them; unavailable/policy-disallowed progressive state uses equivalent carried-state fallback inline, including prepare_only. Otherwise inline requires uncertainty_shape == bounded absent clarification wait, delegated workflow roles during execution, cross-session/compaction continuation, explicit persisted state, controller_intensity == strict, harness_capable == true, or execution_intent != prepare_only and qa_evaluation_mode == required; those require journal. Size alone never requires journal."
+        validation: "Matches canonical inference: for uncertainty_shape == progressive, journal only when local state artifacts are configured and policy allows them; unavailable/policy-disallowed progressive state uses equivalent carried-state fallback inline, including prepare_only. Otherwise journal is required for controller_intensity == strict, harness_capable == true, or execution_intent != prepare_only and qa_evaluation_mode == required, and for a clarification wait, delegated workflow roles during execution, cross-session/compaction continuation, or explicit persisted state that no plan file carries. A plan file due at Plan carries later delegated work and continuation; a wait before it exists is not carried. Everything else is inline: the plan file carries the state, or the reply for small work done in one go. Size alone never requires journal."
       - name: manual_verification_mode
         type: enum
         required: true

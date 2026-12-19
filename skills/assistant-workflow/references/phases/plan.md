@@ -54,6 +54,9 @@ Selected research lenses/peer retain their isolation. Load
 
 ### Execution plan
 
+When the work needs a [plan file](../workflow-controller.md#plan-file), write the
+plan there, opening with its checks and status block.
+
 1. State the accepted outcome, affected files/consumers, concrete criteria,
    risks, and smallest implementation approach. Analyze alternatives only when
    they are viable. Preserve source-backed decisions and known limitations.

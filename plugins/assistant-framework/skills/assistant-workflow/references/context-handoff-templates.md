@@ -2,7 +2,7 @@
 
 Use these when continuing work across conversations. Ask the AI to generate the appropriate summary before ending a session.
 
-**Note:** A reconciled active journal (`{agent_state_dir}/task.md` or equivalent carried-forward state) supersedes these templates during active work. Reconcile it first using `task-state-reconciliation.md`; an unchecked, stale, superseded, or completed journal never outranks newer user or repository evidence. Use these templates when no reconciled active journal exists or for non-standard handoff scenarios.
+**Note:** A reconciled active [plan file](workflow-controller.md#plan-file) or journal (`{agent_state_dir}/task.md` or equivalent carried-forward state) supersedes these templates during active work. Reconcile it first using `task-state-reconciliation.md`; an unchecked, stale, superseded, or completed one never outranks newer user or repository evidence. Use these templates when neither exists reconciled and active or for non-standard handoff scenarios.
 
 ## Prompt to generate a handoff summary
 

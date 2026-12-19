@@ -21,7 +21,7 @@
 # work, but they do not by themselves block progress unless project policy opts
 # into stricter enforcement.
 
-schema_version: "17.0"
+schema_version: "18.0"
 contract: phase-gates
 skill: assistant-workflow
 
@@ -90,7 +90,7 @@ gates:
         on_fail: "Select actual direct or optional delegated execution, retaining all approval, verification and required review gates without fake worker records."
 
       - id: T_PREPARATION_ADMISSIBILITY
-        check: "required_gates contains only feature-preparation evidence: no execution or task-category gate; qa_evaluation_mode=not_required, harness_capable=false, and build_execution_lane=none. QA/harness requests remain typed future obligations and activate neither. required_agents contains only Discover/preparation roles, including requested/required fresh plan review and selected research lenses/peer; excludes post-Build code/QA acceptance and implementation roles. workflow_state_mode is inline for future obligations alone; journal requires progressive uncertainty, risk-selected strict preparation, delegation, continuation, or an explicit persisted-state request."
+        check: "required_gates contains only feature-preparation evidence: no execution or task-category gate; qa_evaluation_mode=not_required, harness_capable=false, and build_execution_lane=none. QA/harness requests remain typed future obligations and activate neither. required_agents contains only Discover/preparation roles, including requested/required fresh plan review and selected research lenses/peer; excludes post-Build code/QA acceptance and implementation roles. workflow_state_mode is inline for future obligations alone; journal requires progressive uncertainty or risk-selected strict preparation, or delegation, continuation or an explicit persisted-state request that no plan file carries."
         condition: "execution_intent == prepare_only"
         on_fail: "Remove execution gates/roles, force QA/harness inactive, retain preparation evidence/roles, and record explicit future work in typed feature_preparation_result obligations."
 
@@ -159,8 +159,8 @@ gates:
         on_fail: "Apply evidenced defaults without confirmation; ask and await explicit answers for new material choices."
 
       - id: D4
-        check: "If Discover prints a clarification wait for any task size: task journal exists before the wait when local state artifacts are configured/policy-allowed, or equivalent clarification state is included in the response before the wait"
-        on_fail: "Create or update the orchestrator-owned {agent_state_dir}/task.md state artifact when a local state directory is configured and policy allows it; otherwise include Clarification status, defaults applied, and unresolved topics in the response before printing the clarification wait message or continuing"
+        check: "If Discover prints a clarification wait for any task size: the plan file, or the task journal while no plan file exists, holds the clarification state before the wait when local state artifacts are configured/policy-allowed, or equivalent clarification state is included in the response before the wait"
+        on_fail: "Update the plan file's checks and status; while no plan file exists, create or update the orchestrator-owned {agent_state_dir}/task.md state artifact when a local state directory is configured and policy allows it; otherwise include Clarification status, defaults applied, and unresolved topics in the response before printing the clarification wait message or continuing"
 
       - id: D4A
         check: "Clarification has no numeric cap or quota; clear tasks may complete Discover with zero questions, while every admissible material question is grouped by topic and asked before planning"
@@ -562,7 +562,7 @@ gates:
         on_fail: "If any code diverges from the plan, print the deviation message and get resolution"
 
       - id: B6
-        check: "When workflow_state_mode is journal, the task journal is current; when inline, the carried-forward packet contains progress and evidence for completed steps"
+        check: "When workflow_state_mode is journal, the task journal is current; when inline, the plan file's checks and status, or the carried-forward packet when the work keeps no plan file, contain progress and evidence for completed steps"
         on_fail: "Update the selected state surface without creating a task journal solely because the task is medium+."
 
       - id: B_ARCHITECTURE_PACK_ALIGNMENT

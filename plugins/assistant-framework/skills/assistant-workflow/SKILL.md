@@ -36,6 +36,9 @@ Use the reuse-first ordering in the Build reference before creating code or help
   in either order.
 - Load [state reconciliation](references/task-state-reconciliation.md) before
   trusting persisted state.
+- After a compaction or on resume, reopen the
+  [plan file](references/workflow-controller.md#plan-file) before the next edit
+  and continue from its next step.
 
 ## Ordinary path
 
@@ -72,6 +75,8 @@ Use the reuse-first ordering in the Build reference before creating code or help
    approval within its scope. Split coherent work only for an actual acceptance, dependency,
    ownership/context, recovery, or protocol reason. Run the Plan sentinel
    checks against the plan; a blocking finding becomes an owed Decisions row.
+   Medium+, several-step, long-running and unattended plans go in the plan
+   file, which opens with their checks and status.
    Before a required or explicitly requested plan goes for approval, or Build
    starts on it, load assistant-review for its plan review: one fresh
    `plan_coverage_and_feasibility` pass by a newly created reviewer at any size,
@@ -148,7 +153,8 @@ with its evidence, then the verification.
 
 **Decision summary.** A requirements or design specification that Workflow
 creates or materially changes, and every Medium or Large execution plan, opens
-with a decision summary. READMEs, guides, API or schema specifications, tickets,
+with a decision summary, after the checks and status block when the plan has
+one. READMEs, guides, API or schema specifications, tickets,
 preparation results and prepare-only readiness plans do not, and existing
 specifications are not backfilled. A closed-world user or repository format
 (artifact-first output contract) keeps its exact fields; leave the summary out
@@ -201,8 +207,9 @@ or user request. Other updates use concise natural language.
   predecessor-unlocked unknowns or retained progressive markers. It remains a
   no-execution boundary; mutating prerequisites need a separate approved workflow.
   Completed state alone does not archive its protocol.
-- Create journals only for persistence, waits, delegated execution,
-  strict/harness/QA, or genuine continuation needs.
+- Keep state in the [plan file](references/workflow-controller.md#plan-file).
+  Create a journal only for progressive discovery, strict, harness or required-QA
+  work, and for a wait, delegated work or a continuation that no plan file carries.
 - For explicit user/repository artifact schemas, load
   [the output contract](references/artifact-first-output-contract.md) before
   planning, direct Build, or output. Preserve exact paths, keys, types, ids, and
@@ -220,8 +227,9 @@ For canonical plans/task packets, persisted state, delegated handoffs, or
 executable admission/evaluation, load `contracts/index.yaml` and the relevant
 entry, current-phase, selected-handoff, packet-admission, and completion sets;
 executable admission also loads `build_admission` or `completion_admission`.
-These current v17 interfaces and prerequisites remain authoritative; v17 replaced
-the change-impact checker receipt with a checklist result and kept
+These current v18 interfaces and prerequisites remain authoritative; v18 lets a
+plan file carry state that needed a journal, v17 replaced the change-impact
+checker receipt with a checklist result, and both kept
 `plan_schema_version` 16.0 (see [legacy compatibility](references/legacy-compatibility.md)). Load
 [build-worker-protocol.md](references/build-worker-protocol.md) for packet/worker
 Build execution; generated size plans remain views of `references/plan-template.md`.

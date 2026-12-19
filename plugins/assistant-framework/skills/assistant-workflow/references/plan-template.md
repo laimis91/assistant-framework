@@ -461,6 +461,16 @@ invocations; aliases grant no premature edit. Stored work stays stage-neutral.
 Fill during Plan; Security/Operability stays optional. Plan approval alone does not settle an unanswered product choice; an explicit answer that accepts a clearly presented choice resolves it without ritual reconfirmation.
 
 ```markdown
+## Checks and status
+[Per `workflow-controller.md` "Plan file"; outside the approved definition, so updating it changes no approval]
+- Updated: [date and commit]
+- Next step: [exact next action]
+- Open questions: [number, where it was asked, and the steps that wait for it; or none]
+- Steps: [ ] [step] ...
+
+| Check | How it is run | Must show | Before the first edit | Latest, with commit |
+|---|---|---|---|---|
+
 ## Decision summary
 [Slots per SKILL.md "Decision summary"; omit empty ones]
 - Ask (while a decision is pending): [decision; recommendation or none; whether it can be undone]

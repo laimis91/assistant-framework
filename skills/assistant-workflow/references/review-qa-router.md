@@ -275,8 +275,9 @@ Enforce the review cycle before presenting results:
 
 ## Verification Summary
 
-After final review passes, write the Verification Summary in the task journal
-when `workflow_state_mode=journal`, or in the inline completion packet:
+After final review passes, write the Verification Summary in the
+[plan file](workflow-controller.md#plan-file) when there is one, otherwise in the
+task journal when `workflow_state_mode=journal`, or in the inline completion packet:
 
 - What changed: files and why
 - What's tested: unit, integration, E2E, or inspection coverage

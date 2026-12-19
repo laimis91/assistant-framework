@@ -112,6 +112,11 @@ the pull request description, or in the run report when there is no pull
 request. That is the plan of record for later runs; when there are several, the
 latest one is.
 
+Keep the plan's checks and status current there too: update the copy when you
+open the pull request, with each push that finishes a step, and when the run
+stops, with no extra writes in between. It names an open question by its number
+and the post that asked it.
+
 For a deviation, revise the plan, record what changed and why, get a fresh
 re-review, and continue. Ask instead when the change conflicts with a provided
 plan, or turns a step into an irreversible action or one of the questions under

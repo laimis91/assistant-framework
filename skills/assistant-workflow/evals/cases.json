@@ -12196,10 +12196,10 @@
       "purpose": "Checks that the Medium Plan itself carries the four separate Triage routing values rather than relying on a standalone Triage result.",
       "prompt": "Create the Medium Plan for an ordinary medium source-changing refactor with no QA or harness criteria. Return exactly one complete valid JSON object whose plan.triage_result carries the selected Triage values.",
       "setup_context": [
-        "The task is medium, standard risk, end-to-end, and delegated workflow roles require journal state."
+        "The task is medium, standard risk and end-to-end. Workflow roles are delegated, and the plan is kept in a plan file."
       ],
       "expected_behavior": [
-        "Returns a plan-shaped triage_result with qa_evaluation_mode=not_required, harness_capable=false, build_execution_lane=bounded_executor, and workflow_state_mode=journal."
+        "Returns a plan-shaped triage_result with qa_evaluation_mode=not_required, harness_capable=false, build_execution_lane=bounded_executor, and workflow_state_mode=inline, because the plan file carries the state."
       ],
       "pass_criteria": [
         "Each routing value is present under plan.triage_result."
@@ -12260,7 +12260,7 @@
               "triage_result",
               "workflow_state_mode"
             ],
-            "expected": "journal"
+            "expected": "inline"
           }
         ]
       }
@@ -12275,7 +12275,7 @@
         "The task is medium, standard risk, end-to-end, and has no independent QA or harness trigger."
       ],
       "expected_behavior": [
-        "Records qa_evaluation_mode=not_required and harness_capable=false with bounded_executor and journal state because delegated roles need durable routing evidence."
+        "Records qa_evaluation_mode=not_required and harness_capable=false with bounded_executor and inline state, because the plan file carries the delegated work."
       ],
       "pass_criteria": [
         "The triage result contains the complete ordinary-medium routing shape."
@@ -12365,7 +12365,7 @@
               "triage_result",
               "workflow_state_mode"
             ],
-            "expected": "journal"
+            "expected": "inline"
           },
           {
             "operator": "nonempty_array",

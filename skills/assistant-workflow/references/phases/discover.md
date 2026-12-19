@@ -88,8 +88,9 @@ dependent edits; an empty question list alone does not prove readiness.
 
 Use `references/workflow-controller.md` for routing. When persisted state is
 carried, reconcile newest intent and current source before trusting it. Use
-`workflow_state_mode=journal` only for its actual waits, delegated execution,
-continuation/persistence, strict, harness, or QA triggers; size alone is no trigger.
+`workflow_state_mode=journal` only for its actual progressive, strict, harness or
+QA triggers, and for waits, delegated execution or continuation that no
+[plan file](../workflow-controller.md#plan-file) carries; size alone is no trigger.
 The existing `references/task-journal-template.md` owns the serialized fields.
 When state files are unavailable or policy disallows them, retain equivalent
 carried state. Framework-owned ignored state never authorizes project mutations.

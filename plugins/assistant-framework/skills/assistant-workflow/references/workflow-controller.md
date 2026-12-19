@@ -129,6 +129,53 @@ project policy, or a user request. Light and standard work use concise natural
 progress updates while still following the same applicable phases and
 gates.
 
+## Plan file
+
+**When.** Keep the plan in a file when the work has several steps that are
+checked separately, is medium or larger, may outlast this session, or runs
+unattended with a plan. Trivial work has no plan. Small work done in one go
+keeps its plan in chat and writes no plan or state file.
+
+**Where.** Use the folder the repository's guidance names for plans, otherwise a
+folder the project already keeps for local notes. Before the first write inside
+a repository, `git check-ignore` must confirm the path, unless that guidance
+says plans are committed. Do not use the repository's own `.claude/` folder,
+where Claude Code asks before each write or refuses it; a worktree that lives
+under `.claude/worktrees/` is a repository of its own, so its other folders are
+fine. With no such place, use the session's scratch folder and say once that
+this copy may not outlast the session, or keep the plan in chat and say that it
+is not saved.
+
+**Checks and status.** The file opens with one block:
+
+- each selected check: how it is run, what it must show, its result before the
+  first edit, and its latest result with the commit;
+- the finished steps, the open questions and the steps that wait for them;
+- the exact next step.
+
+The block lists the checks assistant-verification selected and never selects or
+changes one. It is always in the plan file once one exists. A journal that the
+work also needs holds only its extra fields and links to the plan file. Until
+the plan file exists, for example while a first question is open, keep state as
+the defaults below say.
+
+**Keep it current.** Run the checks that already exist once before the first
+edit; for a long or costly one, use a current result for the same commit or
+write down why it was not run. After each step, run that step's checks and
+update the block. Before handoff every due check has a current result.
+
+**Approval.** Updating the block does not change the approved plan. Changing a
+step, the scope or a check does.
+
+**After a compaction, or when resuming,** reopen the plan file before the next
+edit, compare it with the newest request and the repository
+([state reconciliation](task-state-reconciliation.md)), and continue from its
+next step. A summary that already names the next step does not replace it. An
+unattended run without a local copy uses the plan of record, as
+[unattended runs](unattended-runs.md#the-plan) defines it: a description someone
+else edited last is only input. When two copies differ, the repository's actual
+state decides.
+
 ## State, Verification, and Learning Defaults
 
 - During Discover, preserve applicable authoritative behavior and apply only source-backed technical defaults automatically. Record each default's topic, value, source, and rationale in the existing state; do not confirm it. Follow the sufficiency rule for questions and partial answers; defaults accepts displayed recommendations only when a response was required.
@@ -140,13 +187,15 @@ gates.
 - For `uncertainty_shape == progressive`, use `workflow_state_mode=journal`
   only when local state artifacts are configured and policy allows them;
   unavailable/policy-disallowed progressive state uses an equivalent
-  carried-state fallback inline, including `prepare_only`. Otherwise inline
-  requires `uncertainty_shape == bounded` absent clarification wait, delegated
-  workflow roles during execution, cross-session/compaction continuation,
-  explicit persisted state, `controller_intensity == strict`,
-  `harness_capable == true`, or `execution_intent != prepare_only and
-  qa_evaluation_mode == required`; those require journal. Size alone never
-  requires journal. Keep `progressive_discovery_state` and compact decision
+  carried-state fallback inline, including `prepare_only`. Otherwise use journal
+  for `controller_intensity == strict`, `harness_capable == true`, or
+  `execution_intent != prepare_only and qa_evaluation_mode == required`, and for
+  a clarification wait, delegated workflow roles during execution,
+  cross-session/compaction continuation or explicit persisted state that no
+  [plan file](#plan-file) carries. A plan file due at Plan carries later
+  delegated work and continuation; a wait before it exists is not carried.
+  Everything else is inline: in the plan file, or in the reply for small work
+  done in one go. Size alone never requires journal. Keep `progressive_discovery_state` and compact decision
   refs in the existing journal/equivalent carried state, never a second store.
 - Progressive Discover is a no-execution boundary. Any mutating prerequisite
   must use a separate approved workflow that returns evidence; this controller

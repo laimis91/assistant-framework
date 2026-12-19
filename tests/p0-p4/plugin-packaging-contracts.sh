@@ -96,6 +96,7 @@ BEFORE_CUT = {
         "references/ai-usage-policy.md",
         "both this workflow and assistant-skill-creator",
         "references/task-state-reconciliation.md",
+        "references/workflow-controller.md#plan-file",
         "an approved plan before implementation",
         "references/operating-guidance.md#decision-stops",
     ],

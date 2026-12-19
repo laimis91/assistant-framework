@@ -39,8 +39,12 @@ Print: `--- PHASE: BUILD ---`
 When `workflow_state_mode=journal`, create the task journal using
 `references/task-journal-template.md` and keep it current through Build. When
 `workflow_state_mode=inline`, keep carried Discover scope/criteria, any
-applicable plan, and evidence in the active packet without creating a journal.
-For cross-session handoffs when no task
+applicable plan, and evidence in the plan file, or in the reply for small work
+done in one go, without creating a journal.
+With a [plan file](../workflow-controller.md#plan-file), run its existing checks
+once before the first edit; after each step run that step's checks and update
+its checks and status block.
+For cross-session handoffs when no plan file or task
 journal exists, use `references/context-handoff-templates.md` and its context
 engineering contract: preserve pinned context exactly, summarize compressible
 logs/reasoning, prune stale or unsafe residue, and end with the exact next
