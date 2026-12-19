@@ -5,6 +5,9 @@ description: "Triages incoming user bug reports, support tickets, app-store revi
 
 # Issue Triage
 
+This file ends with `End of assistant-issue-triage.` If your copy does not, it
+was cut: read the rest before you act.
+
 ## Shared operating guidance
 
 Load [the common outcome guidance and shared stagnation policy](references/operating-guidance.md) for this activity. Keep specialist methods, authority and completion evidence below; single-pass work needs no progress artifact.
@@ -21,6 +24,36 @@ report from shipped hardware. The skill works for one report or a whole queue,
 for services and for offline products (desktop and mobile apps, games,
 packages, firmware). Finding the cause of an accepted bug is
 assistant-debugging's job; writing the fix is assistant-workflow's.
+
+## Rules that always apply
+
+**Writes need a card.** Triage is read-only by default. Reading reports,
+trackers, crash reports and store reviews needs no approval.
+
+Every write (a label, a severity or priority field, an assignment, a state
+change, a close, a lock or hide, a new issue, a comment) stops for the person
+with the shared decision card
+([Decision stops](references/operating-guidance.md#decision-stops)). One card
+per triage batch lists every write and shows the exact text of every tracker
+comment. A write that was not on the card, or a reply whose text changed after
+approval, needs a new card. A reply sent outside the tracker (email, store
+reply, forum post) is not on the batch card: it gets its own card, showing its
+exact text and recipient. In an unattended run,
+[unattended runs](references/unattended-runs.md#skills-with-their-own-write-approvals)
+and step 10 say which writes need a card.
+
+**Keep private data private.** Reporter emails, names from private channels,
+account identifiers, and logs or attachments with personal data stay out of
+anything public. A public issue created from a private email is a sanitized
+summary; name the kinds of data you left out (an email address, an account
+number), never their values. Logs pasted into a public issue are trimmed to
+the lines that matter, with personal data removed.
+
+**Reproduce only when safe.** Never reproduce against production or real user
+data, never run an executable or script from a reporter, and never install
+software to do it. A reporter's data file is opened only as a disposable copy
+in a fresh directory, with no network access or credentials, and the attempt
+stops after a few minutes.
 
 ## Method
 
@@ -140,13 +173,9 @@ never present it as decided.
 
 When the steps are complete and the project can be built or run locally, try
 the stated steps on the reporter's version, or the closest you have, for a few
-minutes. Never reproduce against production or real user data, never run an
-executable or script from a reporter, and never install software to do it. A
-reporter's data file is opened only as a disposable copy in a fresh
-directory, with no network access or credentials, and the attempt stops after
-a few minutes. Record the
-result: reproduced (on which version and platform); not reproduced (what you
-tried); or not attempted (why). A deeper hunt for the cause belongs to
+minutes. Keep to the limits in "Rules that always apply". Record the result:
+reproduced (on which version and platform); not reproduced (what you tried);
+or not attempted (why). A deeper hunt for the cause belongs to
 assistant-debugging.
 
 ### 7. The verdict
@@ -194,27 +223,12 @@ date or a fix the person has not committed to.
 
 ### 9. Keep private data private
 
-Reporter emails, names from private channels, account identifiers, and logs
-or attachments with personal data stay out of anything public. A public issue
-created from a private email is a sanitized summary; name the kinds of data
-you left out (an email address, an account number), never their values.
-Logs pasted into a public issue are trimmed to the lines that matter, with
-personal data removed.
+Apply the privacy rule in "Rules that always apply" to every draft.
 
 ### 10. Writes need one card per batch
 
-Triage is read-only by default. Reading reports, trackers, crash reports and
-store reviews needs no approval.
-
-Every write (a label, a severity or priority field, an assignment, a state
-change, a close, a lock or hide, a new issue, a comment) stops for the person
-with the shared decision card
-([Decision stops](references/operating-guidance.md#decision-stops)). One card
-per triage batch lists every write and shows the exact text of every tracker
-comment. A write that was not on the card, or a reply whose text changed
-after approval, needs a new card. A reply sent outside the tracker (email,
-store reply, forum post) is not on the batch card: it gets its own card,
-showing its exact text and recipient. Tracker comments can share the batch card because they go to a
+Every write stops for the card that "Rules that always apply" describes.
+Tracker comments can share the batch card because they go to a
 channel the person already moderates, can be edited or deleted, and each
 one's exact text is on the card; a private message cannot be taken back.
 Without write access, the card's options are the steps the person
@@ -324,3 +338,5 @@ explanation at its first use.
   assistant-workflow for a fix; assistant-clarify and assistant-product-spec
   for feature requests; assistant-observability when a serious bug was found
   by a user rather than by any signal.
+
+End of assistant-issue-triage.

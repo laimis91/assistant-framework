@@ -5,6 +5,9 @@ description: "Answers one observable feasibility question by running a small dis
 
 # Feasibility Spike
 
+This file ends with `End of assistant-spike.` If your copy does not, it was
+cut: read the rest before you act.
+
 ## Shared operating guidance
 
 Load [the common outcome guidance and shared stagnation policy](references/operating-guidance.md) for this activity. Keep specialist methods, authority and completion evidence below; single-pass work needs no progress artifact.
@@ -161,3 +164,5 @@ Search. When Workflow asks for a spike on a candidate's unverified assumption,
 the verdict is evidence for that candidate's Feasibility score and enters
 `candidate_search_constraints`. A spike verdict never selects a candidate,
 changes an approved plan, or bypasses Workflow's plan-deviation procedure.
+
+End of assistant-spike.

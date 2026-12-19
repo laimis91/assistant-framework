@@ -5,6 +5,9 @@ description: "Designs, audits and checks observability for services and offline 
 
 # Observability
 
+This file ends with `End of assistant-observability.` If your copy does not,
+it was cut: read the rest before you act.
+
 ## Shared operating guidance
 
 Load [the common outcome guidance and shared stagnation policy](references/operating-guidance.md) for this activity. Keep specialist methods, authority and completion evidence below; single-pass work needs no progress artifact.
@@ -29,6 +32,45 @@ temporary log to find a cause; running a live outage is assistant-incident's;
 watching one release is assistant-release's; auditing a test suite is
 assistant-ci-audit's; exploring a running UI is assistant-ui-qa's. This skill
 designs the signals those skills read.
+
+## Rules that always apply
+
+**Live tool changes need one card per plan.** Every change in a live
+monitoring or crash-reporting tool (an alert, a threshold, a notification
+route, a dashboard), every change to who gets notified, every fault injected
+into a deployed environment, and every test that notifies a real person or
+touches production stops for the person with the shared decision card
+([Decision stops](references/operating-guidance.md#decision-stops)). One card
+per plan lists each change, its threshold and where it notifies, and each such
+test with who or what it reaches. A change not on the card, or a changed
+threshold, needs a new card. Without write access, the card's options become
+the steps the person takes, and the configuration is given ready to paste.
+Reading code, configuration, dashboards, alert history and crash reports
+through the session's access needs no approval.
+
+**Repository changes go through assistant-workflow.** Every tracked file
+change (instrumentation, alert rules or dashboards kept as code, runbooks, CI
+budget tests) goes to assistant-workflow with the drafted text, so it gets a
+plan, verification and review. Do not edit those files from this skill.
+
+**Keep signals safe and private.** Logs and telemetry never record passwords,
+session identifiers, access tokens, connection strings, keys, payment data or
+sensitive personal data; say how each is masked or left out. Data that leaves
+an offline or client product is opt-in by default; the person may choose
+otherwise where the product's stores and jurisdiction allow it. It is
+disclosed as the stores require (store privacy labels cover crash, performance
+and diagnostic data collected on an ongoing basis) and limited to what the
+signal needs. Name the disclosure the stores ask for; give no legal advice.
+Hand a plan that would send personal data off the device, or logs that may
+already contain secrets, to assistant-security.
+
+**Say only what is proven.** When you design alerts, report one that never
+fired as "not proven", never as working. The person confirms or changes an SLO
+target before any alert rule built on it is handed on; until then mark it
+"proposed".
+
+**Users hurt now come first.** In a check-up, a trend that shows users hurt
+now goes to assistant-incident first, before the rest of the report.
 
 ## Design mode
 
@@ -84,9 +126,8 @@ hours.
 
 Propose a target from the stakes and state its error budget in plain time:
 "99.9% of checkouts succeed over 30 days allows about 43 minutes of total
-failure a month." Never propose a target above what the journey's
-dependencies give. The person confirms or changes the target before any
-alert rule built on it is handed on; until then mark it "proposed". Pages
+failure a month." Never propose a target above what the journey's dependencies
+give. Ask for the confirmation that "Rules that always apply" requires. Pages
 built on a proposed target are listed as proposed, are not counted as ready,
 and the plan's next step is the confirmation question.
 
@@ -170,16 +211,7 @@ stack has a supported SDK, otherwise the library the project already uses.
 
 ### 9. Keep signals safe and private
 
-Logs and telemetry never record passwords, session identifiers, access
-tokens, connection strings, keys, payment data or sensitive personal data;
-say how each is masked or left out. Data that leaves an offline or client
-product is opt-in by default; the person may choose otherwise where the
-product's stores and jurisdiction allow it. It is disclosed as the stores
-require (store privacy labels cover crash, performance and diagnostic data
-collected on an ongoing basis) and limited to what the signal needs. Name the
-disclosure the stores ask for; give no legal advice.
-Hand a plan that would send personal data off the device, or logs that may
-already contain secrets, to assistant-security.
+Apply the privacy rule in "Rules that always apply" to every signal.
 
 ### 10. Prove each alert and budget
 
@@ -188,9 +220,9 @@ deliberate fault in a test environment, a replay of past data against the
 rule, or a test build that breaks the budget. assistant-verification chooses
 the proof; a proof kept as a repository test goes through assistant-workflow.
 A fault injected into any deployed environment, shared test environments
-included, and a test that would notify a real person or touch production go
-on the card (step 13). Report an alert that never fired as
-"not proven", never as working.
+included, and a test that would notify a real person or touch production go on
+the card that "Rules that always apply" describes. That section also says how
+to report an alert that never fired.
 
 ## Audit mode
 
@@ -204,7 +236,7 @@ assumes a rotation; for one person on call, aim lower). List
 the user journeys with no page at all: a missing alert matters as much as a
 noisy one. Name each source you could not read (alert history, a tool, a
 connector); its counts are unknown, never zero. The changes are a plan,
-handed on as steps 12 and 13 say.
+handed on as "Rules that always apply" says.
 
 ## Check-up mode
 
@@ -216,39 +248,10 @@ and which journeys have no signal. Name each source you could not read: its
 values are unknown, never zero, and the line says so. With no baseline, a
 first run records one in the report (its values and date) for the person or
 the scheduled task to supply next time, says "no baseline" in the one-line
-state, and reports nothing as moved; a
-baseline kept as a tracked file goes through assistant-workflow. A trend that
-shows users hurt now goes to assistant-incident first: its line comes above
-the check-up line, before the rest of the report. Set up no schedule
-yourself; a scheduled pass where the host supports one is one run of this
-mode.
-
-## Authority
-
-### 11. Reading needs no approval
-
-Reading code, configuration, dashboards, alert history and crash reports
-through the session's access needs no approval.
-
-### 12. Repository changes go through assistant-workflow
-
-Every tracked file change (instrumentation, alert rules or dashboards kept as
-code, runbooks, CI budget tests) goes to assistant-workflow with the drafted
-text, so it gets a plan, verification and review. Do not edit those files
-from this skill.
-
-### 13. Live tool changes need one card per plan
-
-Every change in a live monitoring or crash-reporting tool (an alert, a
-threshold, a notification route, a dashboard), every change to who gets
-notified, every fault injected into a deployed environment, and every test
-that notifies a real person or touches production stops for the person with the shared decision card
-([Decision stops](references/operating-guidance.md#decision-stops)). One card
-per plan lists each change, its threshold and where it notifies, and each
-such test with who or what it reaches. A change
-not on the card, or a changed threshold, needs a new card. Without write
-access, the card's options become the steps the person takes, and the
-configuration is given ready to paste.
+state, and reports nothing as moved; a baseline kept as a tracked file goes
+through assistant-workflow. Users hurt now come first, as "Rules that always
+apply" says. Set up no schedule yourself; a scheduled pass where the host
+supports one is one run of this mode.
 
 ## Output shape
 
@@ -281,3 +284,5 @@ budget) a one-line explanation at its first use.
   runbooks and for users hurt now; assistant-security for personal data or
   secrets in signals; assistant-issue-triage for hardware field-failure
   reports.
+
+End of assistant-observability.

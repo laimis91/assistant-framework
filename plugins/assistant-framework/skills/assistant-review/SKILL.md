@@ -5,6 +5,9 @@ description: "Reviews code and diffs (the current uncommitted changes, named fil
 
 # Review
 
+This file ends with `End of assistant-review.` If your copy does not, it was
+cut: read the rest before you act.
+
 ## Shared operating guidance
 
 Load [the common outcome guidance and shared stagnation policy](references/operating-guidance.md).
@@ -92,24 +95,9 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   fresh complete batch. No-build admission requires no required/completed fix or
   due selected/executable binding check.
 
-Change-impact projection cannot replace snapshot/coverage closure. Review 11.0
-replaced the change-impact checker receipt with a checklist result; 10.0 packets
-stay current-readable ([change-impact.md](references/change-impact.md)). At entry, load
-`legacy_history` and [legacy-compatibility.md](references/legacy-compatibility.md)
-only for persisted pre-10.0 packets or v9 records;
-historical evidence cannot certify a current clean batch.
+Change-impact projection cannot replace snapshot/coverage closure.
 
 ## QA and stopping
-
-QA stays separate from code review and runs after Build and Code Reviewer evidence
-only when explicit QA/acceptance, accepted Done Contract, harness acceptance,
-domain-scored scope, or scoped UI/visual/product/UX/docs/DX acceptance requires it.
-Size, delegation, source changes, and generic acceptance labels do not trigger QA.
-Carry approved preparation QA obligations and exact result/source bindings.
-Load [qa-evaluation-loop.md](references/qa-evaluation-loop.md) when required and
-[domain-rubrics.md](references/domain-rubrics.md) only for scoped domain quality.
-Required independent acceptance judgment uses a newly created fresh-context actor;
-unavailable isolation remains incomplete. Pure check execution stays discretionary.
 
 Audit stops after its first started batch, without fixes. When a report-only
 review of code is asked to be exhaustive, to give all findings at once, or to
@@ -121,6 +109,17 @@ not such a request. If one is asked for where it does not apply, say that the re
 was not exhaustive. Review-fix runs round 1, authorized fixes and validation, then
 fresh round 2. Round 3+ requires changed files, unresolved findings, validation
 failure, regression/drift, or changed hypothesis; score alone is insufficient.
+
+QA stays separate from code review and runs after Build and Code Reviewer evidence
+only when explicit QA/acceptance, accepted Done Contract, harness acceptance,
+domain-scored scope, or scoped UI/visual/product/UX/docs/DX acceptance requires it.
+Size, delegation, source changes, and generic acceptance labels do not trigger QA.
+Carry approved preparation QA obligations and exact result/source bindings.
+Load [qa-evaluation-loop.md](references/qa-evaluation-loop.md) when required and
+[domain-rubrics.md](references/domain-rubrics.md) only for scoped domain quality.
+Required independent acceptance judgment uses a newly created fresh-context actor;
+unavailable isolation remains incomplete. Pure check execution stays discretionary.
+
 Load [score-tracking.md](references/score-tracking.md) only at a structured
 boundary for score bookkeeping, where Review contracts load the `current_round`
 EXIT gate or the `completion` `rubric_summary` artifact: workflow-composed
@@ -144,6 +143,16 @@ work and spec obligations: missing criteria, extra scope, changed-files or verif
 It uses the common guide's [coverage check](references/operating-guidance.md#request-alignment).
 Missing work/findings remains `HAS_REMAINING_ITEMS`.
 
+## Older packets
+
+Review 11.0 replaced the change-impact checker receipt with a checklist
+result; 10.0 packets stay current-readable
+([change-impact.md](references/change-impact.md)). At entry, load
+`legacy_history` and
+[legacy-compatibility.md](references/legacy-compatibility.md) only for
+persisted pre-10.0 packets or v9 records; historical evidence cannot certify a
+current clean batch.
+
 ## Result
 
 Report scope, findings/fixes, verification and limits. No findings means
@@ -160,3 +169,5 @@ only for evidence of recurring process gaps or high-impact repeatable failures.
 Findings require no automatic permanent rule/framework. Retain classification
 envelopes for existing mapped all-ID distillation fixtures; omit them from
 ordinary human summaries.
+
+End of assistant-review.

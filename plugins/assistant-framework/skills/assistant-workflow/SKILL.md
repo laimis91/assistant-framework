@@ -9,6 +9,9 @@ requires:
 
 # Development Workflow
 
+This file ends with `End of assistant-workflow.` If your copy does not, it was
+cut: read the rest before you act.
+
 ## Shared operating guidance
 
 Load [the common outcome guidance and shared stagnation policy](references/operating-guidance.md) for this activity. Keep specialist methods, authority and completion evidence below; single-pass work needs no progress artifact.
@@ -20,6 +23,19 @@ consumers before deciding the scope; reuse existing code and conventions. Carry
 explicit reduced-testing instructions and sources through selection, workers,
 review and resume; add tests only for distinct important uncovered behavior.
 Use the reuse-first ordering in the Build reference before creating code or helpers.
+
+## Load first
+
+- Load assistant-security for auth, external input, secrets, persistence,
+  network/shell calls, dependency/config changes, or external integrations.
+- Load [AI usage policy](references/ai-usage-policy.md) for external services,
+  installs, or sensitive data; external calls/writes, installs, destructive
+  actions, and proprietary sharing retain explicit authorization boundaries.
+- For an edit to any file under a skill, including its contracts and evals,
+  load both this workflow and assistant-skill-creator before the first edit,
+  in either order.
+- Load [state reconciliation](references/task-state-reconciliation.md) before
+  trusting persisted state.
 
 ## Ordinary path
 
@@ -185,9 +201,8 @@ or user request. Other updates use concise natural language.
   predecessor-unlocked unknowns or retained progressive markers. It remains a
   no-execution boundary; mutating prerequisites need a separate approved workflow.
   Completed state alone does not archive its protocol.
-- Load [state reconciliation](references/task-state-reconciliation.md) before
-  trusting persisted state. Create journals only for persistence, waits,
-  delegated execution, strict/harness/QA, or genuine continuation needs.
+- Create journals only for persistence, waits, delegated execution,
+  strict/harness/QA, or genuine continuation needs.
 - For explicit user/repository artifact schemas, load
   [the output contract](references/artifact-first-output-contract.md) before
   planning, direct Build, or output. Preserve exact paths, keys, types, ids, and
@@ -195,15 +210,9 @@ or user request. Other updates use concise natural language.
 - Load [candidate search](references/candidate-search.md) for real alternatives,
   optimization uncertainty, repeated failure, or a requested pivot; load
   [harness control](references/harness-controller.md) only after its trigger.
-- For an edit to any file under a skill, including its contracts and evals, load
-  both this workflow and assistant-skill-creator before the first edit, in either
-  order. Skill-creator owns the skill's content, contracts and guide parity; this
-  workflow keeps the plan, approvals, verification, review and handoff.
-- Load assistant-security for auth, external input, secrets, persistence,
-  network/shell calls, dependency/config changes, or external integrations.
-- Load [AI usage policy](references/ai-usage-policy.md) for external services,
-  installs, or sensitive data; external calls/writes, installs, destructive actions,
-  and proprietary sharing retain explicit authorization boundaries.
+- For a skill edit, skill-creator owns the skill's content, contracts and
+  guide parity; this workflow keeps the plan, approvals, verification, review
+  and handoff.
 
 ## Consumed contracts and recovery
 
@@ -237,3 +246,5 @@ Scope, access, cost, safety, acceptance, or verification changes require a new
 decision. Missing required evidence blocks completion. Medium+, strict, and
 required-QA handoffs use [final-handoff.md](references/final-handoff.md); incomplete
 review coverage or rejected/blocked QA cannot be reported complete.
+
+End of assistant-workflow.

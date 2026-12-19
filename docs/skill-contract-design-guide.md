@@ -77,10 +77,17 @@ Offline checks do not show that a description activates.
 Codex may not insert the whole body. For a skill that the user names with `$`
 from a plugin with a root `plugin.json` in the Agent Plugins format, Codex CLI
 0.179.0 keeps only the first 8,000 bytes and does not tell the model. Ship
-`.codex-plugin/plugin.json` instead of the root file, or keep approval rules,
-safety rules and reference-loading cues before that point. This is not a size
-limit for skills. For the sources and this repository's choice, read D-MP-14 in
-`docs/specs/plugin-marketplace-packaging.md`.
+`.codex-plugin/plugin.json` instead of the root file. Claude Code, after it
+compacts a conversation, keeps only the first 5,000 tokens of each skill.
+
+So in a `SKILL.md` over 8,000 bytes, put the main approval, safety, privacy and
+reference-loading rules before that point, frontmatter included. Under the title,
+say what the last line is ("This file ends with `End of <skill>.` If your copy
+does not, it was cut: read the rest before you act.") and end the file with it.
+This is about order, not size: a skill may be any length. The packaging check
+(R-MP-26) needs an entry for each such skill, with one link or phrase per rule;
+add one for a new critical rule. For the sources and this repository's choices,
+read D-MP-14 and D-MP-15 in `docs/specs/plugin-marketplace-packaging.md`.
 
 ## Optional contracts
 
