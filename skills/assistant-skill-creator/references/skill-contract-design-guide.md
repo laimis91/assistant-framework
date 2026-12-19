@@ -74,6 +74,13 @@ reason, not across the board. Before changing a first-class description, read
 stays mapped to the new description, and any removal needs an approved reason.
 Offline checks do not show that a description activates.
 
+Codex may not insert the whole body. For a skill that the user names with `$`
+from a plugin with a root `plugin.json` in the Agent Plugins format, Codex CLI
+0.179.0 keeps only the first 8,000 bytes and does not tell the model. Ship
+`.codex-plugin/plugin.json` instead of the root file, or keep approval rules,
+safety rules and reference-loading cues before that point. This is not a size
+limit for skills.
+
 ## Optional contracts
 
 Supplied contracts remain authoritative at their actual boundary. Load only the

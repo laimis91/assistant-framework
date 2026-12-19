@@ -17,31 +17,30 @@ else
     fail "plugin drifted from skills/; run tools/skills/sync-plugin.py --apply"
 fi
 
-test_start "root plugin.json is an Agent Plugins manifest Codex accepts (R-MP-5)"
-# Codex reads a root plugin.json only when $schema names the Agent Plugins 1.0.0 schema
-# (openai/codex codex-rs/utils/plugins/src/plugin_namespace.rs, core-plugins/src/agent_plugin_manifest.rs); without it the add fails as an invalid manifest.
-if python3 - "$plugin_dir/plugin.json" <<'PY'
+test_start "Codex gets the older manifest, so it inserts long skills whole (R-MP-5, D-MP-14)"
+# Codex keeps only the first 8,000 bytes of a skill named with $ when its plugin has a root plugin.json
+# in the Agent Plugins format, and that file wins over .codex-plugin/plugin.json
+# (openai/codex codex-rs/ext/skills/src/host_prompt.rs, codex-rs/utils/plugins/src/plugin_namespace.rs).
+if python3 - "$plugin_dir" <<'PY'
 import json, re, sys
-data = json.load(open(sys.argv[1]))
-known = {"$schema", "name", "version", "description", "author", "homepage", "repository", "license", "keywords", "extensions"}
+from pathlib import Path
+plugin = Path(sys.argv[1])
 problems = []
-if data.get("$schema") != "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json":
-    problems.append("missing or wrong $schema")
+if (plugin / "plugin.json").exists():
+    problems.append("a root plugin.json makes Codex cut long skills")
+manifest = plugin / ".codex-plugin" / "plugin.json"
+data = json.loads(manifest.read_text()) if manifest.is_file() else {}
 if not re.fullmatch(r"[a-z0-9.-]+", data.get("name", "")):
-    problems.append("name is not lowercase letters, numbers, dots or hyphens")
-if set(data) - known:
-    problems.append(f"unknown fields {sorted(set(data) - known)}")
-if any(value is None for value in data.values()):
-    problems.append("a field is null")
-sys.exit(f"{'; '.join(problems)}" if problems else 0)
+    problems.append(".codex-plugin/plugin.json is missing or its name is not lowercase letters, numbers, dots or hyphens")
+sys.exit("; ".join(problems) if problems else 0)
 PY
 then
     pass
 else
-    fail "plugins/assistant-framework/plugin.json would be rejected by Codex"
+    fail "Codex would not get whole skills from plugins/assistant-framework"
 fi
 
-test_start "plugin sync check fails closed on drift, a skill with no source, a stale version and a changed marketplace"
+test_start "plugin sync check fails closed on drift, a skill with no source, a stale version, a changed marketplace and a root plugin.json"
 plugin_fixture="$(mktemp -d)"
 p0p4_register_cleanup "$plugin_fixture"
 plugin_failures=()
@@ -67,6 +66,10 @@ plugin_check && plugin_failures+=("accepted a Codex marketplace with another sou
 reset_plugin_fixture
 mkdir -p "$plugin_fixture/plugins/assistant-framework/agents"
 plugin_check && plugin_failures+=("accepted an agents/ folder in the plugin")
+reset_plugin_fixture
+printf '{"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json", "name": "assistant-framework"}\n' \
+    >"$plugin_fixture/plugins/assistant-framework/plugin.json"
+plugin_check && plugin_failures+=("accepted a root plugin.json, which makes Codex cut long skills")
 if [[ "${#plugin_failures[@]}" -eq 0 ]]; then
     pass
 else

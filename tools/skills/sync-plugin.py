@@ -6,7 +6,8 @@ Usage: sync-plugin.py --apply|--check
 The editable source stays skills/. --apply copies every skill (without its
 evals/ folder) into the plugin and writes both manifests with the version from
 version.txt. --check fails on any drift, on a marketplace file that disagrees,
-on a plugin skill with no source, or on an agents/, hooks/ or commands/ folder.
+on a plugin skill with no source, on a root plugin.json, or on an agents/,
+hooks/ or commands/ folder.
 """
 import filecmp
 import json
@@ -125,6 +126,8 @@ def check():
     for path, payload in ((CLAUDE_MARKETPLACE, claude_marketplace()), (CODEX_MARKETPLACE, codex_marketplace())):
         if not path.is_file() or json.loads(path.read_text(encoding="utf-8")) != payload:
             problems.append(f"marketplace {path.relative_to(REPO)} is missing or differs")
+    if (PLUGIN / plugin_manifest.ROOT_MANIFEST).exists():
+        problems.append("plugin must not carry a root plugin.json: Codex would cut long skills (D-MP-14)")
     extra_components = [n for n in ("agents", "hooks", "commands") if (PLUGIN / n).exists()]
     for name in extra_components:
         problems.append(f"plugin must not carry a {name}/ folder")
