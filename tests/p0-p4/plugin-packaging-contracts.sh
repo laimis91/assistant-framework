@@ -21,7 +21,7 @@ test_start "Codex gets the older manifest, so it inserts long skills whole (R-MP
 # Codex keeps only the first 8,000 bytes of a skill named with $ when its plugin has a root plugin.json
 # in the Agent Plugins format, and that file wins over .codex-plugin/plugin.json
 # (openai/codex codex-rs/ext/skills/src/host_prompt.rs, codex-rs/utils/plugins/src/plugin_namespace.rs).
-if python3 - "$plugin_dir" <<'PY'
+if python3 - "$plugin_dir" "$(cat "$FRAMEWORK_DIR/version.txt")" <<'PY'
 import json, re, sys
 from pathlib import Path
 plugin = Path(sys.argv[1])
@@ -32,6 +32,8 @@ manifest = plugin / ".codex-plugin" / "plugin.json"
 data = json.loads(manifest.read_text()) if manifest.is_file() else {}
 if not re.fullmatch(r"[a-z0-9.-]+", data.get("name", "")):
     problems.append(".codex-plugin/plugin.json is missing or its name is not lowercase letters, numbers, dots or hyphens")
+if data.get("version") != sys.argv[2]:
+    problems.append(".codex-plugin/plugin.json does not have the version in version.txt")
 sys.exit("; ".join(problems) if problems else 0)
 PY
 then

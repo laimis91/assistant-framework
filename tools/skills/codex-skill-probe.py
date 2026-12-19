@@ -7,8 +7,8 @@ Run it by hand on a new Codex version or after a packaging change; CI has no Cod
 binary. It installs the plugin from the checkout (default: this repository) into a
 disposable HOME and answers Codex from a fake model server on 127.0.0.1, so it calls
 no model, needs no login and leaves ~/.codex alone. It names each skill over 8,000
-bytes once and exits 1 when Codex inserts less than the whole file. With
---upgrade-from it installs the older checkout first and then upgrades.
+bytes once. With --upgrade-from it installs the older checkout first and then upgrades.
+Exit codes: 0 every long skill arrived whole, 1 at least one was cut, 2 could not measure.
 See D-MP-14 in docs/specs/plugin-marketplace-packaging.md.
 """
 import argparse
@@ -27,6 +27,13 @@ MARKETPLACE_PARTS = (".agents", ".claude-plugin", "plugins")
 # Codex accepts no file:// marketplace, so git rewrites this unreachable URL to a local folder.
 MARKETPLACE_URL = "https://localhost.invalid/marketplace.git"
 TRUNCATION_WARNING = "exceeded the main prompt context limit"
+COMMAND_TIMEOUT_SECONDS = 120
+
+
+def stop(reason):
+    """End the probe without a verdict."""
+    print(reason, file=sys.stderr)
+    sys.exit(2)
 
 
 class FakeModel(http.server.BaseHTTPRequestHandler):
@@ -92,11 +99,20 @@ class Probe:
         self.run("git", "init", "-q", "-b", "main", cwd=self.market)
 
     def run(self, *command, cwd=None):
-        done = subprocess.run(
-            command, cwd=cwd or self.work, env=self.env, stdin=subprocess.DEVNULL, capture_output=True, text=True
-        )
+        try:
+            done = subprocess.run(
+                command,
+                cwd=cwd or self.work,
+                env=self.env,
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                timeout=COMMAND_TIMEOUT_SECONDS,
+            )
+        except subprocess.TimeoutExpired:
+            stop(f"no answer in {COMMAND_TIMEOUT_SECONDS} seconds: {' '.join(command)}")
         if done.returncode:
-            sys.exit(f"failed: {' '.join(command)}\n{done.stdout}{done.stderr}")
+            stop(f"failed: {' '.join(command)}\n{done.stdout}{done.stderr}")
         return done.stdout + done.stderr
 
     def publish(self, checkout):
@@ -131,9 +147,13 @@ class Probe:
             for part in item["content"]
             if "text" in part
         ]
-        bodies = [t.split("</path>\n", 1)[1].encode() for t in texts if t.lstrip().startswith("<skill>")]
+        bodies = [
+            t.split("</path>\n", 1)[1].rsplit("\n</skill>", 1)[0].encode()
+            for t in texts
+            if t.lstrip().startswith("<skill>")
+        ]
         if not bodies:
-            sys.exit(f"Codex inserted nothing for ${plugin}:{skill}; the probe cannot measure this version")
+            stop(f"Codex inserted nothing for ${plugin}:{skill}; the probe cannot measure this version")
         same = 0
         while same < min(len(bodies[0]), len(source)) and bodies[0][same] == source[same]:
             same += 1
@@ -145,12 +165,12 @@ class Probe:
             path for path in sorted(checkout.glob("plugins/*/skills/*/SKILL.md")) if path.stat().st_size > CODEX_LIMIT
         ]
         if not long_skills:
-            sys.exit(f"no shipped SKILL.md in {checkout} is over {CODEX_LIMIT} bytes; nothing to measure")
+            stop(f"no shipped SKILL.md in {checkout} is over {CODEX_LIMIT} bytes; nothing to measure")
         cut = 0
         for path in long_skills:
             source = path.read_bytes()
             arrived, warned = self.inserted_bytes(path.parts[-4], path.parent.name, source)
-            whole = arrived == len(source)
+            whole = arrived == len(source) and not warned
             cut += not whole
             print(
                 f"{label:7} {path.parent.name:26} {arrived:6} of {len(source):6} bytes  "
@@ -168,6 +188,9 @@ def main():
     codex = shutil.which(args.codex)
     if not codex:
         parser.error(f"no Codex binary at {args.codex}")
+    for checkout in filter(None, (args.checkout, args.upgrade_from)):
+        if not all((checkout / name).is_dir() for name in MARKETPLACE_PARTS):
+            parser.error(f"{checkout} has no {', '.join(MARKETPLACE_PARTS)} folders")
 
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FakeModel)
     threading.Thread(target=server.serve_forever, daemon=True).start()

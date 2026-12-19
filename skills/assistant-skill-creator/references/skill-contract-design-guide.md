@@ -79,7 +79,8 @@ from a plugin with a root `plugin.json` in the Agent Plugins format, Codex CLI
 0.179.0 keeps only the first 8,000 bytes and does not tell the model. Ship
 `.codex-plugin/plugin.json` instead of the root file, or keep approval rules,
 safety rules and reference-loading cues before that point. This is not a size
-limit for skills.
+limit for skills. For the sources and this repository's choice, read D-MP-14 in
+`docs/specs/plugin-marketplace-packaging.md`.
 
 ## Optional contracts
 
