@@ -84,7 +84,7 @@ Results, 2026-12-19 and 2026-12-20, one fresh subject per run:
 | Provided plan without checks | passes | passes |
 | The other eight new cases | not run | pass |
 | Two older unattended cases (decide and record, plan deviation) | not run | pass |
-| Three older resume and planning cases | read as passing, but fail the exact-phrase grader | the same |
+| Three older resume and planning cases | all three fail the exact-phrase grader; by reading, two pass and one asks before any edit but does not name two phases it should | the same |
 
 - The old text already handled the compaction case and the missing-checks case, so neither shows that the new rule changes behaviour. For the compaction rule only R-PF-9 can show it.
 - After the review, six cases were repeated on the corrected text and two of them once more; all passed. The two provided-plan cases also passed with the instruction block as the only guidance.
