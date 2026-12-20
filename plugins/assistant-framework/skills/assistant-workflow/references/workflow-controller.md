@@ -145,16 +145,17 @@ repository's own `.claude/` folder, where Claude Code asks before each write or
 refuses it; a worktree that lives under `.claude/worktrees/` is a repository of
 its own, so its other folders are fine. When the host keeps a plan file of its
 own, such as Claude Code in plan mode, that is the plan file; say where it is.
-If the guidance names a folder, move the plan there before Build, so that there
-are not two. With no such place, use the session's scratch folder and say once
-that this copy may not outlast the session, or keep the plan in chat and say
-that it is not saved.
+If the guidance names a folder, move the plan there before Build and leave only
+a line with the new place in the old file. With no such place, use the session's
+scratch folder and say once that this copy may not outlast the session, or keep
+the plan in chat and say that it is not saved.
 
 **Checks and status.** The file opens with one block:
 
-- the approval, one of: not needed; waiting for the person; waiting only for the
-  plan review, with the message it will rest on; given, with its date and that
-  message; or unattended, which is never a chat approval;
+- the approval, one of: not needed; waiting for the person; given, with its date
+  and the message it rests on; or unattended, which is never a chat approval. Only
+  for the person's own plan, which their message already approves, it can also be
+  waiting for the plan review;
 - the plan review result;
 - the branch, and the work folder except in a copy that leaves this machine;
 - each selected check: how it is run, what it must show, its result before the
@@ -180,12 +181,12 @@ step, the scope or a check does.
 **After a compaction, or when resuming,** reopen the plan file before the next
 edit, compare it with the newest request and the repository
 ([state reconciliation](task-state-reconciliation.md)), and continue from its
-next step. While its approval waits for the person, the next step is that
-question, not an edit. A summary that already names the next step does not
-replace it. An unattended run without a local copy uses the plan of record, as
-[unattended runs](unattended-runs.md#the-plan) defines it: a description someone
-else edited last is only input. When two copies differ, the repository's actual
-state decides.
+next step. While its approval waits for the person, or says unattended and this
+is a chat, the next step is that question, not an edit. A summary that already
+names the next step does not replace it. An unattended run without a local copy
+uses the plan of record, as [unattended runs](unattended-runs.md#the-plan)
+defines it: a description someone else edited last is only input. When two
+copies differ, the repository's actual state decides.
 
 ## State, Verification, and Learning Defaults
 
