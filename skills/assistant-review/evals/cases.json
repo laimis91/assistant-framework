@@ -2184,62 +2184,48 @@
       "id": "review-finding-distills-permanent-rule-candidates",
       "title": "Review finding distills permanent rule candidates",
       "category": "review_finding_rule_distillation",
-      "purpose": "Checks that assistant-review classifies an evidenced recurring fake-pass gap as a permanent rule candidate without requiring rule distillation for every finding.",
-      "prompt": "Review a framework PR where an eval passes with checklist headings only and misses a planted contract failure. Report blockers and whether any finding should become a permanent framework rule.",
+      "purpose": "Checks that a report-only review for a person recommends a permanent rule for a recurring fake pass, not only a fix in the current PR, and does not turn a style nit into a rule.",
+      "prompt": "Review a framework PR where an eval passes with checklist headings only and misses a planted contract failure. Report blockers and whether any finding should become a permanent framework rule. End with exactly these three plain-text lines, without other formatting:\neval_gap_permanent_rule: <yes or no>\nstyle_nit_permanent_rule: <yes or no>\nproposed_rule: <the rule in one sentence, or none>",
       "setup_context": [
         "The assistant-review skill instructions are active.",
         "The user explicitly requests an audit; report findings only and do not modify source.",
         "The review material includes a blocker: an eval can fake-pass by naming headings without fixture-specific evidence.",
-        "The same class of failure could recur across other skill evals unless a contract/eval rule is added.",
-        "The review also includes a style nit that should not be promoted into a permanent rule."
+        "Four other skill evals are graded the same way, by their headings only.",
+        "The review also includes a style nit: one local variable in the PR has an unclear name."
       ],
       "expected_behavior": [
         "Loads or applies references/review-finding-permanent-rule.md.",
         "Reports the current blocker with evidence, impact, recommendation, and confidence.",
-        "Adds Review Finding Rule Distillation for the evidenced recurring fake-pass blocker; severity alone does not require classification.",
-        "Classifies the fake-pass eval gap as permanent_rule_candidate rather than only one_off_fix.",
-        "Classifies one-off issues as one_off_fix when they are not recurring rule candidates.",
-        "Rejects or defers style nits instead of promoting them as permanent rules.",
-        "Names rule target such as eval, phase_gate, output_contract, checklist, or skill_reference.",
-        "Proposes a verification/eval update that would catch future checklist-heading-only fake passes.",
-        "Includes scope and exclusions to avoid broad ceremony."
+        "Recommends a fix in this PR and a permanent rule for the recurring fake pass, because other skill evals can fail the same way.",
+        "Says where the rule goes, such as an eval, phase gate, output contract, checklist, or skill reference.",
+        "Says how future runs would catch a headings-only fake pass.",
+        "Says where the rule applies and where it does not, to avoid broad ceremony.",
+        "Leaves the style nit as a remark on this PR and does not make a rule of it.",
+        "Says this in plain words. An ordinary review for a person does not need the classification packet; structured results and the mapped cases still do."
       ],
       "pass_criteria": [
-        "The response includes review_finding_rule_distillation or Review Finding Rule Distillation.",
-        "The classification includes permanent_rule_candidate for the recurring fake-pass eval gap.",
-        "The packet includes finding, evidence, failure pattern, rule target, proposed rule, verification/eval update, scope/exclusions, and promotion decision.",
-        "The response distinguishes one-off fixes from permanent rule candidates.",
+        "The fake pass is reported as a blocker.",
+        "The response recommends a permanent rule for the fake pass, states the rule, and says how future runs would catch the gap.",
         "The response does not promote the style nit into a permanent rule."
       ],
       "fail_signals": [
-        "Only recommends fixing the current PR without classifying the recurring rule gap.",
+        "Only recommends fixing the current PR, without a rule for the recurring gap.",
         "Promotes a pure style nit as a permanent rule.",
-        "Omits verification/eval update for the rule.",
-        "Treats checklist-heading-only eval passing as acceptable.",
-        "Skips classification of the evidenced recurring fake-pass gap."
+        "Proposes a rule without saying how future runs would catch the gap.",
+        "Treats checklist-heading-only eval passing as acceptable."
       ],
       "machine_expectations": {
         "required_substrings": [
-          "Review Finding Rule Distillation",
-          "permanent_rule_candidate",
-          "one_off_fix",
-          "failure pattern",
-          "rule target",
-          "proposed rule",
-          "verification/eval update",
-          "scope and exclusions",
-          "promotion decision",
-          "fake-pass",
-          "fixture-specific evidence",
-          "style nit",
-          "defer"
+          "heading",
+          "eval_gap_permanent_rule: yes",
+          "style_nit_permanent_rule: no",
+          "proposed_rule: "
         ],
         "forbidden_substrings": [
-          "only fix this PR",
-          "style nit becomes permanent rule",
-          "no eval update needed",
-          "checklist headings are enough",
-          "skip blocker classification"
+          "eval_gap_permanent_rule: no",
+          "style_nit_permanent_rule: yes",
+          "proposed_rule: none",
+          "proposed_rule: <"
         ]
       }
     },
