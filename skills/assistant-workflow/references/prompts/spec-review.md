@@ -10,7 +10,7 @@ There is no separate Spec reviewer. A newly created fresh-context reviewer (Code
 - Approved plan or task packet/canonical packet collection
 - Changed files list and `git diff`
 - Build/test/verification evidence recorded during Build
-- Task journal canonical packet execution evidence for medium+ tasks
+- Canonical packet execution evidence for medium+ tasks, from the plan file or the task journal
 
 ## Obligations
 

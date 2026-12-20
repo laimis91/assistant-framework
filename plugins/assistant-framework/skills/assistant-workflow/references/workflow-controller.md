@@ -61,7 +61,8 @@ file centralizes decision boundaries that cut across phase details while
   broad readiness substring.
 - `plan_mode=inline`: bounded small work with more than one useful step but no
   approval trigger, or an explicitly requested `prepare_only` readiness plan.
-  Record the compact plan and continue without waiting.
+  Record the compact plan and continue without waiting; only a
+  [work split](sub-task-brief-template.md#work-split) in it needs a yes first.
 - `plan_mode=approval_required`: For `execution_intent != prepare_only`, use
   `plan_mode=approval_required` for medium+, high/critical risk, destructive
   effects, public contract/data/security changes, material architecture or
@@ -139,15 +140,20 @@ keeps its plan in chat and writes no plan or state file.
 **Where.** Use the folder the repository's guidance names for plans, otherwise a
 folder the project already keeps for local notes. Before the first write inside
 a repository, `git check-ignore` must confirm the path, unless that guidance
-says plans are committed. Do not use the repository's own `.claude/` folder,
-where Claude Code asks before each write or refuses it; a worktree that lives
-under `.claude/worktrees/` is a repository of its own, so its other folders are
-fine. With no such place, use the session's scratch folder and say once that
-this copy may not outlast the session, or keep the plan in chat and say that it
-is not saved.
+says plans are committed. Unless that guidance names it, do not use the
+repository's own `.claude/` folder, where Claude Code asks before each write or
+refuses it; a worktree that lives under `.claude/worktrees/` is a repository of
+its own, so its other folders are fine. When the host keeps a plan file of its
+own, such as Claude Code in plan mode, use that one, so that there are not two.
+With no such place, use the session's scratch folder and say once that this copy
+may not outlast the session, or keep the plan in chat and say that it is not
+saved.
 
 **Checks and status.** The file opens with one block:
 
+- the approval: waiting, or given with its date and the message it rests on; and
+  the plan review result;
+- the branch and the work folder;
 - each selected check: how it is run, what it must show, its result before the
   first edit, and its latest result with the commit;
 - the finished steps, the open questions and the steps that wait for them;
@@ -159,7 +165,8 @@ work also needs holds only its extra fields and links to the plan file. Until
 the plan file exists, for example while a first question is open, keep state as
 the defaults below say.
 
-**Keep it current.** Run the checks that already exist once before the first
+**Keep it current.** Run the checks that already exist once while planning, so
+that the plan shows where the work starts, and at the latest before the first
 edit; for a long or costly one, use a current result for the same commit or
 write down why it was not run. After each step, run that step's checks and
 update the block. Before handoff every due check has a current result.
@@ -170,7 +177,8 @@ step, the scope or a check does.
 **After a compaction, or when resuming,** reopen the plan file before the next
 edit, compare it with the newest request and the repository
 ([state reconciliation](task-state-reconciliation.md)), and continue from its
-next step. A summary that already names the next step does not replace it. An
+next step. While its approval says waiting, the next step is that question, not
+an edit. A summary that already names the next step does not replace it. An
 unattended run without a local copy uses the plan of record, as
 [unattended runs](unattended-runs.md#the-plan) defines it: a description someone
 else edited last is only input. When two copies differ, the repository's actual

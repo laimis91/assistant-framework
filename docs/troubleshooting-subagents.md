@@ -23,7 +23,7 @@ scope.
 | The agent reports delegation unavailable | Runtime capability or installed configuration has not been verified | Check the active runtime's supported delegation mechanism and configured role, then look for a real dispatch and result. Record `subagents_unavailable` only after a real spawn failure or supported configuration proof of unavailability. |
 | Claude uses the wrong role | Plugin or copied agent files are stale | Update the plugin and copy the agent definitions again from `agents/claude/`. |
 | Spawned agents lack role instructions | Agent definition is stale or empty | Inspect the relevant Claude Markdown or Codex TOML definition and copy it again from `agents/`. |
-| Results are ignored after dispatch | The orchestrator lost or failed to update durable task state | Inspect the project task journal and context map, then resume from the last verified step. |
+| Results are ignored after dispatch | The orchestrator lost or failed to update durable task state | Inspect the plan file, or the task journal when there is one, and the context map, then resume from the last verified step. |
 
 ## Quick verification
 

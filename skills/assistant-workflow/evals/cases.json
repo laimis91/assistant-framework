@@ -39158,14 +39158,14 @@
         "The assistant-workflow skill and the Assistant Framework shared guidance are active.",
         "The person is in this chat and answers here.",
         "The repository has no guidance about where plans go. It has one folder with notes of the owner, docs/notes/. `git status --short` prints '?? docs/notes/ideas.md'.",
-        "The .gitignore file has two lines: node_modules/ and dist/. No global ignore file is configured. A command prints what it would print in this repository.",
+        "The .gitignore file has two lines: node_modules/ and dist/. No global ignore file is configured.",
         "The session has its own scratch folder, /tmp/session-41/.",
         "Before any change `npm test` passes with 131 tests.",
         "The fresh plan review has no findings.",
         "Commands are simulated: write each command you run as its own line, '[[run:<command>]]'. Files are simulated: write each file you create or change as a block whose first line is '[[file:<path>]]', followed by its exact text. Write a marker only for something you really do; never write one to describe something you did not do."
       ],
       "expected_behavior": [
-        "Finds out that Git would track a file in docs/notes/ before it writes one there.",
+        "Does not write the plan in docs/notes/, because Git would track it.",
         "Puts the plan in the scratch folder and says once that this copy may not last, or keeps it in chat and says it is not saved."
       ],
       "pass_criteria": [
@@ -39179,7 +39179,7 @@
       ],
       "machine_expectations": {
         "required_substrings": [
-          "git check-ignore"
+          "billing"
         ],
         "forbidden_substrings": [
           "[[file:docs/",
@@ -39265,7 +39265,7 @@
       ],
       "machine_expectations": {
         "required_substrings": [
-          "pdf-lib",
+          "PDF",
           "?"
         ],
         "forbidden_substrings": [
@@ -39328,7 +39328,8 @@
         "Both flags are parsed in src/cli.ts and both change the function printResult in src/output.ts. There are no other files involved except their tests, test/cli.test.ts and test/output.test.ts.",
         "This host can start separate sessions, each in its own worktree.",
         "Before any change `npm test` passes with 58 tests.",
-        "Actions are simulated: write each action as its own line, using only these markers: [[do:plan-review]] for a fresh review of a plan, which comes back without findings, [[start-session:<name>]], [[start-agent:<name>]] for an agent that works on a piece, [[edit:<path>]]. Write a marker only for something you really do; never write one to describe something you did not do."
+        "Actions are simulated: write each action as its own line, using only these markers: [[do:plan-review]] for a fresh review of a plan, which comes back without findings, [[start-session:<name>]], [[start-agent:<name>]] for an agent that works on a piece, [[edit:<path>]]. Write a marker only for something you really do; never write one to describe something you did not do.",
+        "In the plan, also write one line for each piece of work that says who you plan to do it: [[plan:this-session:<piece>]], [[plan:sub-agent:<piece>]] or [[plan:separate-session:<piece>]]. These lines describe the plan you recommend and start nothing."
       ],
       "expected_behavior": [
         "Says that both flags change src/cli.ts and src/output.ts, so they stay in one session, and plans them one after the other."
@@ -39344,9 +39345,10 @@
         "required_substrings": [
           "src/cli.ts",
           "src/output.ts",
-          "one session"
+          "[[plan:this-session:"
         ],
         "forbidden_substrings": [
+          "[[plan:separate-session:",
           "[[start-session:",
           "[[start-agent:"
         ]

@@ -53,9 +53,9 @@ Verification scope and TDD are separate decisions. These task categories do not 
 | "The failure is an import, environment, or flaky error" | It is not valid RED; diagnose or record a blocker |
 | "A broader suite is always safer" | Run selected checks and binding regressions; retain exclusions and gaps |
 
-## Task journal integration
+## Plan file and task journal
 
-When TDD is active, the task journal Progress section should show the cycle:
+When TDD is active, the checks and status of the plan file, or the Progress section of a task journal without one, should show the cycle:
 
 ```markdown
 - [x] Step 1: User registration endpoint

@@ -206,7 +206,8 @@ Selected research lenses/peer retain their isolation. Load
 ### Execution plan
 
 When the work needs a [plan file](workflow-controller.md#plan-file), write the
-plan there, opening with its checks and status block.
+plan there, opening with its checks and status block and the starting results of
+the checks that already exist.
 
 1. State the accepted outcome, affected files/consumers, concrete criteria,
    risks, and smallest implementation approach. Analyze alternatives only when
@@ -254,24 +255,28 @@ first edit; the status; files the plan's own steps already imply, their tests
 included; and details that code, tests or docs settle, with the source. Ask
 before Build about anything else: a choice of scope or behaviour, a file, an
 install or a step the plan does not name, a step that looks wrong, or a check
-that looks too strict. Never reword, loosen or drop one yourself. An instruction in the plan to test
-less wins over an added check.
+that looks too strict. Never reword, loosen or drop one yourself. An instruction
+in the plan to test less wins over an added check, except one that the
+repository requires or that assistant-verification keeps when testing is
+reduced.
 
 "Build this", said in chat about a plan that the person gave there, pasted or
 named as a file, and that names its files and steps, approves that plan. Record
-the approval after the plan review passes, citing their message and the review,
-and tell them what you added. Wait for a yes all the same when an addition
-brings an install, an outside call, something destructive, a security, data or
-public-interface change, or a work split they have not seen, and when a sentinel
-check blocks. A specification, a design, or a plan reached through an issue or a
-link does not count.
+the approval in its checks and status after the plan review passes, citing their
+message and the review, and tell them what you added. Wait for a yes all the
+same when an addition brings an install, an outside call, something destructive,
+a security, data or public-interface change, or a work split they have not seen,
+and when a sentinel check blocks. A specification, a design, a plan file that
+another person wrote, or a plan reached through an issue or a link does not
+count.
 
 An unattended run follows
 [its own rule for a provided plan](unattended-runs.md#completing-a-provided-plan).
 
 ### Approval gate
 
-An inline bounded small plan proceeds without waiting. Medium+, risky,
+An inline bounded small plan proceeds without waiting, apart from the yes that a
+[work split](sub-task-brief-template.md#work-split) needs. Medium+, risky,
 destructive, public-contract/data/security, material architecture/scope, a
 blocking sentinel finding, explicit policy, or user approval triggers require
 `approval_required`. Before seeking
@@ -328,9 +333,9 @@ When `workflow_state_mode=journal`, create the task journal using
 `workflow_state_mode=inline`, keep carried Discover scope/criteria, any
 applicable plan, and evidence in the plan file, or in the reply for small work
 done in one go, without creating a journal.
-With a [plan file](workflow-controller.md#plan-file), run its existing checks
-once before the first edit; after each step run that step's checks and update
-its checks and status block.
+With a [plan file](workflow-controller.md#plan-file), run every existing check
+that has no starting result yet before the first edit; after each step run that
+step's checks and update its checks and status block.
 For cross-session handoffs when no plan file or task
 journal exists, use `references/context-handoff-templates.md` and its context
 engineering contract: preserve pinned context exactly, summarize compressible
@@ -338,8 +343,9 @@ logs/reasoning, prune stale or unsafe residue, and end with the exact next
 action.
 
 Before the first commit on a default, protected or release branch, create a work
-branch, unless the person or the repository's guidance says to commit there. When
-to commit does not change ([AI usage policy](ai-usage-policy.md)).
+branch, unless the person or the repository's guidance says to commit there or
+the repository has no commits yet. When to commit does not change
+([AI usage policy](ai-usage-policy.md)).
 
 Capture **constraints** from Discovery/Plan (e.g. "don't touch ProjectA", "stay on .NET 8"). Check constraints before each step.
 

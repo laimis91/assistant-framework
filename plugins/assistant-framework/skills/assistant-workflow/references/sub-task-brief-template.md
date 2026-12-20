@@ -6,7 +6,8 @@ Use this template when decomposing mega tasks into strict slice packets. Each ap
 
 Keep one session unless the work has at least two pieces that can be checked on
 their own and splitting them has a concrete benefit. Looking something up and
-formal reviews are steps of a piece, not pieces.
+formal reviews are steps of a piece, not pieces: a helper that only reads needs
+no table and no yes.
 
 For a real split, show this table in the plan. In chat, start no piece before a
 yes to it, unless the plan the person approved or gave already had it. Being
@@ -18,26 +19,28 @@ who does what.
 
 | Who | Use for |
 |---|---|
-| This session | The default, and pieces that share files or build on each other |
-| Sub-agent | Wide reading or review with a short result. A building piece only one at a time, or in a workspace the runtime proves separate |
+| This session | The default, and pieces that build on each other |
+| Sub-agent | Wide reading or review with a short result, as a step. A building piece only one at a time, or in a workspace the runtime proves separate |
 | Separate session | An independent piece with its own pull request that the person may want to steer or review apart, in its own worktree or clone |
 
 - "Done when" names the check and what it must show.
-- No two pieces own the same file; pieces that change the same file stay in one
-  session. At most three run at once unless the person asks for more.
+- No two rows own the same file: pieces that change the same file become one row,
+  done in one session. At most three run at once unless the person asks for more.
 - Approval of the plan covers its split. A session working inside its brief does
   not ask again for the same scope.
 - Each piece gets the brief below as its task context, its shared rules
   included. A report without the check's output goes back: until that output is
   there, the piece is not done and nothing that waits for it starts.
 - In a shared or unknown workspace, pieces that change source run one after the
-  other. Read-only pieces may run at the same time.
+  other. Helpers that only read may run at the same time.
 - A piece in a separate session opens its own pull request. One that waits for
   it starts after that pull request is merged. Inside one session, it starts
   once the earlier piece is verified and takes over its verified output.
+- A piece with its own pull request updates the documentation its change affects.
+  A document that several pieces would change belongs to one of them.
 - The person merges, in the table's order. After each merge the remaining
   branches take in the new base and rerun their checks. After the last one, run
-  the full checks on the combined result.
+  all selected and binding checks on the combined result.
 - An unattended run starts no separate session unless its setup says so, because
   one run at a time works on an issue. Where the host cannot start sessions, give
   the briefs ready to paste.
@@ -50,7 +53,7 @@ who does what.
 - Dependent slices start only after prerequisite slices are VERIFIED
 - Source-changing packets in a shared or unknown workspace run sequentially, even when ownership does not overlap. Parallel source-changing packets require the runtime explicitly proves isolated workspaces; parallel read-only analysis remains allowed.
 - UI slices include a Design step, backend slices skip it
-- Slice packets add code comments but do NOT update README, CHANGELOG, or architecture docs
+- Slice packets add code comments but do NOT update README, CHANGELOG, or architecture docs, except a piece with its own pull request
 
 ## Brief template
 
@@ -146,6 +149,7 @@ Follow project conventions.
 Add code comments where intent isn't obvious.
 Do NOT update README, CHANGELOG, or architecture docs —
 that happens in the final Document phase after integration.
+[A piece with its own pull request instead: update the documentation this change affects.]
 
 ### Completion status
 
@@ -225,6 +229,10 @@ debugging, explorer, architect, candidate search, replan, or restart.
 **Dependency handling:** Put enabling contracts, config, wiring, and setup inside the first slice that needs them unless they are themselves the verified deliverable.
 
 ## Integration phase prompt
+
+Use this for pieces built inside one session. Pieces with their own pull requests
+are merged by the person ([work split](#work-split)); for those, leave out step 1
+and check the merged result.
 
 ```
 All slice packets are verified. Now integrate:

@@ -86,7 +86,7 @@ When AI has tool access (Claude Code, Codex CLI, MCP servers):
 
 **Requires user confirmation:**
 - Writing or modifying files
-- Git commits, branch creation, pushes. Before the first commit on a default, protected or release branch, create a work branch, unless the person or the repository's guidance says to commit there; the yes to commit covers that branch
+- Git commits, branch creation, pushes. Before the first commit on a default, protected or release branch, create a work branch, unless the person or the repository's guidance says to commit there or the repository has no commits yet; the yes to commit covers that branch
 - Installing packages or dependencies
 - Running scripts that modify system state
 - Accessing external APIs or services

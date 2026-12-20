@@ -159,7 +159,8 @@ Use the strict packet's explicit files, dependencies, verification, and deviatio
 
 ## Template 4: Integration session
 
-When all slices are verified:
+When all slices are verified. For pieces with their own pull requests the person
+merges, so leave out steps 1 and 2 and check the merged result:
 
 ```
 Integration phase for [project name].

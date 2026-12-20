@@ -10,7 +10,7 @@ Write to `{agent_state_dir}/task.md` in the project root when a local state dire
 - Once a plan file exists, it holds the checks, results, finished steps, open
   questions and next step. The journal keeps only the fields the plan file does
   not have, and links to it
-- Clarification waits use journal mode when local state is available and allowed;
+- Clarification waits before a plan file exists use journal mode when local state is available and allowed;
   otherwise carry the same state inline before waiting
 - Medium+ size alone does not require a task journal; `workflow_state_mode=inline`
   keeps carried Discover scope/criteria, any applicable plan, and evidence in
@@ -123,7 +123,7 @@ Approved preparation result: [for implement_only, retain the complete typed appr
 - [scope limits, e.g. "Backend only, no UI changes"]
 
 ## Plan
-[prepare_only: with plan_mode=none, retain readiness evidence/context only through Preparation Completion and do not create downstream implementation task/post-Build review refs; an explicitly requested readiness plan is inline/no-wait and records implications, open decisions, and next state without executable steps. existing_system carries the exact unchanged feature-preparation evidence ref; not_applicable records preparation_basis=not_applicable and no feature-evidence ref. Files: N/A for prepare_only. Tasks: N/A for prepare_only. Implementation plan/task/post-Build review refs: absent for prepare_only; typed execution refs otherwise. Implementation plan/task packet/post-Build review refs: absent for prepare_only; typed execution refs otherwise. Requested/required readiness plan review and selected research isolation retain actual preparation evidence. execution_intent != prepare_only: paste the approved implementation plan verbatim — include the canonical implementation_steps once with packet_id, file scope, approved definition identity and execution evidence and downstream task/review refs.]
+[prepare_only: with plan_mode=none, retain readiness evidence/context only through Preparation Completion and do not create downstream implementation task/post-Build review refs; an explicitly requested readiness plan is inline/no-wait and records implications, open decisions, and next state without executable steps. existing_system carries the exact unchanged feature-preparation evidence ref; not_applicable records preparation_basis=not_applicable and no feature-evidence ref. Files: N/A for prepare_only. Tasks: N/A for prepare_only. Implementation plan/task/post-Build review refs: absent for prepare_only; typed execution refs otherwise. Implementation plan/task packet/post-Build review refs: absent for prepare_only; typed execution refs otherwise. Requested/required readiness plan review and selected research isolation retain actual preparation evidence. execution_intent != prepare_only: link to the plan file when one exists and copy nothing from it; otherwise paste the approved implementation plan verbatim. Either way keep the canonical implementation_steps once with packet_id, file scope, approved definition identity and execution evidence and downstream task/review refs.]
 
 ## Preparation Readiness
 [prepare_only: completion_policy, validation_results, and feature_preparation_evidence plus feature_preparation_result; execution remains not_started, Pack handoff stays discover_only, and no downstream implementation task/post-Build review refs exist; requested/required readiness plan review and selected research evidence remain preparation context. execution_intent != prepare_only: use downstream implementation refs before Build.]
@@ -184,6 +184,7 @@ Approved preparation result: [for implement_only, retain the complete typed appr
 - [ ] M2: [milestone description] (after Step N)
 
 ## Progress
+[with a plan file, its checks and status block holds the finished steps: link to it and leave this list out]
 - [x] Step 1: [what was done, files changed]
 - [x] Step 2: [what was done, files changed]
 - [ ] Step 3: [next]
@@ -217,6 +218,7 @@ invalidate changed relevant evidence and result-consuming dependents. Worker DON
 alone is insufficient; all prerequisites must be current evidence-bound VERIFIED.
 
 ## Selected Verification Evidence
+[with a plan file, its checks and status block holds the outcomes; keep here only what that block does not have]
 - Selected check ids, methods, and outcomes: [current evidence]
 - Reused evidence identity and input comparison: [original run, relevant inputs, argv/cwd or procedure, and current comparison; or N/A]
 - Material gaps and omitted checks: [preserve decision rationale and evidence gaps]
@@ -232,7 +234,7 @@ alone is insufficient; all prerequisites must be current evidence-bound VERIFIED
 - Residual risks: [list]
 
 ## Verification Summary
-[filled after all build steps complete]
+[filled after all build steps complete; with a plan file it goes there, per `review-qa-router.md`]
 
 ### What changed
 - [file]: [what and why]

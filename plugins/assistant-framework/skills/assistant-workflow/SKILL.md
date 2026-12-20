@@ -29,7 +29,7 @@ Use the reuse-first ordering in the Build reference before creating code or help
 - Load assistant-security for auth, external input, secrets, persistence,
   network/shell calls, dependency/config changes, or external integrations.
 - Load [AI usage policy](references/ai-usage-policy.md) for external services,
-  installs, or sensitive data; external calls/writes, installs, destructive
+  installs, commits, or sensitive data; external calls/writes, installs, destructive
   actions, and proprietary sharing retain explicit authorization boundaries.
 - For an edit to any file under a skill, including its contracts and evals,
   load both this workflow and assistant-skill-creator before the first edit,
@@ -184,10 +184,12 @@ Use [triage-rubric.md](references/triage-rubric.md) and
 [workflow-controller.md](references/workflow-controller.md) when risk, approval,
 state, delegation, harness, or QA routing needs resolution. Light work stays
 hands-on; ordinary medium+ work defaults to standard, non-harness, non-QA with
-one Build owner. Optional execution delegation and mandatory fresh-review isolation follow
-[the dispatch rules](references/subagent-dispatch.md) without a separate spawn
-permission question. Only optional Build delegation may fall back, with actual
-opt-out, policy, or unavailability evidence; review isolation never falls back. Choose execution delegation for concrete benefit; size/risk alone never forces it.
+one Build owner. Optional execution delegation and mandatory fresh-review
+isolation follow [the dispatch rules](references/subagent-dispatch.md) without a
+separate spawn permission question, apart from the yes that a work split needs.
+Only optional Build delegation may fall back, with actual opt-out, policy, or
+unavailability evidence; review isolation never falls back. Choose execution
+delegation for concrete benefit; size/risk alone never forces it.
 
 Load generated `references/phases/<current-phase>.md` for the phase requiring
 detail; use authoritative [phases.md](references/phases.md) if the view is missing
