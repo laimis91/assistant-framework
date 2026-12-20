@@ -149,10 +149,11 @@ defects, among them one failure repeated in a second class and one in an unchang
 All runs and text cases came before D-EX-4, which changed wording in SKILL.md, exhaustive-review.md and
 review-principles.md. The cue in SKILL.md that starts an exhaustive review did not change.
 
-After that, on 2026-12-20, the ordinary-audit case's closing line was reworded, because a plan for 10 to 19 reviews also
-passed. Claude Opus 5.5 answered the new line three times, with the 0.2.35 skill text, and planned one review each time.
+After that, on 2026-12-20, the ordinary-audit case's closing line was reworded, because the grader also accepted a plan
+for 10 to 19 reviews. Claude Opus 5.5 answered the new line three times, with the 0.2.35 skill text, and planned one
+review each time.
 
-These runs do not show that repeating finds more of the known defects: every exhaustive run found its known defects in
+The live runs do not show that repeating finds more of the known defects: every exhaustive run found its known defects in
 the first sweep. In two of the five, the second sweep added one or two should-fix findings outside the known ones.
 
 ## Limits
