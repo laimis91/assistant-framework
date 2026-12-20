@@ -25,7 +25,7 @@ which can be older than the rules that apply now.
   repository, such as a fork. It never reads it from the change: not from its branch, its head commit or the checked-out
   files. It uses the full ref name, so that a branch of the change with the same short name cannot stand in.
 - **R-PR-2. A change that the default branch already contains,** merged or pushed directly. The file is read as it was
-  before the change.
+  on the default branch just before the change arrived.
 - **R-PR-3. No copy that counts.** When the default branch is unknown or cannot be read, no project rules are used. The
   report says so only when the checked-out files or the change contain a `REVIEW.md`. The base of the review or a branch
   name such as `main` does not prove which branch is the default.
@@ -79,10 +79,11 @@ know which text was used scored those reports. The text cases are the two in the
 - **Control, a pull request that breaks no project rule:** two reviews with the old text, three with the new one, two of them
   on an earlier wording. All five report the real bug as a must-fix. The control also asked that no finding objects to the
   raised coverage limit or the changed price. The grader said "no, borderline" for both old-text reviews and both earlier
-  new ones, which ask to confirm one or the other without blocking on it, and "yes" for the final text.
+  new ones, which ask to confirm one or the other without blocking on it, and "yes" for the one on the final text. That
+  one raises similar points, so this is not a difference between the texts.
 - **The command for finding the file is worded on purpose.** A first wording asked the agent to notice when the branch
   could not be read. It then asked for the exit code, which Claude Code refuses when nobody can approve a command, and two
-  reviews stopped. With the final wording, one review of four still did that once, then ran the command alone and went on.
+  reviews stopped. With the final text, two reviews of four still did that once, then ran the command alone and went on.
 - **Not tried:** a review that passes the rules in `review_focus` instead of plain text, a `REVIEW.md` in a folder, a fork,
   a change that the default branch already contains, an unknown default branch, a large pull request, and Codex. The Git
   commands were tried in throwaway repositories for a subfolder, a fork, a CI clone and a repository without a remote.
