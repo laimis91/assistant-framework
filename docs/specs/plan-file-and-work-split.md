@@ -1,6 +1,6 @@
 # Plan file and work split
 
-Status: **Accepted** by the user 2026-12-19 (slices A to D, D-PF-1 as recommended). Implemented in `assistant-workflow`, the shared unattended-runs file, `assistant-review` and the instruction block, v0.2.33. The rules for a provided plan are in [decision stop channels](decision-stop-channels.md) (R-UA-5, R-SC-8, D9).
+Status: **Accepted** by the user 2026-12-19 (slices A to D, D-PF-1 as recommended). Implemented in `assistant-workflow`, the shared unattended-runs file, `assistant-review` and the instruction block, v0.2.35. The rules for a provided plan are in [decision stop channels](decision-stop-channels.md) (R-UA-5, R-SC-8, D9).
 Source: project owner request of 2026-12-19, after a comparison of the framework with [current Claude Code practice](https://claude.dev/blog/rethinking-claude-code-best-practices/) and a read-only look at how sessions in this project kept their state. The plan, its reviews and the measurement script are local working material (`docs/plans/lasting-checks-and-work-split/`, Git-ignored).
 
 ## Decision summary
