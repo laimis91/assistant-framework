@@ -2,7 +2,7 @@
 
 Treat persisted task state as a **freshness-checked persisted claim**, not as
 authority that can override the newest user request or current repository.
-Run this check before resuming from a journal, context map, replay packet, or
+Run this check before resuming from a plan file, journal, context map, replay packet, or
 carried-forward plan.
 
 ## Required identity
@@ -28,7 +28,8 @@ Record or recover:
 6. Resume only an `active` state. Repair `stale`, archive or replace
    `superseded`, and do not restart `completed` work without a new request.
 7. Before acting or returning, persist any `stale`, `superseded`, or `completed`
-   classification to the framework-owned `{agent_state_dir}/task.md`, including its reason,
+   classification to the [plan file](workflow-controller.md#plan-file)'s checks and status,
+   or to the framework-owned `{agent_state_dir}/task.md` when no plan file exists, including its reason,
    current task identity, and repaired exact next action.
 
 ## Classification
@@ -69,7 +70,7 @@ Record or recover:
 
 If repository identity is unavailable, reconcile against the newest user
 request and available artifact evidence, state the limitation, and lower
-confidence rather than pretending the journal is current.
+confidence rather than pretending the saved state is current.
 
 ## Canonical packet resumption
 

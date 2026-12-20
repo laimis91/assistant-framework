@@ -31,7 +31,7 @@ unless isolated/covered.
 | Mode | Use when |
 |---|---|
 | `none` | prepare_only at any size retains `none`, including high/critical risk, unless optional readiness planning is requested. |
-| `inline` | Bounded small, no approval trigger, or an explicitly requested prepare_only readiness plan; never waits. |
+| `inline` | Bounded small, no approval trigger, or an explicitly requested prepare_only readiness plan; never waits, apart from the yes that a [work split](sub-task-brief-template.md#work-split) needs. |
 | `approval_required` | For execution_intent != prepare_only, medium+ work, high/critical, destructive/public/data/security, material architecture/scope, a blocking sentinel finding (`sentinel-checks.md`), policy, or explicit approval. |
 
 ## Controller Intensity Rules

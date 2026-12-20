@@ -17,9 +17,9 @@ fields:
     infer_from: >
       User specified files → files.
       User provided pasted content or an arbitrary text/file snapshot → content.
-      Uncommitted changes exist (git diff non-empty) → changes.
-      Active configured task journal, agent-state task file ({agent_state_dir}/task.md), or carried-forward task packet exists → task.
       User provided PR number/URL → pr.
+      Uncommitted changes exist (git diff non-empty) → changes.
+      Active plan file, configured task journal, agent-state task file ({agent_state_dir}/task.md), or carried-forward task packet exists → task.
       None of the above → ask.
 
   - name: change_impact_applicability

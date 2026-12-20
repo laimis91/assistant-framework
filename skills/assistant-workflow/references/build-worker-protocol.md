@@ -174,7 +174,7 @@ Before starting a slice:
 3. Confirm every `depends_on` prerequisite has final status `VERIFIED` before starting a dependent slice. In a shared or unknown workspace, do not start another source-changing slice while the active source-changing slice is unverified.
 4. For concurrent source-changing slices, confirm runtime evidence proves their
    workspaces are isolated and their packets are independently executable.
-5. Check constraints from the task journal against the slice files and criteria.
+5. Check constraints from the plan file or task journal against the slice files and criteria.
 
 For each step, dispatch the selected lane owner for one task packet at a time
 per worker. In active TDD, the bounded executor records actual RED, production,
@@ -231,7 +231,7 @@ For repeated work, use one task-level ProgressState in the existing journal or
 carried context under [the shared policy](operating-guidance.md);
 persisted/executable progress admission follows [the wire boundary](wire-boundary.md).
 Record the completed correction plus its due/executable verification/review as
-one semantic checkpoint in the journal before next-work blockers, under the
+one semantic checkpoint in that state before next-work blockers, under the
 [common task-level stagnation guard](operating-guidance.md). Retain
 legacy repair counters as historical observations only; missing history is an
 explicit evidence gap. Action-bound material unblock uses the same retained

@@ -17,7 +17,7 @@ Agent definitions are per-platform: Claude uses `.md` files in `agents/claude/`,
 
 ## Related skills (invoke when applicable)
 
-- **assistant-review**: Autonomous review loop — MUST be invoked for the Stage 2 final acceptance review
+- **assistant-review**: Autonomous review loop. The Stage 2 final acceptance review always goes through it, because whoever wrote a change misses its own mistakes
 - **assistant-tdd**: Test-Driven Development enforcement — Red-Green-Refactor cycle (Build phase, when TDD is active)
 - **assistant-thinking**: Structured reasoning for architecture decisions (Discovery, Plan phases) and option generation for idea-to-action decomposition
 - **assistant-research**: Information gathering during Discovery phase
@@ -33,9 +33,9 @@ Agent definitions are per-platform: Claude uses `.md` files in `agents/claude/`,
 - **Mega-step:** One plan step at a time
 - **Silent drift:** Stop and flag plan deviations
 - **Tests after:** Write tests alongside each step
-- **Skip review:** For implementation/execution work, NEVER skip review. Invoke `assistant-review` skill when the Review phase applies. `prepare_only` retains requested/required fresh readiness-plan review and selected research isolation; it makes no post-Build review or final-handoff claim.
+- **Skip review:** Implementation/execution work always gets its review, the one check by someone who did not write the change. Invoke `assistant-review` skill when the Review phase applies. `prepare_only` retains requested/required fresh readiness-plan review and selected research isolation; it makes no post-Build review or final-handoff claim.
 - **Review once and done:** Review has two stages (spec + quality) and quality is an autonomous loop
-- **No gate:** Always wait for approval before Build
+- **No gate:** Wait for a required approval before Build
 - **No checkpoints:** Exact phase checkpoints are required only when controller intensity, explicit project policy, or the user requires them. Missing required checkpoints = workflow not followed.
 - **Skip SOLID:** For implementation/execution work, apply the writing check in `references/prompts/solid-principles.md` after each Build step that writes code, not as a batch at the end.
 - **Context hoarding:** Every file read must serve a purpose

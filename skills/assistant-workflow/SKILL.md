@@ -29,13 +29,16 @@ Use the reuse-first ordering in the Build reference before creating code or help
 - Load assistant-security for auth, external input, secrets, persistence,
   network/shell calls, dependency/config changes, or external integrations.
 - Load [AI usage policy](references/ai-usage-policy.md) for external services,
-  installs, or sensitive data; external calls/writes, installs, destructive
+  installs, commits, or sensitive data; external calls/writes, installs, destructive
   actions, and proprietary sharing retain explicit authorization boundaries.
 - For an edit to any file under a skill, including its contracts and evals,
   load both this workflow and assistant-skill-creator before the first edit,
   in either order.
 - Load [state reconciliation](references/task-state-reconciliation.md) before
   trusting persisted state.
+- After a compaction or on resume, reopen the
+  [plan file](references/workflow-controller.md#plan-file) before the next edit
+  and continue from its next step.
 
 ## Ordinary path
 
@@ -70,14 +73,18 @@ Use the reuse-first ordering in the Build reference before creating code or help
    design does not supply it: it approves what to build, not the implementation
    plan, so present the reviewed plan for approval unless that plan already has
    approval within its scope. Split coherent work only for an actual acceptance, dependency,
-   ownership/context, recovery, or protocol reason. Run the Plan sentinel
+   ownership/context, recovery, or protocol reason, and show the
+   [work split](references/sub-task-brief-template.md#work-split). Run the Plan sentinel
    checks against the plan; a blocking finding becomes an owed Decisions row.
+   Medium+, several-step, long-running and unattended plans go in the plan
+   file, which opens with their checks and status.
    Before a required or explicitly requested plan goes for approval, or Build
    starts on it, load assistant-review for its plan review: one fresh
    `plan_coverage_and_feasibility` pass by a newly created reviewer at any size,
    and one newly created fresh re-review of the same perspective after each
    material plan fix, until the review of the current plan passes. In chat, a
-   plan that this step requires to be approved waits for approval. In an
+   plan that this step requires to be approved waits for approval, unless it is the
+   person's own and meets [every condition](references/phases.md#a-provided-plan). In an
    unattended run ([the plan](references/unattended-runs.md#the-plan)), follow a
    provided plan or continue on your own reviewed plan without waiting; the
    plan, its identity and its review result go in the pull request
@@ -148,7 +155,8 @@ with its evidence, then the verification.
 
 **Decision summary.** A requirements or design specification that Workflow
 creates or materially changes, and every Medium or Large execution plan, opens
-with a decision summary. READMEs, guides, API or schema specifications, tickets,
+with a decision summary, after the checks and status block when the plan has
+one. READMEs, guides, API or schema specifications, tickets,
 preparation results and prepare-only readiness plans do not, and existing
 specifications are not backfilled. A closed-world user or repository format
 (artifact-first output contract) keeps its exact fields; leave the summary out
@@ -176,10 +184,12 @@ Use [triage-rubric.md](references/triage-rubric.md) and
 [workflow-controller.md](references/workflow-controller.md) when risk, approval,
 state, delegation, harness, or QA routing needs resolution. Light work stays
 hands-on; ordinary medium+ work defaults to standard, non-harness, non-QA with
-one Build owner. Optional execution delegation and mandatory fresh-review isolation follow
-[the dispatch rules](references/subagent-dispatch.md) without a separate spawn
-permission question. Only optional Build delegation may fall back, with actual
-opt-out, policy, or unavailability evidence; review isolation never falls back. Choose execution delegation for concrete benefit; size/risk alone never forces it.
+one Build owner. Optional execution delegation and mandatory fresh-review
+isolation follow [the dispatch rules](references/subagent-dispatch.md) without a
+separate spawn permission question, apart from the yes that a work split needs.
+Only optional Build delegation may fall back, with actual opt-out, policy, or
+unavailability evidence; review isolation never falls back. Choose execution
+delegation for concrete benefit; size/risk alone never forces it.
 
 Load generated `references/phases/<current-phase>.md` for the phase requiring
 detail; use authoritative [phases.md](references/phases.md) if the view is missing
@@ -201,8 +211,9 @@ or user request. Other updates use concise natural language.
   predecessor-unlocked unknowns or retained progressive markers. It remains a
   no-execution boundary; mutating prerequisites need a separate approved workflow.
   Completed state alone does not archive its protocol.
-- Create journals only for persistence, waits, delegated execution,
-  strict/harness/QA, or genuine continuation needs.
+- Keep state in the [plan file](references/workflow-controller.md#plan-file).
+  Create a journal only for progressive discovery, strict, harness or required-QA
+  work, and for a wait, delegated work or a continuation that no plan file carries.
 - For explicit user/repository artifact schemas, load
   [the output contract](references/artifact-first-output-contract.md) before
   planning, direct Build, or output. Preserve exact paths, keys, types, ids, and
@@ -220,8 +231,9 @@ For canonical plans/task packets, persisted state, delegated handoffs, or
 executable admission/evaluation, load `contracts/index.yaml` and the relevant
 entry, current-phase, selected-handoff, packet-admission, and completion sets;
 executable admission also loads `build_admission` or `completion_admission`.
-These current v17 interfaces and prerequisites remain authoritative; v17 replaced
-the change-impact checker receipt with a checklist result and kept
+These current v18 interfaces and prerequisites remain authoritative; v18 lets a
+plan file carry state that needed a journal, v17 replaced the change-impact
+checker receipt with a checklist result, and both kept
 `plan_schema_version` 16.0 (see [legacy compatibility](references/legacy-compatibility.md)). Load
 [build-worker-protocol.md](references/build-worker-protocol.md) for packet/worker
 Build execution; generated size plans remain views of `references/plan-template.md`.

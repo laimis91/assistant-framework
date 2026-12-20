@@ -168,7 +168,7 @@ When implementing fixes from the independent review (author self-checks may add 
 ### When external review feedback arrives (from the user)
 
 1. Read all feedback completely before acting
-2. Restate the requirement in your own words (in the task journal)
+2. Restate the requirement in your own words (in the plan file or task journal when there is one)
 3. Check each item against actual codebase state
 4. Assess technical soundness for this specific project and stack
 5. Implement one item at a time with testing after each

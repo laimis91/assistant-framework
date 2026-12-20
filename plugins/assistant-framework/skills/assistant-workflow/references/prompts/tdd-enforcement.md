@@ -15,7 +15,7 @@ For each selected TDD behavior:
 ### RED — Write a failing test
 
 1. Add or extend one behavior assertion from authoritative expected behavior; name a plausible wrong outcome it distinguishes
-2. Run it — it MUST fail
+2. Run it and see it fail; a test that already passes says nothing about the change
 3. Verify it fails for the RIGHT reason (not a syntax error or missing import)
 4. If it passes: the behaviour already exists or the test is wrong. Investigate.
 
@@ -53,9 +53,9 @@ Verification scope and TDD are separate decisions. These task categories do not 
 | "The failure is an import, environment, or flaky error" | It is not valid RED; diagnose or record a blocker |
 | "A broader suite is always safer" | Run selected checks and binding regressions; retain exclusions and gaps |
 
-## Task journal integration
+## Plan file and task journal
 
-When TDD is active, the task journal Progress section should show the cycle:
+When TDD is active, the checks and status of the plan file, or the Progress section of a task journal without one, should show the cycle:
 
 ```markdown
 - [x] Step 1: User registration endpoint

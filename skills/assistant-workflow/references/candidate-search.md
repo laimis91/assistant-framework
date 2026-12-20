@@ -23,7 +23,7 @@ Do not use it as default ceremony for ordinary medium work. Use `search_mode: no
 - Work from local repository evidence and approved user context.
 - Do not call external search, SaaS, remote models, or package installs unless explicitly approved.
 - Do not store secrets, credentials, proprietary snippets, customer data, or rejected sensitive designs in durable memory.
-- Store the candidate archive at `{agent_state_dir}/candidate-search.md` only when local state artifacts are configured and policy-allowed. Otherwise carry the archive inline in the plan/task packet.
+- Store the candidate archive at `{agent_state_dir}/candidate-search.md` only when local state artifacts are configured and policy-allowed and `git check-ignore` confirms the path before the first write. Otherwise, or when the write is refused, put the archive in the plan file or carry it inline in the plan/task packet.
 - Candidate archives may include rejected proprietary approaches; add redaction and retention notes.
 
 ## Workflow

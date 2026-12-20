@@ -54,6 +54,10 @@ Selected research lenses/peer retain their isolation. Load
 
 ### Execution plan
 
+When the work needs a [plan file](../workflow-controller.md#plan-file), write the
+plan there, opening with its checks and status block and the starting results of
+the checks that already exist.
+
 1. State the accepted outcome, affected files/consumers, concrete criteria,
    risks, and smallest implementation approach. Analyze alternatives only when
    they are viable. Preserve source-backed decisions and known limitations.
@@ -91,9 +95,37 @@ for selected automated checks. Every plan that changes code loads
 Unknown causes use assistant-debugging first. Active packet TDD uses
 assistant-tdd (or its available fallback) without changing task-wide `tdd_mode`.
 
+### A provided plan
+
+When the person gives a plan, complete it, do not change it. Leave the original
+as it is, work from a copy, and put what you add in a part marked as added. Add
+checks, selected through assistant-verification, with their results before the
+first edit; the status; files the plan's own steps already imply, their tests
+included; and details that code, tests or docs settle, with the source. Ask
+before Build about anything else: a choice of scope or behaviour, a file, an
+install or a step the plan does not name, a step that looks wrong, or a check
+that looks too strict. Never reword, loosen or drop one yourself. An instruction
+in the plan to test less wins over an added check, except one that the
+repository requires or that assistant-verification keeps when testing is
+reduced.
+
+"Build this", said in chat about a plan that the person gave there, pasted or
+named as a file, and that names its files and steps, approves that plan. Note
+their message in its checks and status at once, record the approval there after
+the plan review passes, citing both, and tell them what you added. Wait for a
+yes all the same when an addition brings an install, an outside call, something
+destructive, a security, data or public-interface change, or a work split they
+have not seen, and when a sentinel check blocks. A specification, a design, a
+plan that another person wrote, or a plan reached through an issue or a link
+does not count.
+
+An unattended run follows
+[its own rule for a provided plan](../unattended-runs.md#completing-a-provided-plan).
+
 ### Approval gate
 
-An inline bounded small plan proceeds without waiting. Medium+, risky,
+An inline bounded small plan proceeds without waiting, apart from the yes that a
+[work split](../sub-task-brief-template.md#work-split) needs. Medium+, risky,
 destructive, public-contract/data/security, material architecture/scope, a
 blocking sentinel finding, explicit policy, or user approval triggers require
 `approval_required`. Before seeking
@@ -107,7 +139,8 @@ unless persisted/executable admission applies, which keeps the structured plan
 batch. Then present the
 concrete plan with the decision card
 ([Decision stops](../operating-guidance.md#decision-stops)), linking the plan
-document when one exists, and wait before Build. An unattended run does not
+document when one exists, and wait before Build, unless it is the person's own
+plan and [their word already approves it](#a-provided-plan). An unattended run does not
 wait ([the plan](../unattended-runs.md#the-plan)): it follows a provided plan, or
 continues on its own reviewed plan, which goes with its identity and review
 result into the pull request description, or the run report when there is none,

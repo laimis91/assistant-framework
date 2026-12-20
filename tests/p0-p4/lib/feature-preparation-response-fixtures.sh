@@ -1361,7 +1361,7 @@ build_ordinary_medium_triage_response() {
           architecture_design_mode: "not_applicable",
           architecture_design_trigger_reasons: ["No architecture boundary applies to the bounded refactor."],
           build_execution_lane: "bounded_executor",
-          workflow_state_mode: "journal",
+          workflow_state_mode: "inline",
           manual_verification_mode: "not_required",
           required_gates: ["requirements restated", "constraints recorded", "file scope identified", "verification commands listed", "tests/build executed", "spec review completed", "quality review completed"],
           required_agents: ["bounded executor", "Code Reviewer"],
@@ -1496,7 +1496,7 @@ build_medium_plan_triage_routing_response() {
             qa_evaluation_mode: "not_required",
             harness_capable: false,
             build_execution_lane: "bounded_executor",
-            workflow_state_mode: "journal"
+            workflow_state_mode: "inline"
           }
         }
       }

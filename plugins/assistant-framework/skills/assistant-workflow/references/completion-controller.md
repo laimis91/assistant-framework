@@ -60,9 +60,9 @@ mode without promoting the whole task to strict.
 ### Standard path
 
 Ordinary medium+ work with `controller_intensity=standard` requires an approved
-plan, Build verification, and independent code review. Use a durable task
-journal only when `workflow_state_mode=journal`, including persistence,
-delegation, cross-session continuation, or clarification waits. Update docs and
+plan, Build verification, and independent code review. Keep the
+[plan file](workflow-controller.md#plan-file)'s checks and status current through
+review; use a task journal only when `workflow_state_mode=journal`. Update docs and
 release notes only when needed. Do not add harness artifacts or QA ceremony by
 size alone.
 

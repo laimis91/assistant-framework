@@ -25,7 +25,7 @@ gates:
 
       - id: E1
         check: "review_scope is resolved to one of: files, changes, task, pr, content"
-        on_fail: "Determine scope from git state and task journal, or ask user"
+        on_fail: "Determine scope from the request, git state and the plan file or task journal, or ask user"
 
       - id: E2
         check: "review_material_snapshot.material is non-empty and review_snapshot_id plus snapshot_identity are frozen — there is actual immutable material to review"

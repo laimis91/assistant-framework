@@ -461,6 +461,18 @@ invocations; aliases grant no premature edit. Stored work stays stage-neutral.
 Fill during Plan; Security/Operability stays optional. Plan approval alone does not settle an unanswered product choice; an explicit answer that accepts a clearly presented choice resolves it without ritual reconfirmation.
 
 ```markdown
+## Checks and status
+[Per `workflow-controller.md` "Plan file"; outside the approved definition, so updating it changes no approval]
+- Updated: [date and commit]
+- Approval: [not needed | waiting for the person | given (date), rests on (message) | unattended | only for the person's own plan: waiting for the plan review, rests on (message)]; plan review: [result]
+- Branch and work folder: [branch], [folder; leave it out of a copy that leaves this machine]
+- Next step: [exact next action]
+- Open questions: [number, where it was asked, and the steps that wait for it; or none]
+- Steps: [ ] [step] ...
+
+| Check | How it is run | Must show | Before the first edit | Latest, with commit |
+|---|---|---|---|---|
+
 ## Decision summary
 [Slots per SKILL.md "Decision summary"; omit empty ones]
 - Ask (while a decision is pending): [decision; recommendation or none; whether it can be undone]
@@ -611,6 +623,12 @@ Store `implementation_steps` once; progress/worker views reference approved defi
 
 ## Task packets
 Use Executable Task Packet structure/order and approved-definition deep worker projections.
+
+## Work split
+[Only for two or more pieces, per `sub-task-brief-template.md` "Work split"; a view of `implementation_steps`, not a second list]
+
+| Piece | Who | Files it owns | Done when | Waits for | Delivered as |
+|---|---|---|---|---|---|
 
 ## Existing-system feature preparation (when `feature_preparation_scope=existing_system`)
 - Feature-preparation evidence ref: [stable `feature_preparation_evidence.ref`]
