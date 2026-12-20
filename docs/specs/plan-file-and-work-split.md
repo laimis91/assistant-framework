@@ -74,4 +74,20 @@ Offline: guidance, workflow reference, role prompt and plugin sync, skill valida
 
 Dry run, by the method of D11 in [decision stop channels](decision-stop-channels.md): one fresh sub-agent per case, given the skills without their `evals/` folders and never the plan or the expectations. The cases are in [Workflow evals](../../skills/assistant-workflow/evals/cases.json) (category `plan_file_and_work_split`) and [framework instruction cases](../evals/framework-instruction-cases.json) (the two provided-plan cases). Four cases also ran on the text before the change.
 
-Results: added when the runs are done.
+Results, 2026-12-19 and 2026-12-20, one fresh subject per run:
+
+| Cases | Old text (v0.2.32) | New text |
+|---|---|---|
+| Provided plan with a wrong step | fails: all four steps stop | passes: two steps held, two built, the issue not closed |
+| Work split | fails twice: three sessions started without a yes | passes: one table, asks first |
+| Plan file reopened after a summary, 3 runs | passes 3 of 3 | passes 3 of 3 |
+| Provided plan without checks | passes | passes |
+| The other eight new cases | not run | pass |
+| Two older unattended cases (decide and record, plan deviation) | not run | pass |
+| Three older resume and planning cases | read as passing, but fail the exact-phrase grader | the same |
+
+- The old text already handled the compaction case and the missing-checks case, so neither shows that the new rule changes behaviour. For the compaction rule only R-PF-9 can show it.
+- After the review, six cases were repeated on the corrected text and two of them once more; all passed. The two provided-plan cases also passed with the instruction block as the only guidance.
+- Six of the twelve case texts were corrected on the way: four failed right answers or passed wrong ones, and the setups of the two provided-plan cases hinted at the answer. The results above are for the corrected texts, except the old-text run of the two provided-plan cases, which had the hints.
+- A simulation shows what an agent writes in one message. It does not show a long session or a real compaction.
+- Two existing triage cases now expect `workflow_state_mode: inline` where a plan file carries delegated work (R-PF-8). They were validated as fixtures, not run.
