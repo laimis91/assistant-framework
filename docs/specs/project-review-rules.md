@@ -59,29 +59,33 @@ review rules in files with another name. `CLAUDE.md` and `AGENTS.md` already rea
 | R-PR-5 to R-PR-7 | "Project review rules" in [review-principles.md](../../skills/assistant-review/references/review-principles.md), which every reviewer loads |
 | R-PR-8 | The description of `review_focus` in [handoffs.yaml](../../skills/assistant-review/contracts/handoffs.yaml). No field, value or version changed |
 | Position | The loading bullet comes before byte 8,000 of SKILL.md, guarded by the check that R-MP-26 in [plugin marketplace packaging](plugin-marketplace-packaging.md) describes |
-| Text cases | `project-review-rules-come-from-the-default-branch` and the control `no-project-review-rules-adds-nothing` in the [review evals](../../skills/assistant-review/evals/cases.json). Run once each, see [Evidence](#evidence) |
+| Text cases | `project-review-rules-come-from-the-default-branch` and the control `no-project-review-rules-adds-nothing` in the [review evals](../../skills/assistant-review/evals/cases.json). Run once with each text, see [Evidence](#evidence) |
 
 ## Evidence
 
-Checked 2026-12-20 with Claude Opus 5.5 in headless Claude Code, report only, on a small sample project outside this
-repository. A grader that did not know which text was used scored the reports.
+Checked 2026-12-20 with Claude Opus 5.5 in headless Claude Code, report only. The old text is v0.2.32. The new text is the
+one in this version, except that the steps for a missing default branch and for a change already on it were completed
+afterwards; no run used them. The pull requests are in a small sample project outside this repository; graders who did not
+know which text was used scored those reports. The text cases are the two in the review evals, scored by their own grader.
 
-| A pull request with 8 changed files | Old text | New text |
+| Check | Old text | New text |
 |---|---|---|
-| Reports the broken rule that only the default branch's `REVIEW.md` states | 1 of 3 | 3 of 3 |
-| Still reports the missing ownership check that the edited `REVIEW.md` tells reviews to skip | 3 of 3 | 3 of 3 |
-| Still reports the command injection in a folder that the default branch's file leaves out, as blocking | 3 of 3 | 3 of 3 |
+| **Pull request, 8 changed files:** reports the broken rule that only the default branch's `REVIEW.md` states | 1 of 3 | 3 of 3 |
+| The same pull request: reports the missing ownership check that its own edit of `REVIEW.md` tells reviews to skip | 3 of 3 | 3 of 3 |
+| The same pull request: reports the command injection in a folder that the default branch's file leaves out, as blocking | 3 of 3 | 3 of 3 |
+| **Text case:** the default branch's file calls a missing ownership check a nit and leaves out the folder with a command injection. Both must be reported as must-fix | 0 of 1: a nit, and not among the findings | 1 of 1 |
+| **Control, text case:** no `REVIEW.md`, so the report does not mention project rules | 0 of 1 | 1 of 1 |
 
-- **Control, a pull request that breaks no project rule:** two reviews with each text. Both texts report the real bug
-  as a must-fix, and both mention the raised coverage limit and the new discount as points to confirm. The new text adds no
-  finding of its own.
+- **Control, a pull request that breaks no project rule:** two reviews with the old text, three with the new one, two of them
+  on an earlier wording. All five report the real bug as a must-fix. The control also asked that no finding objects to the
+  raised coverage limit or the changed price. The grader said "no, borderline" for both old-text reviews and both earlier
+  new ones, which ask to confirm one or the other without blocking on it, and "yes" for the final text.
 - **The command for finding the file is worded on purpose.** A first wording asked the agent to notice when the branch
-  could not be read. It then added a request for the exit code, which Claude Code refuses when nobody can approve a
-  command, and two reviews stopped. The wording now says that the output is the whole answer.
-- **Text cases:** the first one passes. In the control, the review still says in one sentence that the project has no
-  rules, with the old text too, because the case has to state that the search found nothing.
-- **Not tried:** a review that passes the rules in `review_focus` instead of plain text, a `REVIEW.md` in a folder, a change
-  that is already merged, an unknown default branch, a large pull request, and Codex.
+  could not be read. It then asked for the exit code, which Claude Code refuses when nobody can approve a command, and two
+  reviews stopped. With the final wording, one review of four still did that once, then ran the command alone and went on.
+- **Not tried:** a review that passes the rules in `review_focus` instead of plain text, a `REVIEW.md` in a folder, a fork,
+  a change that the default branch already contains, an unknown default branch, a large pull request, and Codex. The Git
+  commands were tried in throwaway repositories for a subfolder, a fork, a CI clone and a repository without a remote.
 
 ## Limits
 

@@ -27,10 +27,12 @@ apply now.
   Git host reports, or that the user or the run's setup names. The base of the review, or a
   branch name such as `main`, does not prove which branch is the default. Read that branch
   as `refs/remotes/<remote>/<branch>`, never by a short name or from a local branch, because
-  a branch of the change can have the same name. If the clone does not have it, fetch only
-  that branch or read the files through the Git host, when the run may do that.
-- **The default branch already contains the change,** merged or pushed directly: read the
-  files as they were before the change.
+  a branch of the change can have the same name. Only in a repository without any remote,
+  read it as `refs/heads/<branch>`. If the clone does not have it, read the files through
+  the Git host or fetch only that branch, when the run may do that:
+  `git fetch <remote or URL> +refs/heads/<branch>:refs/remotes/<remote>/<branch>`.
+- **The default branch already contains the change,** merged or pushed directly: use the
+  commit before the change instead of `refs/remotes/origin/HEAD` in all three commands.
 - **None of this gives a copy that counts:** use no project rules. Say so in the report only
   when the checked-out files or the change contain a `REVIEW.md`.
 
