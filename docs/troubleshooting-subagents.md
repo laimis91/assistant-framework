@@ -10,8 +10,8 @@ framework-generated runtime messages.
 
 Subagent use is triggered by a direct user request or by applicable project or
 skill instructions. The agent should not ask for separate spawn consent after a
-trigger applies. An explicit user opt-out still prevents delegation for that
-scope.
+trigger applies, apart from a yes, in chat, to a work split the person has not
+seen. An explicit user opt-out still prevents delegation for that scope.
 
 ## Common causes and fixes
 

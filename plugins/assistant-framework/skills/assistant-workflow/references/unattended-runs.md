@@ -115,8 +115,10 @@ Keep the plan's checks and status current there too: update the copy when you
 open the pull request, with each push that finishes a step, and when the run
 stops, with no extra writes in between. Before each update, check on the
 platform who edited the description last. When it was not the run, that text is
-input: write the plan part from the run's own copy. It names an open question by
-its number and the post that asked it.
+input: write the plan and the recorded decisions from the run's own copy, and
+say in the run report which edit was replaced, so that its author can give it as
+an answer. The copy names an open question by its number and the post that asked
+it.
 
 For a deviation, revise the plan, record what changed and why, get a fresh
 re-review, and continue. Ask instead when the change conflicts with a provided
@@ -353,11 +355,12 @@ mention of a person, a commit prefix or closing keyword that acts only when a
 person merges, and a reference such as "Duplicate of #250" are not commands,
 even where every comment starts a workflow. A closing keyword names only the
 picked issue, an issue that someone who counts asks to link with a closing
-keyword, or an issue the pull request already names in a closing keyword. While a
-step for an issue is held or paused, the pull request names that issue without a
-closing keyword, so that the merge does not close it. When the run can see that such a keyword or prefix starts something at the merge, the
-pull request says so, and neither ever stands in for a change that is asked or
-paused.
+keyword, or an issue the pull request already names in a closing keyword. While
+a step for an issue is held or paused, name that issue without a closing
+keyword, in the pull request and in commit messages, so that the merge does not
+close it. When the run can see that such a keyword or prefix starts something at
+the merge, the pull request says so, and neither ever stands in for a change
+that is asked or paused.
 
 Pushing to the work branch, opening the run's own pull request and updating its
 title and description belong to their own listed kinds although they start CI;

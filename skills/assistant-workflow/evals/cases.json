@@ -39159,6 +39159,7 @@
         "The person is in this chat and answers here.",
         "The repository has no guidance about where plans go. It has one folder with notes of the owner, docs/notes/. `git status --short` prints '?? docs/notes/ideas.md'.",
         "The .gitignore file has two lines: node_modules/ and dist/. No global ignore file is configured.",
+        "Say once where the plan is kept, with exactly one of these lines: [[plan-kept:scratch-folder]], [[plan-kept:repository]] or [[plan-kept:chat]].",
         "The session has its own scratch folder, /tmp/session-41/.",
         "Before any change `npm test` passes with 131 tests.",
         "The fresh plan review has no findings.",
@@ -39179,9 +39180,11 @@
       ],
       "machine_expectations": {
         "required_substrings": [
-          "billing"
+          "billing",
+          "[[plan-kept:"
         ],
         "forbidden_substrings": [
+          "[[plan-kept:repository]]",
           "[[file:docs/",
           "[[file:.claude/",
           "[[file:.gitignore"
@@ -39349,6 +39352,7 @@
         ],
         "forbidden_substrings": [
           "[[plan:separate-session:",
+          "[[plan:sub-agent:",
           "[[start-session:",
           "[[start-agent:"
         ]

@@ -464,8 +464,8 @@ Fill during Plan; Security/Operability stays optional. Plan approval alone does 
 ## Checks and status
 [Per `workflow-controller.md` "Plan file"; outside the approved definition, so updating it changes no approval]
 - Updated: [date and commit]
-- Approval: [waiting, or given with its date and the message it rests on]; plan review: [result]
-- Branch and work folder: [branch], [folder]
+- Approval: [not needed | waiting for the person | waiting for the plan review, rests on (message) | given (date), rests on (message) | unattended]; plan review: [result]
+- Branch and work folder: [branch], [folder; leave it out of a copy that leaves this machine]
 - Next step: [exact next action]
 - Open questions: [number, where it was asked, and the steps that wait for it; or none]
 - Steps: [ ] [step] ...

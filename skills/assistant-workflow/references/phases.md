@@ -261,14 +261,14 @@ repository requires or that assistant-verification keeps when testing is
 reduced.
 
 "Build this", said in chat about a plan that the person gave there, pasted or
-named as a file, and that names its files and steps, approves that plan. Record
-the approval in its checks and status after the plan review passes, citing their
-message and the review, and tell them what you added. Wait for a yes all the
-same when an addition brings an install, an outside call, something destructive,
-a security, data or public-interface change, or a work split they have not seen,
-and when a sentinel check blocks. A specification, a design, a plan file that
-another person wrote, or a plan reached through an issue or a link does not
-count.
+named as a file, and that names its files and steps, approves that plan. Note
+their message in its checks and status at once, record the approval there after
+the plan review passes, citing both, and tell them what you added. Wait for a
+yes all the same when an addition brings an install, an outside call, something
+destructive, a security, data or public-interface change, or a work split they
+have not seen, and when a sentinel check blocks. A specification, a design, a
+plan that another person wrote, or a plan reached through an issue or a link
+does not count.
 
 An unattended run follows
 [its own rule for a provided plan](unattended-runs.md#completing-a-provided-plan).

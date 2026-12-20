@@ -130,5 +130,5 @@ fields:
 # Validation behavior:
 # 1. Resolve all fields and conditional architecture_test_obligations before writing any test or production code
 # 2. If behaviors list is empty, ask user what to implement
-# 3. Add constraint to task journal: "TDD: active (Red-Green-Refactor enforced)"
+# 3. Add constraint to the plan file, or the task journal when there is one: "TDD: active (Red-Green-Refactor enforced)"
 # 4. Log: >> TDD active | {count} behaviors | framework: {test_framework}
