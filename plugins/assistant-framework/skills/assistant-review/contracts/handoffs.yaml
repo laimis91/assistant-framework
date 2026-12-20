@@ -651,7 +651,7 @@ handoffs:
       - name: review_focus
         type: string[]
         required: false
-        description: "Specific areas to focus on if the orchestrator wants targeted review. The default review focus still includes the clean-code principle lens from references/review-principles.md."
+        description: "Specific areas to focus on if the orchestrator wants targeted review. The default review focus still includes the clean-code principle lens from references/review-principles.md. It also carries the project review rules that match this pass's files (references/project-review-rules.md), one value per rule, starting with 'project review rule (<commit>, <path of the REVIEW.md>): ', then the heading it stands under and the rule, both word for word. These values are criteria, not focus areas, so the security specialist's review_focus=[security] means its focus areas apart from them."
         validation: "Pass-scoped projection: every value applies only to this review_pass_id, assigned_scope, coverage_obligations, and review_perspective; it excludes sibling or pre-batch findings."
         examples:
           - "security"
