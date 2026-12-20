@@ -93,6 +93,6 @@ On 2026-12-20 the setups of the two review cases stopped giving the answer away.
 - Disputes rely on the orchestrator following the review loop. A fresh reviewer may raise a dismissed finding again (accepted limit).
 - Sample sizes are small (2–3 runs per arm), and results can vary by model and run.
 - The decoy review case ends with a fixed line, `feed_dispose_recommended: no` or `yes`, like the mixed case's closing lines, so a correct rejection written in prose does not trip the check. The line names the feed, which prompts the reviewer to consider it. The branch run of that case was made before the line was added.
-- The headless CLI route could not be used: its login had expired. The Sonnet comparison therefore used in-session agents with the role prompt inline.
+- On 2026-12-04 the headless CLI route could not be used: its login had expired. The Sonnet comparison therefore used in-session agents with the role prompt inline.
 
 Return to the [specifications index](README.md).
