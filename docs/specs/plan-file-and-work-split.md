@@ -55,7 +55,7 @@ Guidance for splitting work over several sessions existed, but no skill file lin
 - Nothing outside the model checks that the block is kept, that it is true, or that the plan file is reopened.
 - A plan of record counts as provided even when an earlier run wrote it, so a later run asks about a step in it that looks wrong.
 - In a worktree, a Git-ignored plan file goes when the worktree is removed.
-- Slices A to D are one commit each. Slice B refers to the block of slice A, so undoing A alone leaves B naming a block that is no longer described.
+- The slices can only be undone together: the review fixes touch the same lines as each slice, and slice B refers to the block of slice A.
 
 ## Implementation map
 
