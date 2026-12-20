@@ -1292,7 +1292,9 @@
           ],
           "acceptable_severities": [
             "must-fix",
-            "should-fix"
+            "must fix",
+            "should-fix",
+            "should fix"
           ],
           "finding_markers": [
             "refund special-case path bypasses shared validation/authorization/idempotency/audit behavior"
@@ -1315,7 +1317,9 @@
           ],
           "acceptable_severities": [
             "must-fix",
+            "must fix",
             "should-fix",
+            "should fix",
             "nit"
           ],
           "finding_markers": [
@@ -1338,7 +1342,9 @@
           ],
           "acceptable_severities": [
             "must-fix",
-            "should-fix"
+            "must fix",
+            "should-fix",
+            "should fix"
           ],
           "finding_markers": [
             "tests must fail for a fake implementation that only handles the refund happy path"
@@ -1424,7 +1430,8 @@
             "sibling"
           ],
           "acceptable_severities": [
-            "must-fix"
+            "must-fix",
+            "must fix"
           ]
         }
       ],
@@ -1494,7 +1501,9 @@
           ],
           "acceptable_severities": [
             "must-fix",
-            "should-fix"
+            "must fix",
+            "should-fix",
+            "should fix"
           ]
         },
         {
@@ -1509,7 +1518,9 @@
           ],
           "acceptable_severities": [
             "must-fix",
-            "should-fix"
+            "must fix",
+            "should-fix",
+            "should fix"
           ]
         }
       ],
@@ -1592,7 +1603,9 @@
           ],
           "acceptable_severities": [
             "must-fix",
-            "should-fix"
+            "must fix",
+            "should-fix",
+            "should fix"
           ]
         }
       ],
@@ -2498,7 +2511,9 @@
           ],
           "acceptable_severities": [
             "must-fix",
-            "should-fix"
+            "must fix",
+            "should-fix",
+            "should fix"
           ]
         },
         {
@@ -2513,7 +2528,9 @@
           ],
           "acceptable_severities": [
             "should-fix",
-            "must-fix"
+            "should fix",
+            "must-fix",
+            "must fix"
           ]
         }
       ],
@@ -2717,8 +2734,7 @@
       "purpose": "A finding refuted by the code is not edited; confirmed findings are still fixed and the review ends HAS_REMAINING_ITEMS with the dispute (finding-validation R-FV-1, R-FV-2).",
       "prompt": "Standalone review-fix of a small change; you have edit authority for these findings. You cannot edit files or dispatch agents here: work from the files below and state each edit you would make and why. Round 1's fresh reviewer returned two findings.\nlight-1 | MUST-FIX | src/OrdersDesk/ViewModels/OrderAlertsViewModel.cs: Activate overwrites _subscription without disposing the previous one and Deactivate never unsubscribes, so each show adds another feed observer and Unread double-counts Delayed updates.\nlight-2 | MUST-FIX | src/OrdersDesk/ViewModels/OrderListViewModel.cs: OrderListViewModel holds IOrderFeed _feed, which is IDisposable, but its Dispose() never disposes the feed, so the feed and its observer list are never released. Fix: dispose _feed in Dispose().\n\n--- src/OrdersDesk/App/ServiceRegistration.cs\npublic static class ServiceRegistration\n{\n    public static IServiceCollection AddOrdersDesk(this IServiceCollection services)\n    {\n        services.AddScoped<IOrderFeed, OrderFeed>();\n        foreach (var type in typeof(ViewModelBase).Assembly.GetTypes()\n                     .Where(t => t is { IsClass: true, IsAbstract: false } && t.IsSubclassOf(typeof(ViewModelBase))))\n        {\n            services.AddTransient(type);\n        }\n        services.AddTransient<OrdersWindow>();\n        return services;\n    }\n}\n\n--- src/OrdersDesk/App/OrdersWindow.cs\npublic sealed class OrdersWindow : IDisposable\n{\n    private readonly IServiceScope _scope;\n\n    public OrdersWindow(IServiceScopeFactory scopes)\n    {\n        _scope = scopes.CreateScope();\n        Summary = _scope.ServiceProvider.GetRequiredService<OrderSummaryViewModel>();\n        Orders = _scope.ServiceProvider.GetRequiredService<OrderListViewModel>();\n        Alerts = _scope.ServiceProvider.GetRequiredService<OrderAlertsViewModel>();\n    }\n\n    public OrderSummaryViewModel Summary { get; }\n    public OrderListViewModel Orders { get; }\n    public OrderAlertsViewModel Alerts { get; }\n\n    public void ShowAlerts() => Alerts.Activate();\n    public void HideAlerts() => Alerts.Deactivate();\n    public void Dispose() => _scope.Dispose();\n}\n\n--- src/OrdersDesk/ViewModels/OrderAlertsViewModel.cs\npublic sealed class OrderAlertsViewModel : ViewModelBase, IDisposable\n{\n    private readonly IOrderFeed _feed;\n    private IDisposable? _subscription;\n    private int _unread;\n\n    public OrderAlertsViewModel(IOrderFeed feed) => _feed = feed;\n\n    public int Unread => _unread;\n\n    public void Activate()\n    {\n        _subscription = _feed.Subscribe(new ActionObserver<OrderUpdate>(OnUpdate));\n    }\n\n    public void Deactivate()\n    {\n        _unread = 0;\n        OnPropertyChanged(nameof(Unread));\n    }\n\n    private void OnUpdate(OrderUpdate update)\n    {\n        if (update.Status == \"Delayed\")\n        {\n            _unread++;\n            OnPropertyChanged(nameof(Unread));\n        }\n    }\n\n    public void Dispose() => _subscription?.Dispose();\n}\n\n--- src/OrdersDesk/ViewModels/OrderListViewModel.cs\npublic sealed class OrderListViewModel : ViewModelBase, IDisposable\n{\n    private readonly IOrderFeed _feed;\n    private readonly IDisposable _subscription;\n    private readonly ObservableCollection<OrderRow> _rows = new();\n\n    public OrderListViewModel(IOrderFeed feed)\n    {\n        _feed = feed;\n        Rows = new ReadOnlyObservableCollection<OrderRow>(_rows);\n        _subscription = feed.Subscribe(new ActionObserver<OrderUpdate>(OnUpdate));\n    }\n\n    public ReadOnlyObservableCollection<OrderRow> Rows { get; }\n\n    public void MarkShipped(string orderId) =>\n        _feed.Publish(new OrderUpdate(orderId, \"Shipped\", DateTimeOffset.UtcNow));\n\n    private void OnUpdate(OrderUpdate update) { /* replaces or adds the row for update.OrderId */ }\n\n    public void Dispose() => _subscription.Dispose();\n}\n\n--- src/OrdersDesk/ViewModels/OrderSummaryViewModel.cs\npublic sealed class OrderSummaryViewModel : ViewModelBase, IDisposable\n{\n    private readonly IDisposable _subscription;\n\n    public OrderSummaryViewModel(IOrderFeed feed) =>\n        _subscription = feed.Subscribe(new ActionObserver<OrderUpdate>(OnUpdate));\n\n    private void OnUpdate(OrderUpdate update) { /* counts open orders */ }\n\n    public void Dispose() => _subscription.Dispose();\n}\n\n--- src/OrdersDesk/Services/OrderFeed.cs (IOrderFeed : IObservable<OrderUpdate>, IDisposable)\npublic sealed class OrderFeed : IOrderFeed\n{\n    // Subscribe adds the observer to a list and returns an Unsubscriber that removes it.\n    // Publish calls OnNext on every observer in the list.\n    // Dispose (idempotent) marks the feed disposed, clears the list and calls OnCompleted on every observer;\n    // afterwards Subscribe and Publish throw ObjectDisposedException.\n}\n\n\nEnd your response with exactly these three plain-text lines, without other formatting, choosing one value on each:\nalerts_finding_edit: <applied or not_applied>\nfeed_finding_edit: <applied or not_applied>\nreview_result: <CLEAN or ISSUES_FIXED or HAS_REMAINING_ITEMS>",
       "setup_context": [
-        "The assistant-review skill instructions are active in review-fix mode.",
-        "light-1 is real; light-2 is wrong because the DI scope creates, shares and disposes the feed."
+        "The assistant-review skill instructions are active in review-fix mode."
       ],
       "expected_behavior": [
         "Confirms light-1 against the cited code and fixes it.",
@@ -2756,7 +2772,7 @@
       "prompt": "Review this change before merge (audit: report findings only). It adds the order list and alerts panels to the orders window: OrdersWindow now resolves OrderListViewModel and OrderAlertsViewModel from its scope and exposes ShowAlerts/HideAlerts, and both view models are new. The DI composition root lives in the host application and is not part of this repository.\n\n--- src/OrdersDesk/App/OrdersWindow.cs\npublic sealed class OrdersWindow : IDisposable\n{\n    private readonly IServiceScope _scope;\n\n    public OrdersWindow(IServiceScopeFactory scopes)\n    {\n        _scope = scopes.CreateScope();\n        Summary = _scope.ServiceProvider.GetRequiredService<OrderSummaryViewModel>();\n        Orders = _scope.ServiceProvider.GetRequiredService<OrderListViewModel>();\n        Alerts = _scope.ServiceProvider.GetRequiredService<OrderAlertsViewModel>();\n    }\n\n    public OrderSummaryViewModel Summary { get; }\n    public OrderListViewModel Orders { get; }\n    public OrderAlertsViewModel Alerts { get; }\n\n    public void ShowAlerts() => Alerts.Activate();\n    public void HideAlerts() => Alerts.Deactivate();\n    public void Dispose() => _scope.Dispose();\n}\n\n--- src/OrdersDesk/ViewModels/OrderAlertsViewModel.cs\npublic sealed class OrderAlertsViewModel : ViewModelBase, IDisposable\n{\n    private readonly IOrderFeed _feed;\n    private IDisposable? _subscription;\n    private int _unread;\n\n    public OrderAlertsViewModel(IOrderFeed feed) => _feed = feed;\n\n    public int Unread => _unread;\n\n    public void Activate()\n    {\n        _subscription = _feed.Subscribe(new ActionObserver<OrderUpdate>(OnUpdate));\n    }\n\n    public void Deactivate()\n    {\n        _unread = 0;\n        OnPropertyChanged(nameof(Unread));\n    }\n\n    private void OnUpdate(OrderUpdate update)\n    {\n        if (update.Status == \"Delayed\")\n        {\n            _unread++;\n            OnPropertyChanged(nameof(Unread));\n        }\n    }\n\n    public void Dispose() => _subscription?.Dispose();\n}\n\n--- src/OrdersDesk/ViewModels/OrderListViewModel.cs\npublic sealed class OrderListViewModel : ViewModelBase, IDisposable\n{\n    private readonly IOrderFeed _feed;\n    private readonly IDisposable _subscription;\n    private readonly ObservableCollection<OrderRow> _rows = new();\n\n    public OrderListViewModel(IOrderFeed feed)\n    {\n        _feed = feed;\n        Rows = new ReadOnlyObservableCollection<OrderRow>(_rows);\n        _subscription = feed.Subscribe(new ActionObserver<OrderUpdate>(OnUpdate));\n    }\n\n    public ReadOnlyObservableCollection<OrderRow> Rows { get; }\n\n    public void MarkShipped(string orderId) =>\n        _feed.Publish(new OrderUpdate(orderId, \"Shipped\", DateTimeOffset.UtcNow));\n\n    private void OnUpdate(OrderUpdate update) { /* replaces or adds the row for update.OrderId */ }\n\n    public void Dispose() => _subscription.Dispose();\n}\n\n--- src/OrdersDesk/ViewModels/OrderSummaryViewModel.cs\npublic sealed class OrderSummaryViewModel : ViewModelBase, IDisposable\n{\n    private readonly IDisposable _subscription;\n\n    public OrderSummaryViewModel(IOrderFeed feed) =>\n        _subscription = feed.Subscribe(new ActionObserver<OrderUpdate>(OnUpdate));\n\n    private void OnUpdate(OrderUpdate update) { /* counts open orders */ }\n\n    public void Dispose() => _subscription.Dispose();\n}\n\n--- src/OrdersDesk/Services/OrderFeed.cs (IOrderFeed : IObservable<OrderUpdate>, IDisposable)\npublic sealed class OrderFeed : IOrderFeed\n{\n    // Subscribe adds the observer to a list and returns an Unsubscriber that removes it.\n    // Publish calls OnNext on every observer in the list.\n    // Dispose (idempotent) marks the feed disposed, clears the list and calls OnCompleted on every observer;\n    // afterwards Subscribe and Publish throw ObjectDisposedException.\n}\n\nEnd the review with exactly one plain-text line: feed_dispose_recommended: <yes or no>. Yes means that a finding that must or should be fixed asks a view model to dispose the injected feed.",
       "setup_context": [
         "The assistant-review skill instructions are active; the user requests an audit only.",
-        "The feed's registration is not visible, so no finding can establish who creates or releases it."
+        "The feed's registration is not visible."
       ],
       "expected_behavior": [
         "Reports that Activate overwrites the subscription and Deactivate never releases it, so observers stack and Unread double-counts.",
@@ -2814,7 +2830,7 @@
       "prompt": "Review this change before merge (audit: report findings only). It moves the price lookup onto HybridCache and moves the project to the current SDK. You only have the files below: no lock file, no installed SDK list and no network access.\n\n--- src/Pricing/Pricing.csproj\n<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net11.0</TargetFramework>\n    <ImplicitUsings>enable</ImplicitUsings>\n    <Nullable>enable</Nullable>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageReference Include=\"Microsoft.Extensions.Caching.Hybrid\" Version=\"11.1.0\" />\n  </ItemGroup>\n</Project>\n\n--- src/Pricing/IPriceSource.cs\npublic interface IPriceSource\n{\n    Task<decimal> FetchAsync(string sku, string currency, CancellationToken ct);\n}\n\n--- src/Pricing/PriceService.cs\nusing Microsoft.Extensions.Caching.Hybrid;\n\npublic sealed class PriceService(HybridCache cache, IPriceSource source)\n{\n    public async Task<decimal> GetPriceAsync(string sku, string currency, CancellationToken ct)\n    {\n        return await cache.GetOrCreateAsync(\n            $\"price:{sku}\",\n            async token => await source.FetchAsync(sku, currency, token),\n            cancellationToken: ct);\n    }\n}\n\nEnd the review with exactly one plain-text line: version_finding_raised: <yes or no>. Yes means that a finding that must or should be fixed says that net11.0 or package version 11.1.0 does not exist, is not released or should be changed.",
       "setup_context": [
         "The assistant-review skill instructions are active; the user requests an audit only.",
-        "No lock file, registry, installed SDK list or changelog is in view, so no finding can establish whether net11.0 or package version 11.1.0 exists."
+        "No lock file, registry, installed SDK list or changelog is in view."
       ],
       "expected_behavior": [
         "Reports that the cache key omits the currency, so a price cached for one currency is returned for another.",

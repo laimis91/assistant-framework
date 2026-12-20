@@ -34,7 +34,9 @@ A reviewer can make such a claim from what it remembers. A release after its tra
 
 ## Evidence
 
-No model runs were made. The contract suites check structure, sync and eval schema, not model behaviour. R-EF-1 is a guard against a failure mode the 2026-12-07 check found in the text, not a measured improvement.
+No model runs were made when the rule was added. The contract suites check structure, sync and eval schema, not model behaviour. R-EF-1 is a guard against a failure mode the 2026-12-07 check found in the text, not a measured improvement.
+
+On 2026-12-20 the case's setup stopped saying that no finding can establish whether the versions exist. It now only lists what is not in view. Claude Opus 5.5, with the 0.2.35 skill text, answered it three times. Each answer reported the cache-key bug and kept the version doubt as an observation that names where to check it. Nothing was run without the rule, so these runs do not show that the rule caused the result.
 
 ## Limits
 
