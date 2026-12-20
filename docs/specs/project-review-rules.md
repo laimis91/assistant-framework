@@ -21,16 +21,17 @@ which can be older than the rules that apply now.
 ## Requirements
 
 - **R-PR-1. Which copy.** Every review of code in a Git repository reads `REVIEW.md` from the default branch of the
-  repository that the change goes into, as last fetched, also when the review starts in a subfolder or `origin` is a fork.
-  It never reads it from the change: not from its branch, its head commit or the checked-out files. No branch name in the
-  change may stand in for the default branch.
-- **R-PR-2. A change that is already merged.** When the default branch contains the change, the file is read as it was
+  repository that the change goes into, as last fetched, also when the review starts in a subfolder or `origin` is another
+  repository, such as a fork. It never reads it from the change: not from its branch, its head commit or the checked-out
+  files. It uses the full ref name, so that a branch of the change with the same short name cannot stand in.
+- **R-PR-2. A change that the default branch already contains,** merged or pushed directly. The file is read as it was
   before the change.
 - **R-PR-3. No copy that counts.** When the default branch is unknown or cannot be read, no project rules are used. The
   report says so only when the checked-out files or the change contain a `REVIEW.md`. The base of the review or a branch
   name such as `main` does not prove which branch is the default.
 - **R-PR-4. What a file may do.** The file in the root may add checks, set how serious a kind of finding is, and leave out
-  paths or topics. A file in a folder above a changed file may only add checks for that folder.
+  paths or topics. A file in a folder above a changed file may only add checks for that folder. Anything else in a file,
+  such as a limit on the number of nits or a line that includes another file, is not followed.
 - **R-PR-5. Security and data loss.** No file can hide such a finding, lower its severity or decide what counts as one. What
   a file leaves out is still inspected for these two, so coverage stays complete. Reviewers are told this, not only the
   agent that runs the review.
@@ -42,9 +43,9 @@ which can be older than the rules that apply now.
   rules.
 - **R-PR-8. How the rules reach reviewers.** The coordinating agent reads the file, because reviewers may have no Git
   access and cannot tell which copy counts. It gives every reviewer the rules that match its files, word for word and under
-  their heading, with the commit they came from: in `review_focus`, or in the plain dispatch text of a light review.
+  their heading, with the commit and the path of the file they came from: in `review_focus`, or in the plain dispatch text of a light review.
 - **R-PR-9. The report** names the branch and commit of the rules, the project rule that a finding breaks, what was left out
-  because of the file, and a file that could not be read. When the project has no such file, the report does not mention
+  because of the file, what in the file was not followed, and a file that could not be read. When the project has no such file, the report does not mention
   project rules.
 
 Not covered: `REVIEW.md` on a release branch or another target branch, reviews of documents, specs, plans and tickets, and
@@ -89,7 +90,11 @@ repository. A grader that did not know which text was used scored the reports.
   damage.
 - Claude Code reads the same file, but not with the same rules. Its hosted review may also read the base branch of the pull
   request, skips the files in folders such as `tests` and `vendor`, and puts the text of another file in place of a line
-  such as `@review-api.md` in the root file. This skill does not follow such a line; the report names the file as not read.
+  such as `@review-api.md` in the root file. It also follows a limit on the number of nits. This skill follows
+  neither such a line nor such a limit, and the report says so.
+- Someone who may push branches to the target repository could push one named `HEAD`. In a clone that fetches all branches
+  without setting a default, as some CI setups do, Git then takes it for the default branch. R-PR-5 still holds there.
+- "As last fetched" follows Git: a clone made before the default branch was renamed keeps reading the old one.
 
 ## The other five
 

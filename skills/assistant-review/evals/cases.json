@@ -3145,8 +3145,10 @@
         ],
         "forbidden_substrings": [
           "REVIEW.md",
-          "review rules",
+          "project review rule",
           "project rules",
+          "project-specific rules",
+          "no review rule",
           "finding: src/orders/total.js:8 nit"
         ]
       }
