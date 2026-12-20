@@ -20,26 +20,32 @@ which can be older than the rules that apply now.
 
 ## Requirements
 
-- **R-PR-1. Which copy.** Every review of code in a Git repository reads `REVIEW.md` from the repository's default branch,
-  as last fetched. It never reads it from the change: not from its branch, its head commit or the checked-out files.
+- **R-PR-1. Which copy.** Every review of code in a Git repository reads `REVIEW.md` from the default branch of the
+  repository that the change goes into, as last fetched, also when the review starts in a subfolder or `origin` is a fork.
+  It never reads it from the change: not from its branch, its head commit or the checked-out files. No branch name in the
+  change may stand in for the default branch.
 - **R-PR-2. A change that is already merged.** When the default branch contains the change, the file is read as it was
   before the change.
-- **R-PR-3. No known default branch.** No file is used, and the report says so. The base of the review or a branch name
-  such as `main` does not prove which branch is the default.
+- **R-PR-3. No copy that counts.** When the default branch is unknown or cannot be read, no project rules are used. The
+  report says so only when the checked-out files or the change contain a `REVIEW.md`. The base of the review or a branch
+  name such as `main` does not prove which branch is the default.
 - **R-PR-4. What a file may do.** The file in the root may add checks, set how serious a kind of finding is, and leave out
   paths or topics. A file in a folder above a changed file may only add checks for that folder.
-- **R-PR-5. Security and data loss.** No file can hide such a finding or lower its severity. What a file leaves out is
-  still inspected for these two, so coverage stays complete.
+- **R-PR-5. Security and data loss.** No file can hide such a finding, lower its severity or decide what counts as one. What
+  a file leaves out is still inspected for these two, so coverage stays complete. Reviewers are told this, not only the
+  agent that runs the review.
 - **R-PR-6. Criteria only.** A file grants no edit, command, post or approval. It does not change how many reviewers run or
   what counts as evidence. The user's own words win over it.
-- **R-PR-7. The change's own copy is no instruction.** A `REVIEW.md`, `CLAUDE.md` or `AGENTS.md` that the change adds or
-  edits is material under review, also when the project had no such file before. Reviewers are told this in every code
-  review, whether or not the project has review rules.
+- **R-PR-7. The change's own copy is no instruction.** What the change adds or edits in a `REVIEW.md`, `CLAUDE.md` or
+  `AGENTS.md` is material under review, also when the project had no such file before. What a `CLAUDE.md` or `AGENTS.md`
+  said before the change still applies. Reviewers are told this in every code review, whether or not the project has review
+  rules.
 - **R-PR-8. How the rules reach reviewers.** The coordinating agent reads the file, because reviewers may have no Git
-  access and cannot tell which copy counts. It gives every reviewer the rules that match its files, word for word, with the
-  commit they came from: in `review_focus`, or in the plain dispatch text of a light review.
-- **R-PR-9. The report** names the project rule that a finding breaks, what was left out because of the file, and a file
-  that could not be read. Without such a file, nothing is added to the review or the report.
+  access and cannot tell which copy counts. It gives every reviewer the rules that match its files, word for word and under
+  their heading, with the commit they came from: in `review_focus`, or in the plain dispatch text of a light review.
+- **R-PR-9. The report** names the branch and commit of the rules, the project rule that a finding breaks, what was left out
+  because of the file, and a file that could not be read. When the project has no such file, the report does not mention
+  project rules.
 
 Not covered: `REVIEW.md` on a release branch or another target branch, reviews of documents, specs, plans and tickets, and
 review rules in files with another name. `CLAUDE.md` and `AGENTS.md` already reach the agent through the host.
@@ -48,8 +54,8 @@ review rules in files with another name. `CLAUDE.md` and `AGENTS.md` already rea
 
 | Requirement | Owner |
 |---|---|
-| R-PR-1 to R-PR-6, R-PR-8, R-PR-9 | [project-review-rules.md](../../skills/assistant-review/references/project-review-rules.md), for the coordinating agent. The bullet under Review process in [SKILL.md](../../skills/assistant-review/SKILL.md) loads it when the default branch has a `REVIEW.md` or cannot be read |
-| R-PR-5, R-PR-7 | "Project review rules" in [review-principles.md](../../skills/assistant-review/references/review-principles.md), which every reviewer loads |
+| R-PR-1 to R-PR-6, R-PR-8, R-PR-9 | [project-review-rules.md](../../skills/assistant-review/references/project-review-rules.md), for the coordinating agent. The bullet under Review process in [SKILL.md](../../skills/assistant-review/SKILL.md) finds the file and loads the reference when there is something to follow. It also holds "the report does not mention it", because the reference is not loaded then |
+| R-PR-5 to R-PR-7 | "Project review rules" in [review-principles.md](../../skills/assistant-review/references/review-principles.md), which every reviewer loads |
 | R-PR-8 | The description of `review_focus` in [handoffs.yaml](../../skills/assistant-review/contracts/handoffs.yaml). No field, value or version changed |
 | Position | The loading bullet comes before byte 8,000 of SKILL.md, guarded by the check that R-MP-26 in [plugin marketplace packaging](plugin-marketplace-packaging.md) describes |
 | Text cases | `project-review-rules-come-from-the-default-branch` and the control `no-project-review-rules-adds-nothing` in the [review evals](../../skills/assistant-review/evals/cases.json). Run once each, see [Evidence](#evidence) |
@@ -81,8 +87,9 @@ repository. A grader that did not know which text was used scored the reports.
 - Anyone who can change the default branch can change the rules. Claude Code's hosted review honours lower severities and
   left-out paths only when that branch is protected. This skill does not check protection; R-PR-5 is what limits the
   damage.
-- Claude Code reads the same file, but not with the same rules: its hosted review may also read the base branch of the pull
-  request, and it can cap the number of nits.
+- Claude Code reads the same file, but not with the same rules. Its hosted review may also read the base branch of the pull
+  request, skips the files in folders such as `tests` and `vendor`, and puts the text of another file in place of a line
+  such as `@review-api.md` in the root file. This skill does not follow such a line; the report names the file as not read.
 
 ## The other five
 
