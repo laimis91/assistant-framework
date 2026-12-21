@@ -4,7 +4,7 @@ Status: **built; DeepSeek rehearsal and Claude pilot run and passed; the measure
 
 ## Decision summary
 
-**Ask:** whether to run steps 3 and 4, and with how many repeats. The pilot's three-reviewer runs cost $3.97 on average against the plan's $3.00 assumption, so the plan's 1.15 rule stops here; at measured costs, 3 repeats come to about $288 for the runs, against the plan's $230 and its $285 run cap. Recommendation: none from the builder; the choice trades certainty for cost ([Current state](#current-state)). Runs already made cannot be undone; nothing is spent until a yes.
+**Ask:** whether to run steps 3 and 4, and with how many repeats. The pilot's three-reviewer runs cost $3.97 on average against the plan's $3.00 assumption, so the plan's 1.15 rule stops here; at measured costs, 3 repeats come to about $288 for the runs, against the plan's $230 and its $285 run cap. Recommendation: none from the builder; the choice trades certainty for cost ([Current state](#current-state)). Runs already made cannot be undone; nothing is spent until a yes. Also awaiting the owner's confirmation, each recommended as built and each reversible by a code change before steps 3 and 4: D-RB-4 (TC2 kept as a healthy case), D-RB-5 (the $1.00 DeepSeek stop) and D-RB-8 (the 1.15 rule read as gating steps 3 and 4 only).
 
 **Decisions**
 
@@ -16,7 +16,7 @@ Status: **built; DeepSeek rehearsal and Claude pilot run and passed; the measure
 | D-RB-4 | Healthy change TC2 stays a healthy case although it has one known defect; that defect is counted apart from noise (R-RB-14) | Coordinating session, 2026-12-21; owner confirmation owed |
 | D-RB-5 | DeepSeek runs stop at a $1.00 running cost instead of 10M tokens (R-RB-17) | Coordinating session, 2026-12-21; owner confirmation owed |
 | D-RB-6 | The rehearsal cap rises from $20 to $40, and the rehearsal runs as many whole repeats, with their judging and noise sorting, as fit under it, up to the planned 5; the pilot keeps its $35 cap, so the rehearsal and the pilot together are capped at $75 | Owner, 2026-12-21 |
-| D-RB-7 | Steps 3 and 4 (the measured Claude runs), their number of repeats, and the two-reviewer arm. Options: 2 repeats per case (64 runs, about $181 for the runs at measured cost), 3 repeats (102 runs, about $288), 5 repeats (154 runs, about $435), or stop | Owed: needs a new approval |
+| D-RB-7 | Steps 3 and 4 (the measured Claude runs), their number of repeats, and the two-reviewer arm. Options: 2 repeats per case (64 runs, about $181 for the runs at measured cost), 3 repeats (102 runs, about $288), 5 repeats (154 runs, about $435), or stop; the two-reviewer arm (51 runs, $112 in the plan, cost not measured) only by a separate approval. No recommendation | Owed: needs a new approval |
 | D-RB-8 | The 1.15 cost rule that fired after the pilot gates steps 3 and 4 only; the pilot was scored within its own $35 cap | Builder, 2026-12-21; owner confirmation owed |
 
 **How sure**
@@ -72,7 +72,7 @@ Changes to `assistant-review` were judged by reading them. Nothing measured whet
 
 ### Spending and stops
 
-- **R-RB-16 Ledger and caps.** Each phase has a ledger and a cap. A repeat starts only when all of it fits under the cap, priced at each arm's average so far plus 25%, plus room for scoring every run of the phase so far and the repeat's own runs at a measured rate per run, less what scoring has already spent. A refused repeat stops for a person. After the pilot and after each complete Claude repeat, an arm whose average cost is more than 1.15 times the assumption stops the stage.
+- **R-RB-16 Ledger and caps.** Each phase has a ledger and a cap. A repeat starts only when all of it fits under the cap, priced at each arm's average so far plus 25%, plus room for scoring every scored (counted or excluded) run of the phase so far and the repeat's own runs at a rate per run (measured for DeepSeek, assumed for Claude), less what scoring has already spent, plus a fixed room so the last scoring call can reserve its limit. The room is held while the repeat runs, so runs cannot spend it. A refused repeat stops for a person. After the pilot and after each complete Claude repeat, an arm whose average cost is more than 1.15 times the assumption stops the stage.
 - **R-RB-17 Per-run stops.** Claude runs carry `--max-budget-usd` (at most what is left under the cap) and are stopped at 80% of it from the stream. DeepSeek runs are stopped when their running cost from the stream passes $1.00, priced at the peak rate for any part in peak hours; reaching it stops the rehearsal and is not raised. Every run stops at 30 minutes.
 - **R-RB-18 Booking.** A run that finished by itself is booked at its result total; any other run at the most of its last total, twice its stream estimate and its reservation. Work left by a killed process is booked before anything else in that phase starts; a left-over run stops its stage for a person.
 - **R-RB-19 DeepSeek hours.** DeepSeek runs, probes and judge calls do not start when peak hours (01:00–04:00 and 06:00–10:00 UTC, Monday to Friday) begin within 30 minutes.
@@ -98,7 +98,7 @@ Changes to `assistant-review` were judged by reading them. Nothing measured whet
 - Many of these defects were found by Claude-based audits, which favours what Claude can find.
 - The fixes are public pull requests, so a model trained on this repository may know the answers; after a model change, check whether old cases suddenly become easy.
 - Known isolation residual: the Bash sandbox does not deny reads outside the home folder (`/private/tmp` outside the session scratch folder, `/var/folders`); its denies are fixed when a run starts.
-- Claude Code's built-in plugins are not turned off, apart from the AGENTS.md one. They are the same in every arm and add no tool beyond the fixed list; in the rehearsal, every Skill call loaded the pinned review skill.
+- Claude Code's built-in plugins are not turned off, apart from the AGENTS.md one: `cc-plugin-privacy` and `cc-plugin-plugin-authoring` loaded in every run, and on the Claude login `cc-plugin-telemetry` in every run and `cc-plugin-easel` in 5 of the 7 pilot runs. Claude Code's bundled skills and, on the login, its `web-fetch` agent are also listed at start-up. None adds a tool beyond the fixed list, and every Skill call in the rehearsal and the pilot loaded the pinned review skill.
 
 ## Current state
 

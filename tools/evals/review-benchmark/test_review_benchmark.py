@@ -939,6 +939,69 @@ class RunnerTests(unittest.TestCase):
         finally:
             common.RUNS_DIR = saved
 
+    def repeats_with(self, runs, profile, ledger, out_root, on_run=None):
+        """Run run_repeats on a fake runner; return (exit code, [(spec, ledger reservations, budget) per started run])."""
+        from unittest import mock
+        shutil.rmtree(self.tmp / "cases", ignore_errors=True)
+        (self.tmp / "cases").mkdir()
+        common.write_json(self.tmp / "cases" / "index.json", {})
+        (self.tmp / "plugin").mkdir(exist_ok=True)
+        started = []
+
+        def fake_run_one(spec, profile_, ledger_, plugin_dir, case_index, cases, key, clock, out_root_, budget, guess):
+            started.append((spec, dict(ledger_.reserved), budget))
+            return {"run_id": f"{spec[0]}-{spec[1]}-{spec[2]}", "cost": 0.01, "minutes": 1, "sweeps": 1,
+                    "first_round_reviewers": 3, "guard_refusals": 0, "sandbox_refusals": 0, "reasons": [],
+                    "status": "counted", "stop_reason": None}
+
+        class Noon(common.Clock):
+            def now(self):
+                return dt.datetime(2026, 12, 21, 12, tzinfo=UTC)
+
+        with mock.patch.multiple(runner, verify_plugin=lambda *a: None, remove_old_workspaces=lambda: None,
+                                 read_key=lambda profile: "k", run_one=fake_run_one), \
+                mock.patch.object(common, "CASES_DIR", self.tmp / "cases"):
+            code = runner.run_repeats("t", {"runs": runs}, profile, ledger, out_root, ["T1", "T2", "T3"],
+                                      self.tmp / "plugin", "abc", 1, Noon())
+        return code, started
+
+    def test_run_repeats_holds_a_repeat_back_while_earlier_runs_still_owe_their_scoring(self):
+        profile = common.profile("deepseek")
+        out_root = self.tmp / "owed"
+
+        def earlier_runs(status):
+            for case in ("T1", "T2", "T3"):
+                folder = out_root / f"{case}-1-1"
+                folder.mkdir(parents=True, exist_ok=True)
+                common.write_json(folder / "record.json", {"run_id": folder.name, "case": case, "arm": "1",
+                                                           "repeat": 1, "status": status, "cost": 0.1})
+
+        earlier_runs("counted")
+        runs = [("T1", "1", 2), ("T2", "1", 2)]
+        ledger = runner.Ledger(self.tmp / "owed-ledger.json", runner.PHASES["rehearsal"]["cap"])
+        repeat = runner.batch_estimate(runs, {"1": 0.1}, runner.assumed_costs(profile))
+        # Room for the repeat and its own scoring, but not for scoring the three earlier runs.
+        ledger.record("earlier", "run", ledger.cap - repeat - profile.judge_reserve_per_run * 2
+                      - profile.judge_reserve_fixed - 0.001)
+        self.assertEqual(self.repeats_with(runs, profile, ledger, out_root), (runner.EXIT_STOP_AND_ASK, []))
+        earlier_runs("void")  # paid for, but never scored
+        code, started = self.repeats_with(runs, profile, ledger, out_root)
+        self.assertEqual((code, len(started)), (0, 2))
+
+    def test_the_scoring_room_is_held_while_a_repeat_runs(self):
+        profile = common.profile("claude")
+        runs = [("T1", "3", 1)]
+        ledger = runner.Ledger(self.tmp / "room-ledger.json", runner.PHASES["pilot"]["cap"])
+        estimate, room = runner.repeat_estimate(profile, ledger, [], runs, {}, runner.assumed_costs(profile))
+        ledger.record("earlier", "run", ledger.cap - estimate - room - 0.1)
+        code, started = self.repeats_with(runs, profile, ledger, self.tmp / "room")
+        self.assertEqual(code, 0)
+        (_, reserved, budget), = started
+        self.assertAlmostEqual(reserved[runner.SCORING_ROOM], room)
+        # A Claude run's spending limit is what is left after the scoring room, not the whole remainder.
+        self.assertAlmostEqual(budget, ledger.cap - ledger.spent() - room)
+        self.assertNotIn(runner.SCORING_ROOM, ledger.reserved)
+
     def test_a_run_killed_after_booking_keeps_its_cost_and_still_stops_the_stage(self):
         out_root = self.tmp / "phase"
         folder = out_root / "T1-3-1"

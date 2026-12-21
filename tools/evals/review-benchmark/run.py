@@ -8,7 +8,7 @@ also get an empty settings folder; Claude runs use the login with --setting-sour
 
 Spending: a ledger per phase holds every run, probe and judge call. A repeat starts only when the
 whole repeat fits under the cap, priced at each arm's average so far plus 25%, with room left for scoring
-every run so far and the repeat's own runs. Claude runs also
+every scored run so far and the repeat's own runs; that room is held while the repeat runs. Claude runs also
 carry --max-budget-usd; DeepSeek runs stop when their running cost from the stream passes $1.00, priced at the
 peak rate for any part in peak hours. Every run stops at 30 minutes.
 
@@ -750,6 +750,15 @@ def scoring_reserve(profile, ledger, records, runs):
     return max(0.0, profile.judge_reserve_per_run * (scored + runs) - spent) + profile.judge_reserve_fixed
 
 
+# The scoring room's key in the ledger's reservations while a repeat runs.
+SCORING_ROOM = "scoring-room"
+
+
+def repeat_estimate(profile, ledger, records, runs, averages, assumed):
+    """What a repeat needs under the cap: (its runs at each arm's average so far plus 25%, the scoring room)."""
+    return batch_estimate(runs, averages, assumed), scoring_reserve(profile, ledger, records, len(runs))
+
+
 def run_stage(name, parallel, really, clock=common.SystemClock()):
     stage = STAGES[name]
     phase = PHASES[stage["phase"]]
@@ -775,8 +784,7 @@ def run_stage(name, parallel, really, clock=common.SystemClock()):
     records = load_records(out_root)
     pending = [(c, a, r, attempt) for c, a, r in stage["runs"] for finished, attempt in [done(records, c, a, r)] if not finished]
     averages = arm_averages(records)
-    estimate = (batch_estimate([(c, a, r) for c, a, r, _ in pending], averages, assumed)
-                + scoring_reserve(profile, ledger, records, len(pending)))
+    estimate = sum(repeat_estimate(profile, ledger, records, [(c, a, r) for c, a, r, _ in pending], averages, assumed))
     print(f"{name}: {len(pending)} runs pending on {profile.name}; spent ${ledger.spent():.2f} of ${ledger.cap:.2f}; "
           f"estimate ${estimate:.2f} (average so far + 25%, with scoring)")
     if not pending:
@@ -785,7 +793,7 @@ def run_stage(name, parallel, really, clock=common.SystemClock()):
     # stage that does not fit as a whole still runs the repeats that do.
     first = min(r for _, _, r, _ in pending)
     next_runs = [(c, a, r) for c, a, r, _ in pending if r == first]
-    next_estimate = batch_estimate(next_runs, averages, assumed) + scoring_reserve(profile, ledger, records, len(next_runs))
+    next_estimate = sum(repeat_estimate(profile, ledger, records, next_runs, averages, assumed))
     if ledger.spent() + next_estimate > ledger.cap:
         print(f"STOP AND ASK: repeat {first} (${next_estimate:.2f}) does not fit under the cap")
         return EXIT_STOP_AND_ASK
@@ -876,25 +884,33 @@ def run_repeats(name, stage, profile, ledger, out_root, cases, plugin_dir, commi
             if not pending:
                 continue
             averages = arm_averages(records)
-            estimate = (batch_estimate([(c, a, r) for c, a, r, _ in pending], averages, assumed)
-                        + scoring_reserve(profile, ledger, records, len(pending)))
+            runs_estimate, room = repeat_estimate(profile, ledger, records, [(c, a, r) for c, a, r, _ in pending],
+                                                  averages, assumed)
+            estimate = runs_estimate + room
             if ledger.spent() + estimate > ledger.cap:
                 print(f"STOP AND ASK: repeat {repeat} (${estimate:.2f}) does not fit under the cap")
+                return EXIT_STOP_AND_ASK
+            # The scoring room is held while the repeat runs: run reservations and Claude budgets come from the rest.
+            if not ledger.reserve(SCORING_ROOM, room):
+                print(f"STOP AND ASK: repeat {repeat} leaves no room for scoring (${room:.2f})")
                 return EXIT_STOP_AND_ASK
             order = list(pending)
             random.Random(f"{name}-{repeat}").shuffle(order)
             pool = ThreadPoolExecutor(max_workers=parallel)
             try:
-                futures = [pool.submit(worker, spec, averages) for spec in order]
-                for future in as_completed(futures):
-                    future.result()
-            except BaseException:
-                stop.set()
-                pool.shutdown(wait=False, cancel_futures=True)
-                stop_all()
+                try:
+                    futures = [pool.submit(worker, spec, averages) for spec in order]
+                    for future in as_completed(futures):
+                        future.result()
+                except BaseException:
+                    stop.set()
+                    pool.shutdown(wait=False, cancel_futures=True)
+                    stop_all()
+                    pool.shutdown(wait=True)
+                    raise
                 pool.shutdown(wait=True)
-                raise
-            pool.shutdown(wait=True)
+            finally:
+                ledger.release(SCORING_ROOM)
             records = load_records(out_root)
             twice = void_twice(records, repeat)
             if len(twice) > 1:
