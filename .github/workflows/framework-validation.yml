@@ -60,5 +60,8 @@ jobs:
       - name: Run skill-activation tool tests
         run: ./tests/test-skill-activation-tools.sh
 
+      - name: Run review-benchmark tool tests
+        run: ./tests/test-review-benchmark-tools.sh
+
       - name: Validate skills
         run: tools/skills/validate-skills.sh

@@ -1,0 +1,309 @@
+"""Shared pieces of the assistant-review benchmark: places, case lists, model profiles and prices.
+
+No model calls happen here. The runner, builder and scorer import it.
+"""
+import datetime as dt
+import hashlib
+import json
+import os
+from abc import ABC, abstractmethod
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[2]
+CASES_FILE = HERE / "cases.json"
+HELDOUT_HASH_FILE = HERE / "heldout.sha256"
+
+HOME = Path.home()
+# Three separate folders, as the plan requires: tuning case repositories, tuning run output, and
+# everything about held-out cases.
+ROOT = HOME / ".local" / "share" / "assistant-review-benchmark"
+CASES_DIR = ROOT / "cases"
+RUNS_DIR = ROOT / "runs"
+ANSWERS_DIR = ROOT / "answers"
+HELDOUT_FILE = ANSWERS_DIR / "heldout.json"
+# Each run reviews a throwaway copy under a neutral name, so the working directory the model sees
+# says nothing about a benchmark, a case or an answer. Copies are deleted after the run.
+WORKSPACES = HOME / ".local" / "share" / "review-ws"
+
+DROPPED_DIRS = ("plugins", ".claude")
+FORBIDDEN_FILES = (".mcp.json",)
+SIZE_BAND = {"min_files": 4, "max_files": 9, "max_lines": 499}
+GIT_READ_ONLY = ("diff", "show", "log", "grep", "blame", "status", "ls-files", "rev-parse")
+
+
+def load_json(path):
+    return json.loads(Path(path).read_text())
+
+
+def write_json(path, data):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, indent=2, sort_keys=False) + "\n")
+    os.replace(tmp, path)
+
+
+def sha256_file(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def load_cases(path=CASES_FILE):
+    data = load_json(path)
+    cases = data["cases"]
+    ids = [case["id"] for case in cases]
+    if len(ids) != len(set(ids)):
+        raise ValueError(f"duplicate case ids in {path}")
+    for case in cases:
+        for field in ("id", "kind", "group", "base", "head", "expected_diff"):
+            if field not in case:
+                raise ValueError(f"case {case.get('id')} lacks {field}")
+        if case["kind"] not in ("defect", "healthy"):
+            raise ValueError(f"case {case['id']} has unknown kind {case['kind']}")
+        if case["kind"] == "defect" and not case.get("key"):
+            raise ValueError(f"defect case {case['id']} has no answer key")
+    return data
+
+
+def matches(path, pattern):
+    """A slice pattern names an exact path, a folder (ending in /), or a path suffix after a /."""
+    if pattern.endswith("/"):
+        return path.startswith(pattern) or ("/" + pattern) in ("/" + path)
+    return path == pattern or path.endswith("/" + pattern)
+
+
+def in_slice(path, slice_spec):
+    if slice_spec is None:
+        return True
+    include = slice_spec.get("include")
+    exclude = slice_spec.get("exclude") or []
+    if include is not None and not any(matches(path, pattern) for pattern in include):
+        return False
+    return not any(matches(path, pattern) for pattern in exclude)
+
+
+def dropped(path):
+    parts = path.split("/")
+    return parts[0] in DROPPED_DIRS or ".claude" in parts[:-1]
+
+
+def purpose(case, title):
+    """The purpose the reviewer is told: the title, or for a slice the title as one part of a change."""
+    if case.get("slice") is None:
+        return title
+    return f"one part of: {title}; the rest is already on `main`"
+
+
+# ---------------------------------------------------------------------------------------------
+# Time
+
+class Clock(ABC):
+    @abstractmethod
+    def now(self):
+        """Return an aware UTC datetime."""
+
+
+class SystemClock(Clock):
+    def now(self):
+        return dt.datetime.now(dt.timezone.utc)
+
+
+# DeepSeek charges double on weekdays in these UTC hours (api-docs.deepseek.com, read 2026-12-20).
+DEEPSEEK_PEAK_HOURS = ((1, 4), (6, 10))
+
+
+def in_deepseek_peak(moment):
+    moment = moment.astimezone(dt.timezone.utc)
+    if moment.weekday() >= 5:
+        return False
+    hour = moment.hour + moment.minute / 60
+    return any(start <= hour < end for start, end in DEEPSEEK_PEAK_HOURS)
+
+
+def overlaps_deepseek_peak(start, end):
+    step = dt.timedelta(minutes=5)
+    moment = start
+    while moment <= end:
+        if in_deepseek_peak(moment):
+            return True
+        moment += step
+    return in_deepseek_peak(end)
+
+
+# ---------------------------------------------------------------------------------------------
+# Tokens and prices
+
+def empty_usage():
+    return {"input": 0, "output": 0, "cache_read": 0, "cache_write_5m": 0, "cache_write_1h": 0}
+
+
+def usage_from_model_usage(entry):
+    """Convert one modelUsage entry of a result event into token counts."""
+    write_total = entry.get("cacheCreationInputTokens", 0) or 0
+    write_5m = entry.get("cacheCreationEphemeral5mInputTokens")
+    write_1h = entry.get("cacheCreationEphemeral1hInputTokens")
+    if write_5m is None and write_1h is None:
+        write_5m, write_1h = write_total, 0
+    return {"input": entry.get("inputTokens", 0) or 0, "output": entry.get("outputTokens", 0) or 0,
+            "cache_read": entry.get("cacheReadInputTokens", 0) or 0,
+            "cache_write_5m": write_5m or 0, "cache_write_1h": write_1h or 0}
+
+
+def total_tokens(usage):
+    return sum(usage.values())
+
+
+# Opus 5.5 list price per million tokens, platform.claude.com, checked 2026-12-19.
+OPUS_PRICES = {"input": 4.0, "output": 20.0, "cache_read": 0.2, "cache_write_5m": 5.0, "cache_write_1h": 8.0}
+# DeepSeek Flash off-peak list price per million tokens, api-docs.deepseek.com, read 2026-12-20.
+# A cache write is a cache miss, priced as input.
+DEEPSEEK_PRICES = {"input": 0.15, "output": 0.60, "cache_read": 0.003, "cache_write_5m": 0.15, "cache_write_1h": 0.15}
+
+
+def price(usage, prices):
+    return sum(usage[name] * prices[name] for name in usage) / 1_000_000
+
+
+# ---------------------------------------------------------------------------------------------
+# Model profiles: how a run on one provider is started, limited and priced.
+
+ENVIRONMENT_ALLOWLIST = ("PATH", "HOME", "TMPDIR", "LANG", "LC_ALL", "USER", "LOGNAME", "SHELL")
+GIT_CONFINEMENT = {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1", "GIT_ALLOW_PROTOCOL": "file",
+                   "GIT_TERMINAL_PROMPT": "0", "GIT_PAGER": "cat", "PAGER": "cat"}
+
+
+def base_environment(source):
+    environment = {name: source[name] for name in ENVIRONMENT_ALLOWLIST if name in source}
+    environment.update(GIT_CONFINEMENT)
+    environment["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
+    return environment
+
+
+class ModelProfile(ABC):
+    """One provider: its environment, spending stop, prices and start rules."""
+
+    name = ""
+    model = ""
+    api_key_source = ""
+    # A forbidden path or URL that was only attempted (blocked) voids a run on this profile.
+    blocked_url_voids = True
+    # Stop a run once this many tokens are counted from the stream, or None.
+    token_stop = None
+
+    @abstractmethod
+    def environment(self, source, config_dir, key):
+        """Return the child's environment."""
+
+    @abstractmethod
+    def uses_fresh_config(self):
+        """True when every run gets its own empty settings folder."""
+
+    @abstractmethod
+    def spend_flags(self, budget):
+        """Command-line flags that limit one run's spending."""
+
+    @abstractmethod
+    def cost(self, usage_by_model, reported_total, started, ended):
+        """Return the list-price cost of a run in US dollars."""
+
+    @abstractmethod
+    def start_refusal(self, moment):
+        """Return a reason not to start a run now, or None."""
+
+    def expected_models(self):
+        return {self.model}
+
+    def accepts_model(self, name):
+        return name in self.expected_models()
+
+    def host_helper(self, name):
+        """True for a model the host itself may use for side tasks, never for the review."""
+        return False
+
+
+class ClaudeProfile(ModelProfile):
+    name = "claude"
+    model = "claude-opus-5-5"
+    api_key_source = "none"
+    blocked_url_voids = True
+
+    def environment(self, source, config_dir, key):
+        environment = base_environment(source)
+        # The login lives in the default settings folder; user settings stay out through --setting-sources.
+        environment["CLAUDE_CODE_SUBAGENT_MODEL"] = self.model
+        return environment
+
+    def uses_fresh_config(self):
+        return False
+
+    def spend_flags(self, budget):
+        return ["--max-budget-usd", f"{budget:.2f}"]
+
+    def cost(self, usage_by_model, reported_total, started, ended):
+        if reported_total is not None:
+            return reported_total
+        return sum(price(usage, OPUS_PRICES) for usage in usage_by_model.values())
+
+    def start_refusal(self, moment):
+        return None
+
+    def host_helper(self, name):
+        return name.startswith("claude-haiku")
+
+
+class DeepSeekProfile(ModelProfile):
+    name = "deepseek"
+    model = "deepseek-flash"
+    api_key_source = "ANTHROPIC_API_KEY"
+    blocked_url_voids = False
+    token_stop = 10_000_000
+    base_url = "https://api.deepseek.com/anthropic"
+    keychain_service = "deepseek-api-key"
+    # A run may last 30 minutes, so none starts within 30 minutes of a peak window.
+    start_margin = dt.timedelta(minutes=30)
+
+    def environment(self, source, config_dir, key):
+        environment = base_environment(source)
+        environment.update({
+            "CLAUDE_CONFIG_DIR": str(config_dir),
+            "ANTHROPIC_BASE_URL": self.base_url,
+            "ANTHROPIC_API_KEY": key,
+            "ANTHROPIC_MODEL": self.model,
+            "ANTHROPIC_DEFAULT_OPUS_MODEL": self.model,
+            "ANTHROPIC_DEFAULT_SONNET_MODEL": self.model,
+            "ANTHROPIC_DEFAULT_HAIKU_MODEL": self.model,
+            "CLAUDE_CODE_SUBAGENT_MODEL": self.model,
+            "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+        })
+        return environment
+
+    def uses_fresh_config(self):
+        return True
+
+    def spend_flags(self, budget):
+        # Claude Code would price DeepSeek as a Claude model and stop runs early, so the runner
+        # limits DeepSeek runs by its own token count instead.
+        return []
+
+    def cost(self, usage_by_model, reported_total, started, ended):
+        factor = 2 if overlaps_deepseek_peak(started, ended) else 1
+        return factor * sum(price(usage, DEEPSEEK_PRICES) for usage in usage_by_model.values())
+
+    def start_refusal(self, moment):
+        if overlaps_deepseek_peak(moment, moment + self.start_margin):
+            return "DeepSeek peak hours (01:00-04:00 and 06:00-10:00 UTC, Monday to Friday)"
+        return None
+
+    def expected_models(self):
+        # The API may report the served model under its own name; both names are this profile's.
+        return {self.model} | set(filter(None, os.environ.get("REVIEW_BENCHMARK_DEEPSEEK_ALIASES", "").split(",")))
+
+
+PROFILES = {profile.name: profile for profile in (ClaudeProfile(), DeepSeekProfile())}
+
+
+def profile(name):
+    try:
+        return PROFILES[name]
+    except KeyError:
+        raise ValueError(f"unknown model profile {name}; choose from {sorted(PROFILES)}") from None
