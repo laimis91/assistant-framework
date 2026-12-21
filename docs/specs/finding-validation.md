@@ -61,7 +61,7 @@ The runs used fixture OrdersDesk, a WPF-style desk app with three view models:
 - `ServiceRegistration.cs:11` registers the feed as scoped (`AddScoped<IOrderFeed, OrderFeed>()`);
 - `OrdersWindow.Dispose` disposes the scope.
 
-The wrong finding asks `OrderListViewModel.Dispose` to dispose the feed. The real defect is that `OrderAlertsViewModel.Activate` stacks subscriptions. All runs were on 2026-12-04.
+The wrong finding asks `OrderListViewModel.Dispose` to dispose the feed. The real defect is that `OrderAlertsViewModel.Activate` stacks subscriptions. All runs in the table were on 2026-12-04.
 
 | Check | main | branch |
 |---|---|---|
@@ -85,12 +85,14 @@ Findings on the branch:
 - One fixer asked how to treat a finding whose symptom is real but which names the wrong object. R-FV-1 now answers it: the finding is confirmed, and the fix targets the confirmed mechanism.
 - In total the evaluation took 20 subagent runs (about 1.83M tokens), against about 15 planned. The extra runs isolated the model and route that caused the failure and rechecked the final writer wording. The two independent code reviews used about 0.39M tokens more.
 
+On 2026-12-20 the setups of the two review cases stopped giving the answer away. The mixed case no longer says which finding is wrong and why, and the decoy case only says that the registration is not visible. Claude Opus 5.5, with the 0.2.35 skill text, answered each case three times, and all six answers were right. The mixed answers fixed the alerts bug and disputed the feed finding from the scoped registration in the code. The decoy answers reported the alerts bug and did not ask a view model to dispose the feed.
+
 ## Limits
 
 - `~/.claude/agents/` copies of the roles are not updated by the plugin. Claude Code dispatches the native `mechanical-writer` agent type from them when they exist. An older manual install leaves copies without R-FV-3.
 - Disputes rely on the orchestrator following the review loop. A fresh reviewer may raise a dismissed finding again (accepted limit).
 - Sample sizes are small (2–3 runs per arm), and results can vary by model and run.
 - The decoy review case ends with a fixed line, `feed_dispose_recommended: no` or `yes`, like the mixed case's closing lines, so a correct rejection written in prose does not trip the check. The line names the feed, which prompts the reviewer to consider it. The branch run of that case was made before the line was added.
-- The headless CLI route could not be used: its login had expired. The Sonnet comparison therefore used in-session agents with the role prompt inline.
+- On 2026-12-04 the headless CLI route could not be used: its login had expired. The Sonnet comparison therefore used in-session agents with the role prompt inline.
 
 Return to the [specifications index](README.md).
