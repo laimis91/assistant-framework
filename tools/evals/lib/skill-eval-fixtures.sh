@@ -1162,6 +1162,32 @@ validate_fixture() {
             empty
           end;
 
+        def case_severity_lines($index):
+          (if has("severity_line_prefix") and ((.severity_line_prefix | type) != "string" or (.severity_line_prefix | test("^[A-Za-z]") | not)) then
+            "case[\($index)] severity_line_prefix must be a string that starts with an ASCII letter when present"
+          else
+            empty
+          end),
+          (if ((.seeded_defects? // []) | type) != "array" then
+            empty
+          else
+            has("severity_line_prefix") as $lines
+            | [(.seeded_defects? // []) | to_entries[] | select(.value | type == "object")] as $defects
+            | (
+                ($defects[] | .key as $defect_index | .value
+                  | if has("line_anchors") and (.line_anchors | nonempty_string_array | not) then
+                      "case[\($index)].seeded_defects[\($defect_index)] line_anchors must be a non-empty string array when present"
+                    elif $lines and has("acceptable_severities") and (has("line_anchors") | not) then
+                      "case[\($index)].seeded_defects[\($defect_index)] needs line_anchors because the case sets severity_line_prefix"
+                    else empty end),
+                ([$defects[] | .key as $defect_index | (.value.line_anchors? // [] | if type == "array" then .[] else empty end) | strings | {defect: $defect_index, anchor: (ascii_downcase | gsub("\u2019"; "\u0027"))}] as $anchors
+                  | [$anchors[] as $x | $anchors[] as $y
+                    | select($x.defect < $y.defect and (($x.anchor | contains($y.anchor)) or ($y.anchor | contains($x.anchor))))
+                    | "case[\($index)] line_anchors of different seeded defects must not equal or contain each other: \($x.anchor) / \($y.anchor)"]
+                  | unique[])
+              )
+          end);
+
         def creator_context_valid($context; $index; $case_id; $prompt):
           if ($context | type) != "object" or ($context | keys | sort) != ["creator_evidence"] then
             "case[\($index)].semantic_context must contain only creator_evidence"
@@ -1308,6 +1334,7 @@ validate_fixture() {
                  case_prompt_packet_mode($index),
                  case_machine_expectations($index),
                  case_seeded_defects($index),
+                 case_severity_lines($index),
                  case_semantic_context($index)
                end
            else empty end)

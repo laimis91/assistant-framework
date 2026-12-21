@@ -38,6 +38,8 @@ No model runs were made when the rule was added. The contract suites check struc
 
 On 2026-12-20 the case's setup stopped saying that no finding can establish whether the versions exist. It now only lists what is not in view. Claude Opus 5.5, with the 0.2.35 skill text, answered it three times. Each answer reported the cache-key bug and kept the version doubt as an observation that names where to check it. Nothing was run without the rule, so these runs do not show that the rule caused the result.
 
+On 2026-12-21 the case's prompt gained one closing line per finding, `finding: <must-fix, should-fix or nit> | <where> | <what is wrong>`, before its `version_finding_raised` line. The eval now reads the cache-key bug's severity only from those lines ([skill fixtures](../evals/skill-fixtures.md)). The runs above used the earlier prompt. Claude Opus 5.5, with the 0.2.35 skill text, answered the new prompt twice. Both answers rated the cache-key bug must-fix, raised no version finding and ended with `version_finding_raised: no`.
+
 ## Limits
 
 - The native reviewer has only read and search tools. It cannot query a registry or changelog unless a file on disk shows the fact, so most external claims will end as Observations. That is the safe direction, but a real deprecation is then reported only as an Observation, and nothing later checks the named source for the user.

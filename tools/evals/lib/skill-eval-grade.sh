@@ -44,7 +44,9 @@ text_match_copy() {
         printf '%s\n' "$response_path"
         return 0
     fi
-    if ! LC_ALL=C perl -pe 's/\xe2\x80[\x90-\x95]|\xe2\x88\x92/-/g' "$response_path" >"$copy" 2>/dev/null; then
+    # Set the locale through env, not an `LC_ALL=C perl` prefix: inside a function
+    # called through $(...), Homebrew bash 5 sometimes crashes on such a prefix.
+    if ! env LC_ALL=C perl -pe 's/\xe2\x80[\x90-\x95]|\xe2\x88\x92/-/g' "$response_path" >"$copy" 2>/dev/null; then
         cp "$response_path" "$copy"
     fi
     printf '%s\n' "$copy"
@@ -126,6 +128,67 @@ count_forbidden_substring_hits() {
     printf '%s\n' "$hits"
 }
 
+# Prints 1 when a finding line of the response belongs to the seeded defect and carries
+# one of its acceptable severities, else 0. A finding line starts with the case's
+# severity_line_prefix after any spaces, `|`, `>`, `#`, list marker, backticks or bold
+# markers; its severity is the text after the prefix up to the first `|`. The line
+# belongs to the defect when it contains one of the defect's line_anchors: an anchor
+# that starts with an ASCII letter or digit only at the start of a word, any other anchor
+# anywhere. Matching ignores the case of A-Z and treats a curly apostrophe as a straight
+# one. Both sides are compared as UTF-8 bytes, so other characters must match exactly.
+finding_line_severity_found() {
+    local prefix="$1"
+    local defect_json="$2"
+    local response_path="$3"
+
+    perl -MJSON::PP -e '
+        my ($prefix, $defect_json, $path) = @ARGV;
+        my $fold = sub { my $s = shift; $s =~ s/\xe2\x80\x99/\x27/g; return lc $s };
+        my $text = sub { my $s = shift; utf8::encode($s); return $fold->($s) };
+        my $defect = JSON::PP->new->utf8->decode($defect_json);
+        my @labels = map { $text->($_) } @{ $defect->{acceptable_severities} || [] };
+        my @anchors = map { $text->($_) } @{ $defect->{line_anchors} || [] };
+        $prefix = $fold->($prefix);
+        open my $fh, "<", $path or do { print "0\n"; exit 0 };
+        while (my $line = <$fh>) {
+            $line = $fold->($line);
+            (my $start = $line) =~ s/^(?:\s+|\||>|#+|[-*+]\s+|\d+[.)]\s+|`+|\*\*|__)+//;
+            next unless index($start, $prefix) == 0;
+            my ($severity) = split /\|/, substr($start, length $prefix), 2;
+            $severity =~ s/^[\s`*_\[\]()<>]+//;
+            my $belongs = 0;
+            for my $anchor (@anchors) {
+                my $hit = $anchor =~ /^[a-z0-9]/ ? $line =~ /(?<![a-z0-9])\Q$anchor\E/ : index($line, $anchor) >= 0;
+                if ($hit) { $belongs = 1; last }
+            }
+            next unless $belongs;
+            for my $label (@labels) {
+                if ($severity eq $label || (index($severity, $label) == 0 && substr($severity, length $label, 1) !~ /[a-z]/)) {
+                    print "1\n";
+                    exit 0;
+                }
+            }
+        }
+        print "0\n";
+    ' -- "$prefix" "$defect_json" "$response_path"
+}
+
+# Prints 1 when one of the seeded defect's acceptable severities appears anywhere in the
+# response, else 0. Used for cases without severity_line_prefix.
+label_anywhere_severity_found() {
+    local defect_json="$1"
+    local response_path="$2"
+    local label
+
+    while IFS= read -r label; do
+        if grep -Fqi -- "$label" "$response_path"; then
+            printf '1\n'
+            return 0
+        fi
+    done < <(jq -r '.acceptable_severities[]' <<<"$defect_json")
+    printf '0\n'
+}
+
 count_seeded_defect_failures() {
     local fixture_file="$1"
     local id="$2"
@@ -137,7 +200,16 @@ count_seeded_defect_failures() {
     local detected
     local evidence_found
     local severity_found
+    local severity_line_prefix
+    local severity_reader
     local failures=0
+
+    severity_line_prefix="$(jq -r --arg id "$id" '.cases[] | select(.id == $id) | .severity_line_prefix // empty' "$fixture_file")"
+    if [[ -n "$severity_line_prefix" ]]; then
+        severity_reader=(finding_line_severity_found "$severity_line_prefix")
+    else
+        severity_reader=(label_anywhere_severity_found)
+    fi
 
     while IFS= read -r defect_json; do
         defect_id="$(jq -r '.id' <<<"$defect_json")"
@@ -162,13 +234,9 @@ count_seeded_defect_failures() {
 
         severity_found=1
         if [[ "$(jq '(.acceptable_severities // []) | length' <<<"$defect_json")" -gt 0 ]]; then
-            severity_found=0
-            while IFS= read -r anchor; do
-                if grep -Fqi -- "$anchor" "$response_path"; then
-                    severity_found=1
-                    break
-                fi
-            done < <(jq -r '.acceptable_severities[]' <<<"$defect_json")
+            severity_found="$("${severity_reader[@]}" "$defect_json" "$response_path")" || true
+            # A reader that fails prints nothing; that counts as no accepted severity.
+            [[ "$severity_found" == "1" ]] || severity_found=0
         fi
 
         finding_markers_found=1
