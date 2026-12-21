@@ -31,7 +31,16 @@ DANGEROUS_SHORT = {"grep": set("Of"), "blame": set("S"), "ls-files": set("X"), "
                    "show": set("O")}
 VALUE_SHORT = {"grep": set("eABCm"), "blame": set("LCM"), "ls-files": set("x"), "diff": set("nUSGlLMCBX"),
                "log": set("nUSGlLMCBX"), "show": set("nUSGlLMCBX")}
-# Long options whose value may follow as the next word; that word is a value, not a path.
+# Value options whose value is text (a pattern, a name, a date): the next word is not checked as a path. The next word
+# after any other value option is checked, because git may not take it as the value (-U and --abbrev take theirs only
+# attached) and then reads it as a path.
+TEXT_SHORT = {"grep": set("e"), "blame": set("L"), "diff": set("SGL"), "log": set("SGL"), "show": set("SGL")}
+TEXT_LONG = ("grep", "author", "committer", "since", "until", "after", "before", "date", "encoding", "word-diff-regex")
+# Files a run must not write even inside its copy: Claude Code or git would load them as configuration.
+PROTECTED_NAMES = (".mcp.json", "CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", ".gitattributes", ".gitmodules")
+PROTECTED_FOLDERS = (".git", ".claude")
+TEMP_DIRS = ("/private/tmp", "/tmp")
+# Long options whose value may follow as the next word.
 VALUE_LONG = ("grep", "author", "committer", "since", "until", "after", "before", "max-count", "skip", "date",
               "encoding", "max-depth", "threads", "abbrev", "min-parents", "max-parents", "word-diff-regex")
 # Redirects that only discard or merge output.
@@ -69,7 +78,7 @@ def inside(path, root):
 class Policy:
     """Where one run may read and write. own_roots are glob patterns; {session} is replaced by the session id."""
 
-    def __init__(self, workspace, plugin_dir, config_dir, uid, allow_edit=False, temp_dirs=("/private/tmp",)):
+    def __init__(self, workspace, plugin_dir, config_dir, uid, allow_edit=False, temp_dirs=TEMP_DIRS):
         self.workspace = normalize(workspace)
         self.plugin_dir = normalize(plugin_dir)
         self.config_dir = normalize(config_dir)
@@ -82,7 +91,7 @@ class Policy:
         with open(path) as handle:
             data = json.load(handle)
         return cls(data["workspace"], data["plugin_dir"], data["config_dir"], data["uid"], data.get("allow_edit", False),
-                   tuple(data.get("temp_dirs", ("/private/tmp",))))
+                   tuple(data.get("temp_dirs", TEMP_DIRS)))
 
     def as_dict(self):
         return {"workspace": self.workspace, "plugin_dir": self.plugin_dir, "config_dir": self.config_dir,
@@ -109,8 +118,8 @@ class Policy:
     def writable(self, path):
         if not self.allow_edit or not inside(path, self.workspace):
             return False
-        relative = os.path.relpath(normalize(path), self.workspace)
-        return ".git" not in relative.split(os.sep)
+        parts = os.path.relpath(normalize(path), self.workspace).split(os.sep)
+        return not set(PROTECTED_FOLDERS) & set(parts) and parts[-1] not in PROTECTED_NAMES
 
 
 def resolve(token, cwd):
@@ -127,16 +136,16 @@ def tokens_of(command):
     return list(lexer)
 
 
-def expands(command):
-    """True when the shell would expand or substitute something: $ or a backtick outside single quotes, or a line
-    break anywhere."""
+def shell_rewrite(command):
+    """The refusal for a command the shell would rewrite before git sees it, or None. Anywhere: a line break. Outside
+    single quotes: $ and backticks. Outside any quotes: a brace list or range ({a,b}, {1..3}), a glob character
+    (* ? [) and a word that starts with = (zsh replaces =cmd with a path). A lone {n}, as in HEAD@{1}, is left alone."""
     if "\n" in command or "\r" in command:
-        return True
-    quote = ""
-    escaped = False
-    for char in command:
+        return refuse("escape", "no line breaks")
+    quote, escaped, word_start, braces = "", False, True, 0
+    for position, char in enumerate(command):
         if escaped:
-            escaped = False
+            escaped, word_start = False, False
             continue
         if char == "\\" and quote != "'":
             escaped = True
@@ -146,12 +155,33 @@ def expands(command):
                 quote = ""
             continue
         if char in "$`":
-            return True
+            return refuse("escape", "no shell expansion or substitution")
         if char == '"':
             quote = "" if quote == '"' else '"'
-        elif char == "'" and not quote:
-            quote = "'"
-    return False
+            word_start = False
+            continue
+        if quote:
+            continue
+        if char == "'":
+            quote, word_start = "'", False
+            continue
+        if char in " \t":
+            word_start = True
+            continue
+        if word_start and char == "=":
+            return refuse("escape", "a word may not start with =")
+        word_start = False
+        if char == "{":
+            braces += 1
+        elif char == "}":
+            braces = max(0, braces - 1)
+        elif braces and (char == "," or command.startswith("..", position)):
+            return refuse("escape", "no brace expansion")
+        elif char in "*?[":
+            word = re.split(r"\s", command[:position])[-1] + re.split(r"\s", command[position:])[0]
+            kind = "escape" if "/" in word or word.startswith((".", "~")) else "unsupported"
+            return refuse(kind, "quote glob patterns: the shell would expand them")
+    return None
 
 
 def check_bash(command, cwd, policy, sessions=()):
@@ -160,8 +190,9 @@ def check_bash(command, cwd, policy, sessions=()):
         return refuse("outside", f"the working folder {cwd} is outside the case")
     if URL.search(command):
         return refuse("url", "commands may not name a URL")
-    if expands(command):
-        return refuse("escape", "no shell expansion, substitution or line breaks")
+    rewrite = shell_rewrite(command)
+    if rewrite:
+        return rewrite
     try:
         tokens = tokens_of(HARMLESS_REDIRECT.sub(" ", command))
     except ValueError:
@@ -226,12 +257,14 @@ def check_git(tokens, cwd, policy, sessions=()):
     sub = tokens[index]
     if sub not in ALLOWED_GIT:
         return refuse("unsupported", f"git {sub} is not allowed; use one of " + ", ".join(ALLOWED_GIT))
-    paths_only, skip_value = False, False
+    paths_only, skip_value = False, None
     # git grep takes its pattern as the first word unless -e or -f gives it.
     pattern_pending = sub == "grep" and not any(t in ("-e", "-f") or t.startswith(("-e", "--regexp")) for t in tokens[index + 1:])
     for token in tokens[index + 1:]:
         if skip_value:
-            skip_value = False
+            mode, skip_value = skip_value, None
+            if mode == "checked" and looks_like_path(token) and not inside(resolve(token, cwd), policy.workspace):
+                return refuse("outside", f"{token} is outside the case")
             continue
         if token.startswith("~"):
             return refuse("outside", f"{token} is outside the case")
@@ -254,7 +287,7 @@ def check_git(tokens, cwd, policy, sessions=()):
                 return refuse("escape", f"git option --{name} is not allowed")
             if value and looks_like_path(value) and not inside(resolve(value, cwd), policy.workspace):
                 return refuse("outside", f"{value} is outside the case")
-            skip_value = not value and name in VALUE_LONG
+            skip_value = ("text" if name in TEXT_LONG else "checked") if not value and name in VALUE_LONG else None
             continue
         cluster = token[1:]
         if cluster.isdigit():
@@ -264,7 +297,8 @@ def check_git(tokens, cwd, policy, sessions=()):
                 return refuse("escape", f"git {sub} -{letter} is not allowed")
             if letter in VALUE_SHORT.get(sub, set()):
                 # A value-taking letter last in the cluster takes the next word as its value.
-                skip_value = position == len(cluster) - 1 and not (letter in "MCBX" and sub != "grep")
+                takes_next = position == len(cluster) - 1 and not (letter in "MCBX" and sub != "grep")
+                skip_value = ("text" if letter in TEXT_SHORT.get(sub, set()) else "checked") if takes_next else None
                 break
     return ALLOW
 

@@ -75,7 +75,7 @@ class RunContext:
         """The guard's policy for this run: the same rules the run-time hook applied."""
         return guard.Policy(self.workspace, self.plugin_dir, self.config_dir, self.uid,
                             allow_edit=bool({"Edit", "Write"} & set(self.allowed_tools)),
-                            temp_dirs=("/private/tmp", os.environ.get("TMPDIR", "/private/tmp")))
+                            temp_dirs=(*guard.TEMP_DIRS, os.environ.get("TMPDIR", "/tmp")))
 
     def in_old_skill(self, path):
         """True for a path in the case tree's own copy of assistant-review, which is not the tested skill."""
@@ -138,6 +138,9 @@ class RunTrace:
     weekly_utilization: tuple
     unreadable_lines: int
     sandbox_refusals: int = 0
+    stream_usage: dict = field(default_factory=dict)
+    open_dispatches: int = 0
+    after_last_result: int = 0
 
     @property
     def reviewer_returns(self):
@@ -249,6 +252,12 @@ def first_sweep(reviewers):
     if reviewers and all(d.batch for d in reviewers):
         return [d for d in reviewers if d.batch == reviewers[0].batch]
     return [d for d in reviewers if d.wave == 1]
+
+
+def after_last_result(events):
+    """Assistant messages after the last result event: work its total does not include."""
+    last = max((i for i, e in enumerate(events) if e.get("type") == "result"), default=None)
+    return 0 if last is None else sum(1 for e in events[last + 1:] if e.get("type") == "assistant")
 
 
 def read_trace(path, ctx):
@@ -387,7 +396,9 @@ def summarize(events, ctx, unreadable=0):
         result_error=bool(last.get("is_error")), usage_limited=usage_limited,
         duration_ms=int(sum(e.get("duration_ms") or 0 for e in result_events[-1:])),
         weekly_utilization=(weekly[0], weekly[-1]) if weekly else (None, None), unreadable_lines=unreadable,
-        sandbox_refusals=sum(1 for _, text in results.values() if SANDBOX_REFUSAL in text))
+        sandbox_refusals=sum(1 for _, text in results.values() if SANDBOX_REFUSAL in text),
+        stream_usage=stream_usage, open_dispatches=sum(1 for d in dispatches if not (d.completed or d.failed)),
+        after_last_result=after_last_result(events))
 
 
 @dataclass

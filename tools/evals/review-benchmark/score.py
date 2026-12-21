@@ -374,9 +374,9 @@ def empty_workspace(profile):
     return runner.Workspace(root, root / "project", config)
 
 
-def call_cost(profile, events, started, ended, reserved):
+def call_cost(profile, events, started, ended, reserved, stopped=False):
     results = [e for e in events if e.get("type") == "result"]
-    if results:
+    if results and not stopped:
         last = results[-1]
         usage = {m: common.usage_from_model_usage(u) for m, u in (last.get("modelUsage") or {}).items()}
         return profile.cost(usage, last.get("total_cost_usd") if profile.name == "claude" else None, started, ended)
@@ -385,24 +385,28 @@ def call_cost(profile, events, started, ended, reserved):
 
 def ask(profile, prompt, ledger, label, out_root, tools=(), workspace_from=None, clock=common.SystemClock()):
     """Run one headless session and return its last result text and cost. No tools unless given; given tools work
-    under the same guard and Bash sandbox as a run, on a fresh copy of the case. The call is booked even if it fails."""
+    under the same guard and Bash sandbox as a run, on a fresh copy of the case. The call is booked even if it fails,
+    and a call left unbooked by a killed scorer is booked the next time the phase is scored."""
     refusal = profile.start_refusal(clock.now())
     if refusal:
         raise RuntimeError(f"not starting {label}: {refusal}")
+    calls = out_root / "calls"
+    out_dir = calls / runner.fresh_run_id(calls, label)
+    ledger_id = f"calls/{out_dir.name}"
     budget = min(CALL_RESERVE["claude"], ledger.available()) if profile.name == "claude" else None
     reserve = budget if budget is not None else CALL_RESERVE[profile.name]
-    if (budget is not None and budget < 0.5) or not ledger.reserve(label, reserve):
+    if (budget is not None and budget < 0.5) or not ledger.reserve(ledger_id, reserve):
         raise CapReached(f"{label} does not fit under the cap")
     launched = booked = False
     workspace = None
     try:
         key = runner.read_key(profile)
         workspace = runner.make_workspace(workspace_from, profile) if workspace_from is not None else empty_workspace(profile)
-        calls = out_root / "calls"
-        out_dir = calls / runner.fresh_run_id(calls, label)
         out_dir.mkdir(parents=True)
+        common.write_json(out_dir / "spec.json", {"run_id": out_dir.name, "ledger_id": ledger_id, "kind": "judge",
+                                                  "reserved": reserve, "budget": budget})
         policy = guard.Policy(workspace.project, workspace.project, workspace.config, os.getuid(),
-                              temp_dirs=("/private/tmp", os.environ.get("TMPDIR", "/private/tmp")))
+                              temp_dirs=(*guard.TEMP_DIRS, os.environ.get("TMPDIR", "/tmp")))
         common.write_json(out_dir / "policy.json", policy.as_dict())
         settings = runner.run_settings(out_dir / "policy.json", None, config_dir=workspace.config, project=workspace.project)
         argv = [str(runner.claude_binary()), "-p", "--model", profile.model, "--setting-sources", "project",
@@ -413,8 +417,9 @@ def ask(profile, prompt, ledger, label, out_root, tools=(), workspace_from=None,
                                                 profile.environment(os.environ, workspace.config, key), out_dir, profile,
                                                 budget, clock, deadline_minutes=20)
         events, _ = trace_reader.read_events(out_dir / "trace.jsonl")
-        cost = call_cost(profile, events, started, ended, reserve)
-        ledger.record(label, "judge", cost, reservation=label)
+        cost = call_cost(profile, events, started, ended, reserve, stopped=bool(reason))
+        ledger.record(ledger_id, "judge", cost, reservation=ledger_id)
+        common.write_json(out_dir / "record.json", {"status": "booked", "cost": cost, "reason": reason})
         booked = True
         if runner.scan_for_key(key, out_dir, workspace.root, redact_in=out_dir):
             raise RuntimeError(f"{label}: the API key was found in the call's output (redacted there)")
@@ -424,9 +429,9 @@ def ask(profile, prompt, ledger, label, out_root, tools=(), workspace_from=None,
         return results[-1].get("result", ""), cost
     except BaseException:
         if launched and not booked:
-            ledger.record(label, "judge", reserve, reservation=label, note="call failed; booked at its reservation")
+            runner.settle_orphan(out_dir, profile, ledger, reservation=ledger_id)
         elif not launched:
-            ledger.release(label)
+            ledger.release(ledger_id)
         raise
     finally:
         if workspace is not None:
@@ -440,8 +445,12 @@ def phase_paths(phase):
 
 @contextmanager
 def scoring(phase):
-    """Judging shares the phase's ledger with the runner, and no model works while the held-out answers are readable."""
+    """Judging shares the phase's ledger with the runner, and no model works while the held-out answers are readable.
+    Calls left unbooked by a killed scorer are booked first."""
+    root, ledger, profile = phase_paths(phase)
     with runner.phase_lock(phase), runner.answers_offline():
+        for folder, cost in runner.settle_orphans(root, profile, ledger):
+            print(f"booked ${cost:.3f} for {folder}, left by a stopped runner, scorer or probe")
         yield
 
 
@@ -641,7 +650,7 @@ def report(phase):
     left_out = left_out_pairs(records)
     lines = [f"# {phase} results ({profile.name})", ""]
     status_counts = "; ".join(f"{s} {sum(r['status'] == s for r in records)}"
-                              for s in ("counted", "excluded", "void", "crashed", "usage_limit"))
+                              for s in ("counted", "excluded", "void", "forbidden", "crashed", "interrupted", "usage_limit"))
     lines.append(f"Runs: {len(records)} ({status_counts})")
     entries = ledger.entries()
     lines.append(f"Spent ${ledger.spent():.2f} of ${ledger.cap:.2f} (runs ${sum(e['cost'] for e in entries if e['kind'] == 'run'):.2f}, "
@@ -649,7 +658,7 @@ def report(phase):
                  f"probes ${sum(e['cost'] for e in entries if e['kind'] == 'probe'):.2f})")
     lines += ["", "| Arm | Runs | Mean cost | Mean minutes | Mean tokens | Right reviewer count |", "|---|---|---|---|---|---|"]
     for arm in sorted({r["arm"] for r in records}):
-        rs = [r for r in records if r["arm"] == arm and r["status"] not in ("usage_limit", "crashed")]
+        rs = [r for r in records if r["arm"] == arm and r["status"] not in ("usage_limit", "crashed", "interrupted")]
         right = sum(1 for r in rs if not any("first-round reviewers" in x for x in r.get("reasons", [])))
         lines.append(f"| {arm} | {len(rs)} | {money(mean_or_none(r['cost'] for r in rs))} | "
                      f"{(mean_or_none(r['minutes'] for r in rs) or 0):.1f} | {(mean_or_none(r.get('total_tokens', 0) for r in rs) or 0) / 1e6:.2f}M | "
@@ -684,10 +693,16 @@ def report(phase):
                              ("without cases from the cutoff month", tuple(c for c in cases if cases[c].get("before_cutoff")))):
             g = group_scores(scores, groups, "shown", leave)
             lines.append(f"Arm {arm}, shown, {label}: set {set_score(g):.2f} over {len(g)} groups" if g else f"Arm {arm}, {label}: none")
+    judged = set(stages_by) | set(unsettled_runs)
+    unjudged = sorted(r["run_id"] for r in records if r["status"] == "counted" and cases[r["case"]]["kind"] == "defect"
+                      and r["run_id"] not in judged)
+    pending = disagreement_count or unjudged
     if "3" in case_scores and "1" in case_scores:
         result = three_find_more(group_scores(case_scores["3"], groups), group_scores(case_scores["1"], groups))
-        lines.append(f"Three against one (shown): {result['gain_points']:+.1f} points, p = {result['p']:.3f}: {result['result']}")
-    lines += ["", f"Judge disagreements to settle: {disagreement_count}; runs left out until they are settled: {len(set(unsettled_runs))}"]
+        lines.append(f"Three against one (shown){' (provisional: answers pending)' if pending else ''}: "
+                     f"{result['gain_points']:+.1f} points, p = {result['p']:.3f}: {result['result']}")
+    lines += ["", f"Judge disagreements to settle: {disagreement_count}; runs left out until they are settled: {len(set(unsettled_runs))}; "
+                  f"counted defect runs not judged yet: {len(unjudged)}"]
     lines += noise_report(root, records, cases)
     weekly = [r["weekly_utilization"] for r in records if r.get("weekly_utilization") and r["weekly_utilization"][0] is not None]
     if weekly:
@@ -717,10 +732,10 @@ def noise_report(root, records, cases):
         rows.append((record, noise_counts(findings, known.get(record["case"]))))
     if not rows and not waiting:
         return []
-    lines = ["", "| Healthy run | Sorted | False must/should | False nits | Real | Rebuild | Known defect, as sorted |",
-             "|---|---|---|---|---|---|---|"]
+    lines = ["", "| Healthy run | Status | Sorted | False must/should | False nits | Real | Rebuild | Known defect, as sorted |",
+             "|---|---|---|---|---|---|---|---|"]
     for record, c in rows:
-        lines.append(f"| {record['run_id']} | {c['sorted']} | {c['false_must_should']} | {c['false_nits']} | {c['real']} | "
+        lines.append(f"| {record['run_id']} | {record['status']} | {c['sorted']} | {c['false_must_should']} | {c['false_nits']} | {c['real']} | "
                      f"{c['rebuild']} | {', '.join(k['class'] + '/' + k['severity'] for k in c['known']) or '–'} |")
     for case_id in sorted({r['case'] for r, _ in rows}):
         if case_id in known:
@@ -742,6 +757,7 @@ def main():
     parser.add_argument("--cases", default="")
     parser.add_argument("--run", action="store_true")
     args = parser.parse_args()
+    runner.install_interrupt_handlers()
     try:
         if args.command == "calibrate":
             return calibrate(args.phase, args.run)

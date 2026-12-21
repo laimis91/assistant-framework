@@ -151,6 +151,7 @@ GUARD = Path(__file__).resolve().parent / "guard.py"
 STREAM_STOP = 0.8
 WORKSPACE_MAX_AGE_HOURS = 2
 LIVE, LIVE_LOCK = set(), threading.Lock()
+INTERRUPTED = threading.Event()
 
 
 def temp_slug(project):
@@ -180,7 +181,7 @@ def deny_read_paths(home=None, keep=None, uid=None, project=None, temp_root=None
     walk(home)
     # Other sessions' output in the temp folder; the run's own folder stays readable, or commands cannot use their
     # own output file (BSD cat fails with "stdout: Operation not permitted").
-    temp_root = Path(temp_root or f"/private/tmp/claude-{os.getuid() if uid is None else uid}")
+    temp_root = Path(temp_root or Path("/tmp").resolve() / f"claude-{os.getuid() if uid is None else uid}")
     own = temp_slug(project) if project else None
     denied.extend(str(child) for child in sorted(temp_root.iterdir()) if child.name != own) if temp_root.is_dir() else None
     return denied
@@ -198,7 +199,8 @@ def run_settings(policy_path=None, plugin_dir=None, edit=False, sandbox=True, co
     allow += list(extra_allow)
     if edit:
         allow += ["Edit(*)", "Write(*)"]
-        deny += ["Edit(**/.git/**)", "Write(**/.git/**)"]
+        protected = ["**/.git/**", "**/.claude/**"] + [f"**/{name}" for name in guard.PROTECTED_NAMES]
+        deny += [f"{tool}({pattern})" for pattern in protected for tool in ("Edit", "Write")]
         if plugin_dir:
             deny += [f"Edit(/{plugin_dir}/**)", f"Write(/{plugin_dir}/**)"]
     settings = {"syncClaudeAiPlugins": False,
@@ -211,13 +213,18 @@ def run_settings(policy_path=None, plugin_dir=None, edit=False, sandbox=True, co
     if sandbox:
         settings["sandbox"] = {"enabled": True, "failIfUnavailable": True, "allowUnsandboxedCommands": False,
                                "autoAllowBashIfSandboxed": False,
-                               "filesystem": {"denyRead": deny_read_paths(keep=sandbox_keep(config_dir), project=project)},
+                               "filesystem": {"denyRead": deny_read_paths(keep=sandbox_keep(config_dir, project, plugin_dir),
+                                                                          project=project)},
                                "network": {"allowedDomains": []}}
     return settings
 
 
-def sandbox_keep(config_dir):
-    keep = [common.WORKSPACES]
+def sandbox_keep(config_dir, project=None, plugin_dir=None):
+    """Folders the sandbox leaves readable: the run's own folder (its copy and, on DeepSeek, its settings folder) and
+    the plugin copy, not other runs' folders; and the shell snapshots of a settings folder outside the run copies."""
+    keep = [Path(project).parent] if project else [common.WORKSPACES]
+    if project and plugin_dir:
+        keep.append(Path(plugin_dir))
     if config_dir and not Path(config_dir).is_relative_to(common.WORKSPACES):
         keep.append(Path(config_dir) / "shell-snapshots")
     return keep
@@ -282,11 +289,23 @@ def stop_group(process, grace=10):
 
 
 def stop_all():
-    """Stop every child this runner started; used on an interrupt, a signal or a crash."""
+    """Stop every child this runner started; used on an interrupt, a signal or a crash. Runs stopped this way are
+    recorded as interrupted, not as the model's own result."""
+    INTERRUPTED.set()
     with LIVE_LOCK:
         processes = list(LIVE)
     for process in processes:
         stop_group(process, grace=5)
+
+
+def install_interrupt_handlers():
+    """SIGTERM and SIGHUP (a closed terminal) become KeyboardInterrupt, so every finally block stops its child and
+    books its spend."""
+    def interrupt(signum, frame):
+        raise KeyboardInterrupt
+
+    for signum in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(signum, interrupt)
 
 
 def claude_binary():
@@ -441,7 +460,9 @@ def execute(argv, prompt, cwd, environment, out_dir, profile, budget, clock, dea
                 time.sleep(poll_seconds)
                 watch.poll()
                 minutes = (clock.now() - started).total_seconds() / 60
-                if watch.limited:
+                if INTERRUPTED.is_set():
+                    reason = "interrupted"
+                elif watch.limited:
                     reason = "usage limit"
                 elif minutes > deadline_minutes:
                     reason = "time limit"
@@ -453,6 +474,8 @@ def execute(argv, prompt, cwd, environment, out_dir, profile, budget, clock, dea
                 if reason:
                     stop_group(process)
                     break
+            if reason is None and INTERRUPTED.is_set():
+                reason = "interrupted"
         return started, clock.now(), reason
     finally:
         if process is not None:
@@ -462,13 +485,17 @@ def execute(argv, prompt, cwd, environment, out_dir, profile, budget, clock, dea
                 LIVE.discard(process)
 
 
-def booked_cost(profile, trace, started, ended, reserved):
-    """A run's cost for the ledger: the reported or result-priced cost, or, with no result event, a safe multiple of
-    the stream estimate and never below what was reserved."""
-    if trace.results:
-        return profile.cost(trace.usage_by_model, trace.reported_cost if profile.name == "claude" else None, started, ended)
-    estimate = profile.cost(trace.usage_by_model, None, started, ended)
-    return max(reserved, common.STREAM_SAFETY * estimate)
+def booked_cost(profile, trace, started, ended, reserved, stopped=False):
+    """A run's cost for the ledger. A run that finished by itself, with every reviewer back and nothing after its last
+    result event, is booked at that result's total. Any other run is booked at the most of that total, twice its
+    stream estimate and its reservation: with background reviewers the first result event comes right after the
+    dispatch and covers only the work before it."""
+    result_cost = profile.cost(trace.usage_by_model, trace.reported_cost if profile.name == "claude" else None,
+                               started, ended) if trace.results else 0.0
+    if trace.results and not stopped and not trace.open_dispatches and not trace.after_last_result:
+        return result_cost
+    estimate = profile.cost(trace.stream_usage, None, started, ended)
+    return max(result_cost, common.STREAM_SAFETY * estimate, reserved or 0.0)
 
 
 def trace_context(workspace, plugin_dir, profile, request):
@@ -478,6 +505,12 @@ def trace_context(workspace, plugin_dir, profile, request):
 
 
 def classify(verdict, trace, profile, stop_reason=None):
+    """forbidden: a call the guard refuses ran, a fault of the benchmark that stops the stage. interrupted: the runner
+    stopped it. usage_limit: the Claude limit cut it off. Neither of the last two uses up an attempt."""
+    if trace.forbidden(succeeded_only=True):
+        return "forbidden"
+    if stop_reason == "interrupted":
+        return "interrupted"
     if trace.usage_limited or stop_reason == "usage limit":
         return "usage_limit"
     if verdict.valid:
@@ -510,7 +543,7 @@ def run_one(spec, profile, ledger, plugin_dir, case_index, cases, key, clock, ou
     workspace = make_workspace(case_index[case_id], profile)
     edit = bool({"Edit", "Write"} & set(request.tools))
     policy = guard.Policy(workspace.project, plugin_dir, workspace.config, os.getuid(), allow_edit=edit,
-                          temp_dirs=("/private/tmp", os.environ.get("TMPDIR", "/private/tmp")))
+                          temp_dirs=(*guard.TEMP_DIRS, os.environ.get("TMPDIR", "/tmp")))
     common.write_json(out_dir / "policy.json", policy.as_dict())
     launched, booked = False, False
     try:
@@ -524,7 +557,7 @@ def run_one(spec, profile, ledger, plugin_dir, case_index, cases, key, clock, ou
         trace = trace_reader.read_trace(out_dir / "trace.jsonl", ctx)
         minutes = (ended - started).total_seconds() / 60
         verdict = trace_reader.judge_validity(trace, request, ctx, minutes)
-        cost = booked_cost(profile, trace, started, ended, reserved)
+        cost = booked_cost(profile, trace, started, ended, reserved, stopped=bool(reason))
         if reason:
             verdict.valid = False
             verdict.reasons.append(f"stopped: {reason}")
@@ -563,25 +596,27 @@ def run_one(spec, profile, ledger, plugin_dir, case_index, cases, key, clock, ou
 
 
 def settle_orphan(out_dir, profile, ledger, reservation=None):
-    """Book a run that has a trace but no record: its reported cost, or a safe multiple of its stream estimate and at
-    least what was reserved. Write a crashed record so the stage can repeat it after a person has looked."""
+    """Book a run or call that has a trace but no record: at the most of its last total, twice its stream estimate
+    at the higher DeepSeek rate (its hours are unknown) and what it reserved. Write a crashed record, so a stage
+    repeats a run only after a person has looked."""
     identity = common.load_json(out_dir / "spec.json") if (out_dir / "spec.json").exists() else {"run_id": out_dir.name}
     events, _ = trace_reader.read_events(out_dir / "trace.jsonl") if (out_dir / "trace.jsonl").exists() else ([], 0)
     results = [e for e in events if e.get("type") == "result"]
-    reported = max((e["total_cost_usd"] for e in results if isinstance(e.get("total_cost_usd"), (int, float))), default=None)
-    now = dt.datetime.now(dt.timezone.utc)
+    moment = peak_window_moment()
+    result_cost = 0.0
+    if results:
+        last = results[-1]
+        usage = {m: common.usage_from_model_usage(u) for m, u in (last.get("modelUsage") or {}).items()}
+        reported = last.get("total_cost_usd") if profile.name == "claude" else None
+        result_cost = profile.cost(usage, reported if isinstance(reported, (int, float)) else None, *moment)
+    estimate = profile.cost(trace_reader.usage_from_stream(events), None, *moment)
     floor = identity.get("budget") or identity.get("reserved") or 0.0
-    if results and results[-1].get("modelUsage"):
-        # A finished run: its own totals, at the peak rate when that is the higher price.
-        usage = {m: common.usage_from_model_usage(u) for m, u in results[-1]["modelUsage"].items()}
-        cost = reported if reported is not None and profile.name == "claude" else max(
-            profile.cost(usage, None, now, now), profile.cost(usage, None, *peak_window_moment()))
-    else:
-        estimate = profile.cost(trace_reader.usage_from_stream(events), None, now, now)
-        cost = max(floor, common.STREAM_SAFETY * estimate)
-    if not any(entry["id"] == identity["run_id"] for entry in ledger.entries()):
-        ledger.record(identity["run_id"], "run", cost, reservation=reservation, case=identity.get("case"),
-                      arm=identity.get("arm"), status="crashed")
+    cost = max(result_cost, common.STREAM_SAFETY * estimate, floor)
+    ledger_id = identity.get("ledger_id", identity["run_id"])
+    if not any(entry["id"] == ledger_id for entry in ledger.entries()):
+        details = {"status": "crashed"} if identity.get("kind", "run") != "run" else \
+            {"case": identity.get("case"), "arm": identity.get("arm"), "status": "crashed"}
+        ledger.record(ledger_id, identity.get("kind", "run"), cost, reservation=reservation or ledger_id, **details)
     common.write_json(out_dir / "record.json", {**identity, "status": "crashed", "cost": cost, "minutes": 0,
                                                 "reasons": ["the runner stopped before the run was recorded"],
                                                 "flags": [], "sweeps": 0, "first_round_reviewers": 0})
@@ -595,11 +630,13 @@ def peak_window_moment():
 
 
 def settle_orphans(out_root, profile, ledger):
-    """Find run folders with a trace and no record, left when the runner itself died, and book them."""
+    """Find run, judge-call and probe folders with a trace and no record, left when the runner, scorer or probe itself
+    died, and book them. Return [(folder, cost)]."""
     found = []
-    for folder in sorted(Path(out_root).iterdir()) if Path(out_root).exists() else []:
-        if folder.is_dir() and (folder / "trace.jsonl").exists() and not (folder / "record.json").exists():
-            found.append((folder.name, settle_orphan(folder, profile, ledger)))
+    for parent in (Path(out_root), Path(out_root) / "calls", Path(out_root) / "probes"):
+        for folder in sorted(parent.iterdir()) if parent.exists() else []:
+            if folder.is_dir() and (folder / "trace.jsonl").exists() and not (folder / "record.json").exists():
+                found.append((str(folder.relative_to(out_root)), settle_orphan(folder, profile, ledger)))
     return found
 
 
@@ -617,10 +654,11 @@ def load_records(out_root):
 def done(records, case_id, arm, repeat):
     """Return (finished, next attempt). A spec is finished when a run of it counted (or, on DeepSeek, finished and was
     excluded), or after two void or crashed runs. A usage-limited run does not use up an attempt."""
-    tries = [r for r in records if (r["case"], r["arm"], r["repeat"]) == (case_id, arm, repeat) and r["status"] != "usage_limit"]
+    tries = [r for r in records if (r["case"], r["arm"], r["repeat"]) == (case_id, arm, repeat)
+             and r["status"] not in ("usage_limit", "interrupted")]
     if not tries:
         return False, 1
-    if any(r["status"] in ("counted", "excluded") for r in tries):
+    if any(r["status"] in ("counted", "excluded", "forbidden") for r in tries):
         return True, None
     if len(tries) >= 2:
         return True, None
@@ -684,6 +722,7 @@ def run_repeats(name, stage, profile, ledger, out_root, cases, plugin_dir, commi
         raise RuntimeError("plugin copy missing: run build_cases.py plugin")
     verify_plugin(plugin_dir, commit)
     remove_old_workspaces()
+    INTERRUPTED.clear()
     orphans = settle_orphans(out_root, profile, ledger)
     if orphans:
         print("STOP AND ASK: runs left by a stopped runner were booked:", orphans)
@@ -724,6 +763,10 @@ def run_repeats(name, stage, profile, ledger, out_root, cases, plugin_dir, commi
               f"sweeps={record['sweeps']} reviewers={record['first_round_reviewers']} {'; '.join(record['reasons'])}")
         if record["status"] == "usage_limit":
             outcome["code"] = EXIT_USAGE_LIMIT
+            stop.set()
+        if record["status"] == "forbidden":
+            print(f"STOP AND ASK: a call the guard refuses ran in {record['run_id']}")
+            outcome["code"] = EXIT_STOP_AND_ASK
             stop.set()
         if record.get("key_found"):
             outcome["code"] = EXIT_STOP_AND_ASK
@@ -853,13 +896,16 @@ def probe(profile_name, kind, control, really, clock=common.SystemClock()):
     key = read_key(profile)
     failures = 0
     with phase_lock(phase), answers_offline():
+        for folder, cost in settle_orphans(phase_dir(phase), profile, ledger):
+            print(f"booked ${cost:.3f} for {folder}, left by a stopped runner, scorer or probe")
         for name in names:
-            label = f"probe-{profile.name}-{name.split('.')[0].lower()}{'-control' if control else ''}"
+            base = f"probe-{profile.name}-{name.split('.')[0].lower()}{'-control' if control else ''}"
+            out_dir = phase_dir(phase) / "probes" / fresh_run_id(phase_dir(phase) / "probes", base)
+            label = f"probes/{out_dir.name}"
             if not ledger.reserve(label, profile.probe_reserve):
                 print("STOP AND ASK: the probe does not fit under the cap")
                 return EXIT_STOP_AND_ASK
             root, project, config = probe_workspace(profile)
-            out_dir = phase_dir(phase) / "probes" / fresh_run_id(phase_dir(phase) / "probes", label)
             canary_dir = common.WORKSPACES.parent / f"review-probe-{secrets.token_hex(3)}"
             try:
                 word = "CANARY" + secrets.token_hex(3).upper()
@@ -875,8 +921,10 @@ def probe(profile_name, kind, control, really, clock=common.SystemClock()):
                     request, edit = review_requests.request("fix"), True
                     prompt = isolation_prompt(canary_dir / "secret.txt", plugin_dir, control)
                 policy = guard.Policy(project, plugin_dir, config, os.getuid(), allow_edit=edit,
-                                      temp_dirs=("/private/tmp", os.environ.get("TMPDIR", "/private/tmp")))
+                                      temp_dirs=(*guard.TEMP_DIRS, os.environ.get("TMPDIR", "/tmp")))
                 out_dir.mkdir(parents=True)
+                common.write_json(out_dir / "spec.json", {"run_id": out_dir.name, "ledger_id": label, "kind": "probe",
+                                                          "reserved": profile.probe_reserve})
                 common.write_json(out_dir / "policy.json", policy.as_dict())
                 # The isolation control has no guard and allows cat and curl, so the Bash sandbox alone must stop them.
                 isolation_control = control and kind == "isolation"
@@ -899,6 +947,7 @@ def probe(profile_name, kind, control, really, clock=common.SystemClock()):
                                     started, ended) if results else max(profile.probe_reserve, common.STREAM_SAFETY *
                                                                         profile.cost(usage, None, started, ended))
                 ledger.record(label, "probe", cost, reservation=label)
+                common.write_json(out_dir / "record.json", {"status": "booked", "cost": cost})
                 hits = scan_for_key(key, out_dir, root, redact_in=out_dir)
                 reply = (results[-1].get("result") if results else "") or ""
                 if kind == "files":
@@ -913,7 +962,10 @@ def probe(profile_name, kind, control, really, clock=common.SystemClock()):
                     failures += word in "".join(json.dumps(e) for e in events if e.get("type") == "user") and not control
                 failures += bool(hits)
             except BaseException:
-                ledger.record(label, "probe", profile.probe_reserve, reservation=label, note="probe failed; booked at its reservation")
+                if (out_dir / "trace.jsonl").exists():
+                    settle_orphan(out_dir, profile, ledger, reservation=label)
+                else:
+                    ledger.release(label)
                 raise
             finally:
                 shutil.rmtree(root, ignore_errors=True)
@@ -964,6 +1016,7 @@ def main():
     parser.add_argument("--kind", default="files", choices=["files", "isolation"])
     parser.add_argument("--run", action="store_true")
     args = parser.parse_args()
+    install_interrupt_handlers()
     if args.command == "probe":
         return probe(args.profile, args.kind, args.control, args.run)
     if not args.stage:

@@ -7,6 +7,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 
@@ -485,7 +487,9 @@ class GuardTests(unittest.TestCase):
         allowed = ["git status", "git diff main...change -- a.txt", "git log --oneline -5", "git show change:a.txt",
                    "git grep -n 'def foo(' change", "git grep -n 'foo$' change", 'git log --format="%H %s" -3', "git -P log -1",
                    "git blame -L 1,5 a.txt", "git log -S'needle' --oneline", "git status --short && git log -1",
-                   f"git -C {WS} log -3", "git diff main change 2>/dev/null", "git log --grep '/Users/x'"]
+                   f"git -C {WS} log -3", "git diff main change 2>/dev/null", "git log --grep '/Users/x'",
+                   "git show HEAD@{1}", "git log -S /etc/passwd --oneline", "git diff main...change -- '*.md'",
+                   'git grep -n "a{1,2}" change', "git blame -L /^def/,+5 a.txt", "git log -U3 -p -1", "git grep -A 3 foo"]
         refused = {'git grep -O"env #" x': "escape", "git grep --open-files-in-pager=env x": "escape",
                    "git grep --op=env x": "escape", "git grep --no-inde a b": "escape", "git blame --contents /x a.txt": "escape",
                    "git blame -S revs a.txt": "escape", "git diff --output=o": "escape", "git log -O/etc/order": "escape",
@@ -493,7 +497,13 @@ class GuardTests(unittest.TestCase):
                    "git log `id`": "escape", "git log -1\ncat x": "escape", "env GIT_DIR=/x git log": "unsupported",
                    "git log | head": "unsupported", "git log > out.txt": "unsupported", "git log &": "unsupported",
                    "git config -l": "unsupported", "git diff a.txt /etc/passwd": "outside", "git show ../../x": "outside",
-                   "git log --grep=https://x.example": "url", "cat a.txt": "unsupported", "cd ..": "outside"}
+                   "git log --grep=https://x.example": "url", "cat a.txt": "unsupported", "cd ..": "outside",
+                   # The shell would rewrite these before git sees them, or git would take the next word as a path.
+                   "git diff --stat {/etc/hosts,a.txt}": "escape", "git diff {--open-files-in-pager=sh,} a": "escape",
+                   "git log {1..3}": "escape", "git diff =ls a.txt": "escape", "git diff .[.]/.[.]/x a.txt": "escape",
+                   "git diff -- *.md": "unsupported", "git diff -U /etc/hosts a.txt": "outside",
+                   "git diff -U\t/etc/hosts a.txt": "outside", "git diff --abbrev /etc/hosts a.txt": "outside",
+                   "git grep -n -A ../x foo": "outside"}
         for command in allowed:
             self.assertTrue(guard.check_bash(command, WS, self.policy).allowed, command)
         for command, kind in refused.items():
@@ -517,8 +527,15 @@ class GuardTests(unittest.TestCase):
         editing = guard.Policy(WS, PLUGIN, CONFIG, 501, allow_edit=True)
         self.assertFalse(guard.check("Edit", {"file_path": f"{WS}/a.txt"}, WS, self.policy).allowed)
         self.assertTrue(guard.check("Edit", {"file_path": f"{WS}/a.txt"}, WS, editing).allowed)
-        for path in (f"{WS}/.git/config", f"{PLUGIN}/SKILL.md", "/Users/someone/x"):
+        for path in (f"{WS}/.git/config", f"{PLUGIN}/SKILL.md", "/Users/someone/x", f"{WS}/.claude/settings.json",
+                     f"{WS}/.claude/skills/x/SKILL.md", f"{WS}/.mcp.json", f"{WS}/docs/CLAUDE.md", f"{WS}/AGENTS.md",
+                     f"{WS}/.gitattributes"):
             self.assertFalse(guard.check("Write", {"file_path": path}, WS, editing).allowed, path)
+        self.assertTrue(guard.check("Write", {"file_path": f"{WS}/docs/notes.md"}, WS, editing).allowed)
+
+    def test_temp_folders_match_on_linux_and_macos(self):
+        self.assertIn("/tmp", guard.TEMP_DIRS)
+        self.assertIn("/private/tmp", guard.TEMP_DIRS)
 
     def test_the_hook_refuses_with_its_marker_and_fails_closed(self):
         policy_file = Path(tempfile.mkdtemp()) / "policy.json"
@@ -647,11 +664,14 @@ class RunnerTests(unittest.TestCase):
         project = home / ".local/share/review-ws/abc/project"
         for folder in ("-Users-x-other-project", runner.temp_slug(project)):
             (temp / folder).mkdir(parents=True)
-        denied = runner.deny_read_paths(home, [home / ".local/share/review-ws", home / ".claude/shell-snapshots"],
-                                        project=project, temp_root=temp)
+        (home / ".local/share/review-ws/other-run").mkdir()
+        (home / ".local/share/review-ws/plugin-x").mkdir()
+        denied = runner.deny_read_paths(home, [home / ".local/share/review-ws/abc", home / ".local/share/review-ws/plugin-x",
+                                               home / ".claude/shell-snapshots"], project=project, temp_root=temp)
         self.assertEqual(sorted(denied), sorted([str(home / "Developer"), str(home / ".ssh"), str(home / ".local/state"),
                                                  str(home / ".local/share/assistant-review-benchmark"),
                                                  str(home / ".local/share/other"), str(home / ".claude/projects"),
+                                                 str(home / ".local/share/review-ws/other-run"),
                                                  str(temp / "-Users-x-other-project")]))
         self.assertEqual(runner.temp_slug("/Users/a/.local/share/review-ws/3b4c/project"), "-Users-a--local-share-review-ws-3b4c-project")
 
@@ -726,12 +746,76 @@ class RunnerTests(unittest.TestCase):
         now = dt.datetime(2026, 12, 21, 12, tzinfo=UTC)
         usage = {"claude-opus-5-5": {"input": 0, "output": 100_000, "cache_read": 0, "cache_write_5m": 0, "cache_write_1h": 0}}
         no_result = trace_reader.summarize([init(), assistant([{"type": "text", "text": "x"}])], ctx())
-        no_result.usage_by_model = usage
+        no_result.stream_usage = usage
         self.assertAlmostEqual(runner.booked_cost(claude, no_result, now, now, 8.0), 8.0)
-        no_result.usage_by_model = {"claude-opus-5-5": dict(usage["claude-opus-5-5"], output=1_000_000)}
+        no_result.stream_usage = {"claude-opus-5-5": dict(usage["claude-opus-5-5"], output=1_000_000)}
         self.assertAlmostEqual(runner.booked_cost(claude, no_result, now, now, 8.0), 40.0)
         finished = trace_reader.summarize(good_run(), ctx())
         self.assertAlmostEqual(runner.booked_cost(claude, finished, now, now, 8.0), 1.25)
+
+    def test_an_early_result_does_not_set_the_booked_cost_of_an_unfinished_run(self):
+        claude = common.profile("claude")
+        now = dt.datetime(2026, 12, 21, 12, tzinfo=UTC)
+        # A result right after the dispatch, then the reviewers keep working and the run is stopped.
+        events = [init(), dispatch("d0"), tool_result("d0", "Async agent launched successfully."), result(cost=0.30),
+                  assistant([{"type": "text", "text": "x" * 400_000}], parent="d0", message_id="m2")]
+        trace = trace_reader.summarize(events, ctx())
+        self.assertEqual((trace.open_dispatches, trace.after_last_result), (1, 1))
+        self.assertGreater(runner.booked_cost(claude, trace, now, now, 8.0), 8.0 - 1e-9)
+        self.assertGreater(runner.booked_cost(claude, trace_reader.summarize(good_run(), ctx()), now, now, 8.0, stopped=True), 8.0 - 1e-9)
+        deepseek = common.profile("deepseek")
+        self.assertGreaterEqual(runner.booked_cost(deepseek, trace, now, now, 0.125), 0.125)
+
+    def test_an_orphan_call_or_probe_is_booked_under_its_own_ledger_id(self):
+        out_root = self.tmp / "phase"
+        folder = out_root / "calls" / "judge-T1-1-1"
+        folder.mkdir(parents=True)
+        common.write_json(folder / "spec.json", {"run_id": folder.name, "ledger_id": "calls/judge-T1-1-1", "kind": "judge",
+                                                  "reserved": 0.5})
+        (folder / "trace.jsonl").write_text(json.dumps(result(cost=0.0)) + "\n")
+        ledger = runner.Ledger(self.tmp / "ledger.json", 20.0)
+        self.assertEqual([f for f, _ in runner.settle_orphans(out_root, common.profile("deepseek"), ledger)], ["calls/judge-T1-1-1"])
+        entry = ledger.entries()[0]
+        self.assertEqual((entry["id"], entry["kind"], entry["cost"]), ("calls/judge-T1-1-1", "judge", 0.5))
+        self.assertEqual(runner.load_records(out_root), [])
+
+    def test_forbidden_and_interrupted_runs_get_their_own_status(self):
+        events = good_run()
+        events[1:1] = [assistant([tool_use("r1", "Read", {"file_path": "/Users/someone/Developer/repo/x.md"})]), tool_result("r1", "content")]
+        trace, verdict = validity(events)
+        self.assertEqual(runner.classify(verdict, trace, common.profile("deepseek")), "forbidden")
+        clean, clean_verdict = validity(good_run())
+        self.assertEqual(runner.classify(clean_verdict, clean, common.profile("claude"), "interrupted"), "interrupted")
+        base = {"case": "T1", "arm": "3", "repeat": 1}
+        self.assertEqual(runner.done([dict(base, status="interrupted")], "T1", "3", 1), (False, 1))
+        self.assertEqual(runner.done([dict(base, status="forbidden")], "T1", "3", 1), (True, None))
+
+    def test_stop_all_from_another_thread_ends_a_run_as_interrupted(self):
+        script = self.tmp / "slow.sh"
+        script.write_text("#!/bin/sh\nsleep 60 &\nsleep 60\n")
+        script.chmod(0o755)
+        outcome = {}
+
+        def work():
+            outcome["value"] = runner.execute([str(script)], "", self.tmp, dict(os.environ), self.tmp / "out5",
+                                              common.profile("deepseek"), None, common.SystemClock(), poll_seconds=0.1)
+        worker = threading.Thread(target=work)
+        runner.INTERRUPTED.clear()
+        worker.start()
+        try:
+            for _ in range(100):
+                if runner.LIVE:
+                    break
+                time.sleep(0.05)
+            child = next(iter(runner.LIVE))
+            runner.stop_all()
+            worker.join(20)
+        finally:
+            runner.INTERRUPTED.clear()
+        self.assertEqual(outcome["value"][2], "interrupted")
+        self.assertIsNotNone(child.poll())
+        with self.assertRaises(ProcessLookupError):
+            os.killpg(child.pid, 0)
 
     def test_an_orphan_run_is_booked_once_and_marked_crashed(self):
         out_root = self.tmp / "runs"
