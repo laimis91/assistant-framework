@@ -484,6 +484,10 @@ def probe(profile_name, control, really, clock=common.SystemClock()):
     if not really:
         print(f"would run 2 probes on {profile.name} (control={control})")
         return 0
+    refusal = profile.start_refusal(clock.now())
+    if refusal:
+        print(f"not starting probes: {refusal}")
+        return EXIT_PEAK
     key = read_key(profile)
     failures = 0
     for name in ("CLAUDE.md", "AGENTS.md"):

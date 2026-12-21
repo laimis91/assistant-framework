@@ -294,10 +294,6 @@ class DeepSeekProfile(ModelProfile):
             return "DeepSeek peak hours (01:00-04:00 and 06:00-10:00 UTC, Monday to Friday)"
         return None
 
-    def expected_models(self):
-        # The API may report the served model under its own name; both names are this profile's.
-        return {self.model} | set(filter(None, os.environ.get("REVIEW_BENCHMARK_DEEPSEEK_ALIASES", "").split(",")))
-
 
 PROFILES = {profile.name: profile for profile in (ClaudeProfile(), DeepSeekProfile())}
 
