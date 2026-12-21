@@ -2391,6 +2391,8 @@ for sevline_bad in missing:line_anchors shared:line_anchors shared-reverse:line_
 done
 grep -Fq "seeded_defects[0]" "$sevline_root/bad/missing.out" && grep -Fq "seeded_defects[1]" "$sevline_root/bad/missing.out" \
     || sevline_problems+=("fixture validation did not report every defect without line_anchors")
+grep -Fq "severity_line_prefix must be" "$sevline_root/bad/prefix.out" \
+    || sevline_problems+=("fixture validation accepted the invalid severity_line_prefix")
 grep -Fq "seeded_defects[1]" "$sevline_root/bad/prefix.out" \
     || sevline_problems+=("an invalid severity_line_prefix hid the line_anchors errors")
 if ! "$skill_eval_runner" --validate-fixture --skill "$sevline_skill" >"$sevline_root/valid.out" 2>&1; then

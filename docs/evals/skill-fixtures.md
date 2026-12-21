@@ -302,7 +302,7 @@ only from those lines:
   the letters A to Z and treats the right single quotation mark `’` as a straight
   apostrophe; other characters must match exactly. The grader reads the
   response's Unicode hyphens and dashes (U+2010 to U+2015) and minus sign (U+2212)
-  as `-` first, so anchors and labels use `-`. An anchor that starts with an ASCII
+  as `-` first, so the prefix, anchors and labels use `-`. An anchor that starts with an ASCII
   letter or digit counts only where the character before it is not an ASCII letter
   or digit, so `subscri` matches "subscribes" but not "unsubscribes" (list
   `unsubscri` for that), and `marker` matches "end_marker"; an anchor that starts

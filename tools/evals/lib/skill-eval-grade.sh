@@ -133,7 +133,7 @@ count_forbidden_substring_hits() {
 # severity_line_prefix after any spaces, `|`, `>`, `#`, list marker, backticks or bold
 # markers; its severity is the text after the prefix up to the first `|`. The line
 # belongs to the defect when it contains one of the defect's line_anchors: an anchor
-# that starts with a letter or digit only at the start of a word, any other anchor
+# that starts with an ASCII letter or digit only at the start of a word, any other anchor
 # anywhere. Matching ignores the case of A-Z and treats a curly apostrophe as a straight
 # one. Both sides are compared as UTF-8 bytes, so other characters must match exactly.
 finding_line_severity_found() {

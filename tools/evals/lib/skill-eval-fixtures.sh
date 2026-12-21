@@ -1164,7 +1164,7 @@ validate_fixture() {
 
         def case_severity_lines($index):
           (if has("severity_line_prefix") and ((.severity_line_prefix | type) != "string" or (.severity_line_prefix | test("^[A-Za-z]") | not)) then
-            "case[\($index)] severity_line_prefix must be a string that starts with a letter when present"
+            "case[\($index)] severity_line_prefix must be a string that starts with an ASCII letter when present"
           else
             empty
           end),
