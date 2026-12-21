@@ -199,7 +199,7 @@ One branch and PR per slice, in order A, B, C, D, E. B needs A, because plugin i
 | E — Remove manual installer | R-MP-18 to R-MP-23 | Installer gone; Gemini dispatch text and security installer findings retired | workflow, security |
 | Post-E revision: chat through the marketplace (2026-12-14) | R-MP-24, R-MP-25 | Chat and Cowork get every shipped skill through the plugin; ZIP build removed; skill files unchanged | None |
 | Post-E revision: critical rules first (2026-12-19) | R-MP-26 | Rules move inside seven skills, and all eight long skills gain the read-the-rest line; what they require does not change | None; live runs were offered and not chosen (D-MP-15) |
-| Post-E revision: the rule where authors read it (2026-12-21) | R-MP-26 | The design guide gives the rule its own section; assistant-skill-creator's `SKILL.md` and review checklist and `CLAUDE.md` state it; no other skill changes | None |
+| Post-E revision: the rule where authors read it (2026-12-21) | R-MP-26 | The design guide gives the rule its own section; assistant-skill-creator's `SKILL.md` and review checklist and `CLAUDE.md` state it, and the checklist also asks whether a new skill's name says when to use it (existing names stay, D-MP-13); no other skill changes | None |
 
 ## Verification
 
