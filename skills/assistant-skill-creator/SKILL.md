@@ -53,6 +53,10 @@ evidence. Derive two normalized-distinct positive requests and one disjoint
 nearby negative before DESIGN; examples shape descriptions and activation evals,
 not frontmatter routing keys. Ask only about residual material gaps.
 
+Some hosts keep only the start of a skill. In a `SKILL.md` over 8,000 bytes,
+put approval, safety, privacy and reference-loading rules before byte 8,000 and
+name the file's last line under the title (the guide's "Critical rules first").
+
 ## Load only the needed detail
 
 The local guide is generated from docs/skill-contract-design-guide.md. Edit that

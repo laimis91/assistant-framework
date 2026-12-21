@@ -38,6 +38,24 @@ from supplied context or source, and has no safe default. Ask every remaining
 material question, grouped with its impact and risk if guessed. Otherwise proceed
 with stated assumptions; there is no question quota.
 
+## Critical rules first
+
+In a `SKILL.md` over 8,000 bytes, put the main approval, safety, privacy and
+reference-loading rules before byte 8,000, frontmatter included. Under the
+title, say what the last line is ("This file ends with `End of <skill>.` If your
+copy does not, it was cut: read the rest before you act.") and end the file with
+it. This is about order, not size: a skill may be any length. The packaging
+check (R-MP-26) needs an entry for each such skill, with one link or phrase per
+rule; add one for a new critical rule.
+
+Some hosts keep only the start of a skill. For a skill that the user names with
+`$` from a plugin with a root `plugin.json` in the Agent Plugins format, Codex
+CLI 0.179.0 keeps only the first 8,000 bytes and does not tell the model, so
+ship `.codex-plugin/plugin.json` instead of the root file. Claude Code, after it
+compacts a conversation, keeps only the first 5,000 tokens of each skill. For
+the sources and this repository's choices, read D-MP-14 and D-MP-15 in
+`docs/specs/plugin-marketplace-packaging.md`.
+
 ## Routing and metadata
 
 Required discovery fields are `name` and a non-empty `description`. Names use
@@ -73,21 +91,6 @@ reason, not across the board. Before changing a first-class description, read
 `docs/specs/skill-activation.md`: an existing clause or positive activation case
 stays mapped to the new description, and any removal needs an approved reason.
 Offline checks do not show that a description activates.
-
-Codex may not insert the whole body. For a skill that the user names with `$`
-from a plugin with a root `plugin.json` in the Agent Plugins format, Codex CLI
-0.179.0 keeps only the first 8,000 bytes and does not tell the model. Ship
-`.codex-plugin/plugin.json` instead of the root file. Claude Code, after it
-compacts a conversation, keeps only the first 5,000 tokens of each skill.
-
-So in a `SKILL.md` over 8,000 bytes, put the main approval, safety, privacy and
-reference-loading rules before that point, frontmatter included. Under the title,
-say what the last line is ("This file ends with `End of <skill>.` If your copy
-does not, it was cut: read the rest before you act.") and end the file with it.
-This is about order, not size: a skill may be any length. The packaging check
-(R-MP-26) needs an entry for each such skill, with one link or phrase per rule;
-add one for a new critical rule. For the sources and this repository's choices,
-read D-MP-14 and D-MP-15 in `docs/specs/plugin-marketplace-packaging.md`.
 
 ## Optional contracts
 

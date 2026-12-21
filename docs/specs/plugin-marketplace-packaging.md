@@ -133,6 +133,8 @@ Added 2026-12-19 (D-MP-15).
   - the approval, safety, privacy and loading rules named in the check below come before byte 8,000, frontmatter included. assistant-incident, assistant-issue-triage, assistant-observability and assistant-release hold most of them in `## Rules that always apply`, and most steps a rule came from point there. assistant-workflow holds four loading cues in `## Load first`: security, AI usage policy, skill edits and saved state;
   - a line under the title names the file's last line, `End of <skill>.`, and tells the model to read the rest if that line is missing.
 
+  Skill authors meet the rule in the design guide's "Critical rules first" section, in assistant-skill-creator's `SKILL.md` and review checklist, and in the key rules of `CLAUDE.md` (added 2026-12-21).
+
   `tests/p0-p4/plugin-packaging-contracts.sh` guards this: it looks for one link or short phrase per named rule and for the two lines, and it fails for a skill over 8,000 bytes that has no list of its own. It is the named guard that R-TC-4 in [contract test clean-up](contract-test-cleanup.md) asks for. It checks order, not length; a skill may be any size. It does not see a rule that changes around its phrase, a new rule that nobody adds to its list, the early links to the unattended-run rules, incident's "nobody else changes production meanwhile", or the spend details of workflow's handoff step, which end 8 bytes before the cut.
 
   Still behind the cut, so a cut copy has them only if the model reads the rest. These are the main ones, not all:
@@ -197,6 +199,7 @@ One branch and PR per slice, in order A, B, C, D, E. B needs A, because plugin i
 | E — Remove manual installer | R-MP-18 to R-MP-23 | Installer gone; Gemini dispatch text and security installer findings retired | workflow, security |
 | Post-E revision: chat through the marketplace (2026-12-14) | R-MP-24, R-MP-25 | Chat and Cowork get every shipped skill through the plugin; ZIP build removed; skill files unchanged | None |
 | Post-E revision: critical rules first (2026-12-19) | R-MP-26 | Rules move inside seven skills, and all eight long skills gain the read-the-rest line; what they require does not change | None; live runs were offered and not chosen (D-MP-15) |
+| Post-E revision: the rule where authors read it (2026-12-21) | R-MP-26 | The design guide gives the rule its own section; assistant-skill-creator's `SKILL.md` and review checklist and `CLAUDE.md` state it; no other skill changes | None |
 
 ## Verification
 

@@ -14,7 +14,7 @@ Start repository work at [docs/README.md](docs/README.md), then load the task-sp
 
 ## Project Overview
 
-Assistant Framework v0.2.35 (see `version.txt`) — a personal AI assistant framework providing composable skills, agents, rules, and tools for Claude Code and Codex. This is a **framework repo**, not an application — it ships as a plugin marketplace (`.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`) serving the generated plugin in `plugins/assistant-framework/`.
+Assistant Framework v0.2.36 (see `version.txt`) — a personal AI assistant framework providing composable skills, agents, rules, and tools for Claude Code and Codex. This is a **framework repo**, not an application — it ships as a plugin marketplace (`.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`) serving the generated plugin in `plugins/assistant-framework/`.
 
 Root `skills/assistant-*` directories are the editable source of truth. Keep behavior-driving skill prose, contracts, evals, tests, and documentation aligned.
 
@@ -72,6 +72,7 @@ Do not weaken permission prompts or destructive-operation safeguards.
 
 When creating or modifying skills, you **must** follow the contract design guide at `docs/skill-contract-design-guide.md`. Read it before starting any skill work. Key rules:
 
+- **Critical rules first in long skills.** In a `SKILL.md` over 8,000 bytes, approval, safety, privacy and reference-loading rules come before byte 8,000, and a line under the title names the file's last line. This is about order, not length (R-MP-26).
 - **Start with precise instructions.** Retain contracts only for actual tool/agent/persisted consumers or an explicit requested schema. Utility, Analysis and Process are not file quotas.
 - **Required fields must have `on_missing` actions** — never leave the agent guessing what to do when data is absent.
 - **Enum types must list all values** — open-ended enums defeat the purpose of typing.
