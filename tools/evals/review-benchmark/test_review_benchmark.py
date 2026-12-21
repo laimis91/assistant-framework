@@ -521,7 +521,7 @@ class GuardTests(unittest.TestCase):
                    'git diff -U ""~TMPDIR/x a.txt': "escape", "git log --format=''~x": "escape",
                    "git show HEAD@{1..3}": "escape", "git log @{a..e}": "escape",
                    # A redirect counts as harmless only when its target word ends at /dev/null.
-                   "git log -1 2>/dev/null.txt": "unsupported", "git log -1 2>&1x": "unsupported"}
+                   "git log -1 2>/dev/null.txt": "unsupported", "git log -1 2>&1-": "unsupported"}
         for command in allowed:
             self.assertTrue(guard.check_bash(command, WS, self.policy).allowed, command)
         for command, kind in refused.items():
@@ -874,6 +874,25 @@ class RunnerTests(unittest.TestCase):
                 self.assertEqual(runner.run_stage("empty", 1, True), 0)
             ledger = runner.Ledger(common.RUNS_DIR / "rehearsal" / "ledger.json", 20.0)
             self.assertEqual([e["id"] for e in ledger.entries()], ["T1-3-1"])
+        finally:
+            common.RUNS_DIR = saved
+
+    def test_a_stage_too_big_for_the_cap_still_starts_when_its_next_repeat_fits(self):
+        from unittest import mock
+        saved = common.RUNS_DIR
+        common.RUNS_DIR = self.tmp / "runs"
+        try:
+            profile = common.profile("deepseek")
+            runs = [("T1", "1", 1), ("T2", "1", 1), ("T1", "1", 2), ("T2", "1", 2)]
+            one = runner.batch_estimate(runs[:2], {}, runner.assumed_costs(profile)) + runner.judge_reserve(profile, 2)
+            (common.RUNS_DIR / "rehearsal").mkdir(parents=True)
+            ledger = runner.Ledger(common.RUNS_DIR / "rehearsal" / "ledger.json", 20.0)
+            ledger.record("earlier", "probe", 20.0 - one - 0.01)
+            with mock.patch.dict(runner.STAGES, {"two": {"phase": "rehearsal", "runs": runs}}), \
+                    mock.patch.object(common, "load_cases", lambda: {"cases": [], "skill": {"commit": "abcdef12"}}):
+                self.assertEqual(runner.run_stage("two", 1, False), 0)
+                ledger.record("more", "probe", 0.02)
+                self.assertEqual(runner.run_stage("two", 1, False), runner.EXIT_STOP_AND_ASK)
         finally:
             common.RUNS_DIR = saved
 

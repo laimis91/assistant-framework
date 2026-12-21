@@ -6,8 +6,8 @@ throwaway copy of one case repository, with only the pinned assistant-review plu
 servers, no user settings, auto-memory off, dontAsk permissions and read-only git. DeepSeek runs
 also get an empty settings folder; Claude runs use the login with --setting-sources project.
 
-Spending: a ledger per phase holds every run, probe and judge call. A batch starts only when the
-whole batch fits under the cap, priced at each arm's average so far plus 25%. Claude runs also
+Spending: a ledger per phase holds every run, probe and judge call. A repeat starts only when the
+whole repeat fits under the cap, priced at each arm's average so far plus 25%. Claude runs also
 carry --max-budget-usd; DeepSeek runs stop when their running cost from the stream passes $1.00, priced at the
 peak rate for any part in peak hours. Every run stops at 30 minutes.
 
@@ -659,7 +659,7 @@ def report_orphans(found):
     look; left-over judge calls and probes are only booked."""
     runs = [(folder, cost) for folder, cost in found if not folder.startswith(("calls/", "probes/"))]
     for folder, cost in found:
-        print(f"booked ${cost:.3f} for {folder}, left by a stopped runner, scorer or probe")
+        print(f"${cost:.3f} booked for {folder}, left by a stopped runner, scorer or probe")
     if runs:
         print(f"STOP AND ASK: {len(runs)} runs were left by a stopped runner: {[folder for folder, _ in runs]}")
     return bool(runs)
@@ -769,9 +769,17 @@ def run_stage(name, parallel, really, clock=common.SystemClock()):
           f"estimate ${estimate:.2f} (average so far + 25%, with judging)")
     if not pending:
         return 0
-    if ledger.spent() + estimate > ledger.cap:
-        print("STOP AND ASK: the stage does not fit under the cap")
+    # The plan's rule is per repeat: a repeat starts only when all of it fits, and run_repeats checks each one. A
+    # stage that does not fit as a whole still runs the repeats that do.
+    first = min(r for _, _, r, _ in pending)
+    next_runs = [(c, a, r) for c, a, r, _ in pending if r == first]
+    next_estimate = batch_estimate(next_runs, averages, assumed) + judge_reserve(profile, len(next_runs))
+    if ledger.spent() + next_estimate > ledger.cap:
+        print(f"STOP AND ASK: repeat {first} (${next_estimate:.2f}) does not fit under the cap")
         return EXIT_STOP_AND_ASK
+    if ledger.spent() + estimate > ledger.cap:
+        print(f"note: the whole stage does not fit; repeat {first} (${next_estimate:.2f}) does, and each later repeat "
+              "starts only when all of it fits")
     if not really:
         for spec in pending:
             print("  would run", spec)
@@ -966,7 +974,7 @@ def probe(profile_name, kind, control, really, clock=common.SystemClock()):
     failures = 0
     with phase_lock(phase), answers_offline():
         for folder, cost in settle_orphans(phase_dir(phase), profile, ledger, include_runs=False):
-            print(f"booked ${cost:.3f} for {folder}, left by a stopped runner, scorer or probe")
+            print(f"${cost:.3f} booked for {folder}, left by a stopped runner, scorer or probe")
         for name in names:
             base = f"probe-{profile.name}-{name.split('.')[0].lower()}{'-control' if control else ''}"
             out_dir = phase_dir(phase) / "probes" / fresh_run_id(phase_dir(phase) / "probes", base)

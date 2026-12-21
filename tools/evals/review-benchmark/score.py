@@ -449,7 +449,7 @@ def scoring(phase):
             raise CapReached(f"{len(left)} runs were left by a stopped runner; start their stage to book them and look "
                              "before scoring")
         for folder, cost in runner.settle_orphans(root, profile, ledger, include_runs=False):
-            print(f"booked ${cost:.3f} for {folder}, left by a stopped runner, scorer or probe")
+            print(f"${cost:.3f} booked for {folder}, left by a stopped runner, scorer or probe")
         yield
 
 
