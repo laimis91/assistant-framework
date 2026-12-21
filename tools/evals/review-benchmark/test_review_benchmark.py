@@ -1004,6 +1004,20 @@ class RunnerTests(unittest.TestCase):
         self.assertAlmostEqual(budget, ledger.cap - ledger.spent() - room)
         self.assertNotIn(runner.SCORING_ROOM, ledger.reserved)
 
+    def test_an_arm_whose_estimate_passes_its_own_limit_still_starts_with_that_limit(self):
+        profile = common.profile("claude")
+        out_root = self.tmp / "dear"
+        # Earlier review-fix runs averaged $8.50, so 1.25 times that is above the request's own $10 limit.
+        for case in ("T1", "T2"):
+            folder = out_root / f"{case}-fix-1"
+            folder.mkdir(parents=True)
+            common.write_json(folder / "record.json", {"run_id": folder.name, "case": case, "arm": "fix",
+                                                       "repeat": 1, "status": "counted", "cost": 8.5})
+        ledger = runner.Ledger(self.tmp / "dear-ledger.json", 1000.0)
+        code, started = self.repeats_with([("T1", "fix", 2)], profile, ledger, out_root)
+        self.assertEqual((code, [budget for _, _, budget in started]),
+                         (0, [review_requests.request("fix").claude_budget]))
+
     def test_a_claude_run_does_not_start_with_a_limit_below_its_estimate(self):
         profile = common.profile("claude")
         runs = [("T1", "3", 1), ("T2", "3", 1)]
@@ -1013,15 +1027,15 @@ class RunnerTests(unittest.TestCase):
         one = estimate / 2
 
         def over_its_estimate(spec, ledger_):
-            # Booked well over its estimate, as a run stopped at its limit is: $1.50 is left after the room, above
-            # the $1.00 floor but below the next run's estimate.
+            # A run that finished by itself well over its estimate: $1.50 is left after the room, above the $1.00
+            # floor but below the next run's estimate.
             ledger_.record(runner.reservation_key(spec), "run", estimate + 0.1 - 1.5,
                            reservation=runner.reservation_key(spec))
 
         code, started = self.repeats_with(runs, profile, ledger, self.tmp / "short", on_run=over_its_estimate)
+        self.assertEqual((code, len(started)), (runner.EXIT_STOP_AND_ASK, 1))
         left = ledger.cap - ledger.spent() - room
         self.assertTrue(1.0 < left < one, left)
-        self.assertEqual((code, len(started)), (runner.EXIT_STOP_AND_ASK, 1))
         self.assertNotIn(runner.SCORING_ROOM, ledger.reserved)
 
     def test_a_run_killed_after_booking_keeps_its_cost_and_still_stops_the_stage(self):
