@@ -595,10 +595,10 @@ def run_one(spec, profile, ledger, plugin_dir, case_index, cases, key, clock, ou
         workspace.remove()
 
 
-def settle_orphan(out_dir, profile, ledger, reservation=None):
+def settle_orphan(out_dir, profile, ledger, reservation=None, kind="run"):
     """Book a run or call that has a trace but no record: at the most of its last total, twice its stream estimate
     at the higher DeepSeek rate (its hours are unknown) and what it reserved. Write a crashed record, so a stage
-    repeats a run only after a person has looked."""
+    repeats a run only after a person has looked. Return the cost booked, or None when the ledger already holds it."""
     identity = common.load_json(out_dir / "spec.json") if (out_dir / "spec.json").exists() else {"run_id": out_dir.name}
     events, _ = trace_reader.read_events(out_dir / "trace.jsonl") if (out_dir / "trace.jsonl").exists() else ([], 0)
     results = [e for e in events if e.get("type") == "result"]
@@ -613,14 +613,17 @@ def settle_orphan(out_dir, profile, ledger, reservation=None):
     floor = identity.get("budget") or identity.get("reserved") or 0.0
     cost = max(result_cost, common.STREAM_SAFETY * estimate, floor)
     ledger_id = identity.get("ledger_id", identity["run_id"])
+    kind = identity.get("kind", kind)
+    booked = None
     if not any(entry["id"] == ledger_id for entry in ledger.entries()):
-        details = {"status": "crashed"} if identity.get("kind", "run") != "run" else \
+        details = {"status": "crashed"} if kind != "run" else \
             {"case": identity.get("case"), "arm": identity.get("arm"), "status": "crashed"}
-        ledger.record(ledger_id, identity.get("kind", "run"), cost, reservation=reservation or ledger_id, **details)
-    common.write_json(out_dir / "record.json", {**identity, "status": "crashed", "cost": cost, "minutes": 0,
+        ledger.record(ledger_id, kind, cost, reservation=reservation or ledger_id, **details)
+        booked = cost
+    common.write_json(out_dir / "record.json", {**identity, "status": "crashed", "cost": booked or 0.0, "minutes": 0,
                                                 "reasons": ["the runner stopped before the run was recorded"],
                                                 "flags": [], "sweeps": 0, "first_round_reviewers": 0})
-    return cost
+    return booked
 
 
 def peak_window_moment():
@@ -633,10 +636,12 @@ def settle_orphans(out_root, profile, ledger):
     """Find run, judge-call and probe folders with a trace and no record, left when the runner, scorer or probe itself
     died, and book them. Return [(folder, cost)]."""
     found = []
-    for parent in (Path(out_root), Path(out_root) / "calls", Path(out_root) / "probes"):
+    for parent, kind in ((Path(out_root), "run"), (Path(out_root) / "calls", "judge"), (Path(out_root) / "probes", "probe")):
         for folder in sorted(parent.iterdir()) if parent.exists() else []:
             if folder.is_dir() and (folder / "trace.jsonl").exists() and not (folder / "record.json").exists():
-                found.append((str(folder.relative_to(out_root)), settle_orphan(folder, profile, ledger)))
+                cost = settle_orphan(folder, profile, ledger, kind=kind)
+                if cost is not None:
+                    found.append((str(folder.relative_to(out_root)), cost))
     return found
 
 

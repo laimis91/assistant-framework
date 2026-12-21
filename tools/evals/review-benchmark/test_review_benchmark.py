@@ -778,6 +778,14 @@ class RunnerTests(unittest.TestCase):
         entry = ledger.entries()[0]
         self.assertEqual((entry["id"], entry["kind"], entry["cost"]), ("calls/judge-T1-1-1", "judge", 0.5))
         self.assertEqual(runner.load_records(out_root), [])
+        # A folder whose spend is already in the ledger gets a record but is not booked or listed again.
+        booked = out_root / "probes" / "probe-x"
+        booked.mkdir(parents=True)
+        (booked / "trace.jsonl").write_text(json.dumps(result(cost=0.0)) + "\n")
+        ledger.record("probe-x", "probe", 0.01)
+        self.assertEqual(runner.settle_orphans(out_root, common.profile("deepseek"), ledger), [])
+        self.assertEqual(len(ledger.entries()), 2)
+        self.assertTrue((booked / "record.json").exists())
 
     def test_forbidden_and_interrupted_runs_get_their_own_status(self):
         events = good_run()
