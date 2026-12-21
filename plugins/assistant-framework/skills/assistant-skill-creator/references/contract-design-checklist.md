@@ -10,6 +10,8 @@ tells the agent to load is a referenced dependency: report it missing.
 - Does the skill solve the requested job with concise, actionable instructions?
 - Are its name, description, metadata, dependencies, and invocation policy valid
   and preserved unless explicitly changed?
+- For a new skill, does the name say when to use it? Codex shows the model only
+  the name by default. Existing names are preserved, as above.
 - Are material questions resolved from context or safe defaults before asking?
 - Does each added contract or controller have a named consumer and a concrete
   failure it prevents? Can existing instructions or a producer format suffice?
@@ -20,6 +22,11 @@ tells the agent to load is a referenced dependency: report it missing.
   boundary exceptions, conversions, validation, and compatibility when needed?
 - Are approvals, permissions, read-only operations, bounded recovery, and actual
   workflow safety requirements intact?
+- In a `SKILL.md` over 8,000 bytes, do the main approval, safety, privacy and
+  reference-loading rules (for this framework's skills, those its R-MP-26 check
+  lists) come before byte 8,000, frontmatter included? Does a line under the
+  title name the last line the file ends with and say to read the rest when it
+  is missing? Length alone is not a defect.
 - Is persisted/shared state bound to current source identity, with pre-build and
   completion evidence where required? Are missing loaded runtimes still blockers?
 - Are actual checks, evidence gaps, and exclusions reported without treating
