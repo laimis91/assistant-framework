@@ -836,12 +836,14 @@ def run_repeats(name, stage, profile, ledger, out_root, cases, plugin_dir, commi
         budget = None
         if profile.name == "claude":
             budget = min(request.claude_budget, ledger.available())
-            guess = budget
-            if budget < 1.0:
+            # A run with a limit below its own estimate would be stopped short and spend the scoring room.
+            if budget < max(1.0, guess):
                 outcome["code"] = EXIT_STOP_AND_ASK
                 stop.set()
-                print(f"not starting {spec}: ${budget:.2f} left under the cap")
+                print(f"not starting {spec}: ${budget:.2f} left under the cap after the scoring room, "
+                      f"below its estimate ${guess:.2f}")
                 return None
+            guess = budget
         if not ledger.reserve(reservation_key(spec), guess):
             outcome["code"] = EXIT_STOP_AND_ASK
             stop.set()
