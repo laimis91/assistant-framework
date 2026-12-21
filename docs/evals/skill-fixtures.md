@@ -281,26 +281,30 @@ proxies for behavior conformance; they complement human review or a separate LLM
 judge and do not replace semantic judgment.
 
 By default an acceptable severity label anywhere in the response satisfies a
-seeded defect, so a response that rates the planted issue only a nit still passes
-when it also says something like "Must fix: none". A case can instead set
-`severity_line_prefix` (for example `finding:`) and give each seeded defect with
-`acceptable_severities` a `line_anchors` list; its prompt then asks for one
-closing line per finding, such as
-`finding: <must-fix, should-fix or nit> | <where> | <what is wrong>`. The grader
-then reads each seeded defect's severity only from those lines:
+seeded defect's severity check, so a response that rates the planted issue only a
+nit still passes when it also says something like "Must fix: none". A case can
+instead set `severity_line_prefix` (for example `finding:`; it must start with a
+letter) and give each seeded defect with `acceptable_severities` a `line_anchors`
+list. The case's prompt must itself ask for one closing line per finding, such as
+`finding: <must-fix, should-fix or nit> | <where> | <what is wrong>`: nothing adds
+that request or checks for it. The grader then reads each seeded defect's severity
+only from those lines:
 
 - A finding line starts with the prefix, ignoring case, after any leading spaces,
   `|`, `>`, `#`, list marker, backticks or bold markers. Its severity is the text
   after the prefix up to the first `|` (the rest of the line when there is none),
-  trimmed of spaces, backticks, asterisks, underscores and brackets. It matches a
-  label when it equals the label or starts with it followed by a character that is
-  not a letter, so `must-fix (blocking)` counts as `must-fix`.
+  without leading spaces, backticks, asterisks, underscores or the brackets
+  `()[]<>`. It matches a label when it equals the label or starts with it followed
+  by a character that is not a letter, so `must-fix (blocking)` counts as
+  `must-fix`.
 - A finding line belongs to a seeded defect when it contains one of the defect's
-  line anchors anywhere, the `<where>` field included, ignoring case and treating
-  curly apostrophes as straight ones. An anchor that starts with a letter or digit
-  counts only at the start of a word, so `subscri` matches "subscribes" but not
-  "unsubscribes" (list `unsubscri` for that); an anchor that starts with
-  punctuation, such as `.result`, counts anywhere.
+  line anchors anywhere, the `<where>` field included. Matching ignores the case of
+  the letters A to Z and treats the right single quotation mark `’` as a straight
+  apostrophe; other characters must match exactly. An anchor that starts with a
+  letter or digit counts only where the character before it is not a letter or
+  digit, so `subscri` matches "subscribes" but not "unsubscribes" (list
+  `unsubscri` for that), and `marker` matches "end_marker"; an anchor that starts
+  with punctuation, such as `.result`, counts anywhere.
 - The severity check passes when at least one line that belongs to the defect has
   one of its acceptable severities.
 

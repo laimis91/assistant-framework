@@ -33,6 +33,6 @@ is_clarification_case() {
     local category="$2"
     local normalized_category
 
-    normalized_category="$(printf '%s' "$category" | LC_ALL=C tr '[:upper:]' '[:lower:]')"
+    normalized_category="$(printf '%s' "$category" | env LC_ALL=C tr '[:upper:]' '[:lower:]')"
     [[ "$skill_name" == "assistant-clarify" || "$normalized_category" == *clarification* ]]
 }

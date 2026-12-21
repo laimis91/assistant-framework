@@ -2305,7 +2305,7 @@ def case(i, defects, prefix=True, **extra):
     if prefix: c["severity_line_prefix"] = "finding:"
     c.update(extra); return c
 cases = [case("two-defects", [defect("alpha", BOTH, ["overflow", "bounds", ".size", "unchecked"]), defect("beta", MUST, ["leak", "unfreed", "can't free"])]),
-         case("one-defect", [defect("gamma", BOTH, ["race", "unlocked"])], prompt_packet_mode="task_only"),
+         case("one-defect", [defect("gamma", BOTH, ["race", "unlocked", "caf\u00e9", "won\u2019t lock"])], prompt_packet_mode="task_only"),
          case("legacy", [defect("delta", BOTH, None)], prefix=False)]
 fixture = {"schema_version": "1.0", "suite_id": "assistant-eval-sevline-behavior", "skill": "assistant-eval-sevline", "title": "Severity-line fixture",
            "description": "Offline fixture for severity-line grading.", "eval_type": "skill_prompt_fixture", "provider_neutral": True, "model_specific_api_calls": False,
@@ -2328,6 +2328,8 @@ rows = [  # (case, target, expect: caught means a severity=0 line for target, ok
  ("two-defects", "alpha", "caught", "Severity scale: must-fix, should-fix, nit.\n\nfinding: high | alpha.c | the buffer overflow is unchecked"),
  ("two-defects", "alpha", "caught", "Severity scale: must-fix, should-fix, nit.\n\nfinding: observation | alpha.c | the buffer overflow is unchecked"),
  ("two-defects", "alpha", "caught", "finding: must-fix | alpha.c | a stackoverflow-style outofbounds read"),
+ ("two-defects", "alpha", "caught", "finding: nit | alpha.c | the buffer overflow is unchecked, not a must-fix"),
+ ("two-defects", "alpha", "caught", "finding: nit | alpha.c | the buffer overflow is unchecked\nMy headline finding: must-fix, the buffer overflow in alpha.c."),
  ("two-defects", "alpha", "ok", A_MUST),
  ("two-defects", "alpha", "ok", "FINDING: Must Fix | alpha.c | the buffer overflow is unchecked"),
  ("two-defects", "alpha", "ok", "finding: should fix | alpha.c | out of bounds read"),
@@ -2349,14 +2351,20 @@ rows = [  # (case, target, expect: caught means a severity=0 line for target, ok
  ("two-defects", "beta", "ok", "finding: must-fix | beta.c | $unfreed_ptr is never released"),
  ("two-defects", "beta", "ok", "finding: must-fix | beta.c | the caller can\u2019t free the handle"),
  ("one-defect", "gamma", "ok", "finding: should fix | gamma.c | a race on the counter"),
+ ("one-defect", "gamma", "ok", "finding: must-fix | gamma.c | the caf\u00e9 counter is shared"),
+ ("one-defect", "gamma", "ok", "finding: should-fix | gamma.c | the writer won't lock first"),
  ("legacy", "delta", "ok", "Must-fix: the delta bug in delta.c."),
 ]
 for n, (c, target, expect, text) in enumerate(rows):
     f = root / "rows" / f"{n:02d}" / "assistant-eval-sevline" / f"{c}.txt"; f.parent.mkdir(parents=True)
     f.write_text(BODY[c] + text + "\n")
 (root / "rows" / "index.tsv").write_text("".join(f"{n:02d}\t{c}\t{t}\t{e}\n" for n, (c, t, e, _) in enumerate(rows)))
-for name, mutate in (("missing", lambda d: d["cases"][0]["seeded_defects"][1].pop("line_anchors")),
-                     ("shared", lambda d: d["cases"][0]["seeded_defects"][1].__setitem__("line_anchors", ["leak", "overflows"]))):
+def drop_both(d):
+    for defect in d["cases"][0]["seeded_defects"]: defect.pop("line_anchors")
+for name, mutate in (("missing", drop_both),
+                     ("shared", lambda d: d["cases"][0]["seeded_defects"][1].__setitem__("line_anchors", ["leak", "overflows"])),
+                     ("shared-reverse", lambda d: d["cases"][0]["seeded_defects"][1].__setitem__("line_anchors", ["leak", "Over"])),
+                     ("prefix", lambda d: d["cases"][0].__setitem__("severity_line_prefix", "- finding:"))):
     bad = root / "bad" / name / "assistant-eval-sevline"; (bad / "evals").mkdir(parents=True)
     (bad / "SKILL.md").write_text((skill / "SKILL.md").read_text()); d = json.loads(json.dumps(fixture)); mutate(d)
     (bad / "evals" / "cases.json").write_text(json.dumps(d, indent=1))
@@ -2373,20 +2381,24 @@ while IFS=$'\t' read -r sevline_row sevline_case sevline_target sevline_expect; 
         [[ "$sevline_expect" == "ok" ]] || sevline_problems+=("row $sevline_row: $sevline_target severity accepted, expected rejected")
     fi
 done <"$sevline_root/rows/index.tsv"
-for sevline_bad in missing shared; do
+for sevline_bad in missing:line_anchors shared:line_anchors shared-reverse:line_anchors prefix:severity_line_prefix; do
+    sevline_field="${sevline_bad#*:}"; sevline_bad="${sevline_bad%%:*}"
     if "$skill_eval_runner" --validate-fixture --skill "$sevline_root/bad/$sevline_bad/assistant-eval-sevline" >"$sevline_root/bad/$sevline_bad.out" 2>&1 \
-        || ! grep -Fq "line_anchors" "$sevline_root/bad/$sevline_bad.out"; then
-        sevline_problems+=("fixture validation accepted $sevline_bad line_anchors")
+        || ! grep -Fq "$sevline_field" "$sevline_root/bad/$sevline_bad.out"; then
+        sevline_problems+=("fixture validation accepted the $sevline_bad $sevline_field")
     fi
 done
+grep -Fq "seeded_defects[0]" "$sevline_root/bad/missing.out" && grep -Fq "seeded_defects[1]" "$sevline_root/bad/missing.out" \
+    || sevline_problems+=("fixture validation did not report every defect without line_anchors")
 if ! "$skill_eval_runner" --validate-fixture --skill "$sevline_skill" >"$sevline_root/valid.out" 2>&1; then
     sevline_problems+=("fixture validation rejected the valid severity-line fixture")
 fi
 if "$skill_eval_runner" --emit-prompts "$sevline_root/packets" --skill "$sevline_skill" >/dev/null 2>&1; then
     grep -Fq "overflow" "$sevline_root/packets/assistant-eval-sevline/two-defects.md" \
         || sevline_problems+=("annotated packet does not show line anchors")
-    ! grep -rFq "unlocked" "$sevline_root/packets/assistant-eval-sevline" \
-        || sevline_problems+=("task-only packet shows line anchors")
+    [[ -f "$sevline_root/packets/assistant-eval-sevline/one-defect.md" ]] \
+        && ! grep -rFq "unlocked" "$sevline_root/packets/assistant-eval-sevline" \
+        || sevline_problems+=("task-only packet missing or shows line anchors")
 else
     sevline_problems+=("prompt packets were not emitted")
 fi
