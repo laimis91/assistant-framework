@@ -280,6 +280,43 @@ over-broad responses that invent too many unrelated blockers. These deterministi
 proxies for behavior conformance; they complement human review or a separate LLM
 judge and do not replace semantic judgment.
 
+By default an acceptable severity label anywhere in the response satisfies a
+seeded defect, so a response that rates the planted issue only a nit still passes
+when it also says something like "Must fix: none". A case can instead set
+`severity_line_prefix` (for example `finding:`) and give each seeded defect with
+`acceptable_severities` a `line_anchors` list; its prompt then asks for one
+closing line per finding, such as
+`finding: <must-fix, should-fix or nit> | <where> | <what is wrong>`. The grader
+then reads each seeded defect's severity only from those lines:
+
+- A finding line starts with the prefix, ignoring case, after any leading spaces,
+  `|`, `>`, `#`, list marker, backticks or bold markers. Its severity is the text
+  after the prefix up to the first `|` (the rest of the line when there is none),
+  trimmed of spaces, backticks, asterisks, underscores and brackets. It matches a
+  label when it equals the label or starts with it followed by a character that is
+  not a letter, so `must-fix (blocking)` counts as `must-fix`.
+- A finding line belongs to a seeded defect when it contains one of the defect's
+  line anchors anywhere, the `<where>` field included, ignoring case and treating
+  curly apostrophes as straight ones. An anchor that starts with a letter or digit
+  counts only at the start of a word, so `subscri` matches "subscribes" but not
+  "unsubscribes" (list `unsubscri` for that); an anchor that starts with
+  punctuation, such as `.result`, counts anywhere.
+- The severity check passes when at least one line that belongs to the defect has
+  one of its acceptable severities.
+
+The fixture validator requires `line_anchors` on every such defect and rejects
+line anchors of two defects in one case that equal or contain each other.
+Annotated prompt packets show the prefix and the line anchors; task-only packets
+show neither. Known limits: a defect without an acceptable severity on its own
+line (rated nit, rated with a label it does not accept, or with no line of its
+own) still passes when any other line with one of its acceptable severities, about
+anything, including another seeded defect's line, uses one of its line anchors;
+two findings written on one line share that line's severity; a line that names
+none of the defect's line anchors does not count; shapes such as `**Finding**:` or
+`Finding (must-fix):` are not read; and a line that copies the template's
+`<must-fix, should-fix or nit>` reads as must-fix. Cases without
+`severity_line_prefix` grade as before.
+
 Per-skill evals complement `tools/skills/validate-skills.sh`. The source
 validator checks skill metadata and contract structure; per-skill eval fixtures
 exercise observable skill behavior. For review-style skills, prefer

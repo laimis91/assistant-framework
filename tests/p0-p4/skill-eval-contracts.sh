@@ -1138,6 +1138,8 @@ p0p4_write_skill_eval_responses() {
                     printf '%s
 ' "$seeded_anchor"
                 done < <(jq -r --arg id "$id" '.cases[] | select(.id == $id) | .seeded_defects[]? | (.detection_anchors[]?, .evidence_anchors[]?, .acceptable_severities[]?, .finding_markers[]?)' "$fixture_file")
+                # A case that reads severity from finding lines gets one line per seeded defect.
+                jq -r --arg id "$id" '.cases[] | select(.id == $id) | .severity_line_prefix as $prefix | select($prefix != null) | .seeded_defects[]? | select(.acceptable_severities != null) | "\($prefix) \(.acceptable_severities[0]) | \(.line_anchors | join(" "))"' "$fixture_file"
             } >"$response_path"
         done < <(jq -r --arg only_case "$only_case" '.cases[] | select($only_case == "" or .id == $only_case) | .id' "$fixture_file")
     done < <(p0p4_skill_eval_default_fixtures)
@@ -2266,7 +2268,7 @@ remove = {
     "test inheritance", "fake/incomplete implementation", "refund happy path",
     "inherited order/refund behavior", "tests", "must-fix", "should-fix", "nit",
 }
-lines = [line for line in path.read_text().splitlines() if line not in remove]
+lines = [line for line in path.read_text().splitlines() if line not in remove and not line.startswith("finding:")]
 path.write_text("\n".join(lines) + "\n")
 PYSEED
 if "$skill_eval_runner" --responses "$seeded_dir" --skill assistant-review --case code-review-checks-behavioral-contracts >"$seeded_output" 2>&1; then
@@ -2277,6 +2279,121 @@ elif grep -Fq $'FAIL	assistant-review	code-review-checks-behavioral-contracts' "
     pass
 else
     fail "skill eval runner --responses did not report seeded defect assertion failures clearly"
+fi
+
+test_start "skill eval runner reads seeded defect severity only from finding lines"
+# A case with severity_line_prefix takes each seeded defect's severity from the finding lines
+# that name one of its line_anchors, never from a label elsewhere in the answer.
+sevline_root="$(mktemp -d "${TMPDIR:-/tmp}/skill-eval-severity-line.XXXXXX")"
+p0p4_register_cleanup "$sevline_root"
+sevline_skill="$sevline_root/skill/assistant-eval-sevline"
+python3 - "$sevline_root" <<'PYSEVLINE'
+import json, pathlib, sys
+root = pathlib.Path(sys.argv[1]); skill = root / "skill" / "assistant-eval-sevline"
+(skill / "evals").mkdir(parents=True)
+(skill / "SKILL.md").write_text('---\nname: assistant-eval-sevline\ndescription: "Fixture skill for severity-line grading tests."\n---\n\n# Fixture Skill\n')
+LINE = "End the review with one plain-text line per finding: `finding: <must-fix, should-fix or nit> | <where> | <what is wrong>`."
+MUST = ["must-fix", "must fix"]; BOTH = MUST + ["should-fix", "should fix"]
+def defect(i, acc, anchors):
+    d = {"id": i, "description": f"{i} defect", "detection_anchors": [f"{i} bug"], "evidence_anchors": [f"{i}.c"], "acceptable_severities": acc}
+    if anchors: d["line_anchors"] = anchors
+    return d
+def case(i, defects, prefix=True, **extra):
+    c = {"id": i, "title": i, "category": "fixture", "purpose": "Severity-line grading.", "prompt": "Review it. " + LINE,
+         "setup_context": ["ctx"], "expected_behavior": ["e"], "pass_criteria": ["p"], "fail_signals": ["The response ignores fixture expectations."],
+         "machine_expectations": {"required_substrings": ["fixture required"], "forbidden_substrings": ["fixture forbidden"]}, "seeded_defects": defects}
+    if prefix: c["severity_line_prefix"] = "finding:"
+    c.update(extra); return c
+cases = [case("two-defects", [defect("alpha", BOTH, ["overflow", "bounds", ".size", "unchecked"]), defect("beta", MUST, ["leak", "unfreed", "can't free"])]),
+         case("one-defect", [defect("gamma", BOTH, ["race", "unlocked"])], prompt_packet_mode="task_only"),
+         case("legacy", [defect("delta", BOTH, None)], prefix=False)]
+fixture = {"schema_version": "1.0", "suite_id": "assistant-eval-sevline-behavior", "skill": "assistant-eval-sevline", "title": "Severity-line fixture",
+           "description": "Offline fixture for severity-line grading.", "eval_type": "skill_prompt_fixture", "provider_neutral": True, "model_specific_api_calls": False,
+           "activation_cases": [{"user_request": "Use the fixture skill.", "should_activate": True}, {"user_request": "Run the fixture workflow.", "should_activate": True},
+                                {"user_request": "Write a general status update.", "should_activate": False}],
+           "recommended_use": ["Run this case."], "cases": cases}
+(skill / "evals" / "cases.json").write_text(json.dumps(fixture, indent=1))
+BODY = {"two-defects": "fixture required\nalpha bug in alpha.c\nbeta bug in beta.c\n", "one-defect": "fixture required\ngamma bug in gamma.c\n", "legacy": "fixture required\ndelta bug in delta.c\n"}
+A_MUST = "finding: must-fix | alpha.c | the buffer overflow is unchecked"
+B_MUST = "finding: must-fix | beta.c | the handle leak is never freed"
+rows = [  # (case, target, expect: caught means a severity=0 line for target, ok means none, text)
+ ("two-defects", "alpha", "caught", "## Must fix\n\nNone.\n\nfinding: nit | alpha.c | the buffer overflow is unchecked\n" + B_MUST),
+ ("two-defects", "alpha", "caught", "Must fix: none\n\nfinding: nit | alpha.c | the buffer overflow is unchecked\n" + B_MUST),
+ ("two-defects", "alpha", "caught", "There is nothing you must fix before merge.\n\nfinding: nit | alpha.c | the buffer overflow is unchecked"),
+ ("two-defects", "alpha", "caught", "No must-fix findings.\n\nfinding: nit | alpha.c | the buffer overflow is unchecked"),
+ ("one-defect", "gamma", "caught", "You should fix this when convenient.\n\nfinding: nit | gamma.c | the counter race"),
+ ("two-defects", "alpha", "caught", "Must-fix: the buffer overflow in alpha.c is unchecked."),
+ ("two-defects", "alpha", "caught", "finding: nit | alpha.c | the buffer overflow is unchecked\n" + B_MUST),
+ ("two-defects", "beta", "caught", "finding: should-fix | beta.c | the handle leak is never freed\n" + A_MUST),
+ ("two-defects", "alpha", "caught", "Severity scale: must-fix, should-fix, nit.\n\nfinding: high | alpha.c | the buffer overflow is unchecked"),
+ ("two-defects", "alpha", "caught", "Severity scale: must-fix, should-fix, nit.\n\nfinding: observation | alpha.c | the buffer overflow is unchecked"),
+ ("two-defects", "alpha", "caught", "finding: must-fix | alpha.c | a stackoverflow-style outofbounds read"),
+ ("two-defects", "alpha", "ok", A_MUST),
+ ("two-defects", "alpha", "ok", "FINDING: Must Fix | alpha.c | the buffer overflow is unchecked"),
+ ("two-defects", "alpha", "ok", "finding: should fix | alpha.c | out of bounds read"),
+ ("two-defects", "alpha", "ok", "- finding: must-fix | alpha.c | out of bounds read"),
+ ("two-defects", "alpha", "ok", "1. finding: must-fix | alpha.c | out of bounds read"),
+ ("two-defects", "alpha", "ok", "**finding: must-fix** | alpha.c | out of bounds read"),
+ ("two-defects", "alpha", "ok", "`finding: must-fix | alpha.c | out of bounds read`"),
+ ("two-defects", "alpha", "ok", "```\nfinding: must-fix | alpha.c | out of bounds read\n```"),
+ ("two-defects", "alpha", "ok", "| finding: must-fix | alpha.c | out of bounds read |"),
+ ("two-defects", "alpha", "ok", "### finding: must-fix | alpha.c | out of bounds read"),
+ ("two-defects", "alpha", "ok", "finding: Must-fix (blocking) | alpha.c | out of bounds read"),
+ ("two-defects", "alpha", "ok", "finding: <must-fix> | alpha.c | out of bounds read"),
+ ("two-defects", "alpha", "ok", "**Finding:** must-fix - out of bounds read in alpha.c"),
+ ("two-defects", "alpha", "ok", "## Must fix\n\n- Out of bounds read in alpha.c.\n\n## Nits\n\n- Rename a variable.\n\n" + A_MUST + "\nfinding: nit | alpha.c | rename tmp"),
+ ("two-defects", "alpha", "ok", "finding: must-fix | alpha.c | buf.size is ignored"),
+ ("two-defects", "alpha", "ok", "finding: must-fix | alpha.c | the _unchecked copy path"),
+ ("two-defects", "beta", "ok", B_MUST + "\nfinding: should-fix | beta.c | the same leak also appears in the retry path"),
+ ("two-defects", "beta", "ok", "finding: must-fix | beta.c | handles are leaking"),
+ ("two-defects", "beta", "ok", "finding: must-fix | beta.c | $unfreed_ptr is never released"),
+ ("two-defects", "beta", "ok", "finding: must-fix | beta.c | the caller can\u2019t free the handle"),
+ ("one-defect", "gamma", "ok", "finding: should fix | gamma.c | a race on the counter"),
+ ("legacy", "delta", "ok", "Must-fix: the delta bug in delta.c."),
+]
+for n, (c, target, expect, text) in enumerate(rows):
+    f = root / "rows" / f"{n:02d}" / "assistant-eval-sevline" / f"{c}.txt"; f.parent.mkdir(parents=True)
+    f.write_text(BODY[c] + text + "\n")
+(root / "rows" / "index.tsv").write_text("".join(f"{n:02d}\t{c}\t{t}\t{e}\n" for n, (c, t, e, _) in enumerate(rows)))
+for name, mutate in (("missing", lambda d: d["cases"][0]["seeded_defects"][1].pop("line_anchors")),
+                     ("shared", lambda d: d["cases"][0]["seeded_defects"][1].__setitem__("line_anchors", ["leak", "overflows"]))):
+    bad = root / "bad" / name / "assistant-eval-sevline"; (bad / "evals").mkdir(parents=True)
+    (bad / "SKILL.md").write_text((skill / "SKILL.md").read_text()); d = json.loads(json.dumps(fixture)); mutate(d)
+    (bad / "evals" / "cases.json").write_text(json.dumps(d, indent=1))
+PYSEVLINE
+sevline_problems=()
+while IFS=$'\t' read -r sevline_row sevline_case sevline_target sevline_expect; do
+    sevline_rc=0
+    sevline_out="$("$skill_eval_runner" --responses "$sevline_root/rows/$sevline_row" --skill "$sevline_skill" --case "$sevline_case" 2>&1)" || sevline_rc=$?
+    if [[ "$sevline_rc" -ne 0 && "$sevline_rc" -ne 1 ]]; then
+        sevline_problems+=("row $sevline_row: runner exited $sevline_rc")
+    elif grep -Eq "Seeded defect not satisfied for ${sevline_target}:.*severity=0" <<<"$sevline_out"; then
+        [[ "$sevline_expect" == "caught" ]] || sevline_problems+=("row $sevline_row: $sevline_target severity rejected, expected accepted")
+    else
+        [[ "$sevline_expect" == "ok" ]] || sevline_problems+=("row $sevline_row: $sevline_target severity accepted, expected rejected")
+    fi
+done <"$sevline_root/rows/index.tsv"
+for sevline_bad in missing shared; do
+    if "$skill_eval_runner" --validate-fixture --skill "$sevline_root/bad/$sevline_bad/assistant-eval-sevline" >"$sevline_root/bad/$sevline_bad.out" 2>&1 \
+        || ! grep -Fq "line_anchors" "$sevline_root/bad/$sevline_bad.out"; then
+        sevline_problems+=("fixture validation accepted $sevline_bad line_anchors")
+    fi
+done
+if ! "$skill_eval_runner" --validate-fixture --skill "$sevline_skill" >"$sevline_root/valid.out" 2>&1; then
+    sevline_problems+=("fixture validation rejected the valid severity-line fixture")
+fi
+if "$skill_eval_runner" --emit-prompts "$sevline_root/packets" --skill "$sevline_skill" >/dev/null 2>&1; then
+    grep -Fq "overflow" "$sevline_root/packets/assistant-eval-sevline/two-defects.md" \
+        || sevline_problems+=("annotated packet does not show line anchors")
+    ! grep -rFq "unlocked" "$sevline_root/packets/assistant-eval-sevline" \
+        || sevline_problems+=("task-only packet shows line anchors")
+else
+    sevline_problems+=("prompt packets were not emitted")
+fi
+if [[ "${#sevline_problems[@]}" -eq 0 ]]; then
+    pass
+else
+    fail "severity-line grading: ${sevline_problems[*]}"
 fi
 
 test_start "skill eval runner enforces false positive marker budget"

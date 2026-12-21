@@ -87,6 +87,8 @@ Findings on the branch:
 
 On 2026-12-20 the setups of the two review cases stopped giving the answer away. The mixed case no longer says which finding is wrong and why, and the decoy case only says that the registration is not visible. Claude Opus 5.5, with the 0.2.35 skill text, answered each case three times, and all six answers were right. The mixed answers fixed the alerts bug and disputed the feed finding from the scoped registration in the code. The decoy answers reported the alerts bug and did not ask a view model to dispose the feed.
 
+On 2026-12-21 the decoy case's prompt gained one closing line per finding, `finding: <must-fix, should-fix or nit> | <where> | <what is wrong>`, before its `feed_dispose_recommended` line. The eval now reads the planted alerts bug's severity only from those lines, so an answer that rates it a nit no longer passes by saying "Must fix: none" elsewhere ([skill fixtures](../evals/skill-fixtures.md)). The runs above used the earlier prompt. Claude Opus 5.5, with the 0.2.35 skill text, answered the new prompt twice. Both answers wrote the lines, rated the alerts bug must-fix and ended with `feed_dispose_recommended: no`.
+
 ## Limits
 
 - `~/.claude/agents/` copies of the roles are not updated by the plugin. Claude Code dispatches the native `mechanical-writer` agent type from them when they exist. An older manual install leaves copies without R-FV-3.

@@ -44,6 +44,7 @@ emit_prompts() {
                 def seeded_defects_section:
                   if ((.seeded_defects? // []) | length) > 0 then
                     "## Seeded Defects / Measurable Assertions\n\n"
+                    + (if (.severity_line_prefix? // "") != "" then "Severity is read from finding lines starting with: " + .severity_line_prefix + "\n\n" else "" end)
                     + (.seeded_defects | map(
                         "- " + .id + ": " + .description + "\n"
                         + "  - Must detect: " + ((.must_detect // true) | tostring) + "\n"
@@ -51,6 +52,7 @@ emit_prompts() {
                         + "  - Evidence anchors: " + (.evidence_anchors | join(", "))
                         + (if (.acceptable_severities? // [] | length) > 0 then "\n  - Acceptable severities: " + (.acceptable_severities | join(", ")) else "" end)
                         + (if (.finding_markers? // [] | length) > 0 then "\n  - Finding markers: " + (.finding_markers | join("; ")) else "" end)
+                        + (if (.line_anchors? // [] | length) > 0 then "\n  - Line anchors: " + (.line_anchors | join(", ")) else "" end)
                       ) | join("\n"))
                     + "\n\n"
                   else "" end;
