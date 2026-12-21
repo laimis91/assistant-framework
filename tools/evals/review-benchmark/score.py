@@ -403,7 +403,7 @@ def ask(profile, prompt, ledger, label, out_root, tools=(), workspace_from=None,
         key = runner.read_key(profile)
         workspace = runner.make_workspace(workspace_from, profile) if workspace_from is not None else empty_workspace(profile)
         out_dir.mkdir(parents=True)
-        common.write_json(out_dir / "spec.json", {"run_id": out_dir.name, "ledger_id": ledger_id, "kind": "judge",
+        common.write_json(out_dir / "spec.json", {"run_id": out_dir.name, "ledger_id": ledger_id, "ledger_kind": "judge",
                                                   "reserved": reserve, "budget": budget})
         policy = guard.Policy(workspace.project, workspace.project, workspace.config, os.getuid(),
                               temp_dirs=(*guard.TEMP_DIRS, os.environ.get("TMPDIR", "/tmp")))

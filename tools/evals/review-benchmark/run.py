@@ -613,7 +613,7 @@ def settle_orphan(out_dir, profile, ledger, reservation=None, kind="run"):
     floor = identity.get("budget") or identity.get("reserved") or 0.0
     cost = max(result_cost, common.STREAM_SAFETY * estimate, floor)
     ledger_id = identity.get("ledger_id", identity["run_id"])
-    kind = identity.get("kind", kind)
+    kind = identity.get("ledger_kind", kind)
     booked = None
     if not any(entry["id"] == ledger_id for entry in ledger.entries()):
         details = {"status": "crashed"} if kind != "run" else \
@@ -928,7 +928,7 @@ def probe(profile_name, kind, control, really, clock=common.SystemClock()):
                 policy = guard.Policy(project, plugin_dir, config, os.getuid(), allow_edit=edit,
                                       temp_dirs=(*guard.TEMP_DIRS, os.environ.get("TMPDIR", "/tmp")))
                 out_dir.mkdir(parents=True)
-                common.write_json(out_dir / "spec.json", {"run_id": out_dir.name, "ledger_id": label, "kind": "probe",
+                common.write_json(out_dir / "spec.json", {"run_id": out_dir.name, "ledger_id": label, "ledger_kind": "probe",
                                                           "reserved": profile.probe_reserve})
                 common.write_json(out_dir / "policy.json", policy.as_dict())
                 # The isolation control has no guard and allows cat and curl, so the Bash sandbox alone must stop them.

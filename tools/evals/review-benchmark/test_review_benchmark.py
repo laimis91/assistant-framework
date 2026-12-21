@@ -770,7 +770,7 @@ class RunnerTests(unittest.TestCase):
         out_root = self.tmp / "phase"
         folder = out_root / "calls" / "judge-T1-1-1"
         folder.mkdir(parents=True)
-        common.write_json(folder / "spec.json", {"run_id": folder.name, "ledger_id": "calls/judge-T1-1-1", "kind": "judge",
+        common.write_json(folder / "spec.json", {"run_id": folder.name, "ledger_id": "calls/judge-T1-1-1", "ledger_kind": "judge",
                                                   "reserved": 0.5})
         (folder / "trace.jsonl").write_text(json.dumps(result(cost=0.0)) + "\n")
         ledger = runner.Ledger(self.tmp / "ledger.json", 20.0)
@@ -829,12 +829,14 @@ class RunnerTests(unittest.TestCase):
         out_root = self.tmp / "runs"
         folder = out_root / "deepseek-r1-T1-n3"
         folder.mkdir(parents=True)
-        common.write_json(folder / "spec.json", {"run_id": folder.name, "case": "T1", "arm": "3", "repeat": 1, "reserved": 0.2})
+        common.write_json(folder / "spec.json", {"run_id": folder.name, "case": "T1", "kind": "defect", "arm": "3", "repeat": 1,
+                                                  "reserved": 0.2})
         (folder / "trace.jsonl").write_text(json.dumps(assistant([{"type": "text", "text": "x"}], model="deepseek-flash")) + "\n")
         ledger = runner.Ledger(self.tmp / "ledger.json", 20.0)
         found = runner.settle_orphans(out_root, common.profile("deepseek"), ledger)
         self.assertEqual([name for name, _ in found], [folder.name])
         self.assertAlmostEqual(ledger.spent(), 0.2)
+        self.assertEqual(ledger.entries()[0]["kind"], "run")
         self.assertEqual(common.load_json(folder / "record.json")["status"], "crashed")
         self.assertEqual(runner.settle_orphans(out_root, common.profile("deepseek"), ledger), [])
         self.assertEqual(runner.done(runner.load_records(out_root), "T1", "3", 1), (False, 2))
