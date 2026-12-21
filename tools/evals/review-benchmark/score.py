@@ -649,7 +649,7 @@ def report(phase):
     left_out = left_out_pairs(records)
     lines = [f"# {phase} results ({profile.name})", ""]
     status_counts = "; ".join(f"{s} {sum(r['status'] == s for r in records)}"
-                              for s in ("counted", "excluded", "void", "forbidden", "crashed", "interrupted", "usage_limit"))
+                              for s in ("counted", "excluded", "void", "forbidden", "crashed", "interrupted", "usage_limit", "old_limit"))
     lines.append(f"Runs: {len(records)} ({status_counts})")
     entries = ledger.entries()
     lines.append(f"Spent ${ledger.spent():.2f} of ${ledger.cap:.2f} (runs ${sum(e['cost'] for e in entries if e['kind'] == 'run'):.2f}, "
@@ -657,7 +657,7 @@ def report(phase):
                  f"probes ${sum(e['cost'] for e in entries if e['kind'] == 'probe'):.2f})")
     lines += ["", "| Arm | Runs | Mean cost | Mean minutes | Mean tokens | Right reviewer count |", "|---|---|---|---|---|---|"]
     for arm in sorted({r["arm"] for r in records}):
-        rs = [r for r in records if r["arm"] == arm and r["status"] not in ("usage_limit", "crashed", "interrupted")]
+        rs = [r for r in records if r["arm"] == arm and r["status"] not in ("usage_limit", "crashed", "interrupted", "old_limit")]
         right = sum(1 for r in rs if not any("first-round reviewers" in x for x in r.get("reasons", [])))
         lines.append(f"| {arm} | {len(rs)} | {money(mean_or_none(r['cost'] for r in rs))} | "
                      f"{(mean_or_none(r['minutes'] for r in rs) or 0):.1f} | {(mean_or_none(r.get('total_tokens', 0) for r in rs) or 0) / 1e6:.2f}M | "

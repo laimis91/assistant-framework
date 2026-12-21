@@ -8,7 +8,8 @@ also get an empty settings folder; Claude runs use the login with --setting-sour
 
 Spending: a ledger per phase holds every run, probe and judge call. A batch starts only when the
 whole batch fits under the cap, priced at each arm's average so far plus 25%. Claude runs also
-carry --max-budget-usd; DeepSeek runs stop at 10M streamed tokens. Every run stops at 30 minutes.
+carry --max-budget-usd; DeepSeek runs stop when their running cost from the stream passes $1.00, priced at the
+peak rate for any part in peak hours. Every run stops at 30 minutes.
 
 Usage:
   run.py plan  --stage NAME
@@ -467,8 +468,9 @@ def execute(argv, prompt, cwd, environment, out_dir, profile, budget, clock, dea
                     reason = "usage limit"
                 elif minutes > deadline_minutes:
                     reason = "time limit"
-                elif profile.token_stop and watch.tokens() > profile.token_stop:
-                    reason = "token limit"
+                elif profile.cost_stop is not None and \
+                        profile.cost(watch.usage_by_model(), None, started, clock.now()) > profile.cost_stop:
+                    reason = "cost limit"
                 elif budget is not None and profile.name == "claude" and \
                         profile.cost(watch.usage_by_model(), None, started, clock.now()) > STREAM_STOP * budget:
                     reason = "running cost estimate over the run's limit"
@@ -687,7 +689,7 @@ def done(records, case_id, arm, repeat):
     """Return (finished, next attempt). A spec is finished when a run of it counted (or, on DeepSeek, finished and was
     excluded), or after two void or crashed runs. A usage-limited run does not use up an attempt."""
     tries = [r for r in records if (r["case"], r["arm"], r["repeat"]) == (case_id, arm, repeat)
-             and r["status"] not in ("usage_limit", "interrupted", "forbidden")]
+             and r["status"] not in ("usage_limit", "interrupted", "forbidden", "old_limit")]
     if not tries:
         return False, 1
     if any(r["status"] in ("counted", "excluded") for r in tries):
@@ -796,6 +798,11 @@ def run_repeats(name, stage, profile, ledger, out_root, cases, plugin_dir, commi
               f"sandbox={record.get('sandbox_refusals', '?')} {'; '.join(record['reasons'])}")
         if record["status"] == "usage_limit":
             outcome["code"] = EXIT_USAGE_LIMIT
+            stop.set()
+        if profile.name == "deepseek" and record.get("stop_reason") in ("cost limit", "time limit"):
+            # A DeepSeek run that reaches its cost or time stop stops the rehearsal: the stop is not raised here.
+            print(f"STOP AND ASK: {record['run_id']} reached the {record['stop_reason']}")
+            outcome["code"] = EXIT_STOP_AND_ASK
             stop.set()
         if record["status"] == "forbidden":
             print(f"STOP AND ASK: a call the guard refuses ran in {record['run_id']}")

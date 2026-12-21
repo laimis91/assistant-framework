@@ -810,16 +810,28 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(runner.done([dict(base, status="forbidden")], "T1", "3", 1), (False, 1))
 
     def test_a_forbidden_run_stops_the_stage(self):
+        self.assertEqual(self.stage_with_records({"status": "forbidden"}), (runner.EXIT_STOP_AND_ASK, 1))
+
+    def test_a_deepseek_run_at_its_cost_or_time_stop_stops_the_stage(self):
+        for reason in ("cost limit", "time limit"):
+            self.assertEqual(self.stage_with_records({"status": "excluded", "stop_reason": reason}),
+                             (runner.EXIT_STOP_AND_ASK, 1), reason)
+        self.assertEqual(self.stage_with_records({"status": "counted", "stop_reason": None}), (0, 3))
+
+    def stage_with_records(self, fields):
         from unittest import mock
+        shutil.rmtree(self.tmp / "cases", ignore_errors=True)
+        shutil.rmtree(self.tmp / "out", ignore_errors=True)
+        (self.tmp / "ledger.json").unlink(missing_ok=True)
         (self.tmp / "cases").mkdir()
         common.write_json(self.tmp / "cases" / "index.json", {})
-        (self.tmp / "plugin").mkdir()
+        (self.tmp / "plugin").mkdir(exist_ok=True)
         started = []
 
         def fake_run_one(spec, *args):
             started.append(spec)
-            return {"run_id": f"{spec[0]}-{spec[1]}-{spec[2]}", "status": "forbidden", "cost": 0.01, "minutes": 1,
-                    "sweeps": 1, "first_round_reviewers": 3, "guard_refusals": 0, "sandbox_refusals": 0, "reasons": []}
+            return {"run_id": f"{spec[0]}-{spec[1]}-{spec[2]}", "cost": 0.01, "minutes": 1, "sweeps": 1,
+                    "first_round_reviewers": 3, "guard_refusals": 0, "sandbox_refusals": 0, "reasons": [], **fields}
 
         class Noon(common.Clock):
             def now(self):
@@ -832,8 +844,7 @@ class RunnerTests(unittest.TestCase):
                 mock.patch.object(common, "CASES_DIR", self.tmp / "cases"):
             code = runner.run_repeats("t", stage, common.profile("deepseek"), ledger, self.tmp / "out", ["T1", "T2", "T3"],
                                       self.tmp / "plugin", "abc", 1, Noon())
-        self.assertEqual(code, runner.EXIT_STOP_AND_ASK)
-        self.assertEqual(len(started), 1)
+        return code, len(started)
 
     def test_only_a_stage_settles_left_over_runs(self):
         out_root = self.tmp / "phase"
@@ -927,14 +938,30 @@ class RunnerTests(unittest.TestCase):
         finally:
             common.RUNS_DIR, common.ROOT, common.ANSWERS_DIR = saved
 
-    def test_execute_stops_at_the_token_limit(self):
-        line = json.dumps(assistant([], message_id="big", usage={"input_tokens": 20_000_000}))
+    def test_execute_stops_at_the_cost_limit_priced_by_the_hour(self):
+        # 4M uncached input tokens cost $0.60 off-peak and $1.20 in peak hours, against a $1.00 stop.
+        line = json.dumps(assistant([], message_id="big", usage={"input_tokens": 4_000_000}))
         script = self.tmp / "loud.sh"
-        script.write_text(f"#!/bin/sh\necho '{line}'\nsleep 60\n")
+        script.write_text(f"#!/bin/sh\necho '{line}'\nsleep 3\n")
         script.chmod(0o755)
-        _, _, reason = runner.execute([str(script)], "", self.tmp, dict(os.environ), self.tmp / "out2",
-                                      common.profile("deepseek"), None, common.SystemClock(), poll_seconds=0.2)
-        self.assertEqual(reason, "token limit")
+
+        class At(common.Clock):
+            def __init__(self, hour):
+                self.hour = hour
+
+            def now(self):
+                return dt.datetime(2026, 12, 21, self.hour, tzinfo=UTC)
+
+        _, _, peak = runner.execute([str(script)], "", self.tmp, dict(os.environ), self.tmp / "out2",
+                                    common.profile("deepseek"), None, At(2), poll_seconds=0.2)
+        _, _, off_peak = runner.execute([str(script)], "", self.tmp, dict(os.environ), self.tmp / "out3",
+                                        common.profile("deepseek"), None, At(12), poll_seconds=0.2)
+        self.assertEqual((peak, off_peak), ("cost limit", None))
+        self.assertIsNone(common.profile("claude").cost_stop)
+
+    def test_runs_stopped_by_the_old_limit_use_no_attempt_and_stay_out_of_results(self):
+        base = {"case": "T1", "arm": "3", "repeat": 1}
+        self.assertEqual(runner.done([dict(base, status="old_limit")], "T1", "3", 1), (False, 1))
 
 
 # ---------------------------------------------------------------------------------------------

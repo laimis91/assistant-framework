@@ -238,8 +238,8 @@ class ModelProfile(ABC):
     api_key_source = ""
     # A forbidden path or URL that was only attempted (blocked) voids a run on this profile.
     blocked_url_voids = True
-    # Stop a run once this many tokens are counted from the stream, or None.
-    token_stop = None
+    # Stop a run once its running cost from the stream passes this many dollars, priced by the hours it ran in, or None.
+    cost_stop = None
     # Room kept under the cap for judging: per run still to run, and once per phase (calibration and noise sorting).
     judge_reserve_per_run = 0.0
     judge_reserve_fixed = 0.0
@@ -319,7 +319,9 @@ class DeepSeekProfile(ModelProfile):
     model = "deepseek-flash"
     api_key_source = "ANTHROPIC_API_KEY"
     blocked_url_voids = False
-    token_stop = 10_000_000
+    # The plan's 10M-token stop counted cache reads, about 95% of the tokens and 10% of the cost, and cut runs off
+    # before any reviewer returned; the parent session replaced it with this cost stop on 2026-12-21.
+    cost_stop = 1.00
     judge_reserve_per_run = 0.01
     judge_reserve_fixed = 0.10
     probe_reserve = 0.05
@@ -348,7 +350,7 @@ class DeepSeekProfile(ModelProfile):
 
     def spend_flags(self, budget):
         # Claude Code would price DeepSeek as a Claude model and stop runs early, so the runner
-        # limits DeepSeek runs by its own token count instead.
+        # limits DeepSeek runs by its own running cost instead.
         return []
 
     def cost(self, usage_by_model, reported_total, started, ended):
