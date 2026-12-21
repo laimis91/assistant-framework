@@ -492,7 +492,8 @@ class GuardTests(unittest.TestCase):
                    'git grep -n "a{1,2}" change', "git blame -L /^def/,+5 a.txt", "git log -U3 -p -1", "git grep -A 3 foo",
                    'git grep -n "foo\\|bar\\(x\\)\\S" -- a.txt', "git grep -n 'a#b $x' a.txt", "git log HEAD~2..HEAD",
                    "git show HEAD:a.txt", "git show HEAD:./docs/../a.txt", "git log --stat -3 2>&1",
-                   "git show HEAD^{commit}", "git log v1^{}..HEAD", "git log @{2.days.ago}..HEAD", "git log 'a'=b"]
+                   "git show HEAD^{commit}", "git log v1^{}..HEAD", "git log @{2.days.ago}..HEAD", "git log 'a'=b",
+                   "git grep -n '' a.txt", "git log -1 2>/dev/null;git status"]
         refused = {'git grep -O"env #" x': "escape", "git grep --open-files-in-pager=env x": "escape",
                    "git grep --op=env x": "escape", "git grep --no-inde a b": "escape", "git blame --contents /x a.txt": "escape",
                    "git blame -S revs a.txt": "escape", "git diff --output=o": "escape", "git log -O/etc/order": "escape",
@@ -518,7 +519,9 @@ class GuardTests(unittest.TestCase):
                    "git log -1\n2>&1 sh -c 'cat /x'": "escape", "git log -1\r2>/dev/null sh": "escape",
                    "git diff ''=cat a.txt": "escape", "git -C ''~HOME log": "escape",
                    'git diff -U ""~TMPDIR/x a.txt': "escape", "git log --format=''~x": "escape",
-                   "git show HEAD@{1..3}": "escape", "git log @{a..e}": "escape"}
+                   "git show HEAD@{1..3}": "escape", "git log @{a..e}": "escape",
+                   # A redirect counts as harmless only when its target word ends at /dev/null.
+                   "git log -1 2>/dev/null.txt": "unsupported", "git log -1 2>&1x": "unsupported"}
         for command in allowed:
             self.assertTrue(guard.check_bash(command, WS, self.policy).allowed, command)
         for command, kind in refused.items():

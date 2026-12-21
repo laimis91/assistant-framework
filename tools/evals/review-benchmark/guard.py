@@ -46,7 +46,7 @@ TEMP_DIRS = ("/private/tmp", "/tmp")
 VALUE_LONG = ("grep", "author", "committer", "since", "until", "after", "before", "max-count", "skip", "date",
               "encoding", "max-depth", "threads", "abbrev", "min-parents", "max-parents", "word-diff-regex")
 # Redirects that only discard or merge output.
-HARMLESS_REDIRECT = re.compile(r" +(?:[12]?>|&>) */dev/null\b| +2>&1\b")
+HARMLESS_REDIRECT = re.compile(r" +(?:[12]?>|&>) */dev/null(?=[ ;&|]|$)| +2>&1(?=[ ;&|]|$)")
 SCRIPT_CHARS = set("^$*?[](){},|\\+")
 PUNCTUATION = ";&|<>()"
 SAFE_UNQUOTED = frozenset(string.ascii_letters + string.digits + " -_./:,@^%+=~&|;")
@@ -212,7 +212,7 @@ def check_bash(command, cwd, policy, sessions=()):
         if token in SEPARATORS:
             segments.append(current)
             current = []
-        elif set(token) <= set(PUNCTUATION):
+        elif token and set(token) <= set(PUNCTUATION):
             return refuse("unsupported", "no pipes, redirects, background jobs or subshells")
         else:
             current.append(token)
