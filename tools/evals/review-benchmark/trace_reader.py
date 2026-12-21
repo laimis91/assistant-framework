@@ -181,6 +181,13 @@ def check_init(event, ctx, first=True):
     return problems
 
 
+def bash_calls(events):
+    """The ids of every Bash call: only their results can show a sandbox refusal."""
+    return {part.get("id") for event in events if event.get("type") == "assistant"
+            for part in (event.get("message") or {}).get("content") or []
+            if isinstance(part, dict) and part.get("type") == "tool_use" and part.get("name") == "Bash"}
+
+
 def tool_result_index(events):
     """Map tool_use_id -> (is_error, text) for every tool result in the trace."""
     results = {}
@@ -396,7 +403,8 @@ def summarize(events, ctx, unreadable=0):
         result_error=bool(last.get("is_error")), usage_limited=usage_limited,
         duration_ms=int(sum(e.get("duration_ms") or 0 for e in result_events[-1:])),
         weekly_utilization=(weekly[0], weekly[-1]) if weekly else (None, None), unreadable_lines=unreadable,
-        sandbox_refusals=sum(1 for _, text in results.values() if SANDBOX_REFUSAL in text or "Operation not permitted" in text),
+        sandbox_refusals=sum(1 for call_id, (_, text) in results.items()
+                             if call_id in bash_calls(events) and (SANDBOX_REFUSAL in text or "Operation not permitted" in text)),
         stream_usage=stream_usage, open_dispatches=sum(1 for d in dispatches if not (d.completed or d.failed)),
         after_last_result=after_last_result(events))
 

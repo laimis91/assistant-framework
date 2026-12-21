@@ -123,7 +123,7 @@ def arm_averages(records):
     totals = {}
     for record in records:
         # Runs stopped by a limit or an interrupt are booked at their reservation, which would raise the average.
-        if record.get("status") in ("usage_limit", "interrupted"):
+        if record.get("status") in ("usage_limit", "interrupted", "old_limit"):
             continue
         totals.setdefault(record["arm"], []).append(record["cost"])
     return {arm: sum(costs) / len(costs) for arm, costs in totals.items() if costs}
@@ -270,9 +270,6 @@ class StreamWatch:
 
     def usage_by_model(self):
         return common.stream_usage_by_model(self.per_message)
-
-    def tokens(self):
-        return sum(common.total_tokens(u) for u in self.usage_by_model().values())
 
 
 def stop_group(process, grace=10):
@@ -442,8 +439,8 @@ def answers_offline():
 
 
 def execute(argv, prompt, cwd, environment, out_dir, profile, budget, clock, deadline_minutes=DEADLINE_MINUTES, poll_seconds=5.0):
-    """Start one headless session, watch it, and stop it at the time, token, spending or usage limit. The child is
-    always stopped before this returns or raises. Return (start, end, reason)."""
+    """Start one headless session, watch it, and stop it at the time, running-cost (DeepSeek), spending (Claude) or usage
+    limit, or on an interrupt. The child is always stopped before this returns or raises. Return (start, end, reason)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     trace_path, err_path = out_dir / "trace.jsonl", out_dir / "stderr.txt"
     started = clock.now()
@@ -509,7 +506,8 @@ def trace_context(workspace, plugin_dir, profile, request):
 
 def classify(verdict, trace, profile, stop_reason=None):
     """forbidden: a call the guard refuses ran, a fault of the benchmark that stops the stage. interrupted: the runner
-    stopped it. usage_limit: the Claude limit cut it off. Neither of the last two uses up an attempt."""
+    stopped it. usage_limit: the Claude limit cut it off. None of the three uses up an attempt. A run stopped at its
+    cost or time stop is classified by its trace like any other; on DeepSeek it also stops the stage."""
     if trace.forbidden(succeeded_only=True):
         return "forbidden"
     if stop_reason == "interrupted":
@@ -687,7 +685,8 @@ def load_records(out_root):
 
 def done(records, case_id, arm, repeat):
     """Return (finished, next attempt). A spec is finished when a run of it counted (or, on DeepSeek, finished and was
-    excluded), or after two void or crashed runs. A usage-limited run does not use up an attempt."""
+    excluded), or after two void or crashed runs. A run stopped by a usage limit or an interrupt, a forbidden run (the
+    benchmark's fault, repeated after the fix) and a run stopped by the replaced 10M-token limit use up no attempt."""
     tries = [r for r in records if (r["case"], r["arm"], r["repeat"]) == (case_id, arm, repeat)
              and r["status"] not in ("usage_limit", "interrupted", "forbidden", "old_limit")]
     if not tries:
@@ -732,6 +731,17 @@ def run_stage(name, parallel, really, clock=common.SystemClock()):
     commit = common.load_cases()["skill"]["commit"]
     plugin_dir = common.WORKSPACES / f"plugin-{commit[:8]}"
     assumed = assumed_costs(profile)
+    # Left-over runs are booked first, so no later refusal (the cap, nothing pending) can leave them unbooked while
+    # scoring refuses to start because of them.
+    if really:
+        with phase_lock(stage["phase"]):
+            booked = settle_orphans(out_root, profile, ledger)
+        if booked:
+            print("STOP AND ASK: runs left by a stopped runner were booked:", booked)
+            return EXIT_STOP_AND_ASK
+    elif orphan_runs(out_root):
+        print(f"note: {len(orphan_runs(out_root))} run folders have no record: left by a stopped runner, or a runner is "
+              "working now; the stage books left-over runs and stops when started with --run")
     records = load_records(out_root)
     pending = [(c, a, r, attempt) for c, a, r in stage["runs"] for finished, attempt in [done(records, c, a, r)] if not finished]
     averages = arm_averages(records)

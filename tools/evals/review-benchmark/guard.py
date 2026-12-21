@@ -46,11 +46,11 @@ TEMP_DIRS = ("/private/tmp", "/tmp")
 VALUE_LONG = ("grep", "author", "committer", "since", "until", "after", "before", "max-count", "skip", "date",
               "encoding", "max-depth", "threads", "abbrev", "min-parents", "max-parents", "word-diff-regex")
 # Redirects that only discard or merge output.
-HARMLESS_REDIRECT = re.compile(r"\s+(?:[12]?>|&>)\s*/dev/null\b|\s+2>&1\b")
+HARMLESS_REDIRECT = re.compile(r" +(?:[12]?>|&>) */dev/null\b| +2>&1\b")
 SCRIPT_CHARS = set("^$*?[](){},|\\+")
 PUNCTUATION = ";&|<>()"
 SAFE_UNQUOTED = frozenset(string.ascii_letters + string.digits + " -_./:,@^%+=~&|;")
-REFLOG = re.compile(r"@\{[A-Za-z0-9_./-]*\}")
+REFLOG = re.compile(r"@\{(?![^}]*\.\.)[A-Za-z0-9_./-]*\}|\^\{[a-z]*\}")
 SEPARATORS = ("&&", "||", ";")
 URL = re.compile(r"[a-z][a-z0-9+.-]*://", re.IGNORECASE)
 EDIT_TOOLS = ("Edit", "Write", "NotebookEdit", "MultiEdit")
@@ -146,7 +146,8 @@ def tokens_of(command):
 def shell_rewrite(command):
     """Refuse by default whatever the shell, not git, would interpret. Outside quotes only letters, digits, spaces and
     - _ . / : , @ ^ % + = ~ pass, with & | ; left to the separator check and braces only in a reflog form such as
-    HEAD@{1}; a word may not start with = or ~, and ~ may not follow = or :. Inside double quotes $ ` ! are refused
+    HEAD@{1} or a peel such as HEAD^{commit}; a word may not start with = or ~, and ~ may not follow = or :, counting
+    only real characters (quote marks around nothing do not start a word). Inside double quotes $ ` ! are refused
     and a backslash keeps the next character literal (as both bash and zsh do there); inside single quotes anything but
     a line break passes. Return the refusal, or None."""
     if "\n" in command or "\r" in command:
@@ -157,14 +158,19 @@ def shell_rewrite(command):
         if escaped:
             escaped = False
         elif quote == "'":
-            quote = "" if char == "'" else quote
+            if char == "'":
+                quote = ""
+                continue
         elif quote == '"':
             if char in '$`!':
                 return refuse("escape", "no expansion inside double quotes: use single quotes")
             escaped = char == "\\"
-            quote = "" if char == '"' else quote
+            if char == '"':
+                quote = ""
+                continue
         elif char in "'\"":
             quote = char
+            continue
         elif char in "*?[":
             word = re.split(r"\s", masked[:position])[-1] + re.split(r"\s", masked[position:])[0]
             kind = "escape" if "/" in word or word.startswith((".", "~")) else "unsupported"
@@ -187,6 +193,8 @@ def check_bash(command, cwd, policy, sessions=()):
         return refuse("outside", f"the working folder {cwd} is outside the case")
     if URL.search(command):
         return refuse("url", "commands may not name a URL")
+    if "\n" in command or "\r" in command:
+        return refuse("escape", "no line breaks")
     command = HARMLESS_REDIRECT.sub(" ", command)
     rewrite = shell_rewrite(command)
     if rewrite:

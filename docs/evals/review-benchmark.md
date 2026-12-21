@@ -54,7 +54,7 @@ python3 -B score.py report --phase rehearsal
 
 Stages: `rehearsal-1` (4 runs), `rehearsal-2` (to 22), `rehearsal-3` (to 110) on DeepSeek Flash, and `pilot` (7 runs) on Claude Opus. A stage runs only the runs it has not recorded yet, one repeat at a time, in a shuffled order within the repeat; a repeat starts only when all of it fits under the cap. A void or crashed Claude run is repeated once, the next time the stage is started; a run cut off by a usage limit or stopped by an interrupt is started again and uses up no attempt. A run in which a call the guard refuses ran gets the status `forbidden` and stops the stage: it is a fault of the benchmark, not the model's behaviour, so after the fix the next start runs it again and it uses up no attempt.
 
-Exit codes of `run.py stage`: 0 done; 3 stop and ask (a cap, the 1.15 estimate rule, more than one case void twice in a repeat, a forbidden call that ran, an API key found in an output, runs left by a stopped runner, or an interrupt); 4 a usage limit was reached; 5 DeepSeek peak hours.
+Exit codes of `run.py stage`: 0 done; 3 stop and ask (a cap, the 1.15 estimate rule, more than one case void twice in a repeat, a forbidden call that ran, a DeepSeek run that reached its cost or time stop, an API key found in an output, runs left by a stopped runner, or an interrupt); 4 a usage limit was reached; 5 DeepSeek peak hours.
 
 ## Isolation
 

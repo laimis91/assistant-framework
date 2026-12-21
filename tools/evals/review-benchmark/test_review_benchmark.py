@@ -491,7 +491,8 @@ class GuardTests(unittest.TestCase):
                    "git show HEAD@{1}", "git log -S /etc/passwd --oneline", "git diff main...change -- '*.md'",
                    'git grep -n "a{1,2}" change', "git blame -L /^def/,+5 a.txt", "git log -U3 -p -1", "git grep -A 3 foo",
                    'git grep -n "foo\\|bar\\(x\\)\\S" -- a.txt', "git grep -n 'a#b $x' a.txt", "git log HEAD~2..HEAD",
-                   "git show HEAD:a.txt", "git show HEAD:./docs/../a.txt", "git log --stat -3 2>&1"]
+                   "git show HEAD:a.txt", "git show HEAD:./docs/../a.txt", "git log --stat -3 2>&1",
+                   "git show HEAD^{commit}", "git log v1^{}..HEAD", "git log @{2.days.ago}..HEAD", "git log 'a'=b"]
         refused = {'git grep -O"env #" x': "escape", "git grep --open-files-in-pager=env x": "escape",
                    "git grep --op=env x": "escape", "git grep --no-inde a b": "escape", "git blame --contents /x a.txt": "escape",
                    "git blame -S revs a.txt": "escape", "git diff --output=o": "escape", "git log -O/etc/order": "escape",
@@ -512,7 +513,12 @@ class GuardTests(unittest.TestCase):
                    "git log --max-count ~HOME": "escape", "git diff a.txt ~-/x": "escape",
                    "git diff q:q/../../outside/a.txt a.txt": "outside", "git diff ../out:side.txt a.txt": "outside",
                    "git grep -ie foo /etc/hosts": "outside", "git log --show-signature -1": "escape",
-                   "git log --help": "escape", 'git grep "$HOME" a.txt': "escape", "git grep -n foo\\ bar": "escape"}
+                   "git log --help": "escape", 'git grep "$HOME" a.txt': "escape", "git grep -n foo\\ bar": "escape",
+                   # A line break before a redirect, quote marks around nothing, and brace forms the shell expands.
+                   "git log -1\n2>&1 sh -c 'cat /x'": "escape", "git log -1\r2>/dev/null sh": "escape",
+                   "git diff ''=cat a.txt": "escape", "git -C ''~HOME log": "escape",
+                   'git diff -U ""~TMPDIR/x a.txt': "escape", "git log --format=''~x": "escape",
+                   "git show HEAD@{1..3}": "escape", "git log @{a..e}": "escape"}
         for command in allowed:
             self.assertTrue(guard.check_bash(command, WS, self.policy).allowed, command)
         for command, kind in refused.items():
@@ -959,9 +965,45 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual((peak, off_peak), ("cost limit", None))
         self.assertIsNone(common.profile("claude").cost_stop)
 
-    def test_runs_stopped_by_the_old_limit_use_no_attempt_and_stay_out_of_results(self):
+    def test_runs_stopped_by_a_limit_or_interrupt_stay_out_of_attempts_and_averages(self):
         base = {"case": "T1", "arm": "3", "repeat": 1}
         self.assertEqual(runner.done([dict(base, status="old_limit")], "T1", "3", 1), (False, 1))
+        records = [dict(base, status="counted", cost=0.1), dict(base, status="interrupted", cost=5.0),
+                   dict(base, status="old_limit", cost=5.0), dict(base, status="usage_limit", cost=5.0)]
+        self.assertAlmostEqual(runner.arm_averages(records)["3"], 0.1)
+
+    def test_a_call_with_work_after_its_result_is_not_booked_at_that_result(self):
+        claude = common.profile("claude")
+        now = dt.datetime(2026, 12, 21, 12, tzinfo=UTC)
+        finished = [init(), result(cost=0.10)]
+        self.assertAlmostEqual(runner.call_cost(claude, finished, now, now, 0.5), 0.10)
+        self.assertGreaterEqual(runner.call_cost(claude, finished, now, now, 0.5, stopped=True), 0.5)
+        late = finished + [assistant([{"type": "text", "text": "x" * 400_000}], message_id="m9")]
+        self.assertGreater(runner.call_cost(claude, late, now, now, 0.5), 0.5)
+
+    def test_scoring_refuses_while_a_run_is_left_over(self):
+        saved = (common.RUNS_DIR, common.ROOT, common.ANSWERS_DIR)
+        common.RUNS_DIR, common.ROOT, common.ANSWERS_DIR = self.tmp / "runs", self.tmp, self.tmp / "answers"
+        try:
+            common.ANSWERS_DIR.mkdir()
+            folder = common.RUNS_DIR / "rehearsal" / "T1-3-1"
+            folder.mkdir(parents=True)
+            (folder / "trace.jsonl").write_text(json.dumps(result(cost=0.0)) + "\n")
+            with self.assertRaises(score.CapReached):
+                with score.scoring("rehearsal"):
+                    pass
+            (folder / "record.json").write_text("{}")
+            with score.scoring("rehearsal"):
+                pass
+        finally:
+            common.RUNS_DIR, common.ROOT, common.ANSWERS_DIR = saved
+
+    def test_only_bash_results_count_as_sandbox_refusals(self):
+        events = [init(), assistant([tool_use("r1", "Read", {"file_path": f"{WS}/a.txt"}),
+                                     tool_use("b1", "Bash", {"command": "git status"})]),
+                  tool_result("r1", "a line saying Operation not permitted"),
+                  tool_result("b1", "cat: x: Operation not permitted"), result()]
+        self.assertEqual(trace_reader.summarize(events, ctx()).sandbox_refusals, 1)
 
 
 # ---------------------------------------------------------------------------------------------
