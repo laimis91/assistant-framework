@@ -46,7 +46,9 @@ class Git:
         return environment
 
     def run(self, *args, extra=None, data=None):
-        completed = subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", *args],
+        # No hooks, no signing and no ignore files: the XDG excludes file still applies when global config is off.
+        completed = subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false",
+                                    "-c", "core.excludesFile=/dev/null", *args],
                                    cwd=self.cwd, env=self.environment(extra), input=data, capture_output=True)
         if completed.returncode:
             raise RuntimeError(f"git {' '.join(args[:3])} failed: {completed.stderr.decode(errors='replace')[:300]}")
@@ -136,13 +138,13 @@ def build_case(case, source, parent):
     prune_empty_dirs(folder)
     repo = Git(folder)
     repo.run("init", "-q", "-b", "main")
-    repo.run("add", "-A")
+    repo.run("add", "-A", "--force")
     repo.run("commit", "-q", "--allow-empty", "-m", "base", extra=NEUTRAL_IDENTITY)
     repo.run("switch", "-q", "-c", "change")
     for path, _, _ in files:
         write_version(source, case["head"], path, folder, head_entries)
     prune_empty_dirs(folder)
-    repo.run("add", "-A")
+    repo.run("add", "-A", "--force")
     repo.run("commit", "-q", "-m", "change", extra=NEUTRAL_IDENTITY)
     repo.run("gc", "-q", "--prune=now")
     return folder
@@ -152,10 +154,28 @@ def answer_terms(cases):
     return sorted({term.lower() for case in cases for term in case.get("answer_terms", [])}, key=len, reverse=True)
 
 
-def check_case(folder, case, terms=()):
-    """Return a list of problems with a built case. Empty means it passes every builder check."""
+def expected_trees(case, source):
+    """Return the expected {path: (mode, object)} of the case's main and change commits."""
+    head = tree_entries(source, case["head"])
+    base = tree_entries(source, case["base"])
+    main = dict(head)
+    for path, _, _ in slice_files(case, source):
+        if path in base:
+            main[path] = base[path]
+        else:
+            main.pop(path, None)
+    return main, head
+
+
+def check_case(folder, case, terms=(), source=None):
+    """Return a list of problems with a built case. Empty means it passes every builder check.
+    With the source repository, both commits are also compared file by file with the expected trees."""
     problems = []
     repo = Git(folder)
+    if source is not None:
+        for ref, expected in zip(("main", "change"), expected_trees(case, source)):
+            if tree_entries(repo, ref) != expected:
+                problems.append(f"{ref} differs from the expected tree")
     if repo.text("rev-list", "--all", "--count").strip() != "2":
         problems.append("history is not exactly two commits")
     if repo.text("remote").strip():
@@ -192,7 +212,11 @@ def build_set(name, force=False):
     cases = data["cases"]
     parent = common.CASES_DIR if name == "tuning" else common.ANSWERS_DIR / "cases"
     index_file = parent / "index.json"
-    index = common.load_json(index_file) if index_file.exists() and not force else {}
+    index = common.load_json(index_file) if index_file.exists() else {}
+    if force:
+        for old in index.values():
+            shutil.rmtree(old, ignore_errors=True)
+        index = {}
     source = Git(common.REPO)
     terms = answer_terms(cases)
     failures = 0
@@ -200,13 +224,11 @@ def build_set(name, force=False):
     for case in cases:
         folder = index.get(case["id"])
         if folder is None or not Path(folder).exists():
-            if folder and Path(folder).exists():
-                shutil.rmtree(folder)
             case["head"] = source.text("rev-parse", case["head"]).strip()
             case["base"] = source.text("rev-parse", case["base"]).strip()
             folder = str(build_case(case, source, parent))
             index[case["id"]] = folder
-        problems = check_case(folder, case, terms)
+        problems = check_case(folder, case, terms, source)
         failures += bool(problems)
         log.append(f"{case['id']}: {'ok' if not problems else '; '.join(problems)}")
     common.write_json(index_file, index)
@@ -242,13 +264,22 @@ def build_plugin(commit):
     return dest
 
 
+def term_pattern(term):
+    """A word boundary only at ends of the term that are word characters, so "< <(" still matches "done < <(ruby"."""
+    start = r"(?<![\w-])" if re.match(r"[\w-]", term[0]) else ""
+    end = r"(?![\w-])" if re.match(r"[\w-]", term[-1]) else ""
+    return start + re.escape(term) + end
+
+
 def search_terms(plugin_dir, cases):
     """Return {case id: [(term, file, line number)]} for answer terms found in the skill copy."""
     hits = {}
-    files = [p for p in Path(plugin_dir).rglob("*") if p.is_file()]
+    files = [p for p in Path(plugin_dir).rglob("*") if p.is_file()] if Path(plugin_dir).is_dir() else []
+    if not files:
+        raise RuntimeError(f"no skill copy at {plugin_dir}; run the plugin command first")
     for case in cases:
         for term in case.get("answer_terms", []):
-            pattern = re.compile(r"(?<![\w-])" + re.escape(term) + r"(?![\w-])", re.IGNORECASE)
+            pattern = re.compile(term_pattern(term), re.IGNORECASE)
             for path in files:
                 for number, line in enumerate(path.read_text(errors="replace").splitlines(), 1):
                     if pattern.search(line):

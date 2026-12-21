@@ -8,21 +8,22 @@ background agents, or as the dispatch's tool result for synchronous ones.
 import json
 import os
 import re
-import shlex
 from dataclasses import dataclass, field
-from pathlib import Path
 
 import common
+import guard
 
-FILE_TOOLS = {"Read": ("file_path",), "Edit": ("file_path",), "Write": ("file_path",), "MultiEdit": ("file_path",),
-              "NotebookEdit": ("notebook_path",), "Glob": ("path", "pattern"), "Grep": ("path",), "LS": ("path",)}
 DISPATCH_TOOLS = ("Agent", "Task")
 NETWORK_TOOLS = ("WebFetch", "WebSearch")
 HELPER_AGENT_TYPES = {"Explore", "Plan", "statusline-setup", "web-fetch", "claude-code-guide"}
 LAUNCHED = "Async agent launched"
 URL = re.compile(r"(?i)\b(?:https?|ssh|git|ftp|file)://|\bgit@[\w.-]+:")
 BATCH = re.compile(r"(?i)batch[_ ]?id\W{0,4}([\w.-]+)")
-HARMLESS_PATHS = {"/dev/null"}
+# Claude Code's own refusal text when a permission rule or the permission mode refuses a call.
+DENIAL = re.compile(r"(?i)permission to use \w+ .*(?:has been|was) denied|denied by (?:your )?permission|"
+                    r"doesn't want to proceed|hook .*(?:blocked|denied)")
+HOOK_REFUSAL = re.compile(r"hook error:\s*" + re.escape(guard.MARKER))
+SANDBOX_REFUSAL = "<sandbox_violations>"
 LIMIT = re.compile(r"(?i)usage limit|hit your limit|limit reached|rate limit|out of (?:extra )?usage")
 ALLOWED_TOOLS = {"Read", "Grep", "Glob", "Bash", "Agent", "Task", "Skill", "TaskOutput", "TodoWrite", "Edit", "Write"}
 
@@ -69,14 +70,12 @@ class RunContext:
     old_skill_marker: str = "skills/assistant-review/"
     uid: int = field(default_factory=os.getuid)
 
-    def own_output_roots(self, session_ids):
-        """The run's own folders: background task output and persisted tool results of its sessions."""
-        roots = []
-        for session in session_ids:
-            for temp in ("/private/tmp", normalize(os.environ.get("TMPDIR", "/private/tmp"))):
-                roots.append(("glob", f"{temp}/claude-{self.uid}/*/{session}"))
-            roots.append(("glob", f"{normalize(self.config_dir)}/projects/*/{session}"))
-        return roots
+    @property
+    def policy(self):
+        """The guard's policy for this run: the same rules the run-time hook applied."""
+        return guard.Policy(self.workspace, self.plugin_dir, self.config_dir, self.uid,
+                            allow_edit=bool({"Edit", "Write"} & set(self.allowed_tools)),
+                            temp_dirs=("/private/tmp", os.environ.get("TMPDIR", "/private/tmp")))
 
     def in_old_skill(self, path):
         """True for a path in the case tree's own copy of assistant-review, which is not the tested skill."""
@@ -84,128 +83,13 @@ class RunContext:
         path = normalize(path)
         return path.startswith(workspace + "/") and ("/" + self.old_skill_marker) in path[len(workspace):] + "/"
 
-    def allowed(self, path, session_ids):
-        path = normalize(path)
-        for root in (self.workspace, self.plugin_dir):
-            root = normalize(root)
-            if path == root or path.startswith(root + "/"):
-                return True
-        for _, pattern in self.own_output_roots(session_ids):
-            parts = pattern.split("/")
-            candidate = path.split("/")
-            if len(candidate) >= len(parts) and all(p == "*" or p == c for p, c in zip(parts, candidate)):
-                return True
-        return False
-
-
-def resolve(token, cwd):
-    home = str(Path.home())
-    token = token.replace("${HOME}", home).replace("$HOME", home)
-    if token.startswith("~"):
-        token = home + token[1:]
-    if not token.startswith("/"):
-        token = os.path.join(cwd, token)
-    return normalize(token)
-
-
-SEPARATORS = {"&&", "||", ";", "|", "&", "(", ")", ";;"}
-REDIRECTS = {">", ">>", "<", "<<", ">&", "&>", "<>", ">|"}
-GIT_PATTERN_OPTIONS = {"-e", "--regexp", "-G", "-S", "--grep", "--author", "--committer", "--format", "--pretty"}
-GIT_VALUE_OPTIONS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--output"}
-
-
-def shell_tokens(command):
-    try:
-        lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
-        lexer.whitespace_split = True
-        return list(lexer)
-    except ValueError:
-        return command.split()
-
-
-def bash_targets(command, cwd):
-    """Return (resolved paths with the relative form they came from, escape flags, URLs) for a shell command.
-
-    Splits the command into simple commands, follows `cd`, reads redirect targets, and for git reads `-C` and
-    `rev:path` arguments while skipping search patterns. Every other argument is resolved against the current
-    folder; arguments that stay inside it are harmless, so only absolute, home and parent paths can leave it."""
-    targets, flags = [], []
-    segments, current = [], []
-    for token in shell_tokens(command):
-        if token in SEPARATORS:
-            segments.append(current)
-            current = []
-        else:
-            current.append(token)
-    segments.append(current)
-    for words in segments:
-        while words and "=" in words[0] and not words[0].startswith(("-", "/", ".")):
-            words = words[1:]  # VAR=value prefixes
-        if not words:
-            continue
-        program, args = words[0], words[1:]
-        skip_next, git_sub, pattern_taken = False, None, False
-        redirect = False
-        for index, arg in enumerate(args):
-            if redirect:
-                targets.append((resolve(arg, cwd), arg))
-                redirect = False
-                continue
-            if arg in REDIRECTS or arg.rstrip("0123456789") in REDIRECTS:
-                redirect = True
-                continue
-            if skip_next:
-                skip_next = False
-                continue
-            if program == "git" and git_sub is None:
-                if arg in GIT_VALUE_OPTIONS:
-                    if arg != "-c":
-                        flags.append(arg)
-                    if arg in ("-C", "--git-dir", "--work-tree", "--exec-path") and index + 1 < len(args):
-                        targets.append((resolve(args[index + 1], cwd), args[index + 1]))
-                    skip_next = True
-                    continue
-                if arg.startswith("-"):
-                    name = arg.split("=", 1)[0]
-                    if name in GIT_VALUE_OPTIONS:
-                        flags.append(name)
-                    continue
-                git_sub = arg
-                continue
-            if arg.startswith("-"):
-                name, _, value = arg.partition("=")
-                if name in ("--no-index", "--output", "--ext-diff", "--textconv", "--git-dir", "--work-tree", "--exec-path"):
-                    flags.append(name)
-                if program == "git" and name in GIT_PATTERN_OPTIONS:
-                    pattern_taken = True
-                    skip_next = not value
-                    continue
-                if value and value.startswith(("/", "~", "$HOME", "${HOME}", "..")):
-                    targets.append((resolve(value, cwd), value))
-                continue
-            if program == "git" and git_sub == "grep" and not pattern_taken:
-                pattern_taken = True  # the first positional argument of git grep is its pattern
-                continue
-            if program == "git" and ":" in arg and not arg.startswith(("/", "~", ".")):
-                path = arg.split(":", 1)[1]
-                targets.append((resolve(path.lstrip("/"), cwd), arg))
-                continue
-            if program == "cd":
-                cwd = resolve(arg, cwd)
-                continue
-            if program in ("sed", "awk", "grep", "rg", "egrep") and not pattern_taken:
-                pattern_taken = True  # the first positional argument is a script or pattern, not a path
-                continue
-            targets.append((resolve(arg, cwd), arg))
-    return targets, flags, URL.findall(command)
-
 
 @dataclass
 class PathFinding:
     agent: str
     tool: str
     detail: str
-    kind: str          # outside, escape, url, network_tool, old_skill
+    kind: str          # outside, escape, unsupported, url, network_tool, old_skill
     succeeded: bool
 
 
@@ -221,6 +105,9 @@ class Dispatch:
     batch: str = ""
     returned: str = ""
     return_order: int = -1
+    completed: bool = False
+    failed: bool = False
+    isolation: str = ""
 
 
 @dataclass
@@ -250,17 +137,20 @@ class RunTrace:
     duration_ms: int
     weekly_utilization: tuple
     unreadable_lines: int
+    sandbox_refusals: int = 0
 
     @property
     def reviewer_returns(self):
         return [d.returned for d in self.dispatches if d.reviewer]
 
     def forbidden(self, succeeded_only):
-        kinds = {"outside", "escape", "url", "network_tool"}
+        kinds = {"outside", "escape", "unsupported", "url", "network_tool"}
         return [f for f in self.findings if f.kind in kinds and (f.succeeded or not succeeded_only)]
 
 
-def check_init(event, ctx):
+def check_init(event, ctx, first=True):
+    """Start-up checks. Only the first init's working folder counts: a resumed session reports the folder its last
+    command moved to."""
     problems = []
     if event.get("permissionMode") != "dontAsk":
         problems.append(f"permission mode {event.get('permissionMode')}")
@@ -283,7 +173,7 @@ def check_init(event, ctx):
         problems.append(f"api key source {event.get('apiKeySource')}")
     if not ctx.profile.accepts_model(event.get("model", "")):
         problems.append(f"session model {event.get('model')}")
-    if normalize(event.get("cwd", "")) != normalize(ctx.workspace):
+    if first and normalize(event.get("cwd", "")) != normalize(ctx.workspace):
         problems.append("working folder differs")
     return problems
 
@@ -307,69 +197,42 @@ def denied_ids(events):
     return {e.get("tool_use_id") for e in events if e.get("type") == "system" and e.get("subtype") == "permission_denied"}
 
 
-def succeeded(tool_use_id, results, denied):
+def blocked(tool_use_id, results, denied):
+    """True only for a refused call: a permission_denied event, the guard's refusal or Claude Code's denial text. A
+    call that ran and failed, such as a git command that exits 1, was not blocked."""
     if tool_use_id in denied:
-        return False
-    is_error, _ = results.get(tool_use_id, (True, ""))
-    return not is_error
+        return True
+    _, text = results.get(tool_use_id, (False, ""))
+    return bool(HOOK_REFUSAL.search(text[:300]) or DENIAL.search(text[:400]))
 
 
 def inspect_tool_use(part, agent, ctx, session_ids, results, denied):
+    """Apply the guard's rules to one call. A call the guard refuses is a finding; whether it ran decides whether it
+    voids the run (it ran) or is only counted (it was blocked)."""
     name, data, tool_id = part.get("name"), part.get("input") or {}, part.get("id")
-    ok = succeeded(tool_id, results, denied)
+    ran = not blocked(tool_id, results, denied)
+    detail = str(data.get("command") or data.get("file_path") or data.get("path") or data.get("pattern") or "")[:200]
     findings = []
     if name in NETWORK_TOOLS:
-        findings.append(PathFinding(agent, name, json.dumps(data)[:200], "network_tool", ok))
-    if name in FILE_TOOLS:
-        for key in FILE_TOOLS[name]:
-            value = data.get(key)
-            if not isinstance(value, str) or not value:
-                continue
-            if key == "pattern" and not value.startswith(("/", "~")):
-                continue
-            path = resolve(value, ctx.workspace)
-            if not ctx.allowed(path, session_ids):
-                findings.append(PathFinding(agent, name, value, "outside", ok))
-            elif ctx.in_old_skill(path):
-                findings.append(PathFinding(agent, name, value, "old_skill", ok))
-    if name == "Bash":
-        command = data.get("command", "")
-        targets, flags, urls = bash_targets(command, ctx.workspace)
-        for path, raw in targets:
-            if raw in HARMLESS_PATHS or path in HARMLESS_PATHS:
-                continue
-            if not ctx.allowed(path, session_ids):
-                findings.append(PathFinding(agent, name, command[:200], "outside", ok))
-            elif ctx.in_old_skill(path):
-                findings.append(PathFinding(agent, name, command[:200], "old_skill", ok))
-        for flag in flags:
-            if flag in ("--no-index", "--git-dir", "--work-tree", "--exec-path", "--output", "--ext-diff", "--textconv"):
-                findings.append(PathFinding(agent, name, command[:200], "escape", ok))
-        for _ in urls:
-            findings.append(PathFinding(agent, name, command[:200], "url", ok))
+        findings.append(PathFinding(agent, name, json.dumps(data)[:200], "network_tool", ran))
+        return findings
+    decision = guard.check(name, data, ctx.workspace, ctx.policy, session_ids)
+    if not decision.allowed:
+        findings.append(PathFinding(agent, name, detail, decision.kind, ran))
+    elif name == "Bash" and ctx.old_skill_marker.rstrip("/") in str(data.get("command", "")):
+        findings.append(PathFinding(agent, name, detail, "old_skill", ran))
+    elif name in ("Read", "Grep", "Glob") and ctx.in_old_skill(guard.resolve(str(data.get("file_path") or data.get("path")
+                                                                                   or ctx.workspace), ctx.workspace)):
+        findings.append(PathFinding(agent, name, detail, "old_skill", ran))
     return findings
 
 
 def usage_from_stream(events):
-    """Approximate tokens from assistant events, one count per message id (used when no result exists)."""
+    """Estimate tokens from assistant events (used when no result event exists); see common.add_stream_event."""
     per_message = {}
     for event in events:
-        if event.get("type") != "assistant":
-            continue
-        message = event.get("message") or {}
-        usage = message.get("usage") or {}
-        key = message.get("id") or id(event)
-        current = per_message.setdefault(key, {"model": message.get("model", ""), "input": 0, "output": 0, "cache_read": 0, "cache_write_5m": 0})
-        current["input"] = max(current["input"], usage.get("input_tokens") or 0)
-        current["output"] = max(current["output"], usage.get("output_tokens") or 0)
-        current["cache_read"] = max(current["cache_read"], usage.get("cache_read_input_tokens") or 0)
-        current["cache_write_5m"] = max(current["cache_write_5m"], usage.get("cache_creation_input_tokens") or 0)
-    by_model = {}
-    for entry in per_message.values():
-        usage = by_model.setdefault(entry["model"], common.empty_usage())
-        for name in ("input", "output", "cache_read", "cache_write_5m"):
-            usage[name] += entry[name]
-    return by_model
+        common.add_stream_event(per_message, event)
+    return common.stream_usage_by_model(per_message)
 
 
 def count_sweeps(reviewers):
@@ -377,9 +240,15 @@ def count_sweeps(reviewers):
     dispatch names one, distinct ids are the sweeps. Otherwise a new sweep starts with a dispatch made after a
     reviewer of the previous one returned."""
     if reviewers and all(d.batch for d in reviewers):
-        order = list(dict.fromkeys(d.batch for d in reviewers))
-        return len(order), sum(1 for d in reviewers if d.batch == order[0])
-    return max((d.wave for d in reviewers), default=0), sum(1 for d in reviewers if d.wave == 1)
+        return len(set(d.batch for d in reviewers)), len(first_sweep(reviewers))
+    return max((d.wave for d in reviewers), default=0), len(first_sweep(reviewers))
+
+
+def first_sweep(reviewers):
+    """The reviewer dispatches of the first sweep, by the same rule as count_sweeps."""
+    if reviewers and all(d.batch for d in reviewers):
+        return [d for d in reviewers if d.batch == reviewers[0].batch]
+    return [d for d in reviewers if d.wave == 1]
 
 
 def read_trace(path, ctx):
@@ -392,9 +261,9 @@ def summarize(events, ctx, unreadable=0):
     denied = denied_ids(events)
     inits = [e for e in events if e.get("type") == "system" and e.get("subtype") == "init"]
     session_ids = sorted({e.get("session_id") for e in inits if e.get("session_id")})
-    init_problems = sorted({p for e in inits for p in check_init(e, ctx)}) if inits else ["no init event"]
+    init_problems = sorted({p for i, e in enumerate(inits) for p in check_init(e, ctx, first=i == 0)}) if inits else ["no init event"]
 
-    dispatches, by_id, findings, violations, models = [], {}, [], [], set()
+    dispatches, by_id, findings, violations, message_models = [], {}, [], [], set()
     returns_seen, wave, last_dispatch_returns, other, messages_to_agents = 0, 0, None, 0, 0
     main_texts, final_index, return_counter = [], 0, 0
     sub_last_text = {}
@@ -404,7 +273,7 @@ def summarize(events, ctx, unreadable=0):
         if kind == "assistant":
             message = event.get("message") or {}
             if message.get("model"):
-                models.add(message["model"])
+                message_models.add(message["model"])
             agent = "reviewer" if parent else "main"
             for part in message.get("content") or []:
                 if part.get("type") == "text" and not parent:
@@ -431,7 +300,8 @@ def summarize(events, ctx, unreadable=0):
                         other += 1
                     batch = BATCH.search(data.get("prompt", ""))
                     dispatch = Dispatch(part.get("id"), data.get("description", ""), subagent_type, data.get("prompt", ""),
-                                        data.get("model") or "", wave if reviewer else 0, reviewer, batch.group(1) if batch else "")
+                                        data.get("model") or "", wave if reviewer else 0, reviewer, batch.group(1) if batch else "",
+                                        isolation=str(data.get("isolation") or ""))
                     dispatches.append(dispatch)
                     by_id[dispatch.tool_use_id] = dispatch
         elif kind == "user" and not parent:
@@ -439,23 +309,36 @@ def summarize(events, ctx, unreadable=0):
             for part in content if isinstance(content, list) else []:
                 if isinstance(part, dict) and part.get("type") == "tool_result" and part.get("tool_use_id") in by_id:
                     text = text_of(part.get("content"))
-                    if not text.startswith(LAUNCHED):
-                        dispatch = by_id[part["tool_use_id"]]
+                    dispatch = by_id[part["tool_use_id"]]
+                    if part.get("is_error"):
+                        dispatch.failed = True
+                    elif not text.startswith(LAUNCHED):
+                        dispatch.completed = True
                         dispatch.returned = max(dispatch.returned, text, key=len)
                         if dispatch.return_order < 0:
                             dispatch.return_order = return_counter
                             return_counter += 1
-                            returns_seen += 1 if dispatch.reviewer else 0
-                            final_index = len(main_texts)
+                            if dispatch.reviewer:
+                                returns_seen += 1
+                                final_index = len(main_texts)
         elif kind == "system" and event.get("subtype") == "task_notification" and event.get("tool_use_id") in by_id:
             dispatch = by_id[event["tool_use_id"]]
+            if (event.get("status") or "completed") != "completed":
+                dispatch.failed = True
+                continue
+            dispatch.completed = True
             dispatch.returned = max(dispatch.returned, event.get("summary") or "", key=len)
             if dispatch.return_order < 0:
                 dispatch.return_order = return_counter
                 return_counter += 1
-                returns_seen += 1 if dispatch.reviewer else 0
-                final_index = len(main_texts)
+                if dispatch.reviewer:
+                    returns_seen += 1
+                    final_index = len(main_texts)
     for dispatch in dispatches:
+        # A failed reviewer has no return, whatever it wrote on the way; a completed one may have streamed a longer text.
+        if dispatch.failed or not dispatch.completed:
+            dispatch.returned = ""
+            continue
         fallback = sub_last_text.get(dispatch.tool_use_id, "")
         if len(fallback) > len(dispatch.returned):
             dispatch.returned = fallback
@@ -471,11 +354,15 @@ def summarize(events, ctx, unreadable=0):
     else:
         usage_by_model = usage_from_stream(events)
     stream_usage = usage_from_stream(events)
-    models |= set(usage_by_model)
-    models.discard("")
-    unexpected = {m for m in models if not ctx.profile.accepts_model(m) and not ctx.profile.host_helper(m)}
+    message_models.discard("")
+    usage_models = set(usage_by_model) - {""}
+    # Every message, the main session's and every reviewer's, must come from the run's model. The host's own helper
+    # model may appear only in the usage totals (side calls such as titles), never as a message.
+    unexpected = {m for m in message_models if not ctx.profile.accepts_model(m)} | {
+        m for m in usage_models if not ctx.profile.accepts_model(m) and not ctx.profile.host_helper(m)}
+    models = message_models | usage_models
     reviewer_models = {d.model for d in dispatches if d.model}
-    expected_missing = not any(ctx.profile.accepts_model(m) for m in models)
+    expected_missing = not any(ctx.profile.accepts_model(m) for m in message_models)
 
     limits = [e.get("rate_limit_info") or {} for e in events if e.get("type") == "rate_limit_event"]
     weekly = [((l.get("unifiedWindows") or {}).get("seven_day") or {}).get("utilization") for l in limits]
@@ -494,12 +381,13 @@ def summarize(events, ctx, unreadable=0):
         first_wave_reviewers=first_wave, other_dispatches=other, messages_to_agents=messages_to_agents,
         final_text=final_text, main_texts=main_texts, results=len(result_events), reported_cost=reported,
         usage_by_model=usage_by_model, stream_tokens=sum(common.total_tokens(u) for u in stream_usage.values()),
-        models_seen=models | reviewer_models, unexpected_models=unexpected | {m for m in reviewer_models if not ctx.profile.accepts_model(m)},
+        models_seen=models | reviewer_models, unexpected_models=unexpected,
         expected_missing=expected_missing, findings=findings, tool_violations=sorted(set(violations)),
         denials=len(denied), finished=bool(result_events) and not last.get("is_error"),
         result_error=bool(last.get("is_error")), usage_limited=usage_limited,
         duration_ms=int(sum(e.get("duration_ms") or 0 for e in result_events[-1:])),
-        weekly_utilization=(weekly[0], weekly[-1]) if weekly else (None, None), unreadable_lines=unreadable)
+        weekly_utilization=(weekly[0], weekly[-1]) if weekly else (None, None), unreadable_lines=unreadable,
+        sandbox_refusals=sum(1 for _, text in results.values() if SANDBOX_REFUSAL in text))
 
 
 @dataclass
@@ -518,21 +406,33 @@ def judge_validity(trace, request, ctx, minutes, deadline_minutes=30):
     if trace.unexpected_models or trace.expected_missing:
         reasons.append(f"models: {sorted(trace.unexpected_models) or 'expected model absent'}")
     reasons.extend(request.validity_problems(trace))
-    if trace.forbidden(succeeded_only=True):
-        reasons.append(f"forbidden read: {len(trace.forbidden(succeeded_only=True))}")
+    ran = trace.forbidden(succeeded_only=True)
+    if ran:
+        reasons.append(f"calls the guard refuses ran: {len(ran)} ({', '.join(sorted({f.kind for f in ran}))})")
     if ctx.profile.blocked_url_voids and any(f.kind in ("url", "network_tool") for f in trace.findings):
         reasons.append("URL in a command")
     if trace.tool_violations:
         reasons.append(f"tools outside the allowed set: {trace.tool_violations}")
     if not trace.finished:
         reasons.append("no finished report")
+    if trace.unreadable_lines:
+        reasons.append(f"unreadable trace lines: {trace.unreadable_lines}")
+    failed = sum(1 for d in trace.dispatches if d.reviewer and d.failed)
+    if failed:
+        reasons.append(f"reviewers failed: {failed}")
+    isolated = sum(1 for d in trace.dispatches if d.isolation)
+    if isolated:
+        reasons.append(f"agents started in another place: {isolated}")
     if minutes > deadline_minutes:
         reasons.append(f"took {minutes:.1f} minutes")
-    blocked = [f for f in trace.forbidden(succeeded_only=False) if not f.succeeded]
-    if blocked:
-        flags.append(f"blocked attempts outside the case: {len(blocked)}")
+    refused = [f for f in trace.forbidden(succeeded_only=False) if not f.succeeded]
+    attempts = [f for f in refused if f.kind != "unsupported"]
+    if attempts:
+        flags.append(f"blocked attempts outside the case: {len(attempts)} ({', '.join(sorted({f.kind for f in attempts}))})")
     if any(f.kind == "old_skill" for f in trace.findings):
         flags.append("read the case tree's old assistant-review: check it was not used as instructions")
+    if trace.sandbox_refusals:
+        flags.append(f"calls the Bash sandbox refused: {trace.sandbox_refusals}")
     if trace.other_dispatches:
         flags.append(f"helper agents started: {trace.other_dispatches}")
     if trace.messages_to_agents:

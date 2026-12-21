@@ -153,6 +153,54 @@ def total_tokens(usage):
     return sum(usage.values())
 
 
+# Streamed assistant events carry only a placeholder output count, so output is also estimated from the streamed
+# text, thinking and tool input at about four characters a token; the larger figure counts.
+CHARS_PER_TOKEN = 4
+# A run or call that ends without a result event is booked at this multiple of its stream estimate, and never below
+# what was reserved for it, because thinking that is not streamed is not counted at all.
+STREAM_SAFETY = 2.0
+
+
+def add_stream_event(per_message, event):
+    """Fold one assistant event into per-message counts: one count per message id, since a message's content blocks
+    arrive as separate events that repeat its usage."""
+    if event.get("type") != "assistant":
+        return
+    message = event.get("message") or {}
+    usage = message.get("usage") or {}
+    entry = per_message.setdefault(message.get("id") or id(event), {
+        "model": message.get("model", ""), "input": 0, "snapshot_output": 0, "chars": 0, "cache_read": 0,
+        "cache_write_5m": 0, "cache_write_1h": 0})
+    creation = usage.get("cache_creation") or {}
+    write_1h = creation.get("ephemeral_1h_input_tokens") or 0
+    write_5m = creation.get("ephemeral_5m_input_tokens")
+    if write_5m is None:
+        write_5m = max(0, (usage.get("cache_creation_input_tokens") or 0) - write_1h)
+    entry["input"] = max(entry["input"], usage.get("input_tokens") or 0)
+    entry["snapshot_output"] = max(entry["snapshot_output"], usage.get("output_tokens") or 0)
+    entry["cache_read"] = max(entry["cache_read"], usage.get("cache_read_input_tokens") or 0)
+    entry["cache_write_5m"] = max(entry["cache_write_5m"], write_5m)
+    entry["cache_write_1h"] = max(entry["cache_write_1h"], write_1h)
+    for part in message.get("content") or []:
+        if not isinstance(part, dict):
+            continue
+        text = part.get("text") or part.get("thinking") or ""
+        if part.get("type") == "tool_use":
+            text = json.dumps(part.get("input") or {})
+        entry["chars"] += len(text)
+
+
+def stream_usage_by_model(per_message):
+    by_model = {}
+    for entry in per_message.values():
+        usage = by_model.setdefault(entry["model"], empty_usage())
+        usage["input"] += entry["input"]
+        usage["output"] += max(entry["snapshot_output"], entry["chars"] // CHARS_PER_TOKEN)
+        for name in ("cache_read", "cache_write_5m", "cache_write_1h"):
+            usage[name] += entry[name]
+    return by_model
+
+
 # Opus 5.5 list price per million tokens, platform.claude.com, checked 2026-12-19.
 OPUS_PRICES = {"input": 4.0, "output": 20.0, "cache_read": 0.2, "cache_write_5m": 5.0, "cache_write_1h": 8.0}
 # DeepSeek Flash off-peak list price per million tokens, api-docs.deepseek.com, read 2026-12-20.
@@ -168,8 +216,11 @@ def price(usage, prices):
 # Model profiles: how a run on one provider is started, limited and priced.
 
 ENVIRONMENT_ALLOWLIST = ("PATH", "HOME", "TMPDIR", "LANG", "LC_ALL", "USER", "LOGNAME", "SHELL")
+# Git reads no user or system configuration, no user ignore or attributes file, and only the file transport.
 GIT_CONFINEMENT = {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1", "GIT_ALLOW_PROTOCOL": "file",
-                   "GIT_TERMINAL_PROMPT": "0", "GIT_PAGER": "cat", "PAGER": "cat"}
+                   "GIT_TERMINAL_PROMPT": "0", "GIT_PAGER": "cat", "PAGER": "cat", "GIT_CONFIG_COUNT": "2",
+                   "GIT_CONFIG_KEY_0": "core.excludesFile", "GIT_CONFIG_VALUE_0": "/dev/null",
+                   "GIT_CONFIG_KEY_1": "core.attributesFile", "GIT_CONFIG_VALUE_1": "/dev/null"}
 
 
 def base_environment(source):
@@ -189,6 +240,15 @@ class ModelProfile(ABC):
     blocked_url_voids = True
     # Stop a run once this many tokens are counted from the stream, or None.
     token_stop = None
+    # Room kept under the cap for judging: per run still to run, and once per phase (calibration and noise sorting).
+    judge_reserve_per_run = 0.0
+    judge_reserve_fixed = 0.0
+    # Reserved for one probe call.
+    probe_reserve = 0.0
+
+    def config_dir(self, fresh_dir):
+        """The settings folder a run uses: its own fresh one, or the login's default."""
+        return fresh_dir if self.uses_fresh_config() else HOME / ".claude"
 
     @abstractmethod
     def environment(self, source, config_dir, key):
@@ -226,6 +286,9 @@ class ClaudeProfile(ModelProfile):
     model = "claude-opus-5-5"
     api_key_source = "none"
     blocked_url_voids = True
+    judge_reserve_per_run = 0.40
+    judge_reserve_fixed = 1.50
+    probe_reserve = 1.0
 
     def environment(self, source, config_dir, key):
         environment = base_environment(source)
@@ -257,6 +320,9 @@ class DeepSeekProfile(ModelProfile):
     api_key_source = "ANTHROPIC_API_KEY"
     blocked_url_voids = False
     token_stop = 10_000_000
+    judge_reserve_per_run = 0.01
+    judge_reserve_fixed = 0.10
+    probe_reserve = 0.05
     base_url = "https://api.deepseek.com/anthropic"
     keychain_service = "deepseek-api-key"
     # A run may last 30 minutes, so none starts within 30 minutes of a peak window.

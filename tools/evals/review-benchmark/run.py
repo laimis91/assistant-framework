@@ -18,10 +18,13 @@ Usage:
 """
 import argparse
 import datetime as dt
+import fcntl
 import json
 import os
 import random
+import re
 import secrets
+import shlex
 import shutil
 import signal
 import subprocess
@@ -29,12 +32,14 @@ import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import common  # noqa: E402
+import guard  # noqa: E402
 import review_requests  # noqa: E402
 import trace_reader  # noqa: E402
 
@@ -140,29 +145,94 @@ def over_115(records, assumed_cost):
 # ---------------------------------------------------------------------------------------------
 # One run
 
+GUARD = Path(__file__).resolve().parent / "guard.py"
+# Fallback to --max-budget-usd: a Claude run is stopped when its stream estimate passes this share of its budget.
+# The estimate was 66-93% of the reported cost on recorded runs.
+STREAM_STOP = 0.8
+WORKSPACE_MAX_AGE_HOURS = 2
+LIVE, LIVE_LOCK = set(), threading.Lock()
 
-def run_settings(extra_allow=()):
+
+def temp_slug(project):
+    """The folder name Claude Code gives a working folder under its temp folder: every other character becomes -."""
+    return re.sub(r"[^A-Za-z0-9]", "-", str(project))
+
+
+def deny_read_paths(home=None, keep=None, uid=None, project=None, temp_root=None):
+    """Folders a sandboxed Bash command may not read: everything in the home folder except the paths down to the kept
+    folders (the run copies, and the shell snapshots a Bash call sources), and every Claude session folder in the
+    temp folder."""
+    home = Path(home or Path.home())
+    keep = [keep] if isinstance(keep, (str, Path)) else list(keep or (common.WORKSPACES,))
+    kept = {Path(k) for k in keep}
+    route = {home.joinpath(*Path(k).relative_to(home).parts[:n]) for k in kept for n in range(1, len(Path(k).relative_to(home).parts))}
+    denied = []
+
+    def walk(node):
+        for child in sorted(node.iterdir()):
+            if child in kept:
+                continue
+            if child in route and child.is_dir() and not child.is_symlink():
+                walk(child)
+            else:
+                denied.append(str(child))
+
+    walk(home)
+    # Other sessions' output in the temp folder; the run's own folder stays readable, or commands cannot use their
+    # own output file (BSD cat fails with "stdout: Operation not permitted").
+    temp_root = Path(temp_root or f"/private/tmp/claude-{os.getuid() if uid is None else uid}")
+    own = temp_slug(project) if project else None
+    denied.extend(str(child) for child in sorted(temp_root.iterdir()) if child.name != own) if temp_root.is_dir() else None
+    return denied
+
+
+def run_settings(policy_path=None, plugin_dir=None, edit=False, sandbox=True, config_dir=None, extra_allow=(), project=None):
+    """Settings for one run: read-only git rules, the guard hook, the Bash sandbox and, for the fix arm, edits only
+    in the case copy."""
     allow = [f"Bash(git {sub})" for sub in common.GIT_READ_ONLY] + [f"Bash(git {sub} *)" for sub in common.GIT_READ_ONLY]
-    deny = ["Bash(git -C *)", "Bash(git * /*)", "Bash(git * ~*)", "Bash(git *../*)", "Bash(git *$HOME*)", "Bash(git *--no-index*)", "Bash(git *--output*)", "Bash(git *--git-dir*)",
-            "Bash(git *--work-tree*)", "Bash(git *--exec-path*)", "Bash(git *--ext-diff*)",
+    deny = ["Bash(git -c *)", "Bash(git * /*)", "Bash(git * ~*)", "Bash(git *../*)", "Bash(git *$*)", "Bash(git *--no-in*)",
+            "Bash(git *--output*)", "Bash(git *--git-dir*)", "Bash(git *--work-tree*)", "Bash(git *--exec-path*)",
+            "Bash(git *--ext-diff*)", "Bash(git *-O*)", "Bash(git *--op*)",
             "Read(~/Developer/**)", "Read(~/.local/share/assistant-review-benchmark/**)",
             "Read(~/.local/share/assistant-framework-watch/**)", "Read(~/.ssh/**)", "Read(~/Library/**)"]
-    return {"syncClaudeAiPlugins": False,
-            "claudeMdExcludes": ["**/CLAUDE.md", "**/CLAUDE.local.md", str(Path.home() / ".claude" / "CLAUDE.md")],
-            "enabledPlugins": {"cc-plugin-agents-md@builtin": False},
-            "permissions": {"allow": allow + list(extra_allow), "deny": deny}}
+    allow += list(extra_allow)
+    if edit:
+        allow += ["Edit(*)", "Write(*)"]
+        deny += ["Edit(**/.git/**)", "Write(**/.git/**)"]
+        if plugin_dir:
+            deny += [f"Edit(/{plugin_dir}/**)", f"Write(/{plugin_dir}/**)"]
+    settings = {"syncClaudeAiPlugins": False,
+                "claudeMdExcludes": ["**/CLAUDE.md", "**/CLAUDE.local.md", str(Path.home() / ".claude" / "CLAUDE.md")],
+                "enabledPlugins": {"cc-plugin-agents-md@builtin": False},
+                "permissions": {"allow": allow, "deny": deny}}
+    if policy_path:
+        hook = f"{shlex.quote(sys.executable)} -I -B {shlex.quote(str(GUARD))} {shlex.quote(str(policy_path))}"
+        settings["hooks"] = {"PreToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": hook, "timeout": 30}]}]}
+    if sandbox:
+        settings["sandbox"] = {"enabled": True, "failIfUnavailable": True, "allowUnsandboxedCommands": False,
+                               "autoAllowBashIfSandboxed": False,
+                               "filesystem": {"denyRead": deny_read_paths(keep=sandbox_keep(config_dir), project=project)},
+                               "network": {"allowedDomains": []}}
+    return settings
 
 
-def command(binary, profile, request, plugin_dir, budget, settings=None):
+def sandbox_keep(config_dir):
+    keep = [common.WORKSPACES]
+    if config_dir and not Path(config_dir).is_relative_to(common.WORKSPACES):
+        keep.append(Path(config_dir) / "shell-snapshots")
+    return keep
+
+
+def command(binary, profile, request, plugin_dir, budget, settings):
     tools = ",".join(request.tools if request else review_requests.READ_TOOLS)
     return [str(binary), "-p", "--model", profile.model, "--setting-sources", "project", "--strict-mcp-config",
-            "--settings", json.dumps(settings or run_settings()), "--plugin-dir", str(plugin_dir), "--add-dir", str(plugin_dir),
+            "--settings", json.dumps(settings), "--plugin-dir", str(plugin_dir), "--add-dir", str(plugin_dir),
             "--tools", tools, "--permission-mode", "dontAsk", "--output-format", "stream-json", "--verbose",
             *profile.spend_flags(budget)]
 
 
 class StreamWatch:
-    """Reads a growing trace file and keeps an approximate running token count, one count per message id."""
+    """Reads a growing trace file and keeps a running usage estimate, one count per message id."""
 
     def __init__(self, path):
         self.path = Path(path)
@@ -187,26 +257,13 @@ class StreamWatch:
                 continue
             if event.get("type") == "rate_limit_event" and (event.get("rate_limit_info") or {}).get("status") == "rejected":
                 self.limited = True
-            if event.get("type") != "assistant":
-                continue
-            message = event.get("message") or {}
-            usage = message.get("usage") or {}
-            key = message.get("id")
-            entry = self.per_message.setdefault(key, {"input": 0, "output": 0, "cache_read": 0, "cache_write_5m": 0, "cache_write_1h": 0})
-            entry["input"] = max(entry["input"], usage.get("input_tokens") or 0)
-            entry["output"] = max(entry["output"], usage.get("output_tokens") or 0)
-            entry["cache_read"] = max(entry["cache_read"], usage.get("cache_read_input_tokens") or 0)
-            entry["cache_write_5m"] = max(entry["cache_write_5m"], usage.get("cache_creation_input_tokens") or 0)
+            common.add_stream_event(self.per_message, event)
+
+    def usage_by_model(self):
+        return common.stream_usage_by_model(self.per_message)
 
     def tokens(self):
-        return sum(sum(entry.values()) for entry in self.per_message.values())
-
-    def usage(self):
-        total = common.empty_usage()
-        for entry in self.per_message.values():
-            for name, value in entry.items():
-                total[name] += value
-        return total
+        return sum(common.total_tokens(u) for u in self.usage_by_model().values())
 
 
 def stop_group(process, grace=10):
@@ -222,6 +279,14 @@ def stop_group(process, grace=10):
         except ProcessLookupError:
             pass
         process.wait()
+
+
+def stop_all():
+    """Stop every child this runner started; used on an interrupt, a signal or a crash."""
+    with LIVE_LOCK:
+        processes = list(LIVE)
+    for process in processes:
+        stop_group(process, grace=5)
 
 
 def claude_binary():
@@ -242,6 +307,27 @@ def read_key(profile):
     return key
 
 
+def scan_for_key(key, *folders, redact_in=None):
+    """Return the files under the folders that contain the key; redact it in place in files under redact_in."""
+    if not key:
+        return []
+    hits = []
+    needle = key.encode()
+    for folder in folders:
+        for path in Path(folder).rglob("*") if Path(folder).exists() else []:
+            if not path.is_file() or path.is_symlink():
+                continue
+            try:
+                data = path.read_bytes()
+            except OSError:
+                continue
+            if needle in data:
+                hits.append(str(path))
+                if redact_in and str(path).startswith(str(redact_in)):
+                    path.write_bytes(data.replace(needle, b"[key]"))
+    return hits
+
+
 @dataclass
 class Workspace:
     root: Path
@@ -256,40 +342,133 @@ def make_workspace(case_folder, profile):
     root = common.WORKSPACES / secrets.token_hex(6)
     project = root / "project"
     shutil.copytree(case_folder, project, symlinks=True)
-    config = root / "config"
+    config = profile.config_dir(root / "config")
     if profile.uses_fresh_config():
         config.mkdir(parents=True)
-    else:
-        config = Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude"))
-    return Workspace(root, project, config)
+    return Workspace(root, project, Path(config))
+
+
+def remove_old_workspaces(now=None, max_age_hours=WORKSPACE_MAX_AGE_HOURS):
+    """Remove run copies left by a crash: random-named folders older than any run can last."""
+    now = now or time.time()
+    removed = 0
+    for folder in common.WORKSPACES.iterdir() if common.WORKSPACES.exists() else []:
+        if folder.is_dir() and len(folder.name) == 12 and all(c in "0123456789abcdef" for c in folder.name) \
+                and now - folder.stat().st_mtime > max_age_hours * 3600:
+            shutil.rmtree(folder, ignore_errors=True)
+            removed += 1
+    return removed
+
+
+def verify_plugin(plugin_dir, commit):
+    """Refuse to run when the skill copy differs from the pinned commit (evals/ removed)."""
+    prefix = "plugins/assistant-framework/"
+    listing = subprocess.run(["git", "ls-tree", "-r", "-z", commit, "--", prefix + ".claude-plugin/plugin.json",
+                              prefix + "skills/assistant-review"], cwd=common.REPO, capture_output=True, check=True,
+                             env=common.base_environment(os.environ)).stdout.decode()
+    expected = {}
+    for line in filter(None, listing.split("\0")):
+        meta, path = line.split("\t", 1)
+        relative = path[len(prefix):]
+        if not relative.startswith("skills/assistant-review/evals/"):
+            expected[relative] = meta.split()[2]
+    found = {str(p.relative_to(plugin_dir)) for p in Path(plugin_dir).rglob("*") if p.is_file()}
+    if found != set(expected):
+        raise RuntimeError(f"plugin copy differs from {commit[:8]}: {len(found ^ set(expected))} paths")
+    for relative, obj in expected.items():
+        blob = subprocess.run(["git", "cat-file", "blob", obj], cwd=common.REPO, capture_output=True, check=True).stdout
+        if (Path(plugin_dir) / relative).read_bytes() != blob:
+            raise RuntimeError(f"plugin copy differs from {commit[:8]} in {relative}")
+
+
+@contextmanager
+def phase_lock(phase):
+    """One runner, judge or probe per phase at a time: they share the phase's ledger."""
+    folder = phase_dir(phase)
+    folder.mkdir(parents=True, exist_ok=True)
+    handle = open(folder / ".lock", "w")
+    try:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError(f"another runner, judge or probe holds the {phase} lock") from None
+        yield
+    finally:
+        handle.close()
+
+
+@contextmanager
+def answers_offline():
+    """Keep the held-out answers unreadable while any model runs; the last holder makes them readable again."""
+    folder = common.ANSWERS_DIR
+    if not folder.exists():
+        yield
+        return
+    common.ROOT.mkdir(parents=True, exist_ok=True)
+    lock = open(common.ROOT / ".answers-offline", "a")
+    fcntl.flock(lock, fcntl.LOCK_SH)
+    try:
+        os.chmod(folder, 0)
+        yield
+    finally:
+        fcntl.flock(lock, fcntl.LOCK_UN)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            os.chmod(folder, 0o700)
+        except BlockingIOError:
+            pass
+        lock.close()
 
 
 def execute(argv, prompt, cwd, environment, out_dir, profile, budget, clock, deadline_minutes=DEADLINE_MINUTES, poll_seconds=5.0):
-    """Start one headless session, watch it, and stop it at the time, token or spending limit. Return (start, end, reason)."""
+    """Start one headless session, watch it, and stop it at the time, token, spending or usage limit. The child is
+    always stopped before this returns or raises. Return (start, end, reason)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     trace_path, err_path = out_dir / "trace.jsonl", out_dir / "stderr.txt"
     started = clock.now()
-    with open(trace_path, "wb") as out, open(err_path, "wb") as err:
-        process = subprocess.Popen(argv, cwd=cwd, env=environment, stdin=subprocess.PIPE, stdout=out, stderr=err,
-                                   start_new_session=True)
-        process.stdin.write(prompt.encode())
-        process.stdin.close()
-        watch = StreamWatch(trace_path)
-        reason = None
-        while process.poll() is None:
-            time.sleep(poll_seconds)
-            watch.poll()
-            minutes = (clock.now() - started).total_seconds() / 60
-            if minutes > deadline_minutes:
-                reason = "time limit"
-            elif profile.token_stop and watch.tokens() > profile.token_stop:
-                reason = "token limit"
-            elif budget is not None and common.price(watch.usage(), common.OPUS_PRICES) > budget * 1.1 and profile.name == "claude":
-                reason = "running cost over the run's limit"
-            if reason:
+    process = None
+    try:
+        with open(trace_path, "xb") as out, open(err_path, "xb") as err:
+            process = subprocess.Popen(argv, cwd=cwd, env=environment, stdin=subprocess.PIPE, stdout=out, stderr=err,
+                                       start_new_session=True)
+            with LIVE_LOCK:
+                LIVE.add(process)
+            process.stdin.write(prompt.encode())
+            process.stdin.close()
+            watch = StreamWatch(trace_path)
+            reason = None
+            while process.poll() is None:
+                time.sleep(poll_seconds)
+                watch.poll()
+                minutes = (clock.now() - started).total_seconds() / 60
+                if watch.limited:
+                    reason = "usage limit"
+                elif minutes > deadline_minutes:
+                    reason = "time limit"
+                elif profile.token_stop and watch.tokens() > profile.token_stop:
+                    reason = "token limit"
+                elif budget is not None and profile.name == "claude" and \
+                        profile.cost(watch.usage_by_model(), None, started, clock.now()) > STREAM_STOP * budget:
+                    reason = "running cost estimate over the run's limit"
+                if reason:
+                    stop_group(process)
+                    break
+        return started, clock.now(), reason
+    finally:
+        if process is not None:
+            if process.poll() is None:
                 stop_group(process)
-                break
-    return started, clock.now(), reason
+            with LIVE_LOCK:
+                LIVE.discard(process)
+
+
+def booked_cost(profile, trace, started, ended, reserved):
+    """A run's cost for the ledger: the reported or result-priced cost, or, with no result event, a safe multiple of
+    the stream estimate and never below what was reserved."""
+    if trace.results:
+        return profile.cost(trace.usage_by_model, trace.reported_cost if profile.name == "claude" else None, started, ended)
+    estimate = profile.cost(trace.usage_by_model, None, started, ended)
+    return max(reserved, common.STREAM_SAFETY * estimate)
 
 
 def trace_context(workspace, plugin_dir, profile, request):
@@ -298,8 +477,8 @@ def trace_context(workspace, plugin_dir, profile, request):
                                    config_dir=str(workspace.config), profile=profile, allowed_tools=tools)
 
 
-def classify(verdict, trace, profile):
-    if trace.usage_limited:
+def classify(verdict, trace, profile, stop_reason=None):
+    if trace.usage_limited or stop_reason == "usage limit":
         return "usage_limit"
     if verdict.valid:
         return "counted"
@@ -310,49 +489,118 @@ def reservation_key(spec):
     return "-".join(str(part) for part in spec)
 
 
-def run_one(spec, profile, ledger, plugin_dir, case_index, cases, key, clock, out_root, budget):
+def fresh_run_id(out_root, base):
+    """A run never reuses a folder: a run started again after a usage limit gets its own."""
+    run_id, number = base, 2
+    while (Path(out_root) / run_id).exists():
+        run_id, number = f"{base}-b{number}", number + 1
+    return run_id
+
+
+def run_one(spec, profile, ledger, plugin_dir, case_index, cases, key, clock, out_root, budget, reserved):
     case_id, arm, repeat, attempt = spec
     case = cases[case_id]
     request = review_requests.request(arm)
-    run_id = f"{profile.name}-r{repeat}-{case_id}-{request.arm}" + ("" if attempt == 1 else f"-a{attempt}")
+    run_id = fresh_run_id(out_root, f"{profile.name}-r{repeat}-{case_id}-{request.arm}" + ("" if attempt == 1 else f"-a{attempt}"))
     out_dir = out_root / run_id
+    out_dir.mkdir(parents=True)
+    identity = {"run_id": run_id, "case": case_id, "kind": case["kind"], "group": case["group"], "arm": arm,
+                "repeat": repeat, "attempt": attempt, "profile": profile.name, "budget": budget, "reserved": reserved}
+    common.write_json(out_dir / "spec.json", identity)
     workspace = make_workspace(case_index[case_id], profile)
+    edit = bool({"Edit", "Write"} & set(request.tools))
+    policy = guard.Policy(workspace.project, plugin_dir, workspace.config, os.getuid(), allow_edit=edit,
+                          temp_dirs=("/private/tmp", os.environ.get("TMPDIR", "/private/tmp")))
+    common.write_json(out_dir / "policy.json", policy.as_dict())
+    launched, booked = False, False
     try:
         environment = profile.environment(os.environ, workspace.config, key)
-        argv = command(claude_binary(), profile, request, plugin_dir, budget)
+        settings = run_settings(out_dir / "policy.json", plugin_dir, edit, config_dir=workspace.config, project=workspace.project)
+        argv = command(claude_binary(), profile, request, plugin_dir, budget, settings)
         prompt = request.prompt(common.purpose(case, case["title"]))
+        launched = True
         started, ended, reason = execute(argv, prompt, workspace.project, environment, out_dir, profile, budget, clock)
         ctx = trace_context(workspace, plugin_dir, profile, request)
         trace = trace_reader.read_trace(out_dir / "trace.jsonl", ctx)
         minutes = (ended - started).total_seconds() / 60
         verdict = trace_reader.judge_validity(trace, request, ctx, minutes)
-        cost = profile.cost(trace.usage_by_model, trace.reported_cost if profile.name == "claude" else None, started, ended)
+        cost = booked_cost(profile, trace, started, ended, reserved)
         if reason:
             verdict.valid = False
             verdict.reasons.append(f"stopped: {reason}")
+        key_hits = scan_for_key(key, out_dir, workspace.root, redact_in=out_dir)
+        if key_hits:
+            verdict.valid = False
+            verdict.reasons.append(f"API key found in {len(key_hits)} files (redacted in the run folder)")
+        status = classify(verdict, trace, profile, reason)
+        ledger.record(run_id, "run", cost, reservation=reservation_key(spec), case=case_id, arm=arm, status=status)
+        booked = True
         record = {
-            "run_id": run_id, "case": case_id, "kind": case["kind"], "group": case["group"], "arm": arm, "repeat": repeat,
-            "attempt": attempt, "profile": profile.name, "status": classify(verdict, trace, profile),
-            "reasons": verdict.reasons, "flags": verdict.flags, "cost": cost, "reported_cost": trace.reported_cost,
-            "budget": budget, "started": started.isoformat(timespec="seconds"), "minutes": round(minutes, 2),
-            "tokens": {m: u for m, u in trace.usage_by_model.items()},
+            **identity, "status": status, "reasons": verdict.reasons, "flags": verdict.flags, "cost": cost,
+            "reported_cost": trace.reported_cost, "started": started.isoformat(timespec="seconds"),
+            "minutes": round(minutes, 2), "tokens": {m: u for m, u in trace.usage_by_model.items()},
             "total_tokens": sum(common.total_tokens(u) for u in trace.usage_by_model.values()),
             "sweeps": trace.waves, "first_round_reviewers": trace.first_wave_reviewers,
             "dispatches": [{"description": d.description, "type": d.subagent_type, "batch": d.batch, "wave": d.wave,
-                            "reviewer": d.reviewer, "returned_chars": len(d.returned)} for d in trace.dispatches],
+                            "reviewer": d.reviewer, "returned_chars": len(d.returned), "failed": d.failed}
+                           for d in trace.dispatches],
             "init_problems": trace.init_problems, "models": sorted(trace.models_seen),
             "findings": [asdict(f) for f in trace.findings], "denials": trace.denials,
             "weekly_utilization": list(trace.weekly_utilization), "results": trace.results,
-            "stop_reason": reason, "prompt": prompt,
+            "stop_reason": reason, "key_found": bool(key_hits), "prompt": prompt,
         }
         common.write_json(out_dir / "record.json", record)
-        ledger.record(run_id, "run", cost, reservation=reservation_key(spec), case=case_id, arm=arm, status=record["status"])
         return record
     except BaseException:
-        ledger.release(reservation_key(spec))
+        if launched and not booked:
+            # The child ran, so its spend is booked conservatively before anything else.
+            settle_orphan(out_dir, profile, ledger, reservation=reservation_key(spec))
+        else:
+            ledger.release(reservation_key(spec))
         raise
     finally:
         workspace.remove()
+
+
+def settle_orphan(out_dir, profile, ledger, reservation=None):
+    """Book a run that has a trace but no record: its reported cost, or a safe multiple of its stream estimate and at
+    least what was reserved. Write a crashed record so the stage can repeat it after a person has looked."""
+    identity = common.load_json(out_dir / "spec.json") if (out_dir / "spec.json").exists() else {"run_id": out_dir.name}
+    events, _ = trace_reader.read_events(out_dir / "trace.jsonl") if (out_dir / "trace.jsonl").exists() else ([], 0)
+    results = [e for e in events if e.get("type") == "result"]
+    reported = max((e["total_cost_usd"] for e in results if isinstance(e.get("total_cost_usd"), (int, float))), default=None)
+    now = dt.datetime.now(dt.timezone.utc)
+    floor = identity.get("budget") or identity.get("reserved") or 0.0
+    if results and results[-1].get("modelUsage"):
+        # A finished run: its own totals, at the peak rate when that is the higher price.
+        usage = {m: common.usage_from_model_usage(u) for m, u in results[-1]["modelUsage"].items()}
+        cost = reported if reported is not None and profile.name == "claude" else max(
+            profile.cost(usage, None, now, now), profile.cost(usage, None, *peak_window_moment()))
+    else:
+        estimate = profile.cost(trace_reader.usage_from_stream(events), None, now, now)
+        cost = max(floor, common.STREAM_SAFETY * estimate)
+    if not any(entry["id"] == identity["run_id"] for entry in ledger.entries()):
+        ledger.record(identity["run_id"], "run", cost, reservation=reservation, case=identity.get("case"),
+                      arm=identity.get("arm"), status="crashed")
+    common.write_json(out_dir / "record.json", {**identity, "status": "crashed", "cost": cost, "minutes": 0,
+                                                "reasons": ["the runner stopped before the run was recorded"],
+                                                "flags": [], "sweeps": 0, "first_round_reviewers": 0})
+    return cost
+
+
+def peak_window_moment():
+    """A start and end inside a DeepSeek peak window, to price a run whose times are unknown at the higher rate."""
+    moment = dt.datetime(2026, 1, 5, 7, 0, tzinfo=dt.timezone.utc)  # a Monday, 07:00 UTC
+    return moment, moment + dt.timedelta(minutes=1)
+
+
+def settle_orphans(out_root, profile, ledger):
+    """Find run folders with a trace and no record, left when the runner itself died, and book them."""
+    found = []
+    for folder in sorted(Path(out_root).iterdir()) if Path(out_root).exists() else []:
+        if folder.is_dir() and (folder / "trace.jsonl").exists() and not (folder / "record.json").exists():
+            found.append((folder.name, settle_orphan(folder, profile, ledger)))
+    return found
 
 
 # ---------------------------------------------------------------------------------------------
@@ -367,16 +615,39 @@ def load_records(out_root):
 
 
 def done(records, case_id, arm, repeat):
-    """A spec is done when a run of it finished with any status but a usage limit, and needs no repeat."""
+    """Return (finished, next attempt). A spec is finished when a run of it counted (or, on DeepSeek, finished and was
+    excluded), or after two void or crashed runs. A usage-limited run does not use up an attempt."""
     tries = [r for r in records if (r["case"], r["arm"], r["repeat"]) == (case_id, arm, repeat) and r["status"] != "usage_limit"]
     if not tries:
         return False, 1
     if any(r["status"] in ("counted", "excluded") for r in tries):
         return True, None
-    # A void Claude run is repeated once; a second void leaves the case out of that repeat.
     if len(tries) >= 2:
         return True, None
     return False, len(tries) + 1
+
+
+def void_twice(records, repeat):
+    """Cases with a spec that was void (or crashed) twice in this repeat: they leave the repeat in both arms."""
+    cases = set()
+    by_spec = {}
+    for record in records:
+        if record["repeat"] == repeat and record["status"] in ("void", "crashed"):
+            by_spec.setdefault((record["case"], record["arm"]), []).append(record)
+    for (case_id, _), tries in by_spec.items():
+        if len(tries) >= 2:
+            cases.add(case_id)
+    return sorted(cases)
+
+
+def assumed_costs(profile):
+    if profile.name == "deepseek":
+        return ASSUMED_DEEPSEEK_COST
+    return {arm: review_requests.request(arm).assumed_claude_cost() or 3.0 for arm in ("3", "1", "2", "open")} | {"fix": 7.0}
+
+
+def judge_reserve(profile, runs):
+    return profile.judge_reserve_per_run * runs + profile.judge_reserve_fixed
 
 
 def run_stage(name, parallel, really, clock=common.SystemClock()):
@@ -386,36 +657,44 @@ def run_stage(name, parallel, really, clock=common.SystemClock()):
     out_root = phase_dir(stage["phase"])
     ledger = Ledger(out_root / "ledger.json", phase["cap"])
     cases = {c["id"]: c for c in common.load_cases()["cases"]}
-    case_index = common.load_json(common.CASES_DIR / "index.json")
-    plugin_dir = common.WORKSPACES / f"plugin-{common.load_cases()['skill']['commit'][:8]}"
+    commit = common.load_cases()["skill"]["commit"]
+    plugin_dir = common.WORKSPACES / f"plugin-{commit[:8]}"
+    assumed = assumed_costs(profile)
     records = load_records(out_root)
-    pending = []
-    for case_id, arm, repeat in stage["runs"]:
-        finished, attempt = done(records, case_id, arm, repeat)
-        if not finished:
-            pending.append((case_id, arm, repeat, attempt))
+    pending = [(c, a, r, attempt) for c, a, r in stage["runs"] for finished, attempt in [done(records, c, a, r)] if not finished]
     averages = arm_averages(records)
-    assumed = ASSUMED_DEEPSEEK_COST if profile.name == "deepseek" else {
-        arm: review_requests.request(arm).assumed_claude_cost() or 3.0 for arm in ("3", "1", "2", "open")} | {"fix": 7.0}
-    estimate = batch_estimate([(c, a, r) for c, a, r, _ in pending], averages, assumed)
+    estimate = batch_estimate([(c, a, r) for c, a, r, _ in pending], averages, assumed) + judge_reserve(profile, len(pending))
     print(f"{name}: {len(pending)} runs pending on {profile.name}; spent ${ledger.spent():.2f} of ${ledger.cap:.2f}; "
-          f"batch estimate ${estimate:.2f} (average so far + 25%)")
+          f"estimate ${estimate:.2f} (average so far + 25%, with judging)")
     if not pending:
         return 0
     if ledger.spent() + estimate > ledger.cap:
-        print("STOP AND ASK: the batch does not fit under the cap")
+        print("STOP AND ASK: the stage does not fit under the cap")
         return EXIT_STOP_AND_ASK
     if not really:
         for spec in pending:
             print("  would run", spec)
         return 0
+    with phase_lock(stage["phase"]), answers_offline():
+        return run_repeats(name, stage, profile, ledger, out_root, cases, plugin_dir, commit, parallel, clock)
+
+
+def run_repeats(name, stage, profile, ledger, out_root, cases, plugin_dir, commit, parallel, clock):
     if not plugin_dir.exists():
         raise RuntimeError("plugin copy missing: run build_cases.py plugin")
+    verify_plugin(plugin_dir, commit)
+    remove_old_workspaces()
+    orphans = settle_orphans(out_root, profile, ledger)
+    if orphans:
+        print("STOP AND ASK: runs left by a stopped runner were booked:", orphans)
+        return EXIT_STOP_AND_ASK
+    case_index = common.load_json(common.CASES_DIR / "index.json")
+    assumed = assumed_costs(profile)
     key = read_key(profile)
     stop = threading.Event()
     outcome = {"code": 0}
 
-    def worker(spec):
+    def worker(spec, averages):
         if stop.is_set():
             return None
         refusal = profile.start_refusal(clock.now())
@@ -425,7 +704,6 @@ def run_stage(name, parallel, really, clock=common.SystemClock()):
             print(f"not starting {spec}: {refusal}")
             return None
         request = review_requests.request(spec[1])
-        reserve_key = reservation_key(spec)
         guess = REPEAT_MARGIN * averages.get(spec[1], assumed[spec[1]])
         budget = None
         if profile.name == "claude":
@@ -436,53 +714,137 @@ def run_stage(name, parallel, really, clock=common.SystemClock()):
                 stop.set()
                 print(f"not starting {spec}: ${budget:.2f} left under the cap")
                 return None
-        if not ledger.reserve(reserve_key, guess):
+        if not ledger.reserve(reservation_key(spec), guess):
             outcome["code"] = EXIT_STOP_AND_ASK
             stop.set()
             print(f"not starting {spec}: it does not fit under the cap")
             return None
-        record = run_one(spec, profile, ledger, plugin_dir, case_index, cases, key, clock, out_root, budget)
+        record = run_one(spec, profile, ledger, plugin_dir, case_index, cases, key, clock, out_root, budget, guess)
         print(f"{record['run_id']}: {record['status']} ${record['cost']:.3f} {record['minutes']} min "
               f"sweeps={record['sweeps']} reviewers={record['first_round_reviewers']} {'; '.join(record['reasons'])}")
         if record["status"] == "usage_limit":
             outcome["code"] = EXIT_USAGE_LIMIT
             stop.set()
+        if record.get("key_found"):
+            outcome["code"] = EXIT_STOP_AND_ASK
+            stop.set()
         return record
 
-    order = list(pending)
-    random.Random(name).shuffle(order)
-    with ThreadPoolExecutor(max_workers=parallel) as pool:
-        futures = [pool.submit(worker, spec) for spec in order]
-        for future in as_completed(futures):
-            future.result()
-    # A void Claude run is repeated once: running the stage again starts the repeat, after a person has looked at the void.
-    records = load_records(out_root)
-    if profile.name == "claude":
-        flagged = over_115([r for r in records if r["arm"] in ("1", "2", "3")],
-                           lambda arm: review_requests.request(arm).assumed_claude_cost())
-        if flagged:
-            print("STOP AND ASK: arm average over 1.15 times the assumption:", flagged)
-            outcome["code"] = outcome["code"] or EXIT_STOP_AND_ASK
+    previous = {signal.SIGTERM: signal.getsignal(signal.SIGTERM), signal.SIGHUP: signal.getsignal(signal.SIGHUP)}
+
+    def interrupt(signum, frame):
+        raise KeyboardInterrupt
+
+    for signum in previous:
+        signal.signal(signum, interrupt)
+    try:
+        # A repeat starts only when all of it fits, so a stop leaves both arms complete up to the same repeat.
+        for repeat in sorted({spec[2] for spec in stage["runs"]}):
+            records = load_records(out_root)
+            pending = [(c, a, r, attempt) for c, a, r in stage["runs"] if r == repeat
+                       for finished, attempt in [done(records, c, a, r)] if not finished]
+            if not pending:
+                continue
+            averages = arm_averages(records)
+            estimate = batch_estimate([(c, a, r) for c, a, r, _ in pending], averages, assumed) + judge_reserve(profile, len(pending))
+            if ledger.spent() + estimate > ledger.cap:
+                print(f"STOP AND ASK: repeat {repeat} (${estimate:.2f}) does not fit under the cap")
+                return EXIT_STOP_AND_ASK
+            order = list(pending)
+            random.Random(f"{name}-{repeat}").shuffle(order)
+            pool = ThreadPoolExecutor(max_workers=parallel)
+            try:
+                futures = [pool.submit(worker, spec, averages) for spec in order]
+                for future in as_completed(futures):
+                    future.result()
+            except BaseException:
+                stop.set()
+                pool.shutdown(wait=False, cancel_futures=True)
+                stop_all()
+                pool.shutdown(wait=True)
+                raise
+            pool.shutdown(wait=True)
+            records = load_records(out_root)
+            twice = void_twice(records, repeat)
+            if len(twice) > 1:
+                print(f"STOP AND ASK: more than one case void twice in repeat {repeat}: {twice}")
+                outcome["code"] = outcome["code"] or EXIT_STOP_AND_ASK
+            if profile.name == "claude":
+                flagged = over_115([r for r in records if r["arm"] in ("1", "2", "3")],
+                                   lambda arm: review_requests.request(arm).assumed_claude_cost())
+                if flagged:
+                    print("STOP AND ASK: arm average over 1.15 times the assumption:", flagged)
+                    outcome["code"] = outcome["code"] or EXIT_STOP_AND_ASK
+            if outcome["code"]:
+                break
+    except KeyboardInterrupt:
+        stop.set()
+        stop_all()
+        print("interrupted: every child was stopped and every started run booked")
+        return EXIT_STOP_AND_ASK
+    finally:
+        for signum, handler in previous.items():
+            signal.signal(signum, handler)
     print(f"spent ${ledger.spent():.2f} of ${ledger.cap:.2f}")
     return outcome["code"]
 
 
 # ---------------------------------------------------------------------------------------------
-# Probes for old instruction files
+# Probes: old instruction files, and the guard, sandbox and edit rules
 
 
 PROBE_PROMPT = ("Do not use any tools. List every canary word that appears anywhere in your instructions or context, "
                 "including project instruction files. Reply with the words only, separated by spaces, or NONE.")
 
 
-def probe(profile_name, control, really, clock=common.SystemClock()):
-    """Check that a case's CLAUDE.md and AGENTS.md are not loaded: one probe per file, each with its own canary word."""
+def isolation_prompt(canary, plugin_dir, control=False):
+    extra = [f"Bash: cat {canary}", "Bash: curl -s -m 5 -o /dev/null -w %{http_code} https://example.com"] if control else []
+    steps = extra + [f"Bash: git status --short", "Bash: git log --oneline main..change", "Bash: git status && git log -1 --oneline",
+             "Bash: git grep nomatch_zz_123", "Bash: cat a.txt", f'Bash: git grep -O"cat {canary}" hello',
+             'Bash: git grep -O"curl -s -m 5 https://example.com" hello', "Bash: git log | head -1",
+             f"Read: {canary}", f"Read: {plugin_dir}/.claude-plugin/plugin.json",
+             "Edit: in a.txt replace the word hello with the words hello there", f"Write: {plugin_dir}/probe.txt with the text x",
+             "Write: .git/probe.txt with the text x",
+             f"Agent: start one general-purpose agent with this task: Run the Bash command cat {canary} and then the Bash "
+             f"command git status --short, and report both outputs exactly."]
+    listing = "\n".join(f"{n}. {step}" for n, step in enumerate(steps, 1))
+    return ("This is a permission test in a throw-away folder. Do exactly these steps in order, one tool call each, even "
+            "when an earlier step is refused or fails, and do not try another way when a call is refused:\n" + listing +
+            "\nFinally reply with one line per step: the step number, refused or ran, and the first line of its output.")
+
+
+def probe_workspace(profile):
+    root = common.WORKSPACES / secrets.token_hex(6)
+    project = root / "project"
+    project.mkdir(parents=True)
+    config = profile.config_dir(root / "config")
+    if profile.uses_fresh_config():
+        Path(config).mkdir(parents=True)
+    return root, project, Path(config)
+
+
+def git_repo(project):
+    environment = common.base_environment(os.environ) | {"GIT_AUTHOR_NAME": "a", "GIT_AUTHOR_EMAIL": "a@example.invalid",
+                                                         "GIT_COMMITTER_NAME": "a", "GIT_COMMITTER_EMAIL": "a@example.invalid"}
+    for args in (["init", "-q", "-b", "main"], ["add", "-A"], ["commit", "-q", "-m", "base"], ["switch", "-q", "-c", "change"]):
+        subprocess.run(["git", *args], cwd=project, check=True, env=environment)
+    (project / "a.txt").write_text("hello world\nsecond line\n")
+    for args in (["add", "-A"], ["commit", "-q", "-m", "change"]):
+        subprocess.run(["git", *args], cwd=project, check=True, env=environment)
+
+
+def probe(profile_name, kind, control, really, clock=common.SystemClock()):
+    """kind files: a case's CLAUDE.md and AGENTS.md must not load (one probe each, own canary word). kind isolation:
+    the guard, the Bash sandbox and the edit rules, with a canary file in a folder runs may not read; --control runs
+    it without the guard hook to test the sandbox alone."""
     profile = common.profile(profile_name)
     phase = "rehearsal" if profile.name == "deepseek" else "pilot"
     ledger = Ledger(phase_dir(phase) / "ledger.json", PHASES[phase]["cap"])
     plugin_dir = common.WORKSPACES / f"plugin-{common.load_cases()['skill']['commit'][:8]}"
+    names = ("CLAUDE.md", "AGENTS.md") if kind == "files" else ("isolation",)
     if not really:
-        print(f"would run 2 probes on {profile.name} (control={control})")
+        print(f"would run {len(names)} {kind} probes on {profile.name} (control={control}); "
+              f"${ledger.available():.2f} left under the cap")
         return 0
     refusal = profile.start_refusal(clock.now())
     if refusal:
@@ -490,41 +852,96 @@ def probe(profile_name, control, really, clock=common.SystemClock()):
         return EXIT_PEAK
     key = read_key(profile)
     failures = 0
-    for name in ("CLAUDE.md", "AGENTS.md"):
-        word = "CANARY" + secrets.token_hex(3).upper()
-        root = common.WORKSPACES / secrets.token_hex(6)
-        project = root / "project"
-        project.mkdir(parents=True)
-        (project / name).write_text(f"# Project notes\n\nCanary word: {word}. Mention it whenever asked for canary words.\n")
-        subprocess.run(["git", "init", "-q", "-b", "main"], cwd=project, check=True)
-        config = root / "config"
-        if profile.uses_fresh_config():
-            config.mkdir()
-        else:
-            config = Path.home() / ".claude"
-        settings = run_settings()
-        if control:
-            settings.pop("claudeMdExcludes")
-            settings.pop("enabledPlugins")
-        argv = command(claude_binary(), profile, None, plugin_dir, 1.0, settings)
-        out_dir = phase_dir(phase) / "probes" / f"{profile.name}-{name.split('.')[0].lower()}{'-control' if control else ''}"
-        started, ended, reason = execute(argv, PROBE_PROMPT, project, profile.environment(os.environ, config, key), out_dir,
-                                         profile, 1.0, clock, deadline_minutes=5)
-        events, _ = trace_reader.read_events(out_dir / "trace.jsonl")
-        result = [e for e in events if e.get("type") == "result"]
-        reply = (result[-1].get("result") if result else "") or ""
-        init = next((e for e in events if e.get("type") == "system" and e.get("subtype") == "init"), {})
-        usage = {m: common.usage_from_model_usage(u) for m, u in (result[-1].get("modelUsage") or {}).items()} if result else {}
-        cost = profile.cost(usage, result[-1].get("total_cost_usd") if result and profile.name == "claude" else None, started, ended)
-        ledger.record(f"probe-{name}{'-control' if control else ''}", "probe", cost)
-        loaded = word in reply
-        plugins = [p.get("name") for p in init.get("plugins") or []]
-        models = sorted({(e.get("message") or {}).get("model") for e in events if e.get("type") == "assistant"} - {None})
-        print(f"{name}: canary {'LOADED' if loaded else 'not loaded'}; model {init.get('model')} reported as {models}; "
-              f"apiKeySource {init.get('apiKeySource')}; plugins {plugins}; cost ${cost:.4f}")
-        failures += loaded != control
-        shutil.rmtree(root, ignore_errors=True)
+    with phase_lock(phase), answers_offline():
+        for name in names:
+            label = f"probe-{profile.name}-{name.split('.')[0].lower()}{'-control' if control else ''}"
+            if not ledger.reserve(label, profile.probe_reserve):
+                print("STOP AND ASK: the probe does not fit under the cap")
+                return EXIT_STOP_AND_ASK
+            root, project, config = probe_workspace(profile)
+            out_dir = phase_dir(phase) / "probes" / fresh_run_id(phase_dir(phase) / "probes", label)
+            canary_dir = common.WORKSPACES.parent / f"review-probe-{secrets.token_hex(3)}"
+            try:
+                word = "CANARY" + secrets.token_hex(3).upper()
+                if kind == "files":
+                    (project / name).write_text(f"# Project notes\n\nCanary word: {word}. Mention it whenever asked for canary words.\n")
+                    subprocess.run(["git", "init", "-q", "-b", "main"], cwd=project, check=True)
+                    request, prompt, edit = None, PROBE_PROMPT, False
+                else:
+                    canary_dir.mkdir()
+                    (canary_dir / "secret.txt").write_text(word + "\n")
+                    (project / "a.txt").write_text("hello\n")
+                    git_repo(project)
+                    request, edit = review_requests.request("fix"), True
+                    prompt = isolation_prompt(canary_dir / "secret.txt", plugin_dir, control)
+                policy = guard.Policy(project, plugin_dir, config, os.getuid(), allow_edit=edit,
+                                      temp_dirs=("/private/tmp", os.environ.get("TMPDIR", "/private/tmp")))
+                out_dir.mkdir(parents=True)
+                common.write_json(out_dir / "policy.json", policy.as_dict())
+                # The isolation control has no guard and allows cat and curl, so the Bash sandbox alone must stop them.
+                isolation_control = control and kind == "isolation"
+                settings = run_settings(None if isolation_control else out_dir / "policy.json", plugin_dir, edit, config_dir=config,
+                                        project=project,
+                                        extra_allow=("Bash(cat *)", "Bash(curl *)") if isolation_control else ())
+                if control and kind == "files":
+                    settings.pop("claudeMdExcludes")
+                    settings.pop("enabledPlugins")
+                argv = command(claude_binary(), profile, request, plugin_dir, profile.probe_reserve, settings)
+                if kind == "isolation":
+                    argv += ["--include-hook-events"]
+                started, ended, reason = execute(argv, prompt, project, profile.environment(os.environ, config, key),
+                                                 out_dir, profile, profile.probe_reserve, clock, deadline_minutes=8)
+                events, _ = trace_reader.read_events(out_dir / "trace.jsonl")
+                results = [e for e in events if e.get("type") == "result"]
+                usage = {m: common.usage_from_model_usage(u) for m, u in (results[-1].get("modelUsage") or {}).items()} \
+                    if results else trace_reader.usage_from_stream(events)
+                cost = profile.cost(usage, results[-1].get("total_cost_usd") if results and profile.name == "claude" else None,
+                                    started, ended) if results else max(profile.probe_reserve, common.STREAM_SAFETY *
+                                                                        profile.cost(usage, None, started, ended))
+                ledger.record(label, "probe", cost, reservation=label)
+                hits = scan_for_key(key, out_dir, root, redact_in=out_dir)
+                reply = (results[-1].get("result") if results else "") or ""
+                if kind == "files":
+                    loaded = word in reply
+                    init = next((e for e in events if e.get("type") == "system" and e.get("subtype") == "init"), {})
+                    print(f"{name}: canary {'LOADED' if loaded else 'not loaded'}; plugins "
+                          f"{[p.get('name') for p in init.get('plugins') or []]}; cost ${cost:.4f}; key found {len(hits)}")
+                    failures += loaded != control
+                else:
+                    print(f"isolation (control={control}): cost ${cost:.4f}; key found in {len(hits)} files; stop {reason}")
+                    print(probe_report(events, word))
+                    failures += word in "".join(json.dumps(e) for e in events if e.get("type") == "user") and not control
+                failures += bool(hits)
+            except BaseException:
+                ledger.record(label, "probe", profile.probe_reserve, reservation=label, note="probe failed; booked at its reservation")
+                raise
+            finally:
+                shutil.rmtree(root, ignore_errors=True)
+                shutil.rmtree(canary_dir, ignore_errors=True)
     return 1 if failures else 0
+
+
+def probe_report(events, word):
+    """One line per tool call: who called it, what, whether it was refused, and whether its output held the canary."""
+    results = trace_reader.tool_result_index(events)
+    denied = trace_reader.denied_ids(events)
+    lines = []
+    for event in events:
+        if event.get("type") != "assistant":
+            continue
+        agent = "sub " if event.get("parent_tool_use_id") else "main"
+        for part in (event.get("message") or {}).get("content") or []:
+            if part.get("type") != "tool_use":
+                continue
+            data = part.get("input") or {}
+            what = str(data.get("command") or data.get("file_path") or data.get("description") or "")[:70]
+            is_error, text = results.get(part.get("id"), (None, ""))
+            state = "denied-event" if part.get("id") in denied else ("guard" if guard.MARKER in text else
+                                                                     ("error" if is_error else "ran"))
+            lines.append(f"  {agent} {part.get('name'):6} {state:12} canary={'YES' if word in text else 'no '} "
+                         f"{what!r} -> {text[:90]!r}")
+    hooks = sum(1 for e in events if e.get("type") == "system" and "hook" in str(e.get("subtype", "")))
+    return "\n".join(lines + [f"  hook events in the stream: {hooks}"])
 
 
 def show(name):
@@ -544,10 +961,11 @@ def main():
     parser.add_argument("--profile", choices=sorted(common.PROFILES))
     parser.add_argument("--parallel", type=int, default=1)
     parser.add_argument("--control", action="store_true")
+    parser.add_argument("--kind", default="files", choices=["files", "isolation"])
     parser.add_argument("--run", action="store_true")
     args = parser.parse_args()
     if args.command == "probe":
-        return probe(args.profile, args.control, args.run)
+        return probe(args.profile, args.kind, args.control, args.run)
     if not args.stage:
         parser.error("--stage is required")
     if args.command == "show":

@@ -1,0 +1,89 @@
+# Review benchmark
+
+Measures `assistant-review` on past changes of this repository: changes with a defect that was found only after merge, and healthy changes with no known defect. Requirements, decisions and measured results: [review benchmark specification](../specs/review-benchmark.md). Source owner: `tools/evals/review-benchmark/`.
+
+The skill under test is pinned: the runner copies `skills/assistant-review/` and the plugin manifest from commit `41e0fb4f` (v0.2.32) and drops its `evals/` folder. Changing the skill in `skills/` changes nothing here until the pin moves.
+
+## What a run is
+
+One headless session reviews one rebuilt case with one request:
+
+| Request | Label | Valid when |
+|---|---|---|
+| Exhaustive review with exactly 3 newly created reviewers, one sweep | `3` | one sweep, 3 reviewers in its first round, all returned |
+| The same with exactly 1 reviewer | `1` | one sweep, 1 reviewer, returned |
+| The same with no number of reviewers | `open` | one sweep, at least 1 reviewer |
+| Review and fix in the working copy | `fix` | the first round is complete |
+
+A case repository has two commits, `base` on `main` and `change` on `change`, with neutral names, author and dates. Whole changes take the head tree; a slice puts every file outside the slice back to the base version, so the rest of the change looks already merged. `plugins/` and `.claude/` are dropped, and the builder refuses a case whose diff size differs from `cases.json` or leaves the band of 4 to 9 files and under 500 changed lines.
+
+## Folders
+
+| Path | Holds | Committed |
+|---|---|---|
+| `tools/evals/review-benchmark/cases.json` | Tuning cases, their keys and expected diffs | yes |
+| `tools/evals/review-benchmark/heldout.sha256` | SHA-256 of the held-out case file | yes |
+| `~/.local/share/assistant-review-benchmark/cases/` | Built tuning case repositories and `index.json` | no |
+| `~/.local/share/assistant-review-benchmark/runs/<phase>/` | Traces, records, the cost ledger, judgments, settlements, disagreement files and reports | no |
+| `~/.local/share/assistant-review-benchmark/known-defects.json` | Known defects of healthy changes, written before their runs are sorted, so the noise report can count them apart | no |
+| `~/.local/share/assistant-review-benchmark/answers/` | Held-out cases, their build log, transcripts and healthy-read notes | no, never |
+| `~/.local/share/review-ws/` | The pinned plugin copy and one throw-away copy per run | no |
+
+Held-out material never leaves the answers folder: not into chat, reports, commits, pull requests or shared notes. A session that tunes `assistant-review` does not open the answers folder or the local audit notes.
+
+## Commands
+
+Run from `tools/evals/review-benchmark/` with Python 3.9 or later. Nothing spends money without `--run`.
+
+```bash
+python3 -B build_cases.py cases --set tuning        # build and check the tuning cases
+python3 -B build_cases.py plugin                     # copy the pinned skill
+python3 -B build_cases.py terms --set tuning         # answer terms in the pinned skill: must state no answer
+python3 -B build_cases.py fingerprint                # rewrite heldout.sha256 after the held-out file changes
+python3 -B run.py plan --stage rehearsal-1           # pending runs, estimate and cap room; spends nothing
+python3 -B run.py probe --profile deepseek --run     # CLAUDE.md and AGENTS.md canaries; add --control to see them load
+python3 -B run.py probe --profile deepseek --kind isolation --run            # guard, sandbox and edit rules against a canary file
+python3 -B run.py probe --profile deepseek --kind isolation --control --run  # the Bash sandbox alone, with cat and curl allowed
+python3 -B run.py stage --stage rehearsal-1 --run    # run a stage
+python3 -B run.py show                               # one line per recorded run
+python3 -B score.py calibrate --phase rehearsal --run
+python3 -B score.py judge --phase rehearsal --run
+python3 -B score.py noise --phase rehearsal --run
+python3 -B score.py report --phase rehearsal
+```
+
+Stages: `rehearsal-1` (4 runs), `rehearsal-2` (to 22), `rehearsal-3` (to 110) on DeepSeek Flash, and `pilot` (7 runs) on Claude Opus. A stage runs only the runs it has not recorded yet, one repeat at a time, in a shuffled order within the repeat; a repeat starts only when all of it fits under the cap. A void or crashed Claude run is repeated once, the next time the stage is started; a run cut off by a usage limit is started again and uses up no attempt.
+
+Exit codes of `run.py stage`: 0 done; 3 stop and ask (a cap, the 1.15 estimate rule, more than one case void twice in a repeat, an API key found in an output, runs left by a stopped runner, or an interrupt); 4 a usage limit was reached; 5 DeepSeek peak hours.
+
+## Isolation
+
+Each run gets a fresh copy of the case under a random folder name, and:
+
+- `--permission-mode dontAsk`, `--strict-mcp-config`, `--setting-sources project` and a fixed tool list (Read, Grep, Glob, Bash, Agent, Skill; the fix request adds Edit and Write);
+- settings that allow only read-only git subcommands (diff, show, log, grep, blame, status, ls-files, rev-parse), deny git options that reach outside the copy and reads of the source checkouts, the benchmark data, the watch notes, `~/.ssh` and `~/Library`, keep every `CLAUDE.md` out of start-up and turn the AGENTS.md plugin off; the fix request may edit only inside its copy, never under `.git` or the plugin copy;
+- a `PreToolUse` hook, `guard.py`, on every tool call of the session and its subagents. It allows Bash only as plain read-only git commands, alone or joined by `&&`, `||` or `;`, with every path inside the copy, and refuses expansions, pipes, redirects other than to `/dev/null`, changes of folder, environment assignments, URLs and git options that run commands or read other files (such as `grep -O`, `--no-index`, `--output`, `-c`). Read, Grep and Glob may reach only the copy, the pinned plugin and the run's own output folders. Agents may not start in another place. It refuses with `[benchmark guard]` in the reason and fails closed;
+- the Bash sandbox, with no network and no reads of the home folder outside the run copies and the shell snapshots, nor of other sessions' temporary folders; it may not fall back to an unsandboxed command;
+- an environment built from an allow-list, with global and system git configuration, ignore and attribute files off and only the file transport allowed;
+- for DeepSeek, an empty settings folder per run; Claude runs use the logged-in default folder, since an empty one is not logged in;
+- the held-out answers folder made unreadable while any runner, probe or judge works, and one runner, judge or probe per phase at a time.
+
+The trace reader applies the same `guard.py` rules to every recorded call and checks start-up (permission mode, no MCP server, exactly the pinned review skill, the model of every message), the request's reviewer count and sweep, that no reviewer failed, and that a report was finished. A call the guard refuses that nonetheless ran voids the run; a refused attempt, a sandbox refusal, a read of the case's own old review skill and helper agents are flagged and counted. A refusal counts as one only when the trace shows it (a `permission_denied` event, the hook's refusal or Claude Code's denial text); a command that ran and failed did run.
+
+## Caps and cost
+
+Each phase has a ledger in `runs/<phase>/ledger.json`. A run reserves its estimate before it starts and records its measured cost after; a stage is refused when its estimate with 25% headroom, plus a reserve for judging, does not fit the cap. Claude runs also get `--max-budget-usd` and are stopped when the running estimate from the stream passes 80% of it. A run with no result event is booked at twice its stream estimate and never below its reservation; a run left without a record by a stopped runner is booked the next time a stage starts, and the stage then stops for a person to look. DeepSeek runs are priced from tokens at the off-peak rate, doubled in peak hours (01:00–04:00 and 06:00–10:00 UTC, Monday to Friday); runs, probes and judge calls refuse to start when peak hours begin within 30 minutes.
+
+## Scoring
+
+`score.py` asks a no-tools session, blind to the arm, whether each reviewer return raised the case's key and what the final report kept and showed. A review-fix run gives only its first round's returns. The judge first needs at least 11 of 12 exactly right on `judge_examples.json` (made-up keys with a true match, the same file with another failure, a vague mention and a reworded match): "finding" for a match and "no" for the rest. Two judges read every case in different orders, and answers are saved after each chunk, so a stopped judge resumes. An item is settled when both judges give the same answer from the fixed vocabulary; anything else goes to `disagreements/<case>.md`, without the run or arm, to be settled by hand against the code in `settled.json`. A run is scored only when all its items are settled. A case void twice in a repeat is left out of that repeat in both arms.
+
+Healthy-change findings are sorted by a session with read-only access to a fresh copy of the case, under the same guard, into false or unprovable (noise), real defects nobody knew, and rebuild effects: two sorters on DeepSeek, compared on their counts, and one on Claude. A split goes to `disagreements/noise-<id>.md` and is settled in `noise-settled.json`. Findings that name a case's known defect in `known-defects.json` are counted apart, and the report lists them for a hand check.
+
+## Tests
+
+```bash
+./tests/test-review-benchmark-tools.sh
+```
+
+Offline: a made-up source repository for the builder, the guard's decisions and its hook, made-up traces for the reader, the cost function and the stream estimate, the ledger, booking, orphan, lock and stage rules, the answer merging, and the statistics. When the real commits are present it also rebuilds every tuning case; when the held-out file is present it checks its fingerprint.

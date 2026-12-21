@@ -23,14 +23,15 @@ import json
 import os
 import random
 import secrets
-import shutil
 import sys
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from statistics import mean
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import common  # noqa: E402
+import guard  # noqa: E402
 import run as runner  # noqa: E402
 import trace_reader  # noqa: E402
 
@@ -119,8 +120,8 @@ def three_find_more(scores_three, scores_one):
     differences = [100 * (scores_three[g] - scores_one[g]) for g in groups]
     gain = mean(differences) if differences else 0.0
     p = sign_flip_p(differences)
-    return {"gain_points": gain, "p": p, "claim": gain >= CLAIM_POINTS and p <= CLAIM_P,
-            "result": "three find more" if gain >= CLAIM_POINTS and p <= CLAIM_P else "not shown"}
+    claim = gain >= CLAIM_POINTS - 1e-9 and p <= CLAIM_P + 1e-12
+    return {"gain_points": gain, "p": p, "claim": claim, "result": "three find more" if claim else "not shown"}
 
 
 def chance_band(repeat_totals, floor=10.0):
@@ -216,24 +217,7 @@ def pooled_single(run_stages_one, k):
 
 
 # ---------------------------------------------------------------------------------------------
-# Judging (model calls)
-
-
-def judge_items(records, cases, seed):
-    """Build unlabeled items for one judge: every counted run's reviewer returns and its final output."""
-    items, keymap = [], {}
-    rng = random.Random(seed)
-    for record in records:
-        trace = load_trace(record)
-        for index, dispatch in enumerate(d for d in trace.dispatches if d.reviewer):
-            item_id = secrets.token_hex(4)
-            items.append({"id": item_id, "type": "reviewer", "text": dispatch.returned})
-            keymap[item_id] = {"run": record["run_id"], "type": "reviewer", "slot": index}
-        item_id = secrets.token_hex(4)
-        items.append({"id": item_id, "type": "final", "text": trace.final_text})
-        keymap[item_id] = {"run": record["run_id"], "type": "final"}
-    rng.shuffle(items)
-    return items, keymap
+# Prompts (pure)
 
 
 def chunks(items, limit=CHUNK_CHARS):
@@ -270,49 +254,200 @@ def parse_json_reply(text):
     return json.loads(text[start:end + 1])
 
 
-def ask(profile, prompt, ledger, label, tools=None, workspace_from=None, clock=common.SystemClock()):
-    """Run one headless session and return its last result text and cost. No tools unless given."""
-    key = runner.read_key(profile)
-    if workspace_from is not None:
-        workspace = runner.make_workspace(workspace_from, profile)
-    else:
-        root = common.WORKSPACES / secrets.token_hex(6)
-        (root / "project").mkdir(parents=True)
-        config = root / "config"
-        if profile.uses_fresh_config():
-            config.mkdir()
+# ---------------------------------------------------------------------------------------------
+# Answers (pure)
+
+VOCAB = {"reviewer": {"raised": ("finding", "observation", "no")},
+         "final": {"kept": ("confirmed", "refuted", "not_confirmed", "absent"),
+                   "shown": ("finding", "observation", "refuted", "no")}}
+NOISE_CLASSES = ("false", "real", "rebuild")
+SEVERITIES = ("must_fix", "should_fix", "nit")
+JUDGES = ("1", "2")
+
+
+def valid_answer(kind, answer):
+    return isinstance(answer, dict) and all(answer.get(f) in allowed for f, allowed in VOCAB[kind].items())
+
+
+def settled_answers(judgments, settled, judges=JUDGES):
+    """Merge the judges per item. The item's kind comes from the key map. An item is settled when every judge gave a
+    valid answer and they agree, or when a person settled it; anything else (a missing answer, a word outside the
+    vocabulary, a split) is a disagreement. Return (answers by item, disagreements)."""
+    merged, disagreements = {}, []
+    for item_id, where in judgments["keymap"].items():
+        kind = where["type"]
+        if item_id in settled:
+            if not valid_answer(kind, settled[item_id]):
+                raise ValueError(f"settled answer for {item_id} is outside the vocabulary")
+            merged[item_id] = settled[item_id]
+            continue
+        answers = [judgments.get("answers", {}).get(item_id, {}).get(j) for j in judges]
+        if all(valid_answer(kind, a) for a in answers) and all(a[f] == answers[0][f] for a in answers for f in VOCAB[kind]):
+            merged[item_id] = {**{f: answers[0][f] for f in VOCAB[kind]}, "severity": answers[0].get("severity", "")}
         else:
-            config = Path.home() / ".claude"
-        workspace = runner.Workspace(root, root / "project", config)
-    out_dir = common.RUNS_DIR / "calls" / f"{label}-{secrets.token_hex(3)}"
-    try:
-        refusal = profile.start_refusal(clock.now())
-        if refusal:
-            raise RuntimeError(f"not starting {label}: {refusal}")
-        argv = [str(runner.claude_binary()), "-p", "--model", profile.model, "--setting-sources", "project",
-                "--strict-mcp-config", "--settings", json.dumps(runner.run_settings()), "--tools", ",".join(tools) if tools else "",
-                "--permission-mode", "dontAsk", "--output-format", "stream-json", "--verbose",
-                *profile.spend_flags(min(5.0, ledger.available()))]
-        if not ledger.reserve(label, 0.5 if profile.name == "deepseek" else 3.0):
-            raise RuntimeError(f"{label} does not fit under the cap")
-        started, ended, reason = runner.execute(argv, prompt, workspace.project, profile.environment(os.environ, workspace.config, key),
-                                                out_dir, profile, None, clock, deadline_minutes=20)
-        events, _ = trace_reader.read_events(out_dir / "trace.jsonl")
-        results = [e for e in events if e.get("type") == "result"]
-        last = results[-1] if results else {}
+            disagreements.append(item_id)
+    return merged, disagreements
+
+
+def runs_from_answers(keymap, merged):
+    """Stages per run, only for runs whose every item is settled. Return (stages by run, unsettled run ids)."""
+    items_by_run, unsettled = {}, set()
+    for item_id, where in keymap.items():
+        if item_id not in merged:
+            unsettled.add(where["run"])
+            continue
+        items_by_run.setdefault(where["run"], []).append({"type": where["type"], **merged[item_id]})
+    stages = {run: stage_of_run(items) for run, items in items_by_run.items() if run not in unsettled}
+    return stages, sorted(unsettled)
+
+
+def valid_noise(answer):
+    findings = answer.get("findings") if isinstance(answer, dict) else None
+    return isinstance(findings, list) and all(
+        isinstance(f, dict) and f.get("class") in NOISE_CLASSES and f.get("severity") in SEVERITIES for f in findings)
+
+
+def noise_counts(findings, known=None):
+    """Counts of one run's sorted findings: false must/should-fix, false nits, real, rebuild. Findings that match the
+    case's known defect are counted apart, whatever class they were given."""
+    counts = {"sorted": len(findings), "false_must_should": 0, "false_nits": 0, "real": 0, "rebuild": 0, "known": []}
+    for finding in findings:
+        if known and matches_known(finding, known):
+            counts["known"].append({"class": finding["class"], "severity": finding["severity"], "title": finding.get("title", "")})
+            continue
+        if finding["class"] == "false":
+            counts["false_nits" if finding["severity"] == "nit" else "false_must_should"] += 1
+        else:
+            counts[finding["class"]] += 1
+    return counts
+
+
+def matches_known(finding, known):
+    """A finding names a known defect when its title and evidence hold a term from every group of the matcher."""
+    text = f"{finding.get('title', '')} {finding.get('evidence', '')}".lower()
+    return all(any(term.lower() in text for term in group) for group in known["all_of"])
+
+
+def merged_noise(entry, settled):
+    """The findings list a run is scored on: a person's settlement, else the sorters' when they agree on every count.
+    Return None while it is unsettled."""
+    if entry["blind"] in settled:
+        findings = settled[entry["blind"]]["findings"]
+        if not valid_noise({"findings": findings}):
+            raise ValueError(f"settled noise for {entry['blind']} is outside the vocabulary")
+        return findings
+    answers = entry["answers"]
+    if not answers or not all(valid_noise(a) for a in answers):
+        return None
+    keys = ("false_must_should", "false_nits", "real", "rebuild")
+    counts = [noise_counts(a["findings"]) for a in answers]
+    if all(c[k] == counts[0][k] for c in counts for k in keys):
+        return answers[0]["findings"]
+    return None
+
+
+def left_out_pairs(records):
+    """(case, repeat) pairs left out of both arms: a run void twice in that repeat, in any arm."""
+    tries = {}
+    for record in records:
+        if record["status"] in ("void", "crashed"):
+            tries.setdefault((record["case"], record["arm"], record["repeat"]), []).append(record)
+    return {(case, repeat) for (case, _, repeat), runs in tries.items() if len(runs) >= 2}
+
+
+# ---------------------------------------------------------------------------------------------
+# Model calls
+
+CALL_RESERVE = {"deepseek": 0.5, "claude": 3.0}
+
+
+class CapReached(RuntimeError):
+    pass
+
+
+def empty_workspace(profile):
+    root = common.WORKSPACES / secrets.token_hex(6)
+    (root / "project").mkdir(parents=True)
+    config = Path(profile.config_dir(root / "config"))
+    if profile.uses_fresh_config():
+        config.mkdir()
+    return runner.Workspace(root, root / "project", config)
+
+
+def call_cost(profile, events, started, ended, reserved):
+    results = [e for e in events if e.get("type") == "result"]
+    if results:
+        last = results[-1]
         usage = {m: common.usage_from_model_usage(u) for m, u in (last.get("modelUsage") or {}).items()}
-        cost = profile.cost(usage, last.get("total_cost_usd") if profile.name == "claude" else None, started, ended)
+        return profile.cost(usage, last.get("total_cost_usd") if profile.name == "claude" else None, started, ended)
+    return max(reserved, common.STREAM_SAFETY * profile.cost(trace_reader.usage_from_stream(events), None, started, ended))
+
+
+def ask(profile, prompt, ledger, label, out_root, tools=(), workspace_from=None, clock=common.SystemClock()):
+    """Run one headless session and return its last result text and cost. No tools unless given; given tools work
+    under the same guard and Bash sandbox as a run, on a fresh copy of the case. The call is booked even if it fails."""
+    refusal = profile.start_refusal(clock.now())
+    if refusal:
+        raise RuntimeError(f"not starting {label}: {refusal}")
+    budget = min(CALL_RESERVE["claude"], ledger.available()) if profile.name == "claude" else None
+    reserve = budget if budget is not None else CALL_RESERVE[profile.name]
+    if (budget is not None and budget < 0.5) or not ledger.reserve(label, reserve):
+        raise CapReached(f"{label} does not fit under the cap")
+    launched = booked = False
+    workspace = None
+    try:
+        key = runner.read_key(profile)
+        workspace = runner.make_workspace(workspace_from, profile) if workspace_from is not None else empty_workspace(profile)
+        calls = out_root / "calls"
+        out_dir = calls / runner.fresh_run_id(calls, label)
+        out_dir.mkdir(parents=True)
+        policy = guard.Policy(workspace.project, workspace.project, workspace.config, os.getuid(),
+                              temp_dirs=("/private/tmp", os.environ.get("TMPDIR", "/private/tmp")))
+        common.write_json(out_dir / "policy.json", policy.as_dict())
+        settings = runner.run_settings(out_dir / "policy.json", None, config_dir=workspace.config, project=workspace.project)
+        argv = [str(runner.claude_binary()), "-p", "--model", profile.model, "--setting-sources", "project",
+                "--strict-mcp-config", "--settings", json.dumps(settings), "--tools", ",".join(tools),
+                "--permission-mode", "dontAsk", "--output-format", "stream-json", "--verbose", *profile.spend_flags(budget)]
+        launched = True
+        started, ended, reason = runner.execute(argv, prompt, workspace.project,
+                                                profile.environment(os.environ, workspace.config, key), out_dir, profile,
+                                                budget, clock, deadline_minutes=20)
+        events, _ = trace_reader.read_events(out_dir / "trace.jsonl")
+        cost = call_cost(profile, events, started, ended, reserve)
         ledger.record(label, "judge", cost, reservation=label)
-        if reason or not results:
+        booked = True
+        if runner.scan_for_key(key, out_dir, workspace.root, redact_in=out_dir):
+            raise RuntimeError(f"{label}: the API key was found in the call's output (redacted there)")
+        results = [e for e in events if e.get("type") == "result"]
+        if reason or not results or results[-1].get("is_error"):
             raise RuntimeError(f"{label} did not finish: {reason or 'no result'}")
-        return last.get("result", ""), cost
+        return results[-1].get("result", ""), cost
+    except BaseException:
+        if launched and not booked:
+            ledger.record(label, "judge", reserve, reservation=label, note="call failed; booked at its reservation")
+        elif not launched:
+            ledger.release(label)
+        raise
     finally:
-        workspace.remove()
+        if workspace is not None:
+            workspace.remove()
 
 
 def phase_paths(phase):
     root = runner.phase_dir(phase)
     return root, runner.Ledger(root / "ledger.json", runner.PHASES[phase]["cap"]), common.profile(runner.PHASES[phase]["profile"])
+
+
+@contextmanager
+def scoring(phase):
+    """Judging shares the phase's ledger with the runner, and no model works while the held-out answers are readable."""
+    with runner.phase_lock(phase), runner.answers_offline():
+        yield
+
+
+def calibration_right(example, got):
+    """A match must be answered "finding"; anything else ("observation" included) must be answered "no"."""
+    return got == ("finding" if example["match"] else "no")
 
 
 def calibrate(phase, really):
@@ -321,31 +456,54 @@ def calibrate(phase, really):
     if not really:
         print(f"would run {2 * len(examples)} calibration calls on {profile.name}")
         return 0
-    passed = True
-    results = []
-    for judge in (1, 2):
-        right = 0
-        for group in examples:
-            batch = [{"id": e["id"], "type": "reviewer", "text": e["text"]} for e in group["examples"]]
-            random.Random(f"{judge}-{group['key'][:20]}").shuffle(batch)
-            reply, _ = ask(profile, judge_prompt({"key": group["key"], "also_accepted": []}, batch), ledger, f"calibrate-{judge}")
-            answers = {a["id"]: a for a in parse_json_reply(reply)["items"]}
-            for example in group["examples"]:
-                got = answers.get(example["id"], {}).get("raised")
-                ok = (got == "finding") == example["match"]
-                right += ok
-                results.append({"judge": judge, "id": example["id"], "expected": example["match"], "got": got})
-        print(f"judge {judge}: {right} of 12 examples right")
-        passed &= right >= CALIBRATION_PASS
+    passed, results = True, []
+    with scoring(phase):
+        for judge_number in JUDGES:
+            right = 0
+            for number, group in enumerate(examples, 1):
+                batch = [{"id": e["id"], "type": "reviewer", "text": e["text"]} for e in group["examples"]]
+                random.Random(f"{judge_number}-{number}").shuffle(batch)
+                reply, _ = ask(profile, judge_prompt({"key": group["key"], "also_accepted": []}, batch), ledger,
+                               f"calibrate-{judge_number}-{number}", root)
+                try:
+                    answers = {a["id"]: a for a in parse_json_reply(reply)["items"]}
+                except (ValueError, KeyError, TypeError):
+                    answers = {}
+                for example in group["examples"]:
+                    got = answers.get(example["id"], {}).get("raised")
+                    right += calibration_right(example, got)
+                    results.append({"judge": judge_number, "id": example["id"], "expected_match": example["match"], "got": got})
+            print(f"judge {judge_number}: {right} of {sum(len(g['examples']) for g in examples)} examples right")
+            passed &= right >= CALIBRATION_PASS
     common.write_json(root / "calibration.json", {"passed": passed, "results": results})
     return 0 if passed else 1
 
 
-def load_trace(record):
-    root = common.RUNS_DIR / ("rehearsal" if record["profile"] == "deepseek" else "pilot") / record["run_id"]
+def load_trace(root, record):
     ctx = trace_reader.RunContext(workspace="/nonexistent", plugin_dir="/nonexistent", config_dir="/nonexistent",
                                   profile=common.profile(record["profile"]))
-    return trace_reader.read_trace(root / "trace.jsonl", ctx)
+    return trace_reader.read_trace(Path(root) / record["run_id"] / "trace.jsonl", ctx)
+
+
+def judge_items(root, records, seed):
+    """Unlabelled items for the judges: every reviewer return and the final output of each run, shuffled with random
+    ids. A review-fix run gives only its first round's returns, the only part the plan compares."""
+    items, keymap = [], {}
+    for record in records:
+        trace = load_trace(root, record)
+        reviewers = [d for d in trace.dispatches if d.reviewer]
+        if record["arm"] == "fix":
+            reviewers = trace_reader.first_sweep(reviewers)
+        for slot, dispatch in enumerate(reviewers):
+            item_id = secrets.token_hex(4)
+            items.append({"id": item_id, "type": "reviewer", "text": dispatch.returned})
+            keymap[item_id] = {"run": record["run_id"], "type": "reviewer", "slot": slot}
+        if record["arm"] != "fix":
+            item_id = secrets.token_hex(4)
+            items.append({"id": item_id, "type": "final", "text": trace.final_text})
+            keymap[item_id] = {"run": record["run_id"], "type": "final"}
+    random.Random(seed).shuffle(items)
+    return items, keymap
 
 
 def judge(phase, case_ids, really):
@@ -358,26 +516,36 @@ def judge(phase, case_ids, really):
     records = [r for r in runner.load_records(root) if r["status"] in ("counted", "excluded") and cases[r["case"]]["kind"] == "defect"]
     out = root / "judgments"
     wanted = case_ids or sorted({r["case"] for r in records})
-    for case_id in wanted:
-        target = out / f"{case_id}.json"
-        existing = common.load_json(target) if target.exists() else {"keymap": {}, "answers": {}}
-        case_records = [r for r in records if r["case"] == case_id and not any(
-            v["run"] == r["run_id"] for v in existing["keymap"].values())]
-        if not case_records:
-            continue
-        items, keymap = judge_items(case_records, cases, seed=f"{case_id}-{len(existing['keymap'])}")
-        print(f"{case_id}: {len(case_records)} runs, {len(items)} items, {len(list(chunks(items)))} chunks per judge")
-        if not really:
-            continue
-        for judge_number in (1, 2):
-            order = list(items)
-            random.Random(f"{case_id}-{judge_number}").shuffle(order)
-            for batch in chunks(order):
-                reply, _ = ask(profile, judge_prompt(cases[case_id], batch), ledger, f"judge-{case_id}-{judge_number}")
-                for answer in parse_json_reply(reply)["items"]:
-                    existing["answers"].setdefault(answer["id"], {})[str(judge_number)] = answer
-        existing["keymap"].update(keymap)
-        common.write_json(target, existing)
+    with (scoring(phase) if really else nullcontext()):
+        for case_id in wanted:
+            target = out / f"{case_id}.json"
+            state = common.load_json(target) if target.exists() else {"keymap": {}, "items": {}, "answers": {}}
+            judged = {v["run"] for v in state["keymap"].values()}
+            new = [r for r in records if r["case"] == case_id and r["run_id"] not in judged]
+            if new:
+                items, keymap = judge_items(root, new, seed=f"{case_id}-{len(state['keymap'])}")
+                state["items"].update({i["id"]: i for i in items})
+                state["keymap"].update(keymap)
+            pending = {j: [i for i in state["items"] if j not in state["answers"].get(i, {})] for j in JUDGES}
+            print(f"{case_id}: {len(new)} new runs; items waiting per judge: " + ", ".join(f"{j}: {len(v)}" for j, v in pending.items()))
+            if not really:
+                continue
+            common.write_json(target, state)
+            for judge_number in JUDGES:
+                order = [state["items"][i] for i in pending[judge_number]]
+                random.Random(f"{case_id}-{judge_number}-{len(order)}").shuffle(order)
+                for number, batch in enumerate(chunks(order), 1):
+                    reply, _ = ask(profile, judge_prompt(cases[case_id], batch), ledger,
+                                   f"judge-{case_id}-{judge_number}-{number}", root)
+                    asked = {i["id"] for i in batch}
+                    try:
+                        answers = parse_json_reply(reply).get("items") or []
+                    except ValueError:
+                        answers = []
+                    for answer in answers:
+                        if isinstance(answer, dict) and answer.get("id") in asked:
+                            state["answers"].setdefault(answer["id"], {})[judge_number] = answer
+                    common.write_json(target, state)
     return 0
 
 
@@ -388,24 +556,29 @@ def noise(phase, really):
     records = [r for r in runner.load_records(root) if r["status"] in ("counted", "excluded") and cases[r["case"]]["kind"] == "healthy"]
     sorters = 2 if profile.name == "deepseek" else 1
     out = root / "noise"
-    for record in records:
-        target = out / f"{record['run_id']}.json"
-        if target.exists():
-            continue
-        case = cases[record["case"]]
-        trace = load_trace(record)
-        slice_note = ("This change is one part of a larger change; the rest of it is already on `main`, so code that "
-                      "refers to the rest is expected." if case.get("slice") else "")
-        prompt = NOISE_PROMPT.format(purpose=common.purpose(case, case["title"]), slice_note=slice_note, report=trace.final_text)
-        print(f"{record['run_id']}: {sorters} sorter(s)")
-        if not really:
-            continue
-        answers = []
-        for sorter in range(1, sorters + 1):
-            reply, _ = ask(profile, prompt, ledger, f"noise-{record['run_id']}-{sorter}", tools=("Read", "Grep", "Glob", "Bash"),
-                           workspace_from=index[record["case"]])
-            answers.append(parse_json_reply(reply))
-        common.write_json(target, {"run": record["run_id"], "answers": answers})
+    with (scoring(phase) if really else nullcontext()):
+        for record in records:
+            target = out / f"{record['run_id']}.json"
+            entry = common.load_json(target) if target.exists() else {"run": record["run_id"], "blind": secrets.token_hex(4), "answers": []}
+            missing = sorters - len(entry["answers"])
+            if missing <= 0:
+                continue
+            case = cases[record["case"]]
+            slice_note = ("This change is one part of a larger change; the rest of it is already on `main`, so code that "
+                          "refers to the rest is expected." if case.get("slice") else "")
+            prompt = NOISE_PROMPT.format(purpose=common.purpose(case, case["title"]), slice_note=slice_note,
+                                         report=load_trace(root, record).final_text)
+            print(f"{record['run_id']}: {missing} sorter(s) to run")
+            if not really:
+                continue
+            for sorter in range(len(entry["answers"]) + 1, sorters + 1):
+                reply, _ = ask(profile, prompt, ledger, f"noise-{record['run_id']}-{sorter}", root,
+                               tools=("Read", "Grep", "Glob", "Bash"), workspace_from=index[record["case"]])
+                try:
+                    entry["answers"].append(parse_json_reply(reply))
+                except ValueError:
+                    entry["answers"].append({"unreadable": reply[-2000:]})
+                common.write_json(target, entry)
     return 0
 
 
@@ -413,34 +586,41 @@ def noise(phase, really):
 # Report
 
 
-def settled_answers(judgments, settled):
-    """Merge two judges per item; return (answers by item, disagreements)."""
-    merged, disagreements = {}, []
-    for item_id, by_judge in judgments["answers"].items():
-        if item_id in settled:
-            merged[item_id] = settled[item_id]
-            continue
-        values = list(by_judge.values())
-        fields = ("raised",) if "raised" in values[0] else ("kept", "shown")
-        if len(values) == 2 and all(values[0].get(f) == values[1].get(f) for f in fields):
-            merged[item_id] = values[0]
-        else:
-            disagreements.append(item_id)
-    return merged, disagreements
+def write_disagreements(root, case, judgments, disagreements):
+    """One file per case for a person to settle against the code: the key, the items and both answers, with no run or
+    arm. Settlements go into settled.json by item id."""
+    if not disagreements:
+        return
+    folder = root / "disagreements"
+    folder.mkdir(exist_ok=True)
+    lines = [f"# {case['id']}: {len(disagreements)} items to settle", "", f"Key: {case['key']}", ""]
+    for item_id in disagreements:
+        kind = judgments["keymap"][item_id]["type"]
+        lines.append(f"## {item_id} ({kind})")
+        for j in JUDGES:
+            answer = judgments.get("answers", {}).get(item_id, {}).get(j)
+            lines.append(f"- judge {j}: {json.dumps(answer) if answer else 'no answer'}")
+        lines += ["", "```text", judgments["items"].get(item_id, {}).get("text", "(text not kept)").strip(), "```", ""]
+    (folder / f"{case['id']}.md").write_text("\n".join(lines) + "\n")
 
 
-def noise_counts(answers):
-    """Agreed sort of one healthy run: false must/should-fix and false nits; real and rebuild counted apart."""
-    counts = {"false_must_should": 0, "false_nits": 0, "real": 0, "rebuild": 0, "sorted": 0}
-    first = answers[0]["findings"] if answers else []
-    for finding in first:
-        counts["sorted"] += 1
-        cls = finding.get("class")
-        if cls == "false":
-            counts["false_nits" if finding.get("severity") == "nit" else "false_must_should"] += 1
-        elif cls in ("real", "rebuild"):
-            counts[cls] += 1
-    return counts
+def write_noise_disagreement(root, entry, report_text):
+    folder = root / "disagreements"
+    folder.mkdir(exist_ok=True)
+    lines = [f"# Noise {entry['blind']}: settle into noise-settled.json as {{\"findings\": [...]}}", ""]
+    for number, answer in enumerate(entry["answers"], 1):
+        lines += [f"## Sorter {number}", "```json", json.dumps(answer, indent=1), "```", ""]
+    lines += ["## Final report", "```text", report_text.strip(), "```"]
+    (folder / f"noise-{entry['blind']}.md").write_text("\n".join(lines) + "\n")
+
+
+def mean_or_none(values):
+    values = list(values)
+    return mean(values) if values else None
+
+
+def money(value):
+    return "–" if value is None else f"${value:.3f}"
 
 
 def report(phase):
@@ -449,63 +629,66 @@ def report(phase):
     groups = {c: cases[c]["group"] for c in cases}
     records = runner.load_records(root)
     settled = common.load_json(root / "settled.json") if (root / "settled.json").exists() else {}
-    stages_by = {}
-    all_disagreements = []
+    stages_by, unsettled_runs, disagreement_count = {}, [], 0
     for path in sorted((root / "judgments").glob("*.json")):
         judgments = common.load_json(path)
         merged, disagreements = settled_answers(judgments, settled)
-        all_disagreements += disagreements
-        per_run = {}
-        for item_id, where in judgments["keymap"].items():
-            if item_id not in merged:
-                continue
-            per_run.setdefault(where["run"], []).append({"type": where["type"], **merged[item_id]})
-        for run_id, items in per_run.items():
-            stages_by[run_id] = stage_of_run(items)
+        write_disagreements(root, cases[path.stem], judgments, disagreements)
+        disagreement_count += len(disagreements)
+        stages, unsettled = runs_from_answers(judgments["keymap"], merged)
+        stages_by.update(stages)
+        unsettled_runs += unsettled
+    left_out = left_out_pairs(records)
     lines = [f"# {phase} results ({profile.name})", ""]
-    counted = [r for r in records if r["status"] == "counted"]
-    lines.append(f"Runs: {len(records)}; counted {len(counted)}; "
-                 + "; ".join(f"{s} {sum(r['status'] == s for r in records)}" for s in ("void", "excluded", "usage_limit")))
-    lines.append(f"Spent ${ledger.spent():.2f} of ${ledger.cap:.2f} (runs ${sum(e['cost'] for e in ledger.entries() if e['kind'] == 'run'):.2f}, "
-                 f"judging ${sum(e['cost'] for e in ledger.entries() if e['kind'] == 'judge'):.2f})")
-    lines += ["", "| Arm | Runs | Mean cost | Mean minutes | Mean tokens |", "|---|---|---|---|---|"]
+    status_counts = "; ".join(f"{s} {sum(r['status'] == s for r in records)}"
+                              for s in ("counted", "excluded", "void", "crashed", "usage_limit"))
+    lines.append(f"Runs: {len(records)} ({status_counts})")
+    entries = ledger.entries()
+    lines.append(f"Spent ${ledger.spent():.2f} of ${ledger.cap:.2f} (runs ${sum(e['cost'] for e in entries if e['kind'] == 'run'):.2f}, "
+                 f"judging ${sum(e['cost'] for e in entries if e['kind'] == 'judge'):.2f}, "
+                 f"probes ${sum(e['cost'] for e in entries if e['kind'] == 'probe'):.2f})")
+    lines += ["", "| Arm | Runs | Mean cost | Mean minutes | Mean tokens | Right reviewer count |", "|---|---|---|---|---|---|"]
     for arm in sorted({r["arm"] for r in records}):
-        rs = [r for r in records if r["arm"] == arm and r["status"] != "usage_limit"]
-        lines.append(f"| {arm} | {len(rs)} | ${mean(r['cost'] for r in rs):.3f} | {mean(r['minutes'] for r in rs):.1f} | "
-                     f"{mean(r['total_tokens'] for r in rs) / 1e6:.2f}M |")
-    lines += ["", "| Case | Arm | Runs judged | Raised | Kept | Shown | Found by main | Observation only | Severity given |",
-              "|---|---|---|---|---|---|---|---|---|"]
+        rs = [r for r in records if r["arm"] == arm and r["status"] not in ("usage_limit", "crashed")]
+        right = sum(1 for r in rs if not any("first-round reviewers" in x for x in r.get("reasons", [])))
+        lines.append(f"| {arm} | {len(rs)} | {money(mean_or_none(r['cost'] for r in rs))} | "
+                     f"{(mean_or_none(r['minutes'] for r in rs) or 0):.1f} | {(mean_or_none(r.get('total_tokens', 0) for r in rs) or 0) / 1e6:.2f}M | "
+                     f"{right} of {len(rs)} |")
+    if left_out:
+        lines.append(f"\nLeft out of both arms (void twice): {sorted(left_out)}")
+    lines += ["", "| Case | Arm | Runs judged | Raised | Kept | Shown | Lost at confirmation | Shown as observation | "
+                  "Found by main | Raised as observation only | Severity given |",
+              "|---|---|---|---|---|---|---|---|---|---|---|"]
     case_scores = {}
     for case_id in sorted(c for c in cases if cases[c]["kind"] == "defect"):
-        for arm in ("3", "1", "open", "fix"):
+        for arm in ("3", "1", "2", "open", "fix"):
             runs = [r for r in records if r["case"] == case_id and r["arm"] == arm and r["run_id"] in stages_by
-                    and r["status"] == "counted"]
+                    and r["status"] == "counted" and (r["case"], r["repeat"]) not in left_out]
             if not runs:
                 continue
             st = [stages_by[r["run_id"]] for r in runs]
             shares = case_shares(st)
+            if arm == "fix":
+                lines.append(f"| {case_id} | fix (first round) | {len(st)} | {shares['raised']:.2f} | – | – | – | – | – | "
+                             f"{sum(s['raised_observation_only'] for s in st)} | – |")
+                continue
             case_scores.setdefault(arm, {})[case_id] = shares
             lines.append(f"| {case_id} | {arm} | {len(st)} | {shares['raised']:.2f} | {shares['kept']:.2f} | {shares['shown']:.2f} | "
+                         f"{sum(s['lost_at_confirmation'] for s in st)} | {sum(s['shown_as_observation'] for s in st)} | "
                          f"{sum(s['found_by_main'] for s in st)} | {sum(s['raised_observation_only'] for s in st)} | "
-                         f"{', '.join(sorted({s['severity'] for s in st if s['severity']}))} (expected {cases[case_id]['expected_severity']}) |")
+                         f"{', '.join(sorted({s['severity'] for s in st if s['severity']})) or '–'} "
+                         f"(expected {cases[case_id]['expected_severity']}) |")
     lines.append("")
     for arm, scores in case_scores.items():
         for label, leave in (("all", ()), ("without soft keys", ("T2", "T4")),
                              ("without cases from the cutoff month", tuple(c for c in cases if cases[c].get("before_cutoff")))):
             g = group_scores(scores, groups, "shown", leave)
-            lines.append(f"Arm {arm}, shown, {label}: set {set_score(g):.2f} over {len(g)} groups" if g else f"Arm {arm}: none")
+            lines.append(f"Arm {arm}, shown, {label}: set {set_score(g):.2f} over {len(g)} groups" if g else f"Arm {arm}, {label}: none")
     if "3" in case_scores and "1" in case_scores:
         result = three_find_more(group_scores(case_scores["3"], groups), group_scores(case_scores["1"], groups))
         lines.append(f"Three against one (shown): {result['gain_points']:+.1f} points, p = {result['p']:.3f}: {result['result']}")
-    lines += ["", f"Judge disagreements to settle: {len(all_disagreements)}"]
-    noise_rows = []
-    for path in sorted((root / "noise").glob("*.json")):
-        data = common.load_json(path)
-        noise_rows.append((data["run"], noise_counts(data["answers"])))
-    if noise_rows:
-        lines += ["", "| Healthy run | Sorted | False must/should | False nits | Real | Rebuild |", "|---|---|---|---|---|---|"]
-        for run_id, c in noise_rows:
-            lines.append(f"| {run_id} | {c['sorted']} | {c['false_must_should']} | {c['false_nits']} | {c['real']} | {c['rebuild']} |")
+    lines += ["", f"Judge disagreements to settle: {disagreement_count}; runs left out until they are settled: {len(set(unsettled_runs))}"]
+    lines += noise_report(root, records, cases)
     weekly = [r["weekly_utilization"] for r in records if r.get("weekly_utilization") and r["weekly_utilization"][0] is not None]
     if weekly:
         lines.append(f"\nWeekly limit seen in traces: from {min(w[0] for w in weekly):.2f} to {max(w[1] for w in weekly):.2f}")
@@ -515,6 +698,43 @@ def report(phase):
     return 0
 
 
+def noise_report(root, records, cases):
+    settled = common.load_json(root / "noise-settled.json") if (root / "noise-settled.json").exists() else {}
+    known_file = common.ROOT / "known-defects.json"
+    known = common.load_json(known_file) if known_file.exists() else {}
+    by_run = {r["run_id"]: r for r in records}
+    rows, waiting = [], 0
+    for path in sorted((root / "noise").glob("*.json")):
+        entry = common.load_json(path)
+        record = by_run.get(entry["run"])
+        if record is None:
+            continue
+        findings = merged_noise(entry, settled)
+        if findings is None:
+            waiting += 1
+            write_noise_disagreement(root, entry, load_trace(root, record).final_text)
+            continue
+        rows.append((record, noise_counts(findings, known.get(record["case"]))))
+    if not rows and not waiting:
+        return []
+    lines = ["", "| Healthy run | Sorted | False must/should | False nits | Real | Rebuild | Known defect, as sorted |",
+             "|---|---|---|---|---|---|---|"]
+    for record, c in rows:
+        lines.append(f"| {record['run_id']} | {c['sorted']} | {c['false_must_should']} | {c['false_nits']} | {c['real']} | "
+                     f"{c['rebuild']} | {', '.join(k['class'] + '/' + k['severity'] for k in c['known']) or '–'} |")
+    for case_id in sorted({r['case'] for r, _ in rows}):
+        if case_id in known:
+            case_rows = [(r, c) for r, c in rows if r["case"] == case_id]
+            with_known = [c["false_must_should"] + sum(1 for k in c["known"] if k["class"] == "false" and k["severity"] != "nit")
+                          for _, c in case_rows]
+            lines.append(f"\n{case_id}: counts leave out findings that name its known defect ({known[case_id]['note']}); "
+                         f"with them, false must/should per run would be {with_known}. Matched titles, to check by hand:")
+            lines += [f"- {r['run_id']}: {k['title']}" for r, c in case_rows for k in c["known"]]
+    if waiting:
+        lines.append(f"\nNoise runs waiting for a settlement: {waiting} (disagreements/noise-*.md)")
+    return lines
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=["calibrate", "judge", "noise", "report"])
@@ -522,13 +742,17 @@ def main():
     parser.add_argument("--cases", default="")
     parser.add_argument("--run", action="store_true")
     args = parser.parse_args()
-    if args.command == "calibrate":
-        return calibrate(args.phase, args.run)
-    if args.command == "judge":
-        return judge(args.phase, [c for c in args.cases.split(",") if c], args.run)
-    if args.command == "noise":
-        return noise(args.phase, args.run)
-    return report(args.phase)
+    try:
+        if args.command == "calibrate":
+            return calibrate(args.phase, args.run)
+        if args.command == "judge":
+            return judge(args.phase, [c for c in args.cases.split(",") if c], args.run)
+        if args.command == "noise":
+            return noise(args.phase, args.run)
+        return report(args.phase)
+    except CapReached as stop:
+        print(f"STOP AND ASK: {stop}")
+        return runner.EXIT_STOP_AND_ASK
 
 
 if __name__ == "__main__":

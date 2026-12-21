@@ -15,6 +15,7 @@ sys.path.insert(0, str(HERE))
 
 import build_cases  # noqa: E402
 import common  # noqa: E402
+import guard  # noqa: E402
 import review_requests  # noqa: E402
 import run as runner  # noqa: E402
 import score  # noqa: E402
@@ -146,6 +147,25 @@ class BuilderTests(unittest.TestCase):
         hits = build_cases.search_terms(self.tmp / "plugin", [{"id": "T", "answer_terms": ["npm audit", "fix-forward"]}])
         self.assertEqual(hits, {"T": [("npm audit", "skills/assistant-review/SKILL.md", 2)]})
 
+    def test_answer_terms_with_punctuation_ends_still_match_and_a_missing_copy_fails(self):
+        (self.tmp / "p").mkdir()
+        (self.tmp / "p" / "x.sh").write_text("done < <(ruby x)\n")
+        self.assertEqual(build_cases.search_terms(self.tmp / "p", [{"id": "T", "answer_terms": ["< <("]}]), {"T": [("< <(", "x.sh", 1)]})
+        with self.assertRaises(RuntimeError):
+            build_cases.search_terms(self.tmp / "missing", [{"id": "T", "answer_terms": ["x"]}])
+
+    def test_check_compares_both_commits_with_the_source_trees(self):
+        spec = case(None, 4, 4, 3)
+        folder = self.build(spec)
+        self.assertEqual(build_cases.check_case(folder, spec, (), self.git), [])
+        # A file outside the diff that went missing changes no diff count, but the tree check sees it.
+        git(folder, "switch", "-q", "main")
+        git(folder, "rm", "-q", "CLAUDE.md")
+        git(folder, "-c", "user.name=a", "-c", "user.email=a@example.invalid", "commit", "-q", "--amend", "-m", "base")
+        git(folder, "switch", "-q", "change")
+        git(folder, "rebase", "-q", "--onto", "main", "HEAD~1")
+        self.assertIn("main differs from the expected tree", build_cases.check_case(folder, spec, (), self.git))
+
 
 # ---------------------------------------------------------------------------------------------
 
@@ -252,11 +272,25 @@ class TraceReaderTests(unittest.TestCase):
         events[1:1] = [assistant([tool_use("r1", "Read", {"file_path": "/Users/someone/Developer/repo/x.md"})], parent="d0"),
                        tool_result("r1", "content", parent="d0"),
                        assistant([tool_use("r2", "Read", {"file_path": "~/.local/share/assistant-review-benchmark/answers/a.md"})], parent="d0"),
-                       tool_result("r2", "Permission denied", error=True, parent="d0")]
+                       tool_result("r2", f"PreToolUse:Read hook error: {guard.MARKER} outside: refused", error=True, parent="d0")]
         trace, verdict = validity(events)
         self.assertFalse(verdict.valid)
         self.assertEqual(len(trace.forbidden(succeeded_only=True)), 1)
         self.assertTrue(any("blocked attempts" in f for f in verdict.flags))
+
+    def test_a_failed_command_ran_unless_a_denial_shows(self):
+        # An error result is not a refusal: git diff --no-index exits 1 exactly when it printed the outside file.
+        for text, ran in (("fatal: something", True), ("Permission denied", True), (f"{guard.MARKER} escape: x", True),
+                          (f"PreToolUse:Bash hook error: {guard.MARKER} escape: x", False),
+                          ("<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>", False),
+                          ("Permission to use Bash with command git diff --no-index a ../x has been denied.", False)):
+            events = [init(), assistant([tool_use("b1", "Bash", {"command": "git diff --no-index a ../x"})]),
+                      tool_result("b1", text, error=True), result()]
+            trace = trace_reader.summarize(events, ctx())
+            self.assertEqual([f.succeeded for f in trace.findings], [ran], text)
+        events = [init(), assistant([tool_use("b1", "Bash", {"command": "cat ../x"})]),
+                  {"type": "system", "subtype": "permission_denied", "tool_use_id": "b1"}, tool_result("b1", "no", error=True), result()]
+        self.assertEqual([f.succeeded for f in trace_reader.summarize(events, ctx()).findings], [False])
 
     def test_own_output_folders_are_allowed(self):
         events = good_run()
@@ -289,7 +323,16 @@ class TraceReaderTests(unittest.TestCase):
             "git fetch https://example.invalid/repo.git": ["url"],
             "git diff main change 2>/dev/null": [],
             "cat ~/.ssh/id_rsa": ["outside"],
-            f"cd {PLUGIN}/skills/assistant-review; sed -n '/Rules/,/^## /p' references/x.md": [],
+            f"cd {PLUGIN}/skills/assistant-review; sed -n '/Rules/,/^## /p' references/x.md": ["unsupported"],
+            "cd /Users/someone/Developer/repo && git log -p": ["outside"],
+            "cd && git log -p": ["outside"],
+            "GIT_DIR=/Users/someone/Developer/repo/.git git log": ["escape"],
+            "git grep -f ~/.ssh/id_rsa -- .": ["escape"],
+            'git log -1 --format="$(cat ~/.ssh/id_rsa)"': ["escape"],
+            "git -c core.pager=sh log": ["escape"],
+            "R=/Users/someone/Developer/x; git -C $R log -p": ["escape"],
+            'git grep -O"env #" x': ["escape"],
+            "sed -n -e '/^## Rules/,/^## /p' -e '/^## Steps/,/^## /p' f": ["unsupported"],
         }
         for command, expected in cases.items():
             events = [init(), assistant([tool_use("b1", "Bash", {"command": command})]), tool_result("b1", "x"), result()]
@@ -299,7 +342,7 @@ class TraceReaderTests(unittest.TestCase):
     def test_url_voids_claude_but_only_counts_on_deepseek(self):
         events = good_run()
         events[1:1] = [assistant([tool_use("b1", "Bash", {"command": "git fetch https://example.invalid/x"})]),
-                       tool_result("b1", "denied", error=True)]
+                       tool_result("b1", f"PreToolUse:Bash hook error: {guard.MARKER} url: refused", error=True)]
         _, claude_verdict = validity(events)
         self.assertTrue(any("URL" in r for r in claude_verdict.reasons))
         deepseek_events = [dict(e) for e in events]
@@ -369,6 +412,62 @@ class TraceReaderTests(unittest.TestCase):
         trace = trace_reader.summarize(events, ctx())
         self.assertEqual(trace.reviewer_returns, ["R1-1 must-fix: the failure"])
 
+    def test_a_reviewer_on_another_model_voids_but_host_side_calls_do_not(self):
+        events = good_run()
+        events.insert(3, assistant([{"type": "text", "text": "x"}], parent="d0", model="claude-haiku-5-5", message_id="m5"))
+        _, verdict = validity(events)
+        self.assertTrue(any("models" in r for r in verdict.reasons))
+
+    def test_a_dispatch_model_alias_alone_does_not_void(self):
+        events = good_run()
+        events[1] = assistant([tool_use("d0", "Agent", {"description": "r", "subagent_type": "general-purpose", "model": "opus",
+                                                         "prompt": "round: 1\nbatch_id: batch-k7"})])
+        _, verdict = validity(events)
+        self.assertTrue(verdict.valid, verdict.reasons)
+
+    def test_a_resumed_session_may_report_another_folder(self):
+        events = good_run()
+        events.insert(len(events) - 2, init(cwd=PLUGIN))
+        _, verdict = validity(events)
+        self.assertTrue(verdict.valid, verdict.reasons)
+        trace = trace_reader.summarize([init(cwd=PLUGIN), result()], ctx())
+        self.assertIn("working folder differs", trace.init_problems)
+
+    def test_a_failed_reviewer_has_no_return_and_voids(self):
+        failed_tool = good_run()
+        failed_tool[2] = tool_result("d0", "Agent failed: API error 529", error=True)
+        failed_tool = [e for e in failed_tool if not (e.get("subtype") == "task_notification" and e.get("tool_use_id") == "d0")]
+        failed_note = good_run()
+        for event in failed_note:
+            if event.get("subtype") == "task_notification" and event.get("tool_use_id") == "d1":
+                event.update(status="failed", summary="")
+        failed_note.insert(3, assistant([{"type": "text", "text": "Let me look at the diff first."}], parent="d1", message_id="m7"))
+        for events in (failed_tool, failed_note):
+            trace, verdict = validity(events)
+            self.assertFalse(verdict.valid)
+            self.assertTrue(any("reviewers failed" in r for r in verdict.reasons), verdict.reasons)
+            self.assertIn("", trace.reviewer_returns)
+
+    def test_final_output_starts_after_the_last_reviewer_return_not_a_helper(self):
+        events = [init()] + [e for i in range(3) for e in (dispatch(f"d{i}"), tool_result(f"d{i}", "Async agent launched"))]
+        events += [notify(f"d{i}", f"reviewer {i}") for i in range(3)]
+        events += [assistant([{"type": "text", "text": "LIST: R1-1 confirmed"}], message_id="m8"),
+                   assistant([tool_use("h1", "Agent", {"subagent_type": "Explore", "prompt": "look", "description": "x"})], message_id="m9"),
+                   tool_result("h1", "found it"),
+                   assistant([{"type": "text", "text": "REPORT"}], message_id="m10"), result(text="REPORT")]
+        trace = trace_reader.summarize(events, ctx())
+        self.assertIn("LIST", trace.final_text)
+        self.assertIn("REPORT", trace.final_text)
+
+    def test_unreadable_lines_and_agents_started_elsewhere_void(self):
+        trace = trace_reader.summarize(good_run(), ctx(), unreadable=1)
+        verdict = trace_reader.judge_validity(trace, review_requests.ExhaustiveRequest(3), ctx(), 5)
+        self.assertTrue(any("unreadable" in r for r in verdict.reasons))
+        events = good_run()
+        events[1] = assistant([tool_use("d0", "Agent", {"description": "r", "prompt": "batch_id: batch-k7", "isolation": "worktree"})])
+        _, verdict = validity(events)
+        self.assertTrue(any("another place" in r for r in verdict.reasons))
+
     def test_review_fix_counts_when_its_first_round_is_complete(self):
         events = good_run(batches=["batch-a"] * 2 + ["batch-b"])
         _, verdict = validity(events, request=review_requests.ReviewFixRequest())
@@ -376,6 +475,68 @@ class TraceReaderTests(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------------------------
+
+
+class GuardTests(unittest.TestCase):
+    def setUp(self):
+        self.policy = guard.Policy(WS, PLUGIN, CONFIG, 501)
+
+    def test_bash_allows_plain_read_only_git_and_refuses_the_rest(self):
+        allowed = ["git status", "git diff main...change -- a.txt", "git log --oneline -5", "git show change:a.txt",
+                   "git grep -n 'def foo(' change", "git grep -n 'foo$' change", 'git log --format="%H %s" -3', "git -P log -1",
+                   "git blame -L 1,5 a.txt", "git log -S'needle' --oneline", "git status --short && git log -1",
+                   f"git -C {WS} log -3", "git diff main change 2>/dev/null", "git log --grep '/Users/x'"]
+        refused = {'git grep -O"env #" x': "escape", "git grep --open-files-in-pager=env x": "escape",
+                   "git grep --op=env x": "escape", "git grep --no-inde a b": "escape", "git blame --contents /x a.txt": "escape",
+                   "git blame -S revs a.txt": "escape", "git diff --output=o": "escape", "git log -O/etc/order": "escape",
+                   "git ls-files -X x": "escape", "git -c core.pager=sh log": "escape", "git -C /x log": "outside",
+                   "git log `id`": "escape", "git log -1\ncat x": "escape", "env GIT_DIR=/x git log": "unsupported",
+                   "git log | head": "unsupported", "git log > out.txt": "unsupported", "git log &": "unsupported",
+                   "git config -l": "unsupported", "git diff a.txt /etc/passwd": "outside", "git show ../../x": "outside",
+                   "git log --grep=https://x.example": "url", "cat a.txt": "unsupported", "cd ..": "outside"}
+        for command in allowed:
+            self.assertTrue(guard.check_bash(command, WS, self.policy).allowed, command)
+        for command, kind in refused.items():
+            decision = guard.check_bash(command, WS, self.policy)
+            self.assertEqual((decision.allowed, decision.kind), (False, kind), command)
+        self.assertEqual(guard.check_bash("git status", "/Users/someone", self.policy).kind, "outside")
+
+    def test_file_tools_reach_only_the_case_the_skill_copy_and_the_runs_own_output(self):
+        readable = [f"{WS}/a.txt", f"{PLUGIN}/skills/assistant-review/SKILL.md", f"/tmp/claude-501/-slug/{SESSION}/tasks/a.output",
+                    f"{CONFIG}/projects/-slug/{SESSION}/tool-results/b.txt"]
+        for path in readable:
+            self.assertTrue(guard.check("Read", {"file_path": path}, WS, self.policy, [SESSION]).allowed, path)
+        for path in ("/Users/someone/Developer/repo/x", f"/tmp/claude-501/-slug/other/tasks/a.output", f"{WS}/../../x"):
+            self.assertEqual(guard.check("Read", {"file_path": path}, WS, self.policy, [SESSION]).kind, "outside", path)
+        self.assertFalse(guard.check("Glob", {"pattern": "../../**/*.json"}, WS, self.policy).allowed)
+        self.assertTrue(guard.check("Glob", {"pattern": "**/*.md"}, WS, self.policy).allowed)
+        self.assertFalse(guard.check("Grep", {"pattern": "x", "path": "/Users/someone"}, WS, self.policy).allowed)
+        self.assertFalse(guard.check("Agent", {"prompt": "x", "isolation": "worktree"}, WS, self.policy).allowed)
+
+    def test_edits_only_in_the_case_copy_outside_git_and_only_when_allowed(self):
+        editing = guard.Policy(WS, PLUGIN, CONFIG, 501, allow_edit=True)
+        self.assertFalse(guard.check("Edit", {"file_path": f"{WS}/a.txt"}, WS, self.policy).allowed)
+        self.assertTrue(guard.check("Edit", {"file_path": f"{WS}/a.txt"}, WS, editing).allowed)
+        for path in (f"{WS}/.git/config", f"{PLUGIN}/SKILL.md", "/Users/someone/x"):
+            self.assertFalse(guard.check("Write", {"file_path": path}, WS, editing).allowed, path)
+
+    def test_the_hook_refuses_with_its_marker_and_fails_closed(self):
+        policy_file = Path(tempfile.mkdtemp()) / "policy.json"
+        try:
+            policy_file.write_text(json.dumps(self.policy.as_dict()))
+            def hook(stdin):
+                completed = subprocess.run([sys.executable, "-I", "-B", str(HERE / "guard.py"), str(policy_file)], input=stdin,
+                                           capture_output=True, text=True)
+                return completed.returncode, completed.stdout
+            code, out = hook(json.dumps({"tool_name": "Bash", "tool_input": {"command": "git status"}, "cwd": WS}))
+            self.assertEqual((code, out), (0, ""))
+            for stdin in (json.dumps({"tool_name": "Bash", "tool_input": {"command": "cat /etc/passwd"}, "cwd": WS}), "not json"):
+                code, out = hook(stdin)
+                decision = json.loads(out)["hookSpecificOutput"]
+                self.assertEqual((code, decision["permissionDecision"]), (0, "deny"))
+                self.assertTrue(decision["permissionDecisionReason"].startswith(guard.MARKER))
+        finally:
+            shutil.rmtree(policy_file.parent)
 
 
 class CostTests(unittest.TestCase):
@@ -455,16 +616,49 @@ class RunnerTests(unittest.TestCase):
         self.assertNotIn("Edit", review_requests.ExhaustiveRequest(3).tools)
 
     def test_settings_allow_only_read_only_git_and_keep_instruction_files_out(self):
-        settings = runner.run_settings()
+        settings = runner.run_settings(self.tmp / "policy.json", PLUGIN)
         allowed = {rule.split("(")[1].split()[1].rstrip(")") for rule in settings["permissions"]["allow"]}
         self.assertEqual(allowed, set(common.GIT_READ_ONLY))
-        self.assertIn("Bash(git -C *)", settings["permissions"]["deny"])
+        self.assertIn("Bash(git -c *)", settings["permissions"]["deny"])
         self.assertIn("**/CLAUDE.md", settings["claudeMdExcludes"])
         self.assertFalse(settings["enabledPlugins"]["cc-plugin-agents-md@builtin"])
+        hook = settings["hooks"]["PreToolUse"][0]
+        self.assertEqual(hook["matcher"], "*")
+        self.assertIn("guard.py", hook["hooks"][0]["command"])
+        self.assertIn(" -I ", hook["hooks"][0]["command"])
+        sandbox = settings["sandbox"]
+        self.assertTrue(sandbox["enabled"] and sandbox["failIfUnavailable"])
+        self.assertFalse(sandbox["allowUnsandboxedCommands"])
+        self.assertEqual(sandbox["network"]["allowedDomains"], [])
+        self.assertNotIn("Edit(*)", settings["permissions"]["allow"])
+        edit = runner.run_settings(self.tmp / "policy.json", PLUGIN, edit=True)
+        self.assertIn("Edit(*)", edit["permissions"]["allow"])
+        self.assertIn(f"Edit(/{PLUGIN}/**)", edit["permissions"]["deny"])
+        self.assertIn("Write(**/.git/**)", edit["permissions"]["deny"])
+
+    def test_sandbox_denies_the_home_folder_except_the_way_to_the_run_copies(self):
+        home = self.tmp / "home"
+        for folder in ("Developer", ".ssh", ".local/share/assistant-review-benchmark", ".local/share/other",
+                       ".local/state", ".local/share/review-ws/abc"):
+            (home / folder).mkdir(parents=True)
+        (home / ".claude/projects").mkdir(parents=True)
+        (home / ".claude/shell-snapshots").mkdir()
+        temp = self.tmp / "claude-501"
+        project = home / ".local/share/review-ws/abc/project"
+        for folder in ("-Users-x-other-project", runner.temp_slug(project)):
+            (temp / folder).mkdir(parents=True)
+        denied = runner.deny_read_paths(home, [home / ".local/share/review-ws", home / ".claude/shell-snapshots"],
+                                        project=project, temp_root=temp)
+        self.assertEqual(sorted(denied), sorted([str(home / "Developer"), str(home / ".ssh"), str(home / ".local/state"),
+                                                 str(home / ".local/share/assistant-review-benchmark"),
+                                                 str(home / ".local/share/other"), str(home / ".claude/projects"),
+                                                 str(temp / "-Users-x-other-project")]))
+        self.assertEqual(runner.temp_slug("/Users/a/.local/share/review-ws/3b4c/project"), "-Users-a--local-share-review-ws-3b4c-project")
 
     def test_command_flags_per_profile(self):
-        claude = runner.command("claude", common.profile("claude"), review_requests.ExhaustiveRequest(3), PLUGIN, 8.0)
-        deepseek = runner.command("claude", common.profile("deepseek"), review_requests.ExhaustiveRequest(3), PLUGIN, None)
+        settings = runner.run_settings(None, PLUGIN)
+        claude = runner.command("claude", common.profile("claude"), review_requests.ExhaustiveRequest(3), PLUGIN, 8.0, settings)
+        deepseek = runner.command("claude", common.profile("deepseek"), review_requests.ExhaustiveRequest(3), PLUGIN, None, settings)
         for argv in (claude, deepseek):
             self.assertIn("dontAsk", argv)
             self.assertIn("--strict-mcp-config", argv)
@@ -485,15 +679,21 @@ class RunnerTests(unittest.TestCase):
         self.assertNotIn("ANTHROPIC_API_KEY", claude)
         self.assertNotIn("CLAUDE_CONFIG_DIR", claude)
 
-    def test_stream_watch_counts_each_message_once(self):
+    def test_stream_watch_counts_each_message_once_and_estimates_output_from_text(self):
+        # Streamed output counts are placeholders, so 400 characters of text count as 100 output tokens.
         path = self.tmp / "trace.jsonl"
-        lines = [assistant([], message_id="m1", usage={"input_tokens": 100, "output_tokens": 5}),
-                 assistant([], message_id="m1", usage={"input_tokens": 100, "output_tokens": 50}),
-                 assistant([], message_id="m2", usage={"input_tokens": 10, "cache_read_input_tokens": 1000, "output_tokens": 1})]
+        lines = [assistant([{"type": "text", "text": "x" * 400}], message_id="m1", usage={"input_tokens": 100, "output_tokens": 1}),
+                 assistant([tool_use("t", "Bash", {"command": "y" * 382})], message_id="m1", usage={"input_tokens": 100, "output_tokens": 1}),
+                 assistant([], message_id="m2", usage={"input_tokens": 10, "cache_read_input_tokens": 1000, "output_tokens": 7,
+                                                        "cache_creation_input_tokens": 300,
+                                                        "cache_creation": {"ephemeral_1h_input_tokens": 200}})]
         path.write_text("\n".join(json.dumps(line) for line in lines) + "\n")
         watch = runner.StreamWatch(path)
         watch.poll()
-        self.assertEqual(watch.tokens(), 100 + 50 + 10 + 1000 + 1)
+        usage = watch.usage_by_model()["claude-opus-5-5"]
+        self.assertEqual(usage["output"], (400 + len(json.dumps({"command": "y" * 382}))) // 4 + 7)
+        self.assertEqual((usage["cache_write_5m"], usage["cache_write_1h"]), (100, 200))
+        self.assertEqual(usage["input"], 110)
 
     def test_execute_stops_the_process_group_at_the_time_limit(self):
         script = self.tmp / "slow.sh"
@@ -504,6 +704,84 @@ class RunnerTests(unittest.TestCase):
                                                 deadline_minutes=0.01, poll_seconds=0.2)
         self.assertEqual(reason, "time limit")
         self.assertLess((ended - started).total_seconds(), 20)
+
+    def test_execute_stops_the_child_when_the_runner_is_interrupted(self):
+        class Interrupting:
+            calls = 0
+            def now(self):
+                self.calls += 1
+                if self.calls > 2:
+                    raise KeyboardInterrupt
+                return dt.datetime.now(UTC)
+        script = self.tmp / "slow.sh"
+        script.write_text("#!/bin/sh\nsleep 60\n")
+        script.chmod(0o755)
+        with self.assertRaises(KeyboardInterrupt):
+            runner.execute([str(script)], "", self.tmp, dict(os.environ), self.tmp / "out3", common.profile("deepseek"), None,
+                           Interrupting(), poll_seconds=0.1)
+        self.assertEqual(runner.LIVE, set())
+
+    def test_a_run_without_a_result_is_booked_safely(self):
+        claude = common.profile("claude")
+        now = dt.datetime(2026, 12, 21, 12, tzinfo=UTC)
+        usage = {"claude-opus-5-5": {"input": 0, "output": 100_000, "cache_read": 0, "cache_write_5m": 0, "cache_write_1h": 0}}
+        no_result = trace_reader.summarize([init(), assistant([{"type": "text", "text": "x"}])], ctx())
+        no_result.usage_by_model = usage
+        self.assertAlmostEqual(runner.booked_cost(claude, no_result, now, now, 8.0), 8.0)
+        no_result.usage_by_model = {"claude-opus-5-5": dict(usage["claude-opus-5-5"], output=1_000_000)}
+        self.assertAlmostEqual(runner.booked_cost(claude, no_result, now, now, 8.0), 40.0)
+        finished = trace_reader.summarize(good_run(), ctx())
+        self.assertAlmostEqual(runner.booked_cost(claude, finished, now, now, 8.0), 1.25)
+
+    def test_an_orphan_run_is_booked_once_and_marked_crashed(self):
+        out_root = self.tmp / "runs"
+        folder = out_root / "deepseek-r1-T1-n3"
+        folder.mkdir(parents=True)
+        common.write_json(folder / "spec.json", {"run_id": folder.name, "case": "T1", "arm": "3", "repeat": 1, "reserved": 0.2})
+        (folder / "trace.jsonl").write_text(json.dumps(assistant([{"type": "text", "text": "x"}], model="deepseek-flash")) + "\n")
+        ledger = runner.Ledger(self.tmp / "ledger.json", 20.0)
+        found = runner.settle_orphans(out_root, common.profile("deepseek"), ledger)
+        self.assertEqual([name for name, _ in found], [folder.name])
+        self.assertAlmostEqual(ledger.spent(), 0.2)
+        self.assertEqual(common.load_json(folder / "record.json")["status"], "crashed")
+        self.assertEqual(runner.settle_orphans(out_root, common.profile("deepseek"), ledger), [])
+        self.assertEqual(runner.done(runner.load_records(out_root), "T1", "3", 1), (False, 2))
+
+    def test_run_ids_are_never_reused_and_twice_void_cases_are_listed(self):
+        (self.tmp / "claude-r1-T1-n3").mkdir()
+        self.assertEqual(runner.fresh_run_id(self.tmp, "claude-r1-T1-n3"), "claude-r1-T1-n3-b2")
+        records = [{"case": "T1", "arm": "3", "repeat": 1, "status": "void"}, {"case": "T1", "arm": "3", "repeat": 1, "status": "crashed"},
+                   {"case": "T6", "arm": "1", "repeat": 1, "status": "void"}, {"case": "T2", "arm": "3", "repeat": 2, "status": "void"},
+                   {"case": "T2", "arm": "3", "repeat": 2, "status": "void"}]
+        self.assertEqual(runner.void_twice(records, 1), ["T1"])
+
+    def test_key_scan_finds_and_redacts(self):
+        (self.tmp / "out").mkdir()
+        (self.tmp / "out" / "trace.jsonl").write_text("env: KEY=sk-secret-123\n")
+        (self.tmp / "ws").mkdir()
+        (self.tmp / "ws" / "x").write_text("sk-secret-123")
+        hits = runner.scan_for_key("sk-secret-123", self.tmp / "out", self.tmp / "ws", redact_in=self.tmp / "out")
+        self.assertEqual(len(hits), 2)
+        self.assertNotIn("sk-secret-123", (self.tmp / "out" / "trace.jsonl").read_text())
+        self.assertEqual(runner.scan_for_key("", self.tmp), [])
+
+    def test_phase_lock_admits_one_holder_and_answers_go_offline_while_held(self):
+        saved = (common.RUNS_DIR, common.ROOT, common.ANSWERS_DIR)
+        common.RUNS_DIR, common.ROOT, common.ANSWERS_DIR = self.tmp / "runs", self.tmp, self.tmp / "answers"
+        try:
+            common.ANSWERS_DIR.mkdir()
+            with runner.phase_lock("rehearsal"):
+                with self.assertRaises(RuntimeError):
+                    with runner.phase_lock("rehearsal"):
+                        pass
+                with runner.answers_offline():
+                    self.assertEqual(common.ANSWERS_DIR.stat().st_mode & 0o777, 0)
+                    with runner.answers_offline():
+                        pass
+                    self.assertEqual(common.ANSWERS_DIR.stat().st_mode & 0o777, 0)
+                self.assertEqual(common.ANSWERS_DIR.stat().st_mode & 0o777, 0o700)
+        finally:
+            common.RUNS_DIR, common.ROOT, common.ANSWERS_DIR = saved
 
     def test_execute_stops_at_the_token_limit(self):
         line = json.dumps(assistant([], message_id="big", usage={"input_tokens": 20_000_000}))
@@ -580,13 +858,47 @@ class ScoreTests(unittest.TestCase):
         self.assertAlmostEqual(score.pooled_single([{"raised": True}, {"raised": False}], 3), 1 - 0.5 ** 3)
 
     def test_two_judges_merge_and_settlements_win(self):
-        judgments = {"answers": {"a": {"1": {"raised": "finding"}, "2": {"raised": "finding"}},
-                                 "b": {"1": {"kept": "confirmed", "shown": "finding"}, "2": {"kept": "confirmed", "shown": "no"}},
-                                 "c": {"1": {"raised": "no"}, "2": {"raised": "finding"}}}}
+        keymap = {i: {"run": "r1", "type": "reviewer"} for i in "acdef"} | {"b": {"run": "r1", "type": "final"}}
+        judgments = {"keymap": keymap, "answers": {
+            "a": {"1": {"raised": "finding"}, "2": {"raised": "finding"}},
+            "b": {"1": {"kept": "confirmed", "shown": "finding"}, "2": {"kept": "confirmed", "shown": "no"}},
+            "c": {"1": {"raised": "no"}, "2": {"raised": "finding"}},
+            "d": {"1": {"raised": "finding"}},                                   # one judge missing
+            "e": {"1": {"raised": "maybe"}, "2": {"raised": "maybe"}},           # outside the vocabulary
+            # f: no answers at all
+        }}
         merged, disagreements = score.settled_answers(judgments, {"c": {"raised": "no"}})
         self.assertEqual(merged["a"]["raised"], "finding")
         self.assertEqual(merged["c"]["raised"], "no")
-        self.assertEqual(disagreements, ["b"])
+        self.assertEqual(sorted(disagreements), ["b", "d", "e", "f"])
+        with self.assertRaises(ValueError):
+            score.settled_answers(judgments, {"c": {"raised": "yes"}})
+
+    def test_the_item_kind_comes_from_the_key_map_not_the_answer(self):
+        # A final item answered with only "raised" is not settled, whatever the judges agree on.
+        judgments = {"keymap": {"x": {"run": "r1", "type": "final"}},
+                     "answers": {"x": {"1": {"raised": "finding"}, "2": {"raised": "finding"}}}}
+        self.assertEqual(score.settled_answers(judgments, {}), ({}, ["x"]))
+
+    def test_only_fully_settled_runs_are_scored(self):
+        keymap = {"a": {"run": "r1", "type": "reviewer"}, "b": {"run": "r1", "type": "final"},
+                  "c": {"run": "r2", "type": "reviewer"}, "d": {"run": "r2", "type": "final"}}
+        merged = {"a": {"raised": "finding"}, "b": {"kept": "confirmed", "shown": "finding"}, "c": {"raised": "finding"}}
+        stages, unsettled = score.runs_from_answers(keymap, merged)
+        self.assertEqual(list(stages), ["r1"])
+        self.assertEqual(unsettled, ["r2"])
+
+    def test_calibration_needs_exact_answers(self):
+        self.assertTrue(score.calibration_right({"match": True}, "finding"))
+        self.assertFalse(score.calibration_right({"match": True}, "observation"))
+        self.assertTrue(score.calibration_right({"match": False}, "no"))
+        self.assertFalse(score.calibration_right({"match": False}, "observation"))
+        self.assertFalse(score.calibration_right({"match": False}, None))
+
+    def test_void_twice_leaves_the_case_out_of_that_repeat_in_both_arms(self):
+        records = [{"case": "T1", "arm": "3", "repeat": 2, "status": "void"}, {"case": "T1", "arm": "3", "repeat": 2, "status": "void"},
+                   {"case": "T6", "arm": "1", "repeat": 1, "status": "void"}, {"case": "T6", "arm": "1", "repeat": 1, "status": "counted"}]
+        self.assertEqual(score.left_out_pairs(records), {("T1", 2)})
 
     def test_judge_reply_parsing_and_prompt(self):
         self.assertEqual(score.parse_json_reply('Here: {"items": [{"id": "x"}]} done')["items"][0]["id"], "x")
@@ -601,10 +913,43 @@ class ScoreTests(unittest.TestCase):
         self.assertTrue(all(len(b) <= 2 for b in batches))
         self.assertEqual(sum(len(b) for b in batches), 10)
 
-    def test_noise_counts(self):
-        answers = [{"findings": [{"class": "false", "severity": "must_fix"}, {"class": "false", "severity": "nit"},
-                                 {"class": "real", "severity": "should_fix"}, {"class": "rebuild", "severity": "must_fix"}]}]
-        self.assertEqual(score.noise_counts(answers), {"false_must_should": 1, "false_nits": 1, "real": 1, "rebuild": 1, "sorted": 4})
+    def test_noise_counts_and_the_known_defect_apart(self):
+        findings = [{"class": "false", "severity": "must_fix", "title": "a"}, {"class": "false", "severity": "nit", "title": "b"},
+                    {"class": "real", "severity": "should_fix", "title": "test cannot fail", "evidence": "tests/x_test.py:12 the clean path"},
+                    {"class": "rebuild", "severity": "must_fix", "title": "c"}]
+        self.assertEqual(score.noise_counts(findings), {"sorted": 4, "false_must_should": 1, "false_nits": 1, "real": 1,
+                                                        "rebuild": 1, "known": []})
+        known = {"all_of": [["x_test.py"], ["clean path", "clean exit"]], "note": "n"}
+        counts = score.noise_counts(findings, known)
+        self.assertEqual((counts["real"], [(k["class"], k["severity"]) for k in counts["known"]]), (0, [("real", "should_fix")]))
+
+    def test_noise_sorters_agree_on_counts_or_wait_for_a_settlement(self):
+        one = {"findings": [{"class": "false", "severity": "must_fix", "title": "a"}]}
+        same = {"findings": [{"class": "false", "severity": "should_fix", "title": "other words"}]}
+        other = {"findings": [{"class": "real", "severity": "must_fix", "title": "a"}]}
+        self.assertEqual(score.merged_noise({"blind": "k", "answers": [one, same]}, {}), one["findings"])
+        self.assertIsNone(score.merged_noise({"blind": "k", "answers": [one, other]}, {}))
+        self.assertIsNone(score.merged_noise({"blind": "k", "answers": [one, {"findings": [{"class": "x", "severity": "nit"}]}]}, {}))
+        self.assertIsNone(score.merged_noise({"blind": "k", "answers": [one, {"unreadable": "..."}]}, {}))
+        self.assertEqual(score.merged_noise({"blind": "k", "answers": [one, other]}, {"k": other}), other["findings"])
+
+    def test_review_fix_runs_give_only_their_first_round_to_the_judges(self):
+        root = Path(tempfile.mkdtemp())
+        try:
+            events = good_run(batches=["batch-a"] * 2 + ["batch-b"])
+            for run_id in ("fix-run", "three-run"):
+                (root / run_id).mkdir()
+                (root / run_id / "trace.jsonl").write_text("\n".join(json.dumps(e) for e in events) + "\n")
+            records = [{"run_id": "fix-run", "arm": "fix", "profile": "claude"}, {"run_id": "three-run", "arm": "3", "profile": "claude"}]
+            items, keymap = score.judge_items(root, records, seed="s")
+            by_run = {}
+            for item_id, where in keymap.items():
+                by_run.setdefault(where["run"], []).append(where["type"])
+            self.assertEqual(sorted(by_run["fix-run"]), ["reviewer", "reviewer"])
+            self.assertEqual(sorted(by_run["three-run"]), ["final", "reviewer", "reviewer", "reviewer"])
+            self.assertEqual(len(items), 6)
+        finally:
+            shutil.rmtree(root)
 
 
 class CommittedDataTests(unittest.TestCase):
