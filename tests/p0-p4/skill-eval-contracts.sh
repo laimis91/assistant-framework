@@ -2364,7 +2364,8 @@ def drop_both(d):
 for name, mutate in (("missing", drop_both),
                      ("shared", lambda d: d["cases"][0]["seeded_defects"][1].__setitem__("line_anchors", ["leak", "overflows"])),
                      ("shared-reverse", lambda d: d["cases"][0]["seeded_defects"][1].__setitem__("line_anchors", ["leak", "Over"])),
-                     ("prefix", lambda d: d["cases"][0].__setitem__("severity_line_prefix", "- finding:"))):
+                     ("shared-apostrophe", lambda d: d["cases"][0]["seeded_defects"][0]["line_anchors"].append("can\u2019t free")),
+                     ("prefix", lambda d: (d["cases"][0].__setitem__("severity_line_prefix", "- finding:"), d["cases"][0]["seeded_defects"][1].pop("line_anchors")))):
     bad = root / "bad" / name / "assistant-eval-sevline"; (bad / "evals").mkdir(parents=True)
     (bad / "SKILL.md").write_text((skill / "SKILL.md").read_text()); d = json.loads(json.dumps(fixture)); mutate(d)
     (bad / "evals" / "cases.json").write_text(json.dumps(d, indent=1))
@@ -2381,7 +2382,7 @@ while IFS=$'\t' read -r sevline_row sevline_case sevline_target sevline_expect; 
         [[ "$sevline_expect" == "ok" ]] || sevline_problems+=("row $sevline_row: $sevline_target severity accepted, expected rejected")
     fi
 done <"$sevline_root/rows/index.tsv"
-for sevline_bad in missing:line_anchors shared:line_anchors shared-reverse:line_anchors prefix:severity_line_prefix; do
+for sevline_bad in missing:line_anchors shared:line_anchors shared-reverse:line_anchors shared-apostrophe:line_anchors prefix:severity_line_prefix; do
     sevline_field="${sevline_bad#*:}"; sevline_bad="${sevline_bad%%:*}"
     if "$skill_eval_runner" --validate-fixture --skill "$sevline_root/bad/$sevline_bad/assistant-eval-sevline" >"$sevline_root/bad/$sevline_bad.out" 2>&1 \
         || ! grep -Fq "$sevline_field" "$sevline_root/bad/$sevline_bad.out"; then
@@ -2390,6 +2391,8 @@ for sevline_bad in missing:line_anchors shared:line_anchors shared-reverse:line_
 done
 grep -Fq "seeded_defects[0]" "$sevline_root/bad/missing.out" && grep -Fq "seeded_defects[1]" "$sevline_root/bad/missing.out" \
     || sevline_problems+=("fixture validation did not report every defect without line_anchors")
+grep -Fq "seeded_defects[1]" "$sevline_root/bad/prefix.out" \
+    || sevline_problems+=("an invalid severity_line_prefix hid the line_anchors errors")
 if ! "$skill_eval_runner" --validate-fixture --skill "$sevline_skill" >"$sevline_root/valid.out" 2>&1; then
     sevline_problems+=("fixture validation rejected the valid severity-line fixture")
 fi
