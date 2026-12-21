@@ -852,6 +852,43 @@ class RunnerTests(unittest.TestCase):
                                       self.tmp / "plugin", "abc", 1, Noon())
         return code, len(started)
 
+    def test_a_stage_with_nothing_pending_still_books_a_left_over_run_and_stops(self):
+        from unittest import mock
+        saved = common.RUNS_DIR
+        common.RUNS_DIR = self.tmp / "runs"
+        try:
+            folder = common.RUNS_DIR / "rehearsal" / "T1-3-1"
+            folder.mkdir(parents=True)
+            common.write_json(folder / "spec.json", {"run_id": "T1-3-1", "case": "T1", "kind": "defect", "arm": "3",
+                                                      "repeat": 1, "reserved": 0.2})
+            (folder / "trace.jsonl").write_text(json.dumps(result(cost=0.0)) + "\n")
+            with mock.patch.dict(runner.STAGES, {"empty": {"phase": "rehearsal", "runs": []}}), \
+                    mock.patch.object(common, "load_cases", lambda: {"cases": [], "skill": {"commit": "abcdef12"}}):
+                self.assertEqual(runner.run_stage("empty", 1, False), 0)
+                self.assertFalse((folder / "record.json").exists())
+                self.assertEqual(runner.run_stage("empty", 1, True), runner.EXIT_STOP_AND_ASK)
+                self.assertTrue((folder / "record.json").exists())
+                self.assertEqual(runner.run_stage("empty", 1, True), 0)
+            ledger = runner.Ledger(common.RUNS_DIR / "rehearsal" / "ledger.json", 20.0)
+            self.assertEqual([e["id"] for e in ledger.entries()], ["T1-3-1"])
+        finally:
+            common.RUNS_DIR = saved
+
+    def test_a_run_killed_after_booking_keeps_its_cost_and_still_stops_the_stage(self):
+        out_root = self.tmp / "phase"
+        folder = out_root / "T1-3-1"
+        folder.mkdir(parents=True)
+        common.write_json(folder / "spec.json", {"run_id": "T1-3-1", "case": "T1", "kind": "defect", "arm": "3",
+                                                  "repeat": 1, "reserved": 0.2})
+        (folder / "trace.jsonl").write_text(json.dumps(result(cost=0.0)) + "\n")
+        ledger = runner.Ledger(self.tmp / "ledger.json", 20.0)
+        ledger.record("T1-3-1", "run", 0.3)
+        self.assertEqual(runner.settle_orphans(out_root, common.profile("deepseek"), ledger), [("T1-3-1", 0.3)])
+        self.assertEqual(len(ledger.entries()), 1)
+        self.assertAlmostEqual(common.load_json(folder / "record.json")["cost"], 0.3)
+        self.assertTrue(runner.report_orphans([("T1-3-1", 0.3)]))
+        self.assertFalse(runner.report_orphans([("calls/judge-x", 0.1), ("probes/p", 0.01)]))
+
     def test_only_a_stage_settles_left_over_runs(self):
         out_root = self.tmp / "phase"
         run_folder = out_root / "T1-3-1"

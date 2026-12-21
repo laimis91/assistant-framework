@@ -601,7 +601,8 @@ def run_one(spec, profile, ledger, plugin_dir, case_index, cases, key, clock, ou
 def settle_orphan(out_dir, profile, ledger, reservation=None, kind="run"):
     """Book a run or call that has a trace but no record: at the most of its last total, twice its stream estimate
     at the higher DeepSeek rate (its hours are unknown) and what it reserved. Write a crashed record, so a stage
-    repeats a run only after a person has looked. Return the cost booked, or None when the ledger already holds it."""
+    repeats a run only after a person has looked. A run killed after it was booked keeps its booked cost. Return the
+    cost booked now, or None when the ledger already held it."""
     identity = common.load_json(out_dir / "spec.json") if (out_dir / "spec.json").exists() else {"run_id": out_dir.name}
     events, _ = trace_reader.read_events(out_dir / "trace.jsonl") if (out_dir / "trace.jsonl").exists() else ([], 0)
     results = [e for e in events if e.get("type") == "result"]
@@ -618,12 +619,15 @@ def settle_orphan(out_dir, profile, ledger, reservation=None, kind="run"):
     ledger_id = identity.get("ledger_id", identity["run_id"])
     kind = identity.get("ledger_kind", kind)
     booked = None
-    if not any(entry["id"] == ledger_id for entry in ledger.entries()):
+    held = [entry["cost"] for entry in ledger.entries() if entry["id"] == ledger_id]
+    if held:
+        cost = sum(held)
+    else:
         details = {"status": "crashed"} if kind != "run" else \
             {"case": identity.get("case"), "arm": identity.get("arm"), "status": "crashed"}
         ledger.record(ledger_id, kind, cost, reservation=reservation or ledger_id, **details)
         booked = cost
-    common.write_json(out_dir / "record.json", {**identity, "status": "crashed", "cost": booked or 0.0, "minutes": 0,
+    common.write_json(out_dir / "record.json", {**identity, "status": "crashed", "cost": cost, "minutes": 0,
                                                 "reasons": ["the runner stopped before the run was recorded"],
                                                 "flags": [], "sweeps": 0, "first_round_reviewers": 0})
     return booked
@@ -650,6 +654,17 @@ def peak_window_moment():
     return moment, moment + dt.timedelta(minutes=1)
 
 
+def report_orphans(found):
+    """Print what settle_orphans booked. True when a left-over run is among it: the stage then stops for a person to
+    look; left-over judge calls and probes are only booked."""
+    runs = [(folder, cost) for folder, cost in found if not folder.startswith(("calls/", "probes/"))]
+    for folder, cost in found:
+        print(f"booked ${cost:.3f} for {folder}, left by a stopped runner, scorer or probe")
+    if runs:
+        print(f"STOP AND ASK: {len(runs)} runs were left by a stopped runner: {[folder for folder, _ in runs]}")
+    return bool(runs)
+
+
 def orphan_runs(out_root):
     """Run folders with a trace but no record: left by a runner that was killed."""
     root = Path(out_root)
@@ -659,7 +674,8 @@ def orphan_runs(out_root):
 
 def settle_orphans(out_root, profile, ledger, include_runs=True):
     """Find run, judge-call and probe folders with a trace and no record, left when the runner, scorer or probe itself
-    died, and book them. Return [(folder, cost)]."""
+    died, and book them. Return [(folder, cost)]: every left-over run (booked now or, if killed after booking, earlier),
+    and the judge calls and probes booked now."""
     found = []
     parents = [(Path(out_root) / "calls", "judge"), (Path(out_root) / "probes", "probe")]
     # Only a stage settles left-over runs, so that it is the one that stops for a person to look.
@@ -667,6 +683,8 @@ def settle_orphans(out_root, profile, ledger, include_runs=True):
         for folder in sorted(parent.iterdir()) if parent.exists() else []:
             if folder.is_dir() and (folder / "trace.jsonl").exists() and not (folder / "record.json").exists():
                 cost = settle_orphan(folder, profile, ledger, kind=kind)
+                if kind == "run" and cost is None:
+                    cost = common.load_json(folder / "record.json")["cost"]
                 if cost is not None:
                     found.append((str(folder.relative_to(out_root)), cost))
     return found
@@ -736,12 +754,13 @@ def run_stage(name, parallel, really, clock=common.SystemClock()):
     if really:
         with phase_lock(stage["phase"]):
             booked = settle_orphans(out_root, profile, ledger)
-        if booked:
-            print("STOP AND ASK: runs left by a stopped runner were booked:", booked)
+        if report_orphans(booked):
             return EXIT_STOP_AND_ASK
-    elif orphan_runs(out_root):
-        print(f"note: {len(orphan_runs(out_root))} run folders have no record: left by a stopped runner, or a runner is "
-              "working now; the stage books left-over runs and stops when started with --run")
+    else:
+        left = orphan_runs(out_root)
+        if left:
+            print(f"note: {len(left)} run folders have no record: left by a stopped runner, or a runner is working "
+                  "now; the stage books left-over runs and stops when started with --run")
     records = load_records(out_root)
     pending = [(c, a, r, attempt) for c, a, r in stage["runs"] for finished, attempt in [done(records, c, a, r)] if not finished]
     averages = arm_averages(records)
@@ -767,9 +786,7 @@ def run_repeats(name, stage, profile, ledger, out_root, cases, plugin_dir, commi
     verify_plugin(plugin_dir, commit)
     remove_old_workspaces()
     INTERRUPTED.clear()
-    orphans = settle_orphans(out_root, profile, ledger)
-    if orphans:
-        print("STOP AND ASK: runs left by a stopped runner were booked:", orphans)
+    if report_orphans(settle_orphans(out_root, profile, ledger)):
         return EXIT_STOP_AND_ASK
     case_index = common.load_json(common.CASES_DIR / "index.json")
     assumed = assumed_costs(profile)

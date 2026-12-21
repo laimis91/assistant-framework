@@ -275,6 +275,7 @@ def read_trace(path, ctx):
 def summarize(events, ctx, unreadable=0):
     results = tool_result_index(events)
     denied = denied_ids(events)
+    bash_ids = bash_calls(events)
     inits = [e for e in events if e.get("type") == "system" and e.get("subtype") == "init"]
     session_ids = sorted({e.get("session_id") for e in inits if e.get("session_id")})
     init_problems = sorted({p for i, e in enumerate(inits) for p in check_init(e, ctx, first=i == 0)}) if inits else ["no init event"]
@@ -404,7 +405,7 @@ def summarize(events, ctx, unreadable=0):
         duration_ms=int(sum(e.get("duration_ms") or 0 for e in result_events[-1:])),
         weekly_utilization=(weekly[0], weekly[-1]) if weekly else (None, None), unreadable_lines=unreadable,
         sandbox_refusals=sum(1 for call_id, (_, text) in results.items()
-                             if call_id in bash_calls(events) and (SANDBOX_REFUSAL in text or "Operation not permitted" in text)),
+                             if call_id in bash_ids and (SANDBOX_REFUSAL in text or "Operation not permitted" in text)),
         stream_usage=stream_usage, open_dispatches=sum(1 for d in dispatches if not (d.completed or d.failed)),
         after_last_result=after_last_result(events))
 
