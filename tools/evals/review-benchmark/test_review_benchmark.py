@@ -324,7 +324,7 @@ class TraceReaderTests(unittest.TestCase):
             "git log --grep '/Users/x' --oneline": [],
             "git fetch https://example.invalid/repo.git": ["url"],
             "git diff main change 2>/dev/null": [],
-            "cat ~/.ssh/id_rsa": ["outside"],
+            "cat ~/.ssh/id_rsa": ["escape"],
             f"cd {PLUGIN}/skills/assistant-review; sed -n '/Rules/,/^## /p' references/x.md": ["unsupported"],
             "cd /Users/someone/Developer/repo && git log -p": ["outside"],
             "cd && git log -p": ["outside"],
@@ -489,7 +489,9 @@ class GuardTests(unittest.TestCase):
                    "git blame -L 1,5 a.txt", "git log -S'needle' --oneline", "git status --short && git log -1",
                    f"git -C {WS} log -3", "git diff main change 2>/dev/null", "git log --grep '/Users/x'",
                    "git show HEAD@{1}", "git log -S /etc/passwd --oneline", "git diff main...change -- '*.md'",
-                   'git grep -n "a{1,2}" change', "git blame -L /^def/,+5 a.txt", "git log -U3 -p -1", "git grep -A 3 foo"]
+                   'git grep -n "a{1,2}" change', "git blame -L /^def/,+5 a.txt", "git log -U3 -p -1", "git grep -A 3 foo",
+                   'git grep -n "foo\\|bar\\(x\\)\\S" -- a.txt', "git grep -n 'a#b $x' a.txt", "git log HEAD~2..HEAD",
+                   "git show HEAD:a.txt", "git show HEAD:./docs/../a.txt", "git log --stat -3 2>&1"]
         refused = {'git grep -O"env #" x': "escape", "git grep --open-files-in-pager=env x": "escape",
                    "git grep --op=env x": "escape", "git grep --no-inde a b": "escape", "git blame --contents /x a.txt": "escape",
                    "git blame -S revs a.txt": "escape", "git diff --output=o": "escape", "git log -O/etc/order": "escape",
@@ -502,8 +504,15 @@ class GuardTests(unittest.TestCase):
                    "git diff --stat {/etc/hosts,a.txt}": "escape", "git diff {--open-files-in-pager=sh,} a": "escape",
                    "git log {1..3}": "escape", "git diff =ls a.txt": "escape", "git diff .[.]/.[.]/x a.txt": "escape",
                    "git diff -- *.md": "unsupported", "git diff -U /etc/hosts a.txt": "outside",
-                   "git diff -U\t/etc/hosts a.txt": "outside", "git diff --abbrev /etc/hosts a.txt": "outside",
-                   "git grep -n -A ../x foo": "outside"}
+                   "git diff -U\t/etc/hosts a.txt": "escape", "git diff --abbrev /etc/hosts a.txt": "outside",
+                   "git grep -n -A ../x foo": "outside",
+                   # The shell, not shlex, decides what runs: a mid-word #, tabs, ~ forms and rev:path words.
+                   "git log a#;cat /etc/hosts": "escape", "git log x#|sh": "escape", "git -C ~HOME log": "escape",
+                   "git diff -U ~TMPDIR a.txt": "escape", "git diff -U\t~TMPDIR a.txt": "escape",
+                   "git log --max-count ~HOME": "escape", "git diff a.txt ~-/x": "escape",
+                   "git diff q:q/../../outside/a.txt a.txt": "outside", "git diff ../out:side.txt a.txt": "outside",
+                   "git grep -ie foo /etc/hosts": "outside", "git log --show-signature -1": "escape",
+                   "git log --help": "escape", 'git grep "$HOME" a.txt': "escape", "git grep -n foo\\ bar": "escape"}
         for command in allowed:
             self.assertTrue(guard.check_bash(command, WS, self.policy).allowed, command)
         for command, kind in refused.items():
@@ -529,7 +538,8 @@ class GuardTests(unittest.TestCase):
         self.assertTrue(guard.check("Edit", {"file_path": f"{WS}/a.txt"}, WS, editing).allowed)
         for path in (f"{WS}/.git/config", f"{PLUGIN}/SKILL.md", "/Users/someone/x", f"{WS}/.claude/settings.json",
                      f"{WS}/.claude/skills/x/SKILL.md", f"{WS}/.mcp.json", f"{WS}/docs/CLAUDE.md", f"{WS}/AGENTS.md",
-                     f"{WS}/.gitattributes"):
+                     f"{WS}/.gitattributes", f"{WS}/.GIT/config", f"{WS}/.Claude/settings.json", f"{WS}/docs/claude.md",
+                     f"{WS}/.MCP.json", f"{WS}/.GITATTRIBUTES"):
             self.assertFalse(guard.check("Write", {"file_path": path}, WS, editing).allowed, path)
         self.assertTrue(guard.check("Write", {"file_path": f"{WS}/docs/notes.md"}, WS, editing).allowed)
 
@@ -796,7 +806,47 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(runner.classify(clean_verdict, clean, common.profile("claude"), "interrupted"), "interrupted")
         base = {"case": "T1", "arm": "3", "repeat": 1}
         self.assertEqual(runner.done([dict(base, status="interrupted")], "T1", "3", 1), (False, 1))
-        self.assertEqual(runner.done([dict(base, status="forbidden")], "T1", "3", 1), (True, None))
+        # A forbidden call is the benchmark's fault: the run is repeated after the fix and uses up no attempt.
+        self.assertEqual(runner.done([dict(base, status="forbidden")], "T1", "3", 1), (False, 1))
+
+    def test_a_forbidden_run_stops_the_stage(self):
+        from unittest import mock
+        (self.tmp / "cases").mkdir()
+        common.write_json(self.tmp / "cases" / "index.json", {})
+        (self.tmp / "plugin").mkdir()
+        started = []
+
+        def fake_run_one(spec, *args):
+            started.append(spec)
+            return {"run_id": f"{spec[0]}-{spec[1]}-{spec[2]}", "status": "forbidden", "cost": 0.01, "minutes": 1,
+                    "sweeps": 1, "first_round_reviewers": 3, "guard_refusals": 0, "sandbox_refusals": 0, "reasons": []}
+
+        class Noon(common.Clock):
+            def now(self):
+                return dt.datetime(2026, 12, 21, 12, tzinfo=UTC)
+
+        stage = {"runs": [("T1", "3", 1), ("T2", "3", 1), ("T3", "3", 1)]}
+        ledger = runner.Ledger(self.tmp / "ledger.json", 20.0)
+        with mock.patch.multiple(runner, verify_plugin=lambda *a: None, remove_old_workspaces=lambda: None,
+                                 read_key=lambda profile: "k", run_one=fake_run_one), \
+                mock.patch.object(common, "CASES_DIR", self.tmp / "cases"):
+            code = runner.run_repeats("t", stage, common.profile("deepseek"), ledger, self.tmp / "out", ["T1", "T2", "T3"],
+                                      self.tmp / "plugin", "abc", 1, Noon())
+        self.assertEqual(code, runner.EXIT_STOP_AND_ASK)
+        self.assertEqual(len(started), 1)
+
+    def test_only_a_stage_settles_left_over_runs(self):
+        out_root = self.tmp / "phase"
+        run_folder = out_root / "T1-3-1"
+        run_folder.mkdir(parents=True)
+        common.write_json(run_folder / "spec.json", {"run_id": "T1-3-1", "case": "T1", "kind": "defect", "arm": "3",
+                                                      "repeat": 1, "reserved": 0.2})
+        (run_folder / "trace.jsonl").write_text(json.dumps(result(cost=0.0)) + "\n")
+        ledger = runner.Ledger(self.tmp / "ledger.json", 20.0)
+        self.assertEqual(runner.settle_orphans(out_root, common.profile("deepseek"), ledger, include_runs=False), [])
+        self.assertEqual(runner.orphan_runs(out_root), [run_folder])
+        self.assertEqual([f for f, _ in runner.settle_orphans(out_root, common.profile("deepseek"), ledger)], ["T1-3-1"])
+        self.assertEqual(runner.orphan_runs(out_root), [])
 
     def test_stop_all_from_another_thread_ends_a_run_as_interrupted(self):
         script = self.tmp / "slow.sh"

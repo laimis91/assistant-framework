@@ -374,13 +374,7 @@ def empty_workspace(profile):
     return runner.Workspace(root, root / "project", config)
 
 
-def call_cost(profile, events, started, ended, reserved, stopped=False):
-    results = [e for e in events if e.get("type") == "result"]
-    if results and not stopped:
-        last = results[-1]
-        usage = {m: common.usage_from_model_usage(u) for m, u in (last.get("modelUsage") or {}).items()}
-        return profile.cost(usage, last.get("total_cost_usd") if profile.name == "claude" else None, started, ended)
-    return max(reserved, common.STREAM_SAFETY * profile.cost(trace_reader.usage_from_stream(events), None, started, ended))
+call_cost = runner.call_cost
 
 
 def ask(profile, prompt, ledger, label, out_root, tools=(), workspace_from=None, clock=common.SystemClock()):
@@ -449,7 +443,12 @@ def scoring(phase):
     Calls left unbooked by a killed scorer are booked first."""
     root, ledger, profile = phase_paths(phase)
     with runner.phase_lock(phase), runner.answers_offline():
-        for folder, cost in runner.settle_orphans(root, profile, ledger):
+        left = runner.orphan_runs(root)
+        if left:
+            # Only a stage books left-over runs, so that it is the one that stops for a person to look.
+            raise CapReached(f"{len(left)} runs were left by a stopped runner; start their stage to book them and look "
+                             "before scoring")
+        for folder, cost in runner.settle_orphans(root, profile, ledger, include_runs=False):
             print(f"booked ${cost:.3f} for {folder}, left by a stopped runner, scorer or probe")
         yield
 

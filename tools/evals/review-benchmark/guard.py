@@ -12,6 +12,7 @@ import fnmatch
 import json
 import os
 import re
+import string
 import shlex
 import sys
 from dataclasses import dataclass
@@ -24,7 +25,8 @@ GLOBAL_OK = ("--no-pager", "-P")
 DANGEROUS_LONG = ("no-index", "output", "output-directory", "git-dir", "work-tree", "exec-path", "ext-diff", "textconv",
                   "open-files-in-pager", "file", "contents", "ignore-revs-file", "pathspec-from-file", "exclude-from",
                   "exclude-per-directory", "orderfile", "namespace", "super-prefix", "resolve-git-dir", "config-env",
-                  "upload-pack", "attr-source", "index-file", "object-directory", "alternate-refs", "pager")
+                  "upload-pack", "attr-source", "index-file", "object-directory", "alternate-refs", "pager",
+                  "show-signature", "help")
 # Short options per subcommand: ones that read a file or run a command, and ones whose value is attached, after
 # which the rest of the cluster is that value.
 DANGEROUS_SHORT = {"grep": set("Of"), "blame": set("S"), "ls-files": set("X"), "diff": set("O"), "log": set("O"),
@@ -47,6 +49,8 @@ VALUE_LONG = ("grep", "author", "committer", "since", "until", "after", "before"
 HARMLESS_REDIRECT = re.compile(r"\s+(?:[12]?>|&>)\s*/dev/null\b|\s+2>&1\b")
 SCRIPT_CHARS = set("^$*?[](){},|\\+")
 PUNCTUATION = ";&|<>()"
+SAFE_UNQUOTED = frozenset(string.ascii_letters + string.digits + " -_./:,@^%+=~&|;")
+REFLOG = re.compile(r"@\{[A-Za-z0-9_./-]*\}")
 SEPARATORS = ("&&", "||", ";")
 URL = re.compile(r"[a-z][a-z0-9+.-]*://", re.IGNORECASE)
 EDIT_TOOLS = ("Edit", "Write", "NotebookEdit", "MultiEdit")
@@ -118,8 +122,10 @@ class Policy:
     def writable(self, path):
         if not self.allow_edit or not inside(path, self.workspace):
             return False
-        parts = os.path.relpath(normalize(path), self.workspace).split(os.sep)
-        return not set(PROTECTED_FOLDERS) & set(parts) and parts[-1] not in PROTECTED_NAMES
+        # The disk may ignore case, so .GIT/config is .git/config.
+        parts = [part.casefold() for part in os.path.relpath(normalize(path), self.workspace).split(os.sep)]
+        return not {f.casefold() for f in PROTECTED_FOLDERS} & set(parts) and \
+            parts[-1] not in {n.casefold() for n in PROTECTED_NAMES}
 
 
 def resolve(token, cwd):
@@ -133,55 +139,46 @@ def looks_like_path(token):
 def tokens_of(command):
     lexer = shlex.shlex(command, posix=True, punctuation_chars=PUNCTUATION)
     lexer.whitespace_split = True
+    lexer.commenters = ""
     return list(lexer)
 
 
 def shell_rewrite(command):
-    """The refusal for a command the shell would rewrite before git sees it, or None. Anywhere: a line break. Outside
-    single quotes: $ and backticks. Outside any quotes: a brace list or range ({a,b}, {1..3}), a glob character
-    (* ? [) and a word that starts with = (zsh replaces =cmd with a path). A lone {n}, as in HEAD@{1}, is left alone."""
+    """Refuse by default whatever the shell, not git, would interpret. Outside quotes only letters, digits, spaces and
+    - _ . / : , @ ^ % + = ~ pass, with & | ; left to the separator check and braces only in a reflog form such as
+    HEAD@{1}; a word may not start with = or ~, and ~ may not follow = or :. Inside double quotes $ ` ! are refused
+    and a backslash keeps the next character literal (as both bash and zsh do there); inside single quotes anything but
+    a line break passes. Return the refusal, or None."""
     if "\n" in command or "\r" in command:
         return refuse("escape", "no line breaks")
-    quote, escaped, word_start, braces = "", False, True, 0
-    for position, char in enumerate(command):
+    masked = REFLOG.sub(lambda m: m.group().replace("{", "x").replace("}", "x"), command)
+    quote, previous, escaped = "", " ", False
+    for position, char in enumerate(masked):
         if escaped:
-            escaped, word_start = False, False
-            continue
-        if char == "\\" and quote != "'":
-            escaped = True
-            continue
-        if quote == "'":
-            if char == "'":
-                quote = ""
-            continue
-        if char in "$`":
-            return refuse("escape", "no shell expansion or substitution")
-        if char == '"':
-            quote = "" if quote == '"' else '"'
-            word_start = False
-            continue
-        if quote:
-            continue
-        if char == "'":
-            quote, word_start = "'", False
-            continue
-        if char in " \t":
-            word_start = True
-            continue
-        if word_start and char == "=":
-            return refuse("escape", "a word may not start with =")
-        word_start = False
-        if char == "{":
-            braces += 1
-        elif char == "}":
-            braces = max(0, braces - 1)
-        elif braces and (char == "," or command.startswith("..", position)):
-            return refuse("escape", "no brace expansion")
+            escaped = False
+        elif quote == "'":
+            quote = "" if char == "'" else quote
+        elif quote == '"':
+            if char in '$`!':
+                return refuse("escape", "no expansion inside double quotes: use single quotes")
+            escaped = char == "\\"
+            quote = "" if char == '"' else quote
+        elif char in "'\"":
+            quote = char
         elif char in "*?[":
-            word = re.split(r"\s", command[:position])[-1] + re.split(r"\s", command[position:])[0]
+            word = re.split(r"\s", masked[:position])[-1] + re.split(r"\s", masked[position:])[0]
             kind = "escape" if "/" in word or word.startswith((".", "~")) else "unsupported"
             return refuse(kind, "quote glob patterns: the shell would expand them")
-    return None
+        elif char in "()<>":
+            return refuse("unsupported", "no pipes, redirects, subshells or background jobs")
+        elif char not in SAFE_UNQUOTED or char in "{}":
+            return refuse("escape", f"the character {char!r} must be quoted")
+        elif char == "=" and previous == " ":
+            return refuse("escape", "a word may not start with =")
+        elif char == "~" and previous in " =:":
+            return refuse("escape", "no ~ forms: name paths inside the case")
+        previous = char
+    return refuse("unsupported", "unbalanced quote") if quote else None
 
 
 def check_bash(command, cwd, policy, sessions=()):
@@ -190,11 +187,12 @@ def check_bash(command, cwd, policy, sessions=()):
         return refuse("outside", f"the working folder {cwd} is outside the case")
     if URL.search(command):
         return refuse("url", "commands may not name a URL")
+    command = HARMLESS_REDIRECT.sub(" ", command)
     rewrite = shell_rewrite(command)
     if rewrite:
         return rewrite
     try:
-        tokens = tokens_of(HARMLESS_REDIRECT.sub(" ", command))
+        tokens = tokens_of(command)
     except ValueError:
         return refuse("unsupported", "the command could not be parsed")
     if not tokens:
@@ -259,7 +257,9 @@ def check_git(tokens, cwd, policy, sessions=()):
         return refuse("unsupported", f"git {sub} is not allowed; use one of " + ", ".join(ALLOWED_GIT))
     paths_only, skip_value = False, None
     # git grep takes its pattern as the first word unless -e or -f gives it.
-    pattern_pending = sub == "grep" and not any(t in ("-e", "-f") or t.startswith(("-e", "--regexp")) for t in tokens[index + 1:])
+    pattern_pending = sub == "grep" and not any(
+        t.startswith("--regexp") or (t.startswith("-") and not t.startswith("--") and ("e" in t or "f" in t))
+        for t in tokens[index + 1:])
     for token in tokens[index + 1:]:
         if skip_value:
             mode, skip_value = skip_value, None
@@ -272,9 +272,8 @@ def check_git(tokens, cwd, policy, sessions=()):
             pattern_pending = False
             continue
         if paths_only or not token.startswith("-") or token == "-":
-            # rev:path names a file inside the repository's own objects, so only plain paths are checked.
-            tree_path = ":" in token and not token.startswith("/")
-            if not tree_path and looks_like_path(token) and not inside(resolve(token, cwd), policy.workspace):
+            # Every word is checked, rev:path forms included: HEAD:../x normalises to a path inside the case.
+            if looks_like_path(token) and not inside(resolve(token, cwd), policy.workspace):
                 return refuse("outside", f"{token} is outside the case")
             continue
         if token == "--":
