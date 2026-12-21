@@ -2,8 +2,8 @@
 """Run benchmark reviews with headless Claude Code. This makes paid model calls with --run.
 
 Without --run it prints the plan and the cost check, and starts nothing. Every run reviews a
-throwaway copy of one case repository, with only the pinned assistant-review plugin, no MCP
-servers, no user settings, auto-memory off, dontAsk permissions and read-only git. DeepSeek runs
+throwaway copy of one case repository, with only the pinned assistant-review plugin (besides
+Claude Code's built-in plugins), no MCP servers, no user settings, auto-memory off, dontAsk permissions and read-only git. DeepSeek runs
 also get an empty settings folder; Claude runs use the login with --setting-sources project.
 
 Spending: a ledger per phase holds every run, probe and judge call. A repeat starts only when the
