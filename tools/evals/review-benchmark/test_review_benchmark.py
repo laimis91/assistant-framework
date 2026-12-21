@@ -884,15 +884,58 @@ class RunnerTests(unittest.TestCase):
         try:
             profile = common.profile("deepseek")
             runs = [("T1", "1", 1), ("T2", "1", 1), ("T1", "1", 2), ("T2", "1", 2)]
-            one = runner.batch_estimate(runs[:2], {}, runner.assumed_costs(profile)) + runner.judge_reserve(profile, 2)
             (common.RUNS_DIR / "rehearsal").mkdir(parents=True)
-            ledger = runner.Ledger(common.RUNS_DIR / "rehearsal" / "ledger.json", 20.0)
-            ledger.record("earlier", "probe", 20.0 - one - 0.01)
+            ledger = runner.Ledger(common.RUNS_DIR / "rehearsal" / "ledger.json", runner.PHASES["rehearsal"]["cap"])
+            one = (runner.batch_estimate(runs[:2], {}, runner.assumed_costs(profile))
+                   + runner.scoring_reserve(profile, ledger, [], 2))
+            ledger.record("earlier", "probe", ledger.cap - one - 0.01)
             with mock.patch.dict(runner.STAGES, {"two": {"phase": "rehearsal", "runs": runs}}), \
                     mock.patch.object(common, "load_cases", lambda: {"cases": [], "skill": {"commit": "abcdef12"}}):
                 self.assertEqual(runner.run_stage("two", 1, False), 0)
                 ledger.record("more", "probe", 0.02)
                 self.assertEqual(runner.run_stage("two", 1, False), runner.EXIT_STOP_AND_ASK)
+        finally:
+            common.RUNS_DIR = saved
+
+    def test_the_scoring_reserve_covers_scored_runs_whose_scoring_is_not_yet_paid(self):
+        profile = common.profile("deepseek")
+        rate, fixed = profile.judge_reserve_per_run, profile.judge_reserve_fixed
+        ledger = runner.Ledger(self.tmp / "ledger.json", 40.0)
+        records = [{"status": "counted"}] * 4 + [{"status": s} for s in ("excluded", "old_limit", "interrupted", "void")]
+        self.assertAlmostEqual(runner.scoring_reserve(profile, ledger, records, 2), rate * 7 + fixed)
+        ledger.record("run-a", "run", 5.0)
+        ledger.record("calls/judge-a", "judge", rate * 3)
+        self.assertAlmostEqual(runner.scoring_reserve(profile, ledger, records, 2), rate * 4 + fixed)
+        ledger.record("calls/judge-b", "judge", rate * 10)
+        self.assertAlmostEqual(runner.scoring_reserve(profile, ledger, records, 2), fixed)
+
+    def test_a_repeat_waits_while_earlier_runs_still_owe_their_scoring(self):
+        from unittest import mock
+        saved = common.RUNS_DIR
+        common.RUNS_DIR = self.tmp / "runs"
+        try:
+            profile = common.profile("deepseek")
+            out_root = common.RUNS_DIR / "rehearsal"
+
+            def earlier_runs(status):
+                for case in ("T1", "T2", "T3"):
+                    folder = out_root / f"{case}-1-1"
+                    folder.mkdir(parents=True, exist_ok=True)
+                    common.write_json(folder / "record.json", {"run_id": folder.name, "case": case, "arm": "1",
+                                                               "repeat": 1, "status": status, "cost": 0.1})
+
+            earlier_runs("counted")
+            runs = [("T1", "1", 2), ("T2", "1", 2)]
+            ledger = runner.Ledger(out_root / "ledger.json", runner.PHASES["rehearsal"]["cap"])
+            repeat = runner.batch_estimate(runs, {"1": 0.1}, runner.assumed_costs(profile))
+            # Room for the repeat and its own scoring, but not for scoring the three earlier runs.
+            ledger.record("earlier", "run", ledger.cap - repeat - profile.judge_reserve_per_run * 2
+                          - profile.judge_reserve_fixed - 0.001)
+            with mock.patch.dict(runner.STAGES, {"next": {"phase": "rehearsal", "runs": runs}}), \
+                    mock.patch.object(common, "load_cases", lambda: {"cases": [], "skill": {"commit": "abcdef12"}}):
+                self.assertEqual(runner.run_stage("next", 1, False), runner.EXIT_STOP_AND_ASK)
+                earlier_runs("void")  # paid for, but never scored
+                self.assertEqual(runner.run_stage("next", 1, False), 0)
         finally:
             common.RUNS_DIR = saved
 

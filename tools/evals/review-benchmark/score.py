@@ -521,7 +521,7 @@ def judge(phase, case_ids, really):
         print("the judge has not passed its 12 examples")
         return 1
     cases = {c["id"]: c for c in common.load_cases()["cases"]}
-    records = [r for r in runner.load_records(root) if r["status"] in ("counted", "excluded") and cases[r["case"]]["kind"] == "defect"]
+    records = [r for r in runner.load_records(root) if r["status"] in runner.SCORED_STATUSES and cases[r["case"]]["kind"] == "defect"]
     out = root / "judgments"
     wanted = case_ids or sorted({r["case"] for r in records})
     with (scoring(phase) if really else nullcontext()):
@@ -561,7 +561,7 @@ def noise(phase, really):
     root, ledger, profile = phase_paths(phase)
     cases = {c["id"]: c for c in common.load_cases()["cases"]}
     index = common.load_json(common.CASES_DIR / "index.json")
-    records = [r for r in runner.load_records(root) if r["status"] in ("counted", "excluded") and cases[r["case"]]["kind"] == "healthy"]
+    records = [r for r in runner.load_records(root) if r["status"] in runner.SCORED_STATUSES and cases[r["case"]]["kind"] == "healthy"]
     sorters = 2 if profile.name == "deepseek" else 1
     out = root / "noise"
     with (scoring(phase) if really else nullcontext()):

@@ -7,7 +7,8 @@ servers, no user settings, auto-memory off, dontAsk permissions and read-only gi
 also get an empty settings folder; Claude runs use the login with --setting-sources project.
 
 Spending: a ledger per phase holds every run, probe and judge call. A repeat starts only when the
-whole repeat fits under the cap, priced at each arm's average so far plus 25%. Claude runs also
+whole repeat fits under the cap, priced at each arm's average so far plus 25%, with room left for scoring
+every run so far and the repeat's own runs. Claude runs also
 carry --max-budget-usd; DeepSeek runs stop when their running cost from the stream passes $1.00, priced at the
 peak rate for any part in peak hours. Every run stops at 30 minutes.
 
@@ -58,7 +59,8 @@ def full_repeat(repeat):
 
 
 # Phases share one ledger and cap. Stages are the plan's steps.
-PHASES = {"rehearsal": {"profile": "deepseek", "cap": 20.0}, "pilot": {"profile": "claude", "cap": 35.0}}
+# The owner raised the rehearsal cap from $20 to $40 on 2026-12-21.
+PHASES = {"rehearsal": {"profile": "deepseek", "cap": 40.0}, "pilot": {"profile": "claude", "cap": 35.0}}
 STAGES = {
     "rehearsal-1": {"phase": "rehearsal", "runs": [(c, a, 1) for c, a in REHEARSAL_FIRST]},
     "rehearsal-2": {"phase": "rehearsal", "runs": [r for r in full_repeat(1) if (r[0], r[1]) not in REHEARSAL_FIRST]},
@@ -735,8 +737,17 @@ def assumed_costs(profile):
     return {arm: review_requests.request(arm).assumed_claude_cost() or 3.0 for arm in ("3", "1", "2", "open")} | {"fix": 7.0}
 
 
-def judge_reserve(profile, runs):
-    return profile.judge_reserve_per_run * runs + profile.judge_reserve_fixed
+# The statuses the scorer judges (defect cases) and sorts for noise (healthy changes).
+SCORED_STATUSES = ("counted", "excluded")
+
+
+def scoring_reserve(profile, ledger, records, runs):
+    """Room kept under the cap for scoring: the profile's rate per run over every scored run of the phase so far and
+    the runs about to start, less what scoring has already spent, plus the profile's fixed room. Runs scored later
+    still have their scoring paid for when a later repeat would otherwise take the money."""
+    scored = sum(1 for record in records if record.get("status") in SCORED_STATUSES)
+    spent = sum(entry["cost"] for entry in ledger.entries() if entry["kind"] == "judge")
+    return max(0.0, profile.judge_reserve_per_run * (scored + runs) - spent) + profile.judge_reserve_fixed
 
 
 def run_stage(name, parallel, really, clock=common.SystemClock()):
@@ -764,16 +775,17 @@ def run_stage(name, parallel, really, clock=common.SystemClock()):
     records = load_records(out_root)
     pending = [(c, a, r, attempt) for c, a, r in stage["runs"] for finished, attempt in [done(records, c, a, r)] if not finished]
     averages = arm_averages(records)
-    estimate = batch_estimate([(c, a, r) for c, a, r, _ in pending], averages, assumed) + judge_reserve(profile, len(pending))
+    estimate = (batch_estimate([(c, a, r) for c, a, r, _ in pending], averages, assumed)
+                + scoring_reserve(profile, ledger, records, len(pending)))
     print(f"{name}: {len(pending)} runs pending on {profile.name}; spent ${ledger.spent():.2f} of ${ledger.cap:.2f}; "
-          f"estimate ${estimate:.2f} (average so far + 25%, with judging)")
+          f"estimate ${estimate:.2f} (average so far + 25%, with scoring)")
     if not pending:
         return 0
     # The plan's rule is per repeat: a repeat starts only when all of it fits, and run_repeats checks each one. A
     # stage that does not fit as a whole still runs the repeats that do.
     first = min(r for _, _, r, _ in pending)
     next_runs = [(c, a, r) for c, a, r, _ in pending if r == first]
-    next_estimate = batch_estimate(next_runs, averages, assumed) + judge_reserve(profile, len(next_runs))
+    next_estimate = batch_estimate(next_runs, averages, assumed) + scoring_reserve(profile, ledger, records, len(next_runs))
     if ledger.spent() + next_estimate > ledger.cap:
         print(f"STOP AND ASK: repeat {first} (${next_estimate:.2f}) does not fit under the cap")
         return EXIT_STOP_AND_ASK
@@ -864,7 +876,8 @@ def run_repeats(name, stage, profile, ledger, out_root, cases, plugin_dir, commi
             if not pending:
                 continue
             averages = arm_averages(records)
-            estimate = batch_estimate([(c, a, r) for c, a, r, _ in pending], averages, assumed) + judge_reserve(profile, len(pending))
+            estimate = (batch_estimate([(c, a, r) for c, a, r, _ in pending], averages, assumed)
+                        + scoring_reserve(profile, ledger, records, len(pending)))
             if ledger.spent() + estimate > ledger.cap:
                 print(f"STOP AND ASK: repeat {repeat} (${estimate:.2f}) does not fit under the cap")
                 return EXIT_STOP_AND_ASK

@@ -240,7 +240,8 @@ class ModelProfile(ABC):
     blocked_url_voids = True
     # Stop a run once its running cost from the stream passes this many dollars, priced by the hours it ran in, or None.
     cost_stop = None
-    # Room kept under the cap for judging: per run still to run, and once per phase (calibration and noise sorting).
+    # Room kept under the cap for scoring (judging and noise sorting): a rate per run, over every scored run of the
+    # phase so far and the runs about to start, less what scoring has already spent; and a fixed room once per phase.
     judge_reserve_per_run = 0.0
     judge_reserve_fixed = 0.0
     # Reserved for one probe call.
@@ -322,8 +323,10 @@ class DeepSeekProfile(ModelProfile):
     # The plan's 10M-token stop counted cache reads, about 95% of the tokens and 10% of the cost, and cut runs off
     # before any reviewer returned; the parent session replaced it with this cost stop on 2026-12-21.
     cost_stop = 1.00
-    judge_reserve_per_run = 0.01
-    judge_reserve_fixed = 0.10
+    # Scoring repeats 1 and 2 of the rehearsal (2 judges per item, 2 noise sorters per healthy run) cost $0.541 for 43
+    # scored runs, $0.0126 a run; with 25% headroom, $0.016. The fixed room lets the last scorer call reserve its $0.50.
+    judge_reserve_per_run = 0.016
+    judge_reserve_fixed = 0.50
     probe_reserve = 0.05
     base_url = "https://api.deepseek.com/anthropic"
     keychain_service = "deepseek-api-key"
