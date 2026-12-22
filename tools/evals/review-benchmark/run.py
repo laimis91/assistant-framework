@@ -336,14 +336,14 @@ class StreamWatch:
 def stop_group(process, grace=10):
     try:
         os.killpg(process.pid, signal.SIGTERM)
-    except ProcessLookupError:
+    except (ProcessLookupError, PermissionError):
         return
     try:
         process.wait(grace)
     except subprocess.TimeoutExpired:
         try:
             os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
+        except (ProcessLookupError, PermissionError):
             pass
         process.wait()
 
@@ -501,6 +501,7 @@ def answers_offline():
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             os.chmod(folder, 0o700)
+            fcntl.flock(lock, fcntl.LOCK_UN)  # a process that still has the inherited lock must not block the next call
         except BlockingIOError:
             pass
         lock.close()
@@ -573,6 +574,9 @@ def sweep_live(phase):
             if (child / "policy.json").exists():
                 policy = common.load_json(child / "policy.json")
                 take_session(policy["workspace"], policy["config_dir"], child)
+                copy = Path(policy["workspace"]).parent
+                if copy.parent == common.WORKSPACES:
+                    shutil.rmtree(copy, ignore_errors=True)
             land(child, phase_dir(phase) / child.relative_to(root))
 
 
@@ -716,7 +720,7 @@ def classify(verdict, trace, profile, stop_reason=None):
         return "usage_limit"
     if verdict.valid:
         return "counted"
-    if stop_reason is None and not trace.dispatches and not trace.finished:
+    if stop_reason is None and not trace.dispatches and not trace.finished and "budget" not in trace.result_subtype:
         return "outage"
     return "void" if profile.name == "claude" else "excluded"
 

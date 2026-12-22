@@ -137,6 +137,7 @@ class RunTrace:
     duration_ms: int
     weekly_utilization: tuple
     windows: dict
+    result_subtype: str
     unreadable_lines: int
     sandbox_refusals: int = 0
     stream_usage: dict = field(default_factory=dict)
@@ -405,7 +406,8 @@ def summarize(events, ctx, unreadable=0):
         result_error=bool(last.get("is_error")), usage_limited=usage_limited,
         duration_ms=int(sum(e.get("duration_ms") or 0 for e in result_events[-1:])),
         weekly_utilization=(weekly[0], weekly[-1]) if weekly else (None, None),
-        windows=(limits[-1].get("unifiedWindows") or {}) if limits else {}, unreadable_lines=unreadable,
+        windows=(limits[-1].get("unifiedWindows") or {}) if limits else {},
+        result_subtype=str(last.get("subtype") or ""), unreadable_lines=unreadable,
         sandbox_refusals=sum(1 for call_id, (_, text) in results.items()
                              if call_id in bash_ids and (SANDBOX_REFUSAL in text or "Operation not permitted" in text)),
         stream_usage=stream_usage, open_dispatches=sum(1 for d in dispatches if not (d.completed or d.failed)),

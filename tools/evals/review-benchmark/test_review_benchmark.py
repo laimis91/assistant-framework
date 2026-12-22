@@ -1454,6 +1454,7 @@ class MeasuredPhaseTests(unittest.TestCase):
         self.plugin.mkdir(parents=True)
         self.calls, self.on_call, self.verdict, self.replace = [], None, "no", None
         self.home = self.tmp / "claude-home"
+        self.real_execute = runner.execute
         patches = [mock.patch.object(type(common.profile("claude")), "config_dir", lambda profile, folder: self.home),
                    mock.patch.multiple(common, ROOT=self.tmp, CASES_DIR=self.tmp / "cases", RUNS_DIR=self.tmp / "runs",
                                        ANSWERS_DIR=self.answers, HELDOUT_FILE=self.answers / "heldout.json",
@@ -1707,7 +1708,40 @@ class MeasuredPhaseTests(unittest.TestCase):
         self.assertEqual(runner.pending_runs([void], runs), [("T1", "3", 1, 1), ("T1", "1", 1, 2), ("T1", "3", 2, 1), ("T2", "3", 1, 1)])
         self.assertEqual(runner.pending_runs([void, void], runs), [("T1", "3", 2, 1), ("T2", "3", 1, 1)])
 
+    def test_a_run_over_its_spending_limit_is_void_not_an_outage(self):
+        for subtype, status in (("error_max_budget_usd", "void"), ("success", "outage")):
+            trace, verdict = validity([init(), dict(result(is_error=True), subtype=subtype)])
+            self.assertEqual(runner.classify(verdict, trace, common.profile("claude")), status)
+
+    def test_nothing_of_a_session_runs_on_after_it_ended(self):
+        self.real_execute(["/bin/sh", "-c", "sleep 60 & echo $! > left"], "", self.tmp, dict(os.environ), self.tmp / "out",
+                          common.profile("claude"), None, common.SystemClock(), poll_seconds=0.1)
+        left = int((self.tmp / "left").read_text())
+        for _ in range(100):
+            shown = subprocess.run(["ps", "-o", "stat=", "-p", str(left)], capture_output=True, text=True).stdout.strip()
+            if not shown or shown.startswith("Z"):
+                return
+            time.sleep(0.05)
+        os.kill(left, 9)
+        self.fail("a process of the session's group still runs")
+
+    def test_a_known_defect_of_a_held_out_change_is_read_from_the_answers_and_not_printed(self):
+        common.write_json(self.answers / "known-defects.json", {"ZQ6": {"match": ["quiet"], "note": "lantern"}})
+        seen = []
+        with contextlib.ExitStack() as stack:
+            from unittest import mock
+            stack.enter_context(mock.patch.object(score, "noise_counts", lambda findings, known=None: seen.append(known) or
+                                                  {"sorted": 1, "false_must_should": 0, "false_nits": 0, "real": 0, "rebuild": 0, "known": []}))
+            root = self.tmp / "known-root"
+            common.write_json(root / "noise" / "a.json", {"run": "a", "blind": "a", "answers": [{"findings": []}]})
+            record = {"run_id": "a", "case": "ZQ6", "arm": "1", "repeat": 1, "status": "counted"}
+            lines = score.noise_report(root, [record], {}, hidden=frozenset({"ZQ6"}))
+        self.assertEqual(seen[-1], {"match": ["quiet"], "note": "lantern"})
+        self.assertTrue(all(private for line, private in lines if "ZQ6" in line or "lantern" in line))
+
     def test_the_answers_stay_closed_while_a_model_process_of_a_killed_runner_works(self):
+        if os.geteuid() == 0:
+            self.skipTest("root reads closed folders")
         script = (f"import sys; sys.path.insert(0, {str(HERE)!r})\nimport os, common, run\nfrom pathlib import Path\n"
                   f"common.ROOT, common.ANSWERS_DIR = Path({str(self.tmp)!r}), Path({str(self.answers)!r})\n"
                   "with run.answers_offline():\n"
@@ -1774,6 +1808,7 @@ class MeasuredPhaseTests(unittest.TestCase):
         left = self.tmp / "live" / "measured" / "claude-r1-ZQ1-n1"
         left.mkdir(parents=True)
         copy = self.tmp / "ws" / "0123456789ab" / "project"
+        copy.mkdir(parents=True)
         kept = self.home / "projects" / runner.temp_slug(copy)
         kept.mkdir(parents=True)
         (kept / "session.jsonl").write_text("the lantern key")
@@ -1786,6 +1821,8 @@ class MeasuredPhaseTests(unittest.TestCase):
         self.assertIn("$8.000 booked for claude-r1-held-out-n1", printed)
         self.assertTrue((self.answers / "measured" / left.name / "record.json").exists())
         self.assertTrue((self.answers / "measured" / left.name / "session" / "session.jsonl").exists())
+        self.assertFalse(copy.parent.exists())
+        self.assertTrue(self.plugin.exists())
 
     def test_a_changed_held_out_list_and_parallel_runs_are_refused(self):
         code, _ = self.main(runner, "stage", "--stage", "step-3", "--parallel", "2", "--run")
