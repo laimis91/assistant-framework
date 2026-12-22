@@ -33,8 +33,9 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -60,20 +61,73 @@ def full_repeat(repeat):
 
 # Phases share one ledger and cap. Stages are the plan's steps.
 # The owner raised the rehearsal cap from $20 to $40 on 2026-12-21.
-PHASES = {"rehearsal": {"profile": "deepseek", "cap": 40.0}, "pilot": {"profile": "claude", "cap": 35.0}}
+# The owner approved steps 3 and 4 on 2026-12-22 with one cap for runs and scoring, at the pilot's measured prices;
+# the 1.15 rule compares with those prices there. The phase uses held-out cases, so all of it lives in the answers folder.
+PHASES = {"rehearsal": {"profile": "deepseek", "cap": 40.0}, "pilot": {"profile": "claude", "cap": 35.0},
+          "measured": {"profile": "claude", "cap": 355.0, "heldout": True, "approved_cost": {"1": 1.68, "3": 3.97}}}
+
+
+def measured_runs(cases):
+    """Steps 3 and 4 together: each defect case three times and each healthy change twice, with three reviewers and one."""
+    repeats = {"defect": (1, 2, 3), "healthy": (1, 2)}
+    return [(c, arm, r) for c in sorted(cases) for r in repeats[cases[c]["kind"]] for arm in ("3", "1")]
+
+
+def step_3_runs(cases):
+    """One reviewer, every defect once: is the set hard enough?"""
+    return [(c, arm, r) for c, arm, r in measured_runs(cases) if arm == "1" and r == 1 and cases[c]["kind"] == "defect"]
+
+
+def step_4_runs(cases):
+    first = set(step_3_runs(cases))
+    return [spec for spec in measured_runs(cases) if spec not in first]
+
+
+# A stage lists its runs, or builds them from the phase's cases ("build") so that no held-out id is written here.
 STAGES = {
     "rehearsal-1": {"phase": "rehearsal", "runs": [(c, a, 1) for c, a in REHEARSAL_FIRST]},
     "rehearsal-2": {"phase": "rehearsal", "runs": [r for r in full_repeat(1) if (r[0], r[1]) not in REHEARSAL_FIRST]},
     "rehearsal-3": {"phase": "rehearsal", "runs": [r for k in (2, 3, 4, 5) for r in full_repeat(k)]},
     "pilot": {"phase": "pilot", "runs": [("T1", "3", 1), ("T6", "3", 1), ("T1", "1", 1), ("T6", "1", 1),
                                          ("T6", "open", 1), ("TC2", "3", 1), ("T1", "fix", 1)]},
+    "step-3": {"phase": "measured", "build": step_3_runs},
+    "step-4": {"phase": "measured", "build": step_4_runs, "needs_go": "step3.json"},
 }
 # Assumed DeepSeek cost per run before any is measured: the plan's $8 for 110 runs, split by arm.
 ASSUMED_DEEPSEEK_COST = {"3": 0.10, "1": 0.05, "open": 0.10, "fix": 0.15}
 
 
+def heldout(phase):
+    return bool(PHASES.get(phase, {}).get("heldout"))
+
+
 def phase_dir(phase):
-    return common.RUNS_DIR / phase
+    return (common.ANSWERS_DIR if heldout(phase) else common.RUNS_DIR) / phase
+
+
+def phase_cases(phase):
+    """(cases by id, ids of the held-out ones). Only a phase that uses held-out cases reads them, and only when the
+    local file is the one whose fingerprint is committed."""
+    cases = {c["id"]: c for c in common.load_cases()["cases"]}
+    if not heldout(phase):
+        return cases, frozenset()
+    if common.sha256_file(common.HELDOUT_FILE) != common.HELDOUT_HASH_FILE.read_text().split()[0]:
+        raise RuntimeError("heldout.json is not the file whose fingerprint is committed")
+    hidden = {c["id"]: c for c in common.load_cases(common.HELDOUT_FILE)["cases"]}
+    if set(hidden) & set(cases):
+        raise RuntimeError("a held-out case has the id of a tuning case")
+    return cases | hidden, frozenset(hidden)
+
+
+def phase_index(phase):
+    """The repository folder of each case."""
+    index = common.load_json(common.CASES_DIR / "index.json")
+    return index | common.load_json(common.ANSWERS_DIR / "cases" / "index.json") if heldout(phase) else index
+
+
+def phase_costs(phase, profile):
+    """Price per run by arm before any is measured: what the owner approved for the phase, else the assumption."""
+    return assumed_costs(profile) | PHASES.get(phase, {}).get("approved_cost", {})
 
 
 # ---------------------------------------------------------------------------------------------
@@ -440,6 +494,110 @@ def answers_offline():
         lock.close()
 
 
+def open_answers():
+    """Open the held-out answers when a killed runner left them closed; refuse while another process runs a model."""
+    folder = common.ANSWERS_DIR
+    if not folder.exists() or os.access(folder, os.R_OK | os.W_OK | os.X_OK):
+        return
+    with open(common.ROOT / ".answers-offline", "a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError("the held-out answers are closed: another runner, judge or probe runs a model") from None
+        os.chmod(folder, 0o700)
+
+
+def live_folder(out_dir):
+    """Where a run or call writes while its model works: its own folder or, for a folder inside the answers (closed
+    meanwhile), the same path under ROOT/live, which no run can read either."""
+    out_dir = Path(out_dir)
+    if not out_dir.is_relative_to(common.ANSWERS_DIR):
+        return out_dir
+    return common.ROOT / "live" / out_dir.relative_to(common.ANSWERS_DIR)
+
+
+def land(live, out_dir):
+    if Path(live) != Path(out_dir):
+        Path(out_dir).parent.mkdir(parents=True, exist_ok=True)
+        os.rename(live, out_dir)
+
+
+@contextmanager
+def model_call(out_dir):
+    """Round one model call: yields its live folder. The answers are closed during the call when the folder belongs in
+    them; then the live folder moves to its place. If the answers cannot be opened again, this raises and the folder
+    stays in ROOT/live, where the next start finds it."""
+    live = live_folder(out_dir)
+    if live == Path(out_dir):
+        yield live
+        return
+    try:
+        with answers_offline():
+            yield live
+    finally:
+        open_answers()
+        land(live, out_dir)
+
+
+def sweep_live(phase):
+    """Move run and call folders left in ROOT/live by a killed runner or scorer to their place, to be booked there."""
+    root = common.ROOT / "live" / phase
+    for folder in sorted(root.iterdir()) if heldout(phase) and root.exists() else []:
+        for child in sorted(folder.iterdir()) if folder.name in ("calls", "probes") else [folder]:
+            land(child, phase_dir(phase) / child.relative_to(root))
+
+
+class PublicStream:
+    """A text stream that names no held-out case."""
+
+    def __init__(self, stream, hidden):
+        self.stream = stream
+        names = sorted({str(case[field]) for case in hidden for field in ("id", "title", "base", "head") if case.get(field)},
+                       key=len, reverse=True)
+        self.pattern = re.compile("(?<![A-Za-z0-9])(?:" + "|".join(map(re.escape, names)) + ")(?![A-Za-z0-9])") if names else None
+
+    def write(self, text):
+        self.stream.write(self.pattern.sub("held-out", text) if self.pattern else text)
+        return len(text)
+
+    def __getattr__(self, name):
+        return getattr(self.stream, name)
+
+
+@contextmanager
+def public_output(phase):
+    """Held-out results are printed only as totals. For a phase with held-out cases, everything printed goes through
+    PublicStream, and an error prints its kind only (its text too when it is one of ours) and goes in full to errors.log
+    in the phase's folder."""
+    if not heldout(phase):
+        yield
+        return
+    open_answers()
+    cases, hidden = phase_cases(phase)
+    streams = sys.stdout, sys.stderr
+    sys.stdout, sys.stderr = (PublicStream(stream, [cases[c] for c in hidden]) for stream in streams)
+    try:
+        yield
+    except Exception as error:
+        try:
+            open_answers()
+            with open(phase_dir(phase) / "errors.log", "a") as log:
+                log.write(traceback.format_exc() + "\n")
+            where = "details in errors.log in the phase's folder"
+        except (OSError, RuntimeError):
+            where = "details not saved: the answers folder is closed"
+        print(f"ERROR: {type(error).__name__}{f': {error}' if type(error) is RuntimeError else ''}; {where}")
+        raise SystemExit(1) from None
+    finally:
+        sys.stdout, sys.stderr = streams
+
+
+def reasons_line(record, hidden):
+    """A held-out run's reasons can quote its files, so only their number is printed."""
+    reasons = record["reasons"]
+    return "; ".join(reasons) if record.get("case") not in hidden else f"{len(reasons)} reasons" if reasons else ""
+
+
 def execute(argv, prompt, cwd, environment, out_dir, profile, budget, clock, deadline_minutes=DEADLINE_MINUTES, poll_seconds=5.0):
     """Start one headless session, watch it, and stop it at the time, running-cost (DeepSeek), spending (Claude) or usage
     limit, or on an interrupt. The child is always stopped before this returns or raises. Return (start, end, reason)."""
@@ -539,23 +697,25 @@ def run_one(spec, profile, ledger, plugin_dir, case_index, cases, key, clock, ou
     request = review_requests.request(arm)
     run_id = fresh_run_id(out_root, f"{profile.name}-r{repeat}-{case_id}-{request.arm}" + ("" if attempt == 1 else f"-a{attempt}"))
     out_dir = out_root / run_id
-    out_dir.mkdir(parents=True)
+    live = live_folder(out_dir)
+    live.mkdir(parents=True)
     identity = {"run_id": run_id, "case": case_id, "kind": case["kind"], "group": case["group"], "arm": arm,
                 "repeat": repeat, "attempt": attempt, "profile": profile.name, "budget": budget, "reserved": reserved}
-    common.write_json(out_dir / "spec.json", identity)
+    common.write_json(live / "spec.json", identity)
     workspace = make_workspace(case_index[case_id], profile)
     edit = bool({"Edit", "Write"} & set(request.tools))
     policy = guard.Policy(workspace.project, plugin_dir, workspace.config, os.getuid(), allow_edit=edit,
                           temp_dirs=(*guard.TEMP_DIRS, os.environ.get("TMPDIR", "/tmp")))
-    common.write_json(out_dir / "policy.json", policy.as_dict())
+    common.write_json(live / "policy.json", policy.as_dict())
     launched, booked = False, False
     try:
         environment = profile.environment(os.environ, workspace.config, key)
-        settings = run_settings(out_dir / "policy.json", plugin_dir, edit, config_dir=workspace.config, project=workspace.project)
+        settings = run_settings(live / "policy.json", plugin_dir, edit, config_dir=workspace.config, project=workspace.project)
         argv = command(claude_binary(), profile, request, plugin_dir, budget, settings)
         prompt = request.prompt(common.purpose(case, case["title"]))
         launched = True
-        started, ended, reason = execute(argv, prompt, workspace.project, environment, out_dir, profile, budget, clock)
+        with model_call(out_dir):
+            started, ended, reason = execute(argv, prompt, workspace.project, environment, live, profile, budget, clock)
         ctx = trace_context(workspace, plugin_dir, profile, request)
         trace = trace_reader.read_trace(out_dir / "trace.jsonl", ctx)
         minutes = (ended - started).total_seconds() / 60
@@ -590,8 +750,9 @@ def run_one(spec, profile, ledger, plugin_dir, case_index, cases, key, clock, ou
         common.write_json(out_dir / "record.json", record)
         return record
     except BaseException:
-        if launched and not booked:
-            # The child ran, so its spend is booked conservatively before anything else.
+        if launched and not booked and out_dir.exists():
+            # The child ran, so its spend is booked conservatively before anything else. (A folder that could not leave
+            # ROOT/live is booked at the next start.)
             settle_orphan(out_dir, profile, ledger, reservation=reservation_key(spec))
         else:
             ledger.release(reservation_key(spec))
@@ -760,19 +921,28 @@ def repeat_estimate(profile, ledger, records, runs, averages, assumed):
 
 
 def run_stage(name, parallel, really, clock=common.SystemClock()):
-    stage = STAGES[name]
+    stage = dict(STAGES[name])
     phase = PHASES[stage["phase"]]
+    sealed = heldout(stage["phase"])
+    if sealed:
+        open_answers()
+        if parallel != 1:
+            print("a stage with held-out cases runs one run at a time: the answers are open between its runs")
+            return EXIT_STOP_AND_ASK
     profile = common.profile(phase["profile"])
     out_root = phase_dir(stage["phase"])
     ledger = Ledger(out_root / "ledger.json", phase["cap"])
-    cases = {c["id"]: c for c in common.load_cases()["cases"]}
+    cases, stage["hidden"] = phase_cases(stage["phase"])
+    if "build" in stage:
+        stage["runs"] = stage["build"](cases)
     commit = common.load_cases()["skill"]["commit"]
     plugin_dir = common.WORKSPACES / f"plugin-{commit[:8]}"
-    assumed = assumed_costs(profile)
+    assumed = phase_costs(stage["phase"], profile)
     # Left-over runs are booked first, so no later refusal (the cap, nothing pending) can leave them unbooked while
     # scoring refuses to start because of them.
     if really:
         with phase_lock(stage["phase"]):
+            sweep_live(stage["phase"])
             booked = settle_orphans(out_root, profile, ledger)
         if report_orphans(booked):
             return EXIT_STOP_AND_ASK
@@ -789,6 +959,12 @@ def run_stage(name, parallel, really, clock=common.SystemClock()):
           f"estimate ${estimate:.2f} (average so far + 25%, with scoring)")
     if not pending:
         return 0
+    if "needs_go" in stage:
+        decision = common.load_json(out_root / stage["needs_go"]) if (out_root / stage["needs_go"]).exists() else {}
+        if not decision.get("go"):
+            print("STOP AND ASK: " + ("step 3 says stop" if decision else "step 3 is not judged yet (score.py step3)"))
+            if really:
+                return EXIT_STOP_AND_ASK
     # The plan's rule is per repeat: a repeat starts only when all of it fits, and run_repeats checks each one. A
     # stage that does not fit as a whole still runs the repeats that do.
     first = min(r for _, _, r, _ in pending)
@@ -804,7 +980,8 @@ def run_stage(name, parallel, really, clock=common.SystemClock()):
         for spec in pending:
             print("  would run", spec)
         return 0
-    with phase_lock(stage["phase"]), answers_offline():
+    # With held-out cases the answers close round each model call instead: the cases and the ledger are in them.
+    with phase_lock(stage["phase"]), nullcontext() if sealed else answers_offline():
         return run_repeats(name, stage, profile, ledger, out_root, cases, plugin_dir, commit, parallel, clock)
 
 
@@ -816,8 +993,9 @@ def run_repeats(name, stage, profile, ledger, out_root, cases, plugin_dir, commi
     INTERRUPTED.clear()
     if report_orphans(settle_orphans(out_root, profile, ledger)):
         return EXIT_STOP_AND_ASK
-    case_index = common.load_json(common.CASES_DIR / "index.json")
-    assumed = assumed_costs(profile)
+    case_index = phase_index(stage.get("phase"))
+    hidden = stage.get("hidden", frozenset())
+    assumed = phase_costs(stage.get("phase"), profile)
     key = read_key(profile)
     stop = threading.Event()
     outcome = {"code": 0}
@@ -851,10 +1029,15 @@ def run_repeats(name, stage, profile, ledger, out_root, cases, plugin_dir, commi
             stop.set()
             print(f"not starting {spec}: it does not fit under the cap")
             return None
-        record = run_one(spec, profile, ledger, plugin_dir, case_index, cases, key, clock, out_root, budget, guess)
+        try:
+            record = run_one(spec, profile, ledger, plugin_dir, case_index, cases, key, clock, out_root, budget, guess)
+        except BaseException:
+            # Set here, not where the result is read: the pool starts its next run as soon as this one has failed.
+            stop.set()
+            raise
         print(f"{record['run_id']}: {record['status']} ${record['cost']:.3f} {record['minutes']} min "
               f"sweeps={record['sweeps']} reviewers={record['first_round_reviewers']} refused={record.get('guard_refusals', '?')} "
-              f"sandbox={record.get('sandbox_refusals', '?')} {'; '.join(record['reasons'])}")
+              f"sandbox={record.get('sandbox_refusals', '?')} {reasons_line(record, hidden)}")
         if record["status"] == "usage_limit":
             outcome["code"] = EXIT_USAGE_LIMIT
             stop.set()
@@ -922,7 +1105,8 @@ def run_repeats(name, stage, profile, ledger, out_root, cases, plugin_dir, commi
                 outcome["code"] = outcome["code"] or EXIT_STOP_AND_ASK
             if profile.name == "claude":
                 flagged = over_115([r for r in records if r["arm"] in ("1", "2", "3")],
-                                   lambda arm: review_requests.request(arm).assumed_claude_cost())
+                                   lambda arm: PHASES.get(stage.get("phase"), {}).get("approved_cost", {}).get(arm)
+                                   or review_requests.request(arm).assumed_claude_cost())
                 if flagged:
                     print("STOP AND ASK: arm average over 1.15 times the assumption:", flagged)
                     outcome["code"] = outcome["code"] or EXIT_STOP_AND_ASK
@@ -1111,10 +1295,11 @@ def probe_report(events, word):
 def show(name):
     stage = STAGES[name]
     out_root = phase_dir(stage["phase"])
+    _, hidden = phase_cases(stage["phase"])
     for record in load_records(out_root):
         print(f"{record['run_id']}: {record['status']} ${record['cost']:.3f} {record['minutes']}m "
               f"sweeps={record['sweeps']} n={record['first_round_reviewers']} refused={record.get('guard_refusals', '?')} "
-              f"sandbox={record.get('sandbox_refusals', '?')} flags={record['flags']} {record['reasons']}")
+              f"sandbox={record.get('sandbox_refusals', '?')} flags={len(record['flags'])} {reasons_line(record, hidden)}")
     ledger = Ledger(out_root / "ledger.json", PHASES[stage["phase"]]["cap"])
     print(f"spent ${ledger.spent():.2f} of ${ledger.cap:.2f}")
 
@@ -1134,10 +1319,11 @@ def main():
         return probe(args.profile, args.kind, args.control, args.run)
     if not args.stage:
         parser.error("--stage is required")
-    if args.command == "show":
-        show(args.stage)
-        return 0
-    return run_stage(args.stage, args.parallel, args.run and args.command == "stage")
+    with public_output(STAGES[args.stage]["phase"]):
+        if args.command == "show":
+            show(args.stage)
+            return 0
+        return run_stage(args.stage, args.parallel, args.run and args.command == "stage")
 
 
 if __name__ == "__main__":

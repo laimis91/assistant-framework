@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Offline tests for the assistant-review benchmark. No model calls; git repositories are made up."""
+import contextlib
 import datetime as dt
+import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -1416,6 +1419,204 @@ class RealCaseTests(unittest.TestCase):
                 self.assertEqual(build_cases.check_case(folder, c, build_cases.answer_terms(cases)), [], c["id"])
         finally:
             shutil.rmtree(tmp)
+
+
+class MeasuredPhaseTests(unittest.TestCase):
+    """Steps 3 and 4 end to end with a made-up held-out set: the real stage, judge, noise and report code; only the
+    model call is faked."""
+
+    HIDDEN = [("ZQ1", "defect", "Zebra"), ("ZQ2", "defect", "Zebra"), ("ZQ3", "defect", "Yak"), ("ZQ4", "defect", "Newt"),
+              ("ZQ5", "defect", "Okapi"), ("ZQ6", "healthy", "Pika"), ("ZQ7", "healthy", "Quokka"), ("ZQ8", "healthy", "Rhea")]
+
+    def setUp(self):
+        from unittest import mock
+        self.tmp = Path(tempfile.mkdtemp()).resolve()
+        self.answers = self.tmp / "answers"
+        hidden = [{"id": i, "kind": kind, "group": group, "title": f"Quiet lantern change {i[-1]}", "base": f"ba5e{i}", "head": f"4ead{i}",
+                   "expected_diff": {"files": 5, "added": 1, "removed": 1}, "expected_severity": "must-fix",
+                   **({"key": f"the lantern key of {i}"} if kind == "defect" else {})} for i, kind, group in self.HIDDEN]
+        hidden[0]["before_cutoff"] = True
+        self.answers.mkdir(mode=0o700)
+        common.write_json(self.answers / "heldout.json", {"cases": hidden})
+        (self.tmp / "hash").write_text(common.sha256_file(self.answers / "heldout.json") + "  heldout.json\n")
+        for folder, cases in ((self.tmp / "cases", common.load_cases()["cases"]), (self.answers / "cases", hidden)):
+            index = {}
+            for one in cases:
+                (folder / one["id"]).mkdir(parents=True)
+                (folder / one["id"] / "a.txt").write_text("x\n")
+                index[one["id"]] = str(folder / one["id"])
+            common.write_json(folder / "index.json", index)
+        self.plugin = self.tmp / "ws" / f"plugin-{common.load_cases()['skill']['commit'][:8]}"
+        self.plugin.mkdir(parents=True)
+        self.calls, self.on_call, self.verdict = [], None, "no"
+        patches = [mock.patch.multiple(common, ROOT=self.tmp, CASES_DIR=self.tmp / "cases", RUNS_DIR=self.tmp / "runs",
+                                       ANSWERS_DIR=self.answers, HELDOUT_FILE=self.answers / "heldout.json",
+                                       HELDOUT_HASH_FILE=self.tmp / "hash", WORKSPACES=self.tmp / "ws"),
+                   mock.patch.multiple(runner, execute=self.fake_execute, verify_plugin=lambda *a: None, read_key=lambda profile: "",
+                                       run_settings=lambda *a, **k: {}, claude_binary=lambda: Path("/usr/bin/true"),
+                                       install_interrupt_handlers=lambda: None)]
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def tearDown(self):
+        os.chmod(self.answers, 0o700)
+        shutil.rmtree(self.tmp)
+
+    def fake_execute(self, argv, prompt, cwd, environment, out_dir, profile, budget, clock, deadline_minutes=30):
+        """One model call: checks that the answers are closed and that the call writes outside them."""
+        self.assertEqual(self.answers.stat().st_mode & 0o777, 0)
+        self.assertTrue(Path(out_dir).is_relative_to(self.tmp / "live"))
+        self.assertTrue((Path(cwd) / "a.txt").exists() or "--plugin-dir" not in argv)
+        self.calls.append(Path(out_dir).name)
+        now = dt.datetime.now(UTC)
+        if "--plugin-dir" in argv:
+            events = good_run(1 if "exactly 1 " in prompt else 3)
+            events[0] = init(cwd=str(cwd), plugins=[{"name": "assistant-framework", "path": str(self.plugin)}])
+        elif "This folder is a git repository" in prompt:
+            events = [init(), result(cost=0.2, text=json.dumps({"findings": [
+                {"title": "Quiet lantern", "class": "real", "severity": "must_fix"}, {"title": "x", "class": "false", "severity": "should_fix"}]}))]
+        else:
+            shown = {"no": {"raised": "no", "kept": "absent", "shown": "no", "severity": "none"},
+                     "yes": {"raised": "finding", "kept": "confirmed", "shown": "finding", "severity": "must-fix"}}[self.verdict]
+            ids = [w for w in re.findall(r"\b[0-9a-f]{8}\b", prompt)]
+            events = [init(), result(cost=0.2, text=json.dumps({"items": [{"id": i, **shown} for i in dict.fromkeys(ids)]}))]
+        (Path(out_dir) / "trace.jsonl").write_text("".join(json.dumps(e) + "\n" for e in events))
+        if self.on_call:
+            self.on_call(len(self.calls))
+        return now, now + dt.timedelta(minutes=4), None
+
+    def main(self, module, *argv):
+        """Run a command as from the shell; return (exit code, everything it printed)."""
+        from unittest import mock
+        out = io.StringIO()
+        with mock.patch.object(sys, "argv", ["x", *argv]), contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            try:
+                code = module.main()
+            except SystemExit as stop:
+                code = stop.code
+        self.no_leak(out.getvalue())
+        self.assertEqual(self.answers.stat().st_mode & 0o777, 0o700)
+        return code, out.getvalue()
+
+    def no_leak(self, printed):
+        names = re.compile(r"ZQ\d|[Ll]antern|Zebra|Yak|Newt|Okapi|Pika|Quokka|Rhea")
+        self.assertIsNone(names.search(printed), printed)
+        for path in self.tmp.rglob("*"):
+            if not path.is_relative_to(self.answers):
+                self.assertIsNone(names.search(str(path.relative_to(self.tmp))), path)
+                if path.is_file():
+                    self.assertIsNone(names.search(path.read_text()), path)
+
+    def judged_step_3(self, verdict="no"):
+        self.verdict = verdict
+        self.assertEqual(self.main(runner, "stage", "--stage", "step-3", "--run")[0], 0)
+        common.write_json(self.answers / "measured" / "calibration.json", {"passed": True})
+        self.assertEqual(self.main(score, "judge", "--phase", "measured", "--step3", "--run")[0], 0)
+        return self.main(score, "step3", "--phase", "measured")
+
+    def test_steps_3_and_4_run_judge_and_report_without_naming_a_held_out_case(self):
+        code, printed = self.main(runner, "plan", "--stage", "step-3")
+        self.assertIn("13 runs pending", printed)
+        code, printed = self.main(runner, "stage", "--stage", "step-4", "--run")
+        self.assertEqual((code, self.calls), (runner.EXIT_STOP_AND_ASK, []))
+        self.assertIn("step 3 is not judged yet", printed)
+        code, printed = self.judged_step_3()
+        self.assertEqual(code, 0)
+        self.assertIn("shown 0.00 over 8 groups and 13 cases", printed)
+        self.assertEqual(common.load_json(self.answers / "measured" / "step3.json")["group_sizes"].__len__(), 8)
+        code, printed = self.main(runner, "stage", "--stage", "step-4", "--run")
+        self.assertEqual(code, 0, printed)
+        records = runner.load_records(self.answers / "measured")
+        self.assertEqual((len(records), {r["status"] for r in records}), (102, {"counted"}))
+        self.verdict = "yes"
+        self.assertEqual(self.main(score, "judge", "--phase", "measured", "--run")[0], 0)
+        self.assertEqual(self.main(score, "noise", "--phase", "measured", "--run")[0], 0)
+        code, printed = self.main(score, "report", "--phase", "measured")
+        # The blind pass judged step 3's runs again, and only it counts: its verdict is "yes" for every run.
+        self.assertIn("| all | 1 | 8 | 39 | 1.00 | 1.00 | 1.00 |", printed)
+        self.assertIn("| held-out | 3 | 4 | 15 | 1.00 | 1.00 | 1.00 |", printed)
+        self.assertIn("| held-out | 3 | 1 | 3 | 1.00 | 0.00 | 3 |", printed)
+        self.assertIn("counted defect runs not judged yet: 0", printed)
+        # Masked or not, no printed row belongs to one held-out case or run.
+        self.assertNotRegex(printed, r"held-out.*\(expected ")
+        self.assertNotIn("-held-out-", printed)
+        self.assertNotIn("Arm 3, shown, without cases from the cutoff month", printed)
+        full = (self.answers / "measured" / "report.md").read_text()
+        self.assertIn("| ZQ1 | 3 |", full)
+        self.assertIn("Arm 3, shown, without cases from the cutoff month", full)
+        self.assertEqual([p for p in (self.tmp / "live").rglob("*") if p.is_file()], [])
+
+    def test_step_4_does_not_start_when_one_reviewer_already_shows_three_quarters(self):
+        code, printed = self.judged_step_3("yes")
+        self.assertEqual(code, runner.EXIT_STOP_AND_ASK)
+        self.assertIn("STOP AND ASK: too little room is left", printed)
+        before = len(self.calls)
+        code, printed = self.main(runner, "stage", "--stage", "step-4", "--run")
+        self.assertEqual((code, len(self.calls)), (runner.EXIT_STOP_AND_ASK, before))
+        self.assertIn("step 3 says stop", printed)
+
+    def test_an_error_during_a_run_opens_the_answers_books_the_run_and_prints_only_its_kind(self):
+        def fail(count):
+            raise ValueError(f"cannot read {self.answers}/cases/ZQ1/a.txt")
+        self.on_call = fail
+        code, printed = self.main(runner, "stage", "--stage", "step-3", "--run")
+        self.assertEqual(code, 1)
+        self.assertIn("ERROR: ValueError; details in errors.log", printed)
+        self.assertIn("ZQ1/a.txt", (self.answers / "measured" / "errors.log").read_text())
+        records = runner.load_records(self.answers / "measured")
+        self.assertEqual([r["status"] for r in records], ["crashed"])
+        self.assertGreaterEqual(common.load_json(self.answers / "measured" / "ledger.json")["entries"][0]["cost"], 8.0)
+
+    def test_a_run_left_by_a_killed_runner_is_found_booked_and_stops_the_stage(self):
+        left = self.tmp / "live" / "measured" / "claude-r1-ZQ1-n1"
+        left.mkdir(parents=True)
+        common.write_json(left / "spec.json", {"run_id": left.name, "case": "ZQ1", "arm": "1", "repeat": 1, "budget": 8.0})
+        (left / "trace.jsonl").write_text(json.dumps(init()) + "\n")
+        os.chmod(self.answers, 0)
+        code, printed = self.main(runner, "stage", "--stage", "step-3", "--run")
+        self.assertEqual((code, self.calls), (runner.EXIT_STOP_AND_ASK, []))
+        self.assertIn("$8.000 booked for claude-r1-held-out-n1", printed)
+        self.assertTrue((self.answers / "measured" / left.name / "record.json").exists())
+
+    def test_a_changed_held_out_list_and_parallel_runs_are_refused(self):
+        code, _ = self.main(runner, "stage", "--stage", "step-3", "--parallel", "2", "--run")
+        self.assertEqual((code, self.calls), (runner.EXIT_STOP_AND_ASK, []))
+        data = common.load_json(self.answers / "heldout.json")
+        common.write_json(self.answers / "heldout.json", {"cases": data["cases"][1:]})
+        with self.assertRaisesRegex(RuntimeError, "fingerprint"):
+            runner.phase_cases("measured")
+
+    def test_the_answers_stay_closed_while_another_process_runs_a_model(self):
+        with runner.answers_offline():
+            with self.assertRaisesRegex(RuntimeError, "another runner"):
+                runner.open_answers()
+        self.assertEqual(self.answers.stat().st_mode & 0o777, 0o700)
+
+    def test_the_1_15_rule_of_this_phase_compares_with_the_approved_prices(self):
+        profile = common.profile("claude")
+        self.assertEqual({a: runner.phase_costs("measured", profile)[a] for a in ("1", "3")}, {"1": 1.68, "3": 3.97})
+        self.assertEqual({a: runner.phase_costs("pilot", profile)[a] for a in ("1", "3")}, {"1": 1.5, "3": 3.0})
+
+    def test_a_run_cannot_read_the_live_folder(self):
+        home = self.tmp / "home"
+        live, project = home / ".local/share/assistant-review-benchmark/live", home / ".local/share/review-ws/abc/project"
+        live.mkdir(parents=True)
+        project.mkdir(parents=True)
+        denied = runner.deny_read_paths(home=home, keep=[project.parent], temp_root=self.tmp / "none")
+        self.assertTrue(any(live.is_relative_to(path) for path in denied))
+
+    def test_the_simulated_chance_matches_the_plans_table(self):
+        sizes = [1, 1, 1, 1, 2, 2, 2, 3]
+        for points, planned in ((20, 0.36), (37, 0.86)):
+            gained, chance = score.chance_of_clear_answer(0.5, points, sizes, simulations=600)
+            self.assertAlmostEqual(gained, points, delta=0.5)
+            self.assertAlmostEqual(chance, planned, delta=0.08)
+        self.assertAlmostEqual(score.chance_of_clear_answer(0.73, 29, sizes, simulations=10)[0], 18, delta=1.5)
+
+    def test_two_of_three_leaves_each_reviewer_out_in_turn(self):
+        runs = [{"reviewer_flags": [True, False, False]}, {"reviewer_flags": [True, True, False]}, {"reviewer_flags": [False] * 3}]
+        self.assertAlmostEqual(score.two_of_three(runs), (2 / 3 + 1 + 0) / 3)
 
 
 if __name__ == "__main__":

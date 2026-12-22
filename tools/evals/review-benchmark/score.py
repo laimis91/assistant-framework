@@ -20,6 +20,7 @@ Usage:
 import argparse
 import itertools
 import json
+import math
 import os
 import random
 import secrets
@@ -40,6 +41,7 @@ CHUNK_CHARS = 120_000
 CALIBRATION_PASS = 11
 CLAIM_POINTS = 15
 CLAIM_P = 0.05
+STEP_3_STOP = 0.75
 
 MATCH_RULES = """Rules for a match:
 - A match needs both the same place (the file, rule or contract named in the key, or its direct counterpart) and the same failure.
@@ -124,6 +126,44 @@ def three_find_more(scores_three, scores_one):
     return {"gain_points": gain, "p": p, "claim": claim, "result": "three find more" if claim else "not shown"}
 
 
+# How far cases differ in how easily their defect is caught (standard deviation on the logistic scale), and the plan's
+# improvements on that scale: about 20, 29 and 37 points for a reviewer that catches half of the defects.
+CASE_SPREAD = 1.0
+
+
+def chance_of_clear_answer(caught, points_at_half, group_sizes, repeats=3, simulations=2000, seed=1):
+    """(points gained, chance that question 5 shows it) for an improvement worth points_at_half to a reviewer that
+    catches half of the defects, when one reviewer really catches the share `caught`. Simulated with the score rules:
+    cases differ by CASE_SPREAD, and the same improvement moves every case equally on the logistic scale."""
+    logistic = lambda x: 1 / (1 + math.exp(-x))
+    grid = [(-4 + 8 * (i + 0.5) / 200) for i in range(200)]
+    weights = [math.exp(-z * z / 2) for z in grid]
+
+    def average(center):
+        return sum(w * logistic(center + CASE_SPREAD * z) for w, z in zip(weights, grid)) / sum(weights)
+
+    def center_for(share):
+        low, high = -12.0, 12.0
+        for _ in range(60):
+            middle = (low + high) / 2
+            low, high = (middle, high) if average(middle) < share else (low, middle)
+        return (low + high) / 2
+
+    start = center_for(min(max(caught, 0.02), 0.98))
+    shift = center_for(min(0.5 + points_at_half / 100, 0.98)) - center_for(0.5)
+    rng, shown = random.Random(seed), 0
+    for _ in range(simulations):
+        one, three = {}, {}
+        for group, size in enumerate(group_sizes):
+            shares = []
+            for _ in range(size):
+                ease = start + CASE_SPREAD * rng.gauss(0, 1)
+                shares.append([sum(rng.random() < logistic(ease + extra) for _ in range(repeats)) / repeats for extra in (0.0, shift)])
+            one[group], three[group] = mean(s[0] for s in shares), mean(s[1] for s in shares)
+        shown += three_find_more(three, one)["claim"]
+    return 100 * (average(start + shift) - average(start)), shown / simulations
+
+
 def chance_band(repeat_totals, floor=10.0):
     """Largest gap between two baseline repeats of the same total, in points, and at least the floor."""
     gaps = [abs(a - b) for a, b in itertools.combinations(repeat_totals, 2)]
@@ -206,6 +246,14 @@ def leave_one_out(run_stages):
             continue
         lost.append(sum(1 for i in range(len(flags)) if flags[i] and sum(flags) == 1))
     return lost
+
+
+def two_of_three(run_stages):
+    """First estimate of two reviewers: the share of three-reviewer runs that still raise the defect when one reviewer
+    is left out, each in turn. It understates two reviewers, who would share out the third one's perspective."""
+    kept = [mean(any(flags[:i] + flags[i + 1:]) for i in range(len(flags)))
+            for flags in (stages["reviewer_flags"] for stages in run_stages) if len(flags) >= 2]
+    return mean(kept) if kept else None
 
 
 def pooled_single(run_stages_one, k):
@@ -393,23 +441,25 @@ def ask(profile, prompt, ledger, label, out_root, tools=(), workspace_from=None,
         raise CapReached(f"{label} does not fit under the cap")
     launched = booked = False
     workspace = None
+    live = runner.live_folder(out_dir)
     try:
         key = runner.read_key(profile)
         workspace = runner.make_workspace(workspace_from, profile) if workspace_from is not None else empty_workspace(profile)
-        out_dir.mkdir(parents=True)
-        common.write_json(out_dir / "spec.json", {"run_id": out_dir.name, "ledger_id": ledger_id, "ledger_kind": "judge",
+        live.mkdir(parents=True)
+        common.write_json(live / "spec.json", {"run_id": out_dir.name, "ledger_id": ledger_id, "ledger_kind": "judge",
                                                   "reserved": reserve, "budget": budget})
         policy = guard.Policy(workspace.project, workspace.project, workspace.config, os.getuid(),
                               temp_dirs=(*guard.TEMP_DIRS, os.environ.get("TMPDIR", "/tmp")))
-        common.write_json(out_dir / "policy.json", policy.as_dict())
-        settings = runner.run_settings(out_dir / "policy.json", None, config_dir=workspace.config, project=workspace.project)
+        common.write_json(live / "policy.json", policy.as_dict())
+        settings = runner.run_settings(live / "policy.json", None, config_dir=workspace.config, project=workspace.project)
         argv = [str(runner.claude_binary()), "-p", "--model", profile.model, "--setting-sources", "project",
                 "--strict-mcp-config", "--settings", json.dumps(settings), "--tools", ",".join(tools),
                 "--permission-mode", "dontAsk", "--output-format", "stream-json", "--verbose", *profile.spend_flags(budget)]
         launched = True
-        started, ended, reason = runner.execute(argv, prompt, workspace.project,
-                                                profile.environment(os.environ, workspace.config, key), out_dir, profile,
-                                                budget, clock, deadline_minutes=20)
+        with runner.model_call(out_dir):
+            started, ended, reason = runner.execute(argv, prompt, workspace.project,
+                                                    profile.environment(os.environ, workspace.config, key), live, profile,
+                                                    budget, clock, deadline_minutes=20)
         events, _ = trace_reader.read_events(out_dir / "trace.jsonl")
         cost = call_cost(profile, events, started, ended, reserve, stopped=bool(reason))
         ledger.record(ledger_id, "judge", cost, reservation=ledger_id)
@@ -422,7 +472,7 @@ def ask(profile, prompt, ledger, label, out_root, tools=(), workspace_from=None,
             raise RuntimeError(f"{label} did not finish: {reason or 'no result'}")
         return results[-1].get("result", ""), cost
     except BaseException:
-        if launched and not booked:
+        if launched and not booked and out_dir.exists():
             runner.settle_orphan(out_dir, profile, ledger, reservation=ledger_id)
         elif not launched:
             ledger.release(ledger_id)
@@ -442,7 +492,9 @@ def scoring(phase):
     """Judging shares the phase's ledger with the runner, and no model works while the held-out answers are readable.
     Calls left unbooked by a killed scorer are booked first."""
     root, ledger, profile = phase_paths(phase)
-    with runner.phase_lock(phase), runner.answers_offline():
+    # With held-out cases the answers close round each call instead (ask): the cases and the ledger are in them.
+    with runner.phase_lock(phase), nullcontext() if runner.heldout(phase) else runner.answers_offline():
+        runner.sweep_live(phase)
         left = runner.orphan_runs(root)
         if left:
             # Only a stage books left-over runs, so that it is the one that stops for a person to look.
@@ -514,15 +566,25 @@ def judge_items(root, records, seed):
     return items, keymap
 
 
-def judge(phase, case_ids, really):
+STEP_3_JUDGMENTS = "judgments-step3"
+
+
+def step_3_records(records):
+    return [r for r in records if (r["arm"], r["repeat"]) == ("1", 1)]
+
+
+def judge(phase, case_ids, really, step3=False):
+    """Judge every scored defect run. Step 3 is first judged by itself, only for its stop rule, into its own folder;
+    the blind pass over all arms and repeats judges those runs again, and only that pass counts."""
     root, ledger, profile = phase_paths(phase)
     calibration = root / "calibration.json"
     if not calibration.exists() or not common.load_json(calibration)["passed"]:
         print("the judge has not passed its 12 examples")
         return 1
-    cases = {c["id"]: c for c in common.load_cases()["cases"]}
+    cases, _ = runner.phase_cases(phase)
     records = [r for r in runner.load_records(root) if r["status"] in runner.SCORED_STATUSES and cases[r["case"]]["kind"] == "defect"]
-    out = root / "judgments"
+    records = step_3_records(records) if step3 else records
+    out = root / (STEP_3_JUDGMENTS if step3 else "judgments")
     wanted = case_ids or sorted({r["case"] for r in records})
     with (scoring(phase) if really else nullcontext()):
         for case_id in wanted:
@@ -559,8 +621,8 @@ def judge(phase, case_ids, really):
 
 def noise(phase, really):
     root, ledger, profile = phase_paths(phase)
-    cases = {c["id"]: c for c in common.load_cases()["cases"]}
-    index = common.load_json(common.CASES_DIR / "index.json")
+    cases, _ = runner.phase_cases(phase)
+    index = runner.phase_index(phase)
     records = [r for r in runner.load_records(root) if r["status"] in runner.SCORED_STATUSES and cases[r["case"]]["kind"] == "healthy"]
     sorters = 2 if profile.name == "deepseek" else 1
     out = root / "noise"
@@ -631,14 +693,11 @@ def money(value):
     return "–" if value is None else f"${value:.3f}"
 
 
-def report(phase):
-    root, ledger, profile = phase_paths(phase)
-    cases = {c["id"]: c for c in common.load_cases()["cases"]}
-    groups = {c: cases[c]["group"] for c in cases}
-    records = runner.load_records(root)
+def judged_stages(root, folder, cases):
+    """(stages by run id, runs left out until settled, number of disagreements) of one judgments folder."""
     settled = common.load_json(root / "settled.json") if (root / "settled.json").exists() else {}
     stages_by, unsettled_runs, disagreement_count = {}, [], 0
-    for path in sorted((root / "judgments").glob("*.json")):
+    for path in sorted((root / folder).glob("*.json")):
         judgments = common.load_json(path)
         merged, disagreements = settled_answers(judgments, settled)
         write_disagreements(root, cases[path.stem], judgments, disagreements)
@@ -646,8 +705,96 @@ def report(phase):
         stages, unsettled = runs_from_answers(judgments["keymap"], merged)
         stages_by.update(stages)
         unsettled_runs += unsettled
+    return stages_by, unsettled_runs, disagreement_count
+
+
+def step3(phase):
+    """Step 3's stop rule: step 4 may start only when one reviewer shows less than 75% of the defects. Also records the
+    chance of a clear answer from that share, before step 4 starts."""
+    root, _, _ = phase_paths(phase)
+    cases, hidden = runner.phase_cases(phase)
+    groups = {c: cases[c]["group"] for c in cases}
+    records = runner.load_records(root)
+    wanted = {c for c in cases if cases[c]["kind"] == "defect"}
+    left_out = {c for c, repeat in left_out_pairs(records) if repeat == 1}
+    stages_by, unsettled, disagreements = judged_stages(root, STEP_3_JUDGMENTS, cases)
+    runs = {r["case"]: stages_by[r["run_id"]] for r in step_3_records(records) if r["status"] == "counted" and r["run_id"] in stages_by}
+    missing = wanted - left_out - set(runs)
+    if missing or unsettled:
+        print(f"not decided: {len(missing)} cases are not run or judged, {disagreements} answers wait for a settlement")
+        return 1
+    shares = {c: case_shares([stages]) for c, stages in runs.items()}
+    score = set_score(group_scores(shares, groups))
+    sizes = [sum(groups[c] == g for c in runs) for g in sorted({groups[c] for c in runs})]
+    chances = {str(p): dict(zip(("points", "chance"), chance_of_clear_answer(score, p, sizes))) for p in (20, 29, 37)}
+    go = score < STEP_3_STOP
+    common.write_json(root / "step3.json", {"go": go, "score": score, "cases": len(runs), "left_out": len(left_out),
+                                            "group_sizes": sizes, "chance_of_clear_answer": chances})
+    for label, ids in (("tuning", wanted - hidden), ("held-out", wanted & hidden)):
+        part = group_scores({c: shares[c] for c in runs if c in ids}, groups)
+        if part:
+            print(f"one reviewer, {label}: shown {set_score(part):.2f} over {len(part)} groups")
+    print(f"one reviewer, all: shown {score:.2f} over {len(sizes)} groups and {len(runs)} cases (stop at {STEP_3_STOP:.2f})")
+    for p, c in chances.items():
+        print(f"an improvement worth {p} points at one half is {c['points']:.0f} points here; shown with chance {c['chance']:.0%}")
+    print("step 4 may start" if go else "STOP AND ASK: too little room is left to show a gain")
+    return 0 if go else runner.EXIT_STOP_AND_ASK
+
+
+class Lines(list):
+    """The lines of a report. Lines that tell one held-out case apart, also by subtraction, are private: they go into
+    the report file in the answers folder and are not printed."""
+
+    def __init__(self):
+        super().__init__()
+        self.private = set()
+
+    def add(self, line, private=False):
+        if private:
+            self.private.add(len(self))
+        self.append(line)
+
+    def public(self):
+        return [line for number, line in enumerate(self) if number not in self.private]
+
+
+def totals(stages_by_case, groups, hidden):
+    """Group-averaged totals of tuning, held-out and all cases: per arm, and what question 5 asks of the raised stage."""
+    parts = (("tuning", lambda c: c not in hidden), ("held-out", lambda c: c in hidden), ("all", lambda c: True))
+    lines = ["| Cases | Arm | Groups | Runs | Raised | Kept | Shown |", "|---|---|---|---|---|---|---|"]
+    question = ["| Cases | Three raised | Raised by only one of the three | Two of the three, estimate | One reviewer, one run | "
+                "One reviewer, three runs pooled |", "|---|---|---|---|---|---|"]
+    for label, inside in parts if hidden else parts[2:]:
+        for arm in ("3", "1", "2"):
+            runs = {c: st for c, st in stages_by_case.get(arm, {}).items() if inside(c)}
+            if not runs:
+                continue
+            shares = {c: case_shares(st) for c, st in runs.items()}
+            values = [set_score(group_scores(shares, groups, stage)) for stage in ("raised", "kept", "shown")]
+            lines.append(f"| {label} | {arm} | {len({groups[c] for c in runs})} | {sum(map(len, runs.values()))} | "
+                         + " | ".join(f"{v:.2f}" for v in values) + " |")
+        three, one = ({c: st for c, st in stages_by_case.get(arm, {}).items() if inside(c)} for arm in ("3", "1"))
+        if three and one:
+            def average(by_case):
+                return set_score(group_scores({c: {"raised": v} for c, v in by_case.items() if v is not None}, groups, "raised"))
+            alone = sum(s["raised_by"] == 1 for st in three.values() for s in st)
+            raised = sum(s["raised"] for st in three.values() for s in st)
+            question.append(f"| {label} | {average({c: case_shares(st)['raised'] for c, st in three.items()}):.2f} | {alone} of {raised} runs | "
+                            f"{average({c: two_of_three(st) for c, st in three.items()}) or 0:.2f} | "
+                            f"{average({c: pooled_single(st, 1) for c, st in one.items()}):.2f} | "
+                            f"{average({c: pooled_single(st, 3) for c, st in one.items()}):.2f} |")
+    return lines + ([""] + question if len(question) > 2 else [])
+
+
+def report(phase):
+    root, ledger, profile = phase_paths(phase)
+    cases, hidden = runner.phase_cases(phase)
+    groups = {c: cases[c]["group"] for c in cases}
+    records = runner.load_records(root)
+    stages_by, unsettled_runs, disagreement_count = judged_stages(root, "judgments", cases)
     left_out = left_out_pairs(records)
-    lines = [f"# {phase} results ({profile.name})", ""]
+    lines = Lines()
+    lines += [f"# {phase} results ({profile.name})", ""]
     status_counts = "; ".join(f"{s} {sum(r['status'] == s for r in records)}"
                               for s in ("counted", "excluded", "void", "forbidden", "crashed", "interrupted", "usage_limit", "old_limit"))
     lines.append(f"Runs: {len(records)} ({status_counts})")
@@ -663,11 +810,13 @@ def report(phase):
                      f"{(mean_or_none(r['minutes'] for r in rs) or 0):.1f} | {(mean_or_none(r.get('total_tokens', 0) for r in rs) or 0) / 1e6:.2f}M | "
                      f"{right} of {len(rs)} |")
     if left_out:
-        lines.append(f"\nLeft out of both arms (void twice): {sorted(left_out)}")
+        lines.add(f"\nLeft out of both arms (void twice): {len(left_out)} case repeats")
+        for pair in sorted(left_out):
+            lines.add(f"- {pair}", private=pair[0] in hidden)
     lines += ["", "| Case | Arm | Runs judged | Raised | Kept | Shown | Lost at confirmation | Shown as observation | "
                   "Found by main | Raised as observation only | Severity given |",
               "|---|---|---|---|---|---|---|---|---|---|---|"]
-    case_scores = {}
+    case_scores, stages_by_case = {}, {}
     for case_id in sorted(c for c in cases if cases[c]["kind"] == "defect"):
         for arm in ("3", "1", "2", "open", "fix"):
             runs = [r for r in records if r["case"] == case_id and r["arm"] == arm and r["run_id"] in stages_by
@@ -677,21 +826,26 @@ def report(phase):
             st = [stages_by[r["run_id"]] for r in runs]
             shares = case_shares(st)
             if arm == "fix":
-                lines.append(f"| {case_id} | fix (first round) | {len(st)} | {shares['raised']:.2f} | – | – | – | – | – | "
-                             f"{sum(s['raised_observation_only'] for s in st)} | – |")
+                lines.add(f"| {case_id} | fix (first round) | {len(st)} | {shares['raised']:.2f} | – | – | – | – | – | "
+                          f"{sum(s['raised_observation_only'] for s in st)} | – |", private=case_id in hidden)
                 continue
             case_scores.setdefault(arm, {})[case_id] = shares
-            lines.append(f"| {case_id} | {arm} | {len(st)} | {shares['raised']:.2f} | {shares['kept']:.2f} | {shares['shown']:.2f} | "
+            stages_by_case.setdefault(arm, {})[case_id] = st
+            lines.add(f"| {case_id} | {arm} | {len(st)} | {shares['raised']:.2f} | {shares['kept']:.2f} | {shares['shown']:.2f} | "
                          f"{sum(s['lost_at_confirmation'] for s in st)} | {sum(s['shown_as_observation'] for s in st)} | "
                          f"{sum(s['found_by_main'] for s in st)} | {sum(s['raised_observation_only'] for s in st)} | "
                          f"{', '.join(sorted({s['severity'] for s in st if s['severity']})) or '–'} "
-                         f"(expected {cases[case_id]['expected_severity']}) |")
+                         f"(expected {cases[case_id]['expected_severity']}) |", private=case_id in hidden)
+    if case_scores:
+        lines += ["", *totals(stages_by_case, groups, hidden)]
     lines.append("")
     for arm, scores in case_scores.items():
         for label, leave in (("all", ()), ("without soft keys", ("T2", "T4")),
                              ("without cases from the cutoff month", tuple(c for c in cases if cases[c].get("before_cutoff")))):
             g = group_scores(scores, groups, "shown", leave)
-            lines.append(f"Arm {arm}, shown, {label}: set {set_score(g):.2f} over {len(g)} groups" if g else f"Arm {arm}, {label}: none")
+            # A set without the cutoff month's cases, next to the whole set, would tell a held-out case apart.
+            lines.add(f"Arm {arm}, shown, {label}: set {set_score(g):.2f} over {len(g)} groups" if g else f"Arm {arm}, {label}: none",
+                      private=bool(hidden & set(leave)))
     judged = set(stages_by) | set(unsettled_runs)
     unjudged = sorted(r["run_id"] for r in records if r["status"] == "counted" and cases[r["case"]]["kind"] == "defect"
                       and r["run_id"] not in judged)
@@ -702,17 +856,18 @@ def report(phase):
                      f"{result['gain_points']:+.1f} points, p = {result['p']:.3f}: {result['result']}")
     lines += ["", f"Judge disagreements to settle: {disagreement_count}; runs left out until they are settled: {len(set(unsettled_runs))}; "
                   f"counted defect runs not judged yet: {len(unjudged)}"]
-    lines += noise_report(root, records, cases)
+    for line, private in noise_report(root, records, cases, hidden):
+        lines.add(line, private)
     weekly = [r["weekly_utilization"] for r in records if r.get("weekly_utilization") and r["weekly_utilization"][0] is not None]
     if weekly:
         lines.append(f"\nWeekly limit seen in traces: from {min(w[0] for w in weekly):.2f} to {max(w[1] for w in weekly):.2f}")
-    text = "\n".join(lines) + "\n"
-    (root / "report.md").write_text(text)
-    print(text)
+    (root / "report.md").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines.public()) + "\n")
     return 0
 
 
-def noise_report(root, records, cases):
+def noise_report(root, records, cases, hidden=frozenset()):
+    """Lines of the noise part, each with whether it is private."""
     settled = common.load_json(root / "noise-settled.json") if (root / "noise-settled.json").exists() else {}
     known_file = common.ROOT / "known-defects.json"
     known = common.load_json(known_file) if known_file.exists() else {}
@@ -731,43 +886,59 @@ def noise_report(root, records, cases):
         rows.append((record, noise_counts(findings, known.get(record["case"]))))
     if not rows and not waiting:
         return []
-    lines = ["", "| Healthy run | Status | Sorted | False must/should | False nits | Real | Rebuild | Known defect, as sorted |",
+    lines = Lines()
+    lines += ["", "| Healthy run | Status | Sorted | False must/should | False nits | Real | Rebuild | Known defect, as sorted |",
              "|---|---|---|---|---|---|---|---|"]
     for record, c in rows:
-        lines.append(f"| {record['run_id']} | {record['status']} | {c['sorted']} | {c['false_must_should']} | {c['false_nits']} | {c['real']} | "
-                     f"{c['rebuild']} | {', '.join(k['class'] + '/' + k['severity'] for k in c['known']) or '–'} |")
+        lines.add(f"| {record['run_id']} | {record['status']} | {c['sorted']} | {c['false_must_should']} | {c['false_nits']} | {c['real']} | "
+                  f"{c['rebuild']} | {', '.join(k['class'] + '/' + k['severity'] for k in c['known']) or '–'} |", private=record["case"] in hidden)
+    lines += ["", "| Healthy changes | Arm | Repeat | Counted runs | False must/should per run | False nits per run | Real defects |",
+              "|---|---|---|---|---|---|---|"]
+    parts = (("tuning", lambda c: c not in hidden), ("held-out", lambda c: c in hidden), ("all", lambda c: True))
+    for label, inside in parts if hidden else parts[2:]:
+        for arm, repeat in sorted({(r["arm"], r["repeat"]) for r, _ in rows}) + [(a, None) for a in sorted({r["arm"] for r, _ in rows})]:
+            some = [c for r, c in rows if r["status"] == "counted" and r["arm"] == arm and repeat in (None, r["repeat"]) and inside(r["case"])]
+            if some:
+                lines.append(f"| {label} | {arm} | {repeat or 'all'} | {len(some)} | {mean(c['false_must_should'] for c in some):.2f} | "
+                             f"{mean(c['false_nits'] for c in some):.2f} | {sum(c['real'] for c in some)} |")
     for case_id in sorted({r['case'] for r, _ in rows}):
         if case_id in known:
             case_rows = [(r, c) for r, c in rows if r["case"] == case_id]
             with_known = [c["false_must_should"] + sum(1 for k in c["known"] if k["class"] == "false" and k["severity"] != "nit")
                           for _, c in case_rows]
-            lines.append(f"\n{case_id}: counts leave out findings that name its known defect ({known[case_id]['note']}); "
-                         f"with them, false must/should per run would be {with_known}. Matched titles, to check by hand:")
-            lines += [f"- {r['run_id']}: {k['title']}" for r, c in case_rows for k in c["known"]]
+            lines.add(f"\n{case_id}: counts leave out findings that name its known defect ({known[case_id]['note']}); "
+                      f"with them, false must/should per run would be {with_known}. Matched titles, to check by hand:", private=case_id in hidden)
+            for r, c in case_rows:
+                for k in c["known"]:
+                    lines.add(f"- {r['run_id']}: {k['title']}", private=case_id in hidden)
     if waiting:
         lines.append(f"\nNoise runs waiting for a settlement: {waiting} (disagreements/noise-*.md)")
-    return lines
+    return [(line, number in lines.private) for number, line in enumerate(lines)]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["calibrate", "judge", "noise", "report"])
+    parser.add_argument("command", choices=["calibrate", "judge", "step3", "noise", "report"])
     parser.add_argument("--phase", required=True, choices=sorted(runner.PHASES))
     parser.add_argument("--cases", default="")
+    parser.add_argument("--step3", action="store_true", help="judge: only step 3's runs, for its stop rule")
     parser.add_argument("--run", action="store_true")
     args = parser.parse_args()
     runner.install_interrupt_handlers()
-    try:
-        if args.command == "calibrate":
-            return calibrate(args.phase, args.run)
-        if args.command == "judge":
-            return judge(args.phase, [c for c in args.cases.split(",") if c], args.run)
-        if args.command == "noise":
-            return noise(args.phase, args.run)
-        return report(args.phase)
-    except CapReached as stop:
-        print(f"STOP AND ASK: {stop}")
-        return runner.EXIT_STOP_AND_ASK
+    with runner.public_output(args.phase):
+        try:
+            if args.command == "calibrate":
+                return calibrate(args.phase, args.run)
+            if args.command == "judge":
+                return judge(args.phase, [c for c in args.cases.split(",") if c], args.run, args.step3)
+            if args.command == "step3":
+                return step3(args.phase)
+            if args.command == "noise":
+                return noise(args.phase, args.run)
+            return report(args.phase)
+        except CapReached as stop:
+            print(f"STOP AND ASK: {stop}")
+            return runner.EXIT_STOP_AND_ASK
 
 
 if __name__ == "__main__":
