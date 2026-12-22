@@ -50,6 +50,9 @@ DEADLINE_MINUTES = 30
 REPEAT_MARGIN = 1.25
 RULE_115 = 1.15
 EXIT_STOP_AND_ASK, EXIT_USAGE_LIMIT, EXIT_PEAK = 3, 4, 5
+# A Claude stage pauses between runs when a usage window is this full: a run cut off by the limit is booked at its whole
+# spending limit, and the login has other users of the window.
+PAUSE_AT = {"five_hour": 0.90, "seven_day": 0.95}
 
 TUNING_IDS = ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "TC1", "TC2", "TC3"]
 REHEARSAL_FIRST = [("T1", "3"), ("T1", "1"), ("T6", "3"), ("T6", "1")]
@@ -144,9 +147,11 @@ class Ledger:
         self.reserved = {}
 
     def entries(self):
-        if not self.path.exists():
+        # Only a missing file means nothing was spent: in a closed folder it cannot be read, and this must raise.
+        try:
+            return common.load_json(self.path)["entries"]
+        except FileNotFoundError:
             return []
-        return common.load_json(self.path)["entries"]
 
     def spent(self):
         return sum(entry["cost"] for entry in self.entries())
@@ -179,7 +184,7 @@ def arm_averages(records):
     totals = {}
     for record in records:
         # Runs stopped by a limit or an interrupt are booked at their reservation, which would raise the average.
-        if record.get("status") in ("usage_limit", "interrupted", "old_limit"):
+        if record.get("status") in ("usage_limit", "interrupted", "old_limit", "crashed", "outage"):
             continue
         totals.setdefault(record["arm"], []).append(record["cost"])
     return {arm: sum(costs) / len(costs) for arm, costs in totals.items() if costs}
@@ -471,6 +476,11 @@ def phase_lock(phase):
         handle.close()
 
 
+# Locks that keep the answers closed. A model process inherits them, so they hold as long as it works, also when its
+# runner was killed.
+SEALS = []
+
+
 @contextmanager
 def answers_offline():
     """Keep the held-out answers unreadable while any model runs; the last holder makes them readable again."""
@@ -481,10 +491,12 @@ def answers_offline():
     common.ROOT.mkdir(parents=True, exist_ok=True)
     lock = open(common.ROOT / ".answers-offline", "a")
     fcntl.flock(lock, fcntl.LOCK_SH)
+    SEALS.append(lock.fileno())
     try:
         os.chmod(folder, 0)
         yield
     finally:
+        SEALS.remove(lock.fileno())
         fcntl.flock(lock, fcntl.LOCK_UN)
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -495,7 +507,7 @@ def answers_offline():
 
 
 def open_answers():
-    """Open the held-out answers when a killed runner left them closed; refuse while another process runs a model."""
+    """Open the held-out answers when a killed runner left them closed; refuse while a model still works."""
     folder = common.ANSWERS_DIR
     if not folder.exists() or os.access(folder, os.R_OK | os.W_OK | os.X_OK):
         return
@@ -503,7 +515,8 @@ def open_answers():
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            raise RuntimeError("the held-out answers are closed: another runner, judge or probe runs a model") from None
+            raise RuntimeError("the held-out answers are closed: another runner, judge or probe runs a model, or a model "
+                               "process outlived a killed one") from None
         os.chmod(folder, 0o700)
 
 
@@ -522,10 +535,22 @@ def land(live, out_dir):
         os.rename(live, out_dir)
 
 
+def take_session(project, config_dir, folder):
+    """Move what Claude Code keeps of a session in the login's settings folder (its transcript, with the prompt in it)
+    into the run's own folder, and remove its temp folder. Only for a session in one of our run copies."""
+    if not Path(project).is_relative_to(common.WORKSPACES):
+        return
+    slug = temp_slug(project)
+    kept = Path(config_dir) / "projects" / slug
+    if kept.is_dir():
+        shutil.move(str(kept), str(Path(folder) / "session"))
+    shutil.rmtree(Path("/tmp").resolve() / f"claude-{os.getuid()}" / slug, ignore_errors=True)
+
+
 @contextmanager
-def model_call(out_dir):
+def model_call(out_dir, workspace):
     """Round one model call: yields its live folder. The answers are closed during the call when the folder belongs in
-    them; then the live folder moves to its place. If the answers cannot be opened again, this raises and the folder
+    them; then the session's transcript joins the live folder, which moves to its place. If the answers cannot be opened again, this raises and the folder
     stays in ROOT/live, where the next start finds it."""
     live = live_folder(out_dir)
     if live == Path(out_dir):
@@ -535,6 +560,7 @@ def model_call(out_dir):
         with answers_offline():
             yield live
     finally:
+        take_session(workspace.project, workspace.config, live)
         open_answers()
         land(live, out_dir)
 
@@ -544,6 +570,9 @@ def sweep_live(phase):
     root = common.ROOT / "live" / phase
     for folder in sorted(root.iterdir()) if heldout(phase) and root.exists() else []:
         for child in sorted(folder.iterdir()) if folder.name in ("calls", "probes") else [folder]:
+            if (child / "policy.json").exists():
+                policy = common.load_json(child / "policy.json")
+                take_session(policy["workspace"], policy["config_dir"], child)
             land(child, phase_dir(phase) / child.relative_to(root))
 
 
@@ -578,6 +607,9 @@ def public_output(phase):
     sys.stdout, sys.stderr = (PublicStream(stream, [cases[c] for c in hidden]) for stream in streams)
     try:
         yield
+    except KeyboardInterrupt:
+        print("interrupted")
+        raise SystemExit(130) from None
     except Exception as error:
         try:
             open_answers()
@@ -592,10 +624,13 @@ def public_output(phase):
         sys.stdout, sys.stderr = streams
 
 
-def reasons_line(record, hidden):
-    """A held-out run's reasons can quote its files, so only their number is printed."""
-    reasons = record["reasons"]
-    return "; ".join(reasons) if record.get("case") not in hidden else f"{len(reasons)} reasons" if reasons else ""
+def run_line(record, hidden, flags=False):
+    """One line for a finished run. A held-out run's figures could tell its case apart, so only its status is printed."""
+    if record.get("case") in hidden:
+        return f"held-out run finished: {record['status']}"
+    return (f"{record['run_id']}: {record['status']} ${record['cost']:.3f} {record['minutes']} min sweeps={record['sweeps']} "
+            f"reviewers={record['first_round_reviewers']} refused={record.get('guard_refusals', '?')} "
+            f"sandbox={record.get('sandbox_refusals', '?')} " + (f"flags={record['flags']} " if flags else "") + "; ".join(record["reasons"]))
 
 
 def execute(argv, prompt, cwd, environment, out_dir, profile, budget, clock, deadline_minutes=DEADLINE_MINUTES, poll_seconds=5.0):
@@ -608,7 +643,7 @@ def execute(argv, prompt, cwd, environment, out_dir, profile, budget, clock, dea
     try:
         with open(trace_path, "xb") as out, open(err_path, "xb") as err:
             process = subprocess.Popen(argv, cwd=cwd, env=environment, stdin=subprocess.PIPE, stdout=out, stderr=err,
-                                       start_new_session=True)
+                                       start_new_session=True, pass_fds=tuple(SEALS))
             with LIVE_LOCK:
                 LIVE.add(process)
             process.stdin.write(prompt.encode())
@@ -641,6 +676,10 @@ def execute(argv, prompt, cwd, environment, out_dir, profile, budget, clock, dea
         if process is not None:
             if process.poll() is None:
                 stop_group(process)
+            try:
+                os.killpg(process.pid, signal.SIGKILL)  # what the session left running in its group
+            except (ProcessLookupError, PermissionError):
+                pass
             with LIVE_LOCK:
                 LIVE.discard(process)
 
@@ -666,7 +705,8 @@ def trace_context(workspace, plugin_dir, profile, request):
 
 def classify(verdict, trace, profile, stop_reason=None):
     """forbidden: a call the guard refuses ran, a fault of the benchmark that stops the stage. interrupted: the runner
-    stopped it. usage_limit: the Claude limit cut it off. None of the three uses up an attempt. A run stopped at its
+    stopped it. usage_limit: the Claude limit cut it off. outage: it ended with an error, or no result, before any
+    reviewer started, so the service or the login failed; it stops the stage. None of the four uses up an attempt. A run stopped at its
     cost or time stop is classified by its trace like any other; on DeepSeek it also stops the stage."""
     if trace.forbidden(succeeded_only=True):
         return "forbidden"
@@ -676,6 +716,8 @@ def classify(verdict, trace, profile, stop_reason=None):
         return "usage_limit"
     if verdict.valid:
         return "counted"
+    if stop_reason is None and not trace.dispatches and not trace.finished:
+        return "outage"
     return "void" if profile.name == "claude" else "excluded"
 
 
@@ -714,7 +756,7 @@ def run_one(spec, profile, ledger, plugin_dir, case_index, cases, key, clock, ou
         argv = command(claude_binary(), profile, request, plugin_dir, budget, settings)
         prompt = request.prompt(common.purpose(case, case["title"]))
         launched = True
-        with model_call(out_dir):
+        with model_call(out_dir, workspace):
             started, ended, reason = execute(argv, prompt, workspace.project, environment, live, profile, budget, clock)
         ctx = trace_context(workspace, plugin_dir, profile, request)
         trace = trace_reader.read_trace(out_dir / "trace.jsonl", ctx)
@@ -742,7 +784,7 @@ def run_one(spec, profile, ledger, plugin_dir, case_index, cases, key, clock, ou
                            for d in trace.dispatches],
             "init_problems": trace.init_problems, "models": sorted(trace.models_seen),
             "findings": [asdict(f) for f in trace.findings], "denials": trace.denials,
-            "weekly_utilization": list(trace.weekly_utilization), "results": trace.results,
+            "weekly_utilization": list(trace.weekly_utilization), "windows": trace.windows, "results": trace.results,
             "stop_reason": reason, "key_found": bool(key_hits), "prompt": prompt,
             "guard_refusals": sum(1 for f in trace.findings if not f.succeeded and f.kind != "old_skill"),
             "sandbox_refusals": trace.sandbox_refusals,
@@ -756,6 +798,8 @@ def run_one(spec, profile, ledger, plugin_dir, case_index, cases, key, clock, ou
             settle_orphan(out_dir, profile, ledger, reservation=reservation_key(spec))
         else:
             ledger.release(reservation_key(spec))
+            if not launched and live != out_dir:
+                shutil.rmtree(live, ignore_errors=True)
         raise
     finally:
         workspace.remove()
@@ -869,7 +913,7 @@ def done(records, case_id, arm, repeat):
     excluded), or after two void or crashed runs. A run stopped by a usage limit or an interrupt, a forbidden run (the
     benchmark's fault, repeated after the fix) and a run stopped by the replaced 10M-token limit use up no attempt."""
     tries = [r for r in records if (r["case"], r["arm"], r["repeat"]) == (case_id, arm, repeat)
-             and r["status"] not in ("usage_limit", "interrupted", "forbidden", "old_limit")]
+             and r["status"] not in ("usage_limit", "interrupted", "forbidden", "old_limit", "outage")]
     if not tries:
         return False, 1
     if any(r["status"] in ("counted", "excluded") for r in tries):
@@ -890,6 +934,25 @@ def void_twice(records, repeat):
         if len(tries) >= 2:
             cases.add(case_id)
     return sorted(cases)
+
+
+def pending_runs(records, runs):
+    """The runs still to make, with their attempt numbers. A case void twice leaves its repeat in every arm, so its
+    other runs of that repeat are not made."""
+    out = {r: void_twice(records, r) for r in {r for _, _, r in runs}}
+    return [(c, a, r, attempt) for c, a, r in runs for finished, attempt in [done(records, c, a, r)]
+            if not finished and c not in out[r]]
+
+
+def nearly_full(records, now):
+    """(window name, reset time) of a usage window that the latest run saw almost full and that has not reset, or None."""
+    seen = [r for r in records if r.get("windows")]
+    windows = max(seen, key=lambda r: r["started"])["windows"] if seen else {}
+    for name, level in PAUSE_AT.items():
+        window = windows.get(name) or {}
+        if (window.get("utilization") or 0) >= level and now.timestamp() < (window.get("resetsAt") or 0):
+            return name, dt.datetime.fromtimestamp(window["resetsAt"])
+    return None
 
 
 def assumed_costs(profile):
@@ -952,7 +1015,7 @@ def run_stage(name, parallel, really, clock=common.SystemClock()):
             print(f"note: {len(left)} run folders have no record: left by a stopped runner, or a runner is working "
                   "now; the stage books left-over runs and stops when started with --run")
     records = load_records(out_root)
-    pending = [(c, a, r, attempt) for c, a, r in stage["runs"] for finished, attempt in [done(records, c, a, r)] if not finished]
+    pending = pending_runs(records, stage["runs"])
     averages = arm_averages(records)
     estimate = sum(repeat_estimate(profile, ledger, records, [(c, a, r) for c, a, r, _ in pending], averages, assumed))
     print(f"{name}: {len(pending)} runs pending on {profile.name}; spent ${ledger.spent():.2f} of ${ledger.cap:.2f}; "
@@ -978,7 +1041,10 @@ def run_stage(name, parallel, really, clock=common.SystemClock()):
               "starts only when all of it fits")
     if not really:
         for spec in pending:
-            print("  would run", spec)
+            if spec[0] not in stage["hidden"]:
+                print("  would run", spec)
+        if stage["hidden"]:
+            print(f"  would run {sum(spec[0] in stage['hidden'] for spec in pending)} runs of held-out cases")
         return 0
     # With held-out cases the answers close round each model call instead: the cases and the ledger are in them.
     with phase_lock(stage["phase"]), nullcontext() if sealed else answers_offline():
@@ -1001,7 +1067,21 @@ def run_repeats(name, stage, profile, ledger, out_root, cases, plugin_dir, commi
     outcome = {"code": 0}
 
     def worker(spec, averages):
+        try:
+            return next_run(spec, averages)
+        except BaseException:
+            # Set here, not where the result is read: the pool starts its next run as soon as this one has failed.
+            stop.set()
+            raise
+
+    def next_run(spec, averages):
         if stop.is_set():
+            return None
+        full = nearly_full(load_records(out_root), clock.now()) if profile.name == "claude" else None
+        if full:
+            outcome["code"] = EXIT_USAGE_LIMIT
+            stop.set()
+            print(f"pausing: the {full[0]} usage window is almost full; it resets {full[1]:%Y-%m-%d %H:%M} local time")
             return None
         refusal = profile.start_refusal(clock.now())
         if refusal:
@@ -1029,21 +1109,18 @@ def run_repeats(name, stage, profile, ledger, out_root, cases, plugin_dir, commi
             stop.set()
             print(f"not starting {spec}: it does not fit under the cap")
             return None
-        try:
-            record = run_one(spec, profile, ledger, plugin_dir, case_index, cases, key, clock, out_root, budget, guess)
-        except BaseException:
-            # Set here, not where the result is read: the pool starts its next run as soon as this one has failed.
-            stop.set()
-            raise
-        print(f"{record['run_id']}: {record['status']} ${record['cost']:.3f} {record['minutes']} min "
-              f"sweeps={record['sweeps']} reviewers={record['first_round_reviewers']} refused={record.get('guard_refusals', '?')} "
-              f"sandbox={record.get('sandbox_refusals', '?')} {reasons_line(record, hidden)}")
+        record = run_one(spec, profile, ledger, plugin_dir, case_index, cases, key, clock, out_root, budget, guess)
+        print(run_line(record, hidden))
         if record["status"] == "usage_limit":
             outcome["code"] = EXIT_USAGE_LIMIT
             stop.set()
         if profile.name == "deepseek" and record.get("stop_reason") in ("cost limit", "time limit"):
             # A DeepSeek run that reaches its cost or time stop stops the rehearsal: the stop is not raised here.
             print(f"STOP AND ASK: {record['run_id']} reached the {record['stop_reason']}")
+            outcome["code"] = EXIT_STOP_AND_ASK
+            stop.set()
+        if record["status"] == "outage":
+            print("STOP AND ASK: a run ended with an error before any reviewer started; check the login and the service")
             outcome["code"] = EXIT_STOP_AND_ASK
             stop.set()
         if record["status"] == "forbidden":
@@ -1066,8 +1143,7 @@ def run_repeats(name, stage, profile, ledger, out_root, cases, plugin_dir, commi
         # A repeat starts only when all of it fits, so a stop leaves both arms complete up to the same repeat.
         for repeat in sorted({spec[2] for spec in stage["runs"]}):
             records = load_records(out_root)
-            pending = [(c, a, r, attempt) for c, a, r in stage["runs"] if r == repeat
-                       for finished, attempt in [done(records, c, a, r)] if not finished]
+            pending = pending_runs(records, [run for run in stage["runs"] if run[2] == repeat])
             if not pending:
                 continue
             averages = arm_averages(records)
@@ -1120,7 +1196,8 @@ def run_repeats(name, stage, profile, ledger, out_root, cases, plugin_dir, commi
     finally:
         for signum, handler in previous.items():
             signal.signal(signum, handler)
-    print(f"spent ${ledger.spent():.2f} of ${ledger.cap:.2f}")
+    left = len(pending_runs(load_records(out_root), stage["runs"]))
+    print(f"spent ${ledger.spent():.2f} of ${ledger.cap:.2f}" + (f"; {left} runs still pending" if left else ""))
     return outcome["code"]
 
 
@@ -1297,9 +1374,11 @@ def show(name):
     out_root = phase_dir(stage["phase"])
     _, hidden = phase_cases(stage["phase"])
     for record in load_records(out_root):
-        print(f"{record['run_id']}: {record['status']} ${record['cost']:.3f} {record['minutes']}m "
-              f"sweeps={record['sweeps']} n={record['first_round_reviewers']} refused={record.get('guard_refusals', '?')} "
-              f"sandbox={record.get('sandbox_refusals', '?')} flags={len(record['flags'])} {reasons_line(record, hidden)}")
+        if record["case"] not in hidden:
+            print(run_line(record, hidden, flags=True))
+    statuses = [r["status"] for r in load_records(out_root) if r["case"] in hidden]
+    for status in sorted(set(statuses)):
+        print(f"held-out runs: {statuses.count(status)} {status}")
     ledger = Ledger(out_root / "ledger.json", PHASES[stage["phase"]]["cap"])
     print(f"spent ${ledger.spent():.2f} of ${ledger.cap:.2f}")
 

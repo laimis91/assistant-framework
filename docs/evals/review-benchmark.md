@@ -54,7 +54,7 @@ python3 -B score.py noise --phase rehearsal --run
 python3 -B score.py report --phase rehearsal
 ```
 
-Stages: `rehearsal-1` (4 runs), `rehearsal-2` (to 22), `rehearsal-3` (to 110) on DeepSeek Flash, and `pilot` (7 runs), `step-3` (13 runs) and `step-4` (89 runs) on Claude Opus. A stage runs only the runs it has not recorded yet, one repeat at a time, in a shuffled order within the repeat; a repeat starts only when all of it fits under the cap. A void or crashed Claude run is repeated once, the next time the stage is started; a run cut off by a usage limit or stopped by an interrupt is started again and uses up no attempt. A run in which a call the guard refuses ran gets the status `forbidden` and stops the stage: it is a fault of the benchmark, not the model's behaviour, so after the fix the next start runs it again and it uses up no attempt.
+Stages: `rehearsal-1` (4 runs), `rehearsal-2` (to 22), `rehearsal-3` (to 110) on DeepSeek Flash, and `pilot` (7 runs), `step-3` (13 runs) and `step-4` (89 runs) on Claude Opus. A stage runs only the runs it has not recorded yet, one repeat at a time, in a shuffled order within the repeat; a repeat starts only when all of it fits under the cap. A void or crashed Claude run is repeated once, the next time the stage is started; a run cut off by a usage limit, stopped by an interrupt or lost to an outage (status `outage`) is started again and uses up no attempt. A case void twice leaves its repeat in every arm, so its other runs of that repeat are not made. A Claude stage pauses between runs when the last run saw the 5-hour window at 90% or the weekly one at 95%, because a run cut off by the limit is booked at its whole spending limit; start it again after the reset it prints. A run in which a call the guard refuses ran gets the status `forbidden` and stops the stage: it is a fault of the benchmark, not the model's behaviour, so after the fix the next start runs it again and it uses up no attempt.
 
 Steps 3 and 4 share the phase `measured`:
 
@@ -69,9 +69,11 @@ python3 -B score.py noise --phase measured --run
 python3 -B score.py report --phase measured
 ```
 
-Printed output of this phase replaces held-out ids and titles with `held-out`, gives only the number of a held-out run's reasons, and reports held-out results as totals; the full report is `answers/measured/report.md`. An error prints its kind and goes in full to `errors.log` there. Disagreement files there name held-out cases: settle them without quoting them.
+Printed output of this phase replaces held-out ids and titles with `held-out`, prints only the status of a held-out run, and reports held-out results as totals, and those only when every held-out run is finished, judged and settled (for noise: sorted); the full report is `answers/measured/report.md`. Known defects of held-out healthy changes go into `answers/known-defects.json`. An error prints its kind and goes in full to `errors.log` there. Disagreement files there name held-out cases: settle them without quoting them.
 
-Exit codes of `run.py stage`: 0 done; 3 stop and ask (a cap, the 1.15 estimate rule, more than one case void twice in a repeat, a forbidden call that ran, a DeepSeek run that reached its cost or time stop, an API key found in an output, runs left by a stopped runner, no go-ahead from step 3, or an interrupt); 4 a usage limit was reached; 5 DeepSeek peak hours.
+When no more runs will come (a refused repeat, a decision to stop), add `--ended-early` to `judge` and `report`. When step 3 says stop and the owner decides to go on, set `go` to `true` in `answers/measured/step3.json` and add the decision and its date there. When a start says a model process outlived a killed runner, end that `claude` process first: the answers stay closed while it works.
+
+Exit codes of `run.py stage`: 0 done; 3 stop and ask (a cap, the 1.15 estimate rule, more than one case void twice in a repeat, a forbidden call that ran, a DeepSeek run that reached its cost or time stop, an API key found in an output, runs left by a stopped runner, no go-ahead from step 3, a run that ended with an error before any reviewer started, or an interrupt); 4 a usage limit was reached, or the stage paused before one; 5 DeepSeek peak hours.
 
 ## Isolation
 

@@ -1272,7 +1272,11 @@ class ScoreTests(unittest.TestCase):
     def test_question_5_helpers(self):
         runs = [{"reviewer_flags": [True, False, False], "raised": True}, {"reviewer_flags": [True, True, False], "raised": True}]
         self.assertEqual(score.leave_one_out(runs), [1, 0])
-        self.assertAlmostEqual(score.pooled_single([{"raised": True}, {"raised": False}], 3), 1 - 0.5 ** 3)
+        def pooled(*raised):
+            return score.pooled_single([{"raised": bool(r)} for r in raised], 3)
+        # Every way to pick three of the runs, not the observed share cubed: one raising run of three is enough.
+        self.assertEqual((pooled(1, 0, 0), pooled(0, 0, 0), pooled(1, 0)), (1.0, 0.0, None))
+        self.assertAlmostEqual(pooled(1, 0, 0, 0), 0.75)
 
     def test_two_judges_merge_and_settlements_win(self):
         keymap = {i: {"run": "r1", "type": "reviewer"} for i in "acdef"} | {"b": {"run": "r1", "type": "final"}}
@@ -1448,8 +1452,10 @@ class MeasuredPhaseTests(unittest.TestCase):
             common.write_json(folder / "index.json", index)
         self.plugin = self.tmp / "ws" / f"plugin-{common.load_cases()['skill']['commit'][:8]}"
         self.plugin.mkdir(parents=True)
-        self.calls, self.on_call, self.verdict = [], None, "no"
-        patches = [mock.patch.multiple(common, ROOT=self.tmp, CASES_DIR=self.tmp / "cases", RUNS_DIR=self.tmp / "runs",
+        self.calls, self.on_call, self.verdict, self.replace = [], None, "no", None
+        self.home = self.tmp / "claude-home"
+        patches = [mock.patch.object(type(common.profile("claude")), "config_dir", lambda profile, folder: self.home),
+                   mock.patch.multiple(common, ROOT=self.tmp, CASES_DIR=self.tmp / "cases", RUNS_DIR=self.tmp / "runs",
                                        ANSWERS_DIR=self.answers, HELDOUT_FILE=self.answers / "heldout.json",
                                        HELDOUT_HASH_FILE=self.tmp / "hash", WORKSPACES=self.tmp / "ws"),
                    mock.patch.multiple(runner, execute=self.fake_execute, verify_plugin=lambda *a: None, read_key=lambda profile: "",
@@ -1469,6 +1475,10 @@ class MeasuredPhaseTests(unittest.TestCase):
         self.assertTrue(Path(out_dir).is_relative_to(self.tmp / "live"))
         self.assertTrue((Path(cwd) / "a.txt").exists() or "--plugin-dir" not in argv)
         self.calls.append(Path(out_dir).name)
+        # Claude Code keeps every session, with its prompt, in the login's settings folder.
+        kept = self.home / "projects" / runner.temp_slug(cwd)
+        kept.mkdir(parents=True)
+        (kept / "session.jsonl").write_text(prompt)
         now = dt.datetime.now(UTC)
         if "--plugin-dir" in argv:
             events = good_run(1 if "exactly 1 " in prompt else 3)
@@ -1481,6 +1491,7 @@ class MeasuredPhaseTests(unittest.TestCase):
                      "yes": {"raised": "finding", "kept": "confirmed", "shown": "finding", "severity": "must-fix"}}[self.verdict]
             ids = [w for w in re.findall(r"\b[0-9a-f]{8}\b", prompt)]
             events = [init(), result(cost=0.2, text=json.dumps({"items": [{"id": i, **shown} for i in dict.fromkeys(ids)]}))]
+        events = self.replace(events) if self.replace else events
         (Path(out_dir) / "trace.jsonl").write_text("".join(json.dumps(e) + "\n" for e in events))
         if self.on_call:
             self.on_call(len(self.calls))
@@ -1508,6 +1519,15 @@ class MeasuredPhaseTests(unittest.TestCase):
                 if path.is_file():
                     self.assertIsNone(names.search(path.read_text()), path)
 
+    def totals_printed(self):
+        """Which held-out or whole-set totals the report prints, or None."""
+        _, printed = self.main(score, "report", "--phase", "measured")
+        kinds = set()
+        for line in printed.splitlines():
+            if line.startswith(("| held-out", "| all", "Arm ", "Three against", "Three and one")):
+                kinds.add("noise" if line.count("|") == 8 and re.match(r"\| (held-out|all) \| \d \| (\d|all) \| \d+ \| \d\.\d\d \| \d\.\d\d \| \d+ \|$", line) else "scores")
+        return kinds or None
+
     def judged_step_3(self, verdict="no"):
         self.verdict = verdict
         self.assertEqual(self.main(runner, "stage", "--stage", "step-3", "--run")[0], 0)
@@ -1518,6 +1538,7 @@ class MeasuredPhaseTests(unittest.TestCase):
     def test_steps_3_and_4_run_judge_and_report_without_naming_a_held_out_case(self):
         code, printed = self.main(runner, "plan", "--stage", "step-3")
         self.assertIn("13 runs pending", printed)
+        self.assertEqual(self.main(runner, "show", "--stage", "step-3")[0], 0)
         code, printed = self.main(runner, "stage", "--stage", "step-4", "--run")
         self.assertEqual((code, self.calls), (runner.EXIT_STOP_AND_ASK, []))
         self.assertIn("step 3 is not judged yet", printed)
@@ -1525,19 +1546,41 @@ class MeasuredPhaseTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("shown 0.00 over 8 groups and 13 cases", printed)
         self.assertEqual(common.load_json(self.answers / "measured" / "step3.json")["group_sizes"].__len__(), 8)
+        before = len(self.calls)
+        code, printed = self.main(score, "judge", "--phase", "measured", "--run")
+        self.assertEqual((code, len(self.calls)), (1, before))
+        self.assertIn("not judging: 89 planned runs are not finished", printed)
         code, printed = self.main(runner, "stage", "--stage", "step-4", "--run")
         self.assertEqual(code, 0, printed)
         records = runner.load_records(self.answers / "measured")
         self.assertEqual((len(records), {r["status"] for r in records}), (102, {"counted"}))
+        self.assertIn("held-out run finished: counted", printed)
         self.verdict = "yes"
+        measured = self.answers / "measured"
+        self.assertTrue(all((measured / r["run_id"] / "session" / "session.jsonl").exists() for r in records))
+        # A total over some of the held-out cases would tell them apart, so none is printed until all are judged,
+        # settled and sorted.
+        self.assertEqual(self.main(score, "judge", "--phase", "measured", "--cases", "ZQ1,T1", "--run")[0], 0)
+        self.assertIsNone(self.totals_printed())
         self.assertEqual(self.main(score, "judge", "--phase", "measured", "--run")[0], 0)
+        self.assertEqual(self.totals_printed(), {"scores"})
+        whole = common.load_json(measured / "judgments" / "ZQ2.json")
+        split = json.loads(json.dumps(whole))
+        first = next(i for i, k in split["keymap"].items() if k["type"] == "final")
+        split["answers"][first]["1"]["shown"] = "no"
+        common.write_json(measured / "judgments" / "ZQ2.json", split)
+        self.assertIsNone(self.totals_printed())
+        common.write_json(measured / "judgments" / "ZQ2.json", whole)
         self.assertEqual(self.main(score, "noise", "--phase", "measured", "--run")[0], 0)
+        self.assertEqual(self.totals_printed(), {"scores", "noise"})
         code, printed = self.main(score, "report", "--phase", "measured")
         # The blind pass judged step 3's runs again, and only it counts: its verdict is "yes" for every run.
         self.assertIn("| all | 1 | 8 | 39 | 1.00 | 1.00 | 1.00 |", printed)
         self.assertIn("| held-out | 3 | 4 | 15 | 1.00 | 1.00 | 1.00 |", printed)
         self.assertIn("| held-out | 3 | 1 | 3 | 1.00 | 0.00 | 3 |", printed)
         self.assertIn("counted defect runs not judged yet: 0", printed)
+        self.assertIn("| all | 1.00 | 0 of 13 | 1.00 | 1.00 | 1.00 |", printed)
+        self.assertIn("add cases before changing the number of reviewers", printed)
         # Masked or not, no printed row belongs to one held-out case or run.
         self.assertNotRegex(printed, r"held-out.*\(expected ")
         self.assertNotIn("-held-out-", printed)
@@ -1546,6 +1589,165 @@ class MeasuredPhaseTests(unittest.TestCase):
         self.assertIn("| ZQ1 | 3 |", full)
         self.assertIn("Arm 3, shown, without cases from the cutoff month", full)
         self.assertEqual([p for p in (self.tmp / "live").rglob("*") if p.is_file()], [])
+
+    def step_3_answers(self, lost, void=(), split=(), missing=()):
+        """Store step 3 as if run and judged: every defect is raised, and shown unless its case is in `lost`."""
+        root = self.answers / "measured"
+        shutil.rmtree(root, ignore_errors=True)
+        cases, _ = runner.phase_cases("measured")
+        for case_id in (c for c in cases if cases[c]["kind"] == "defect"):
+            for attempt in (1, 2) if case_id in void else (1,):
+                run = f"{case_id}-{attempt}"
+                common.write_json(root / run / "record.json", {"run_id": run, "case": case_id, "arm": "1", "repeat": 1, "cost": 1.0,
+                                                               "status": "void" if case_id in void else "counted"})
+            if case_id in void or case_id in missing:
+                continue
+            final = {"kept": "confirmed", "shown": "no" if case_id in lost else "finding", "severity": "must-fix"}
+            other = dict(final, shown="observation") if case_id in split else final
+            common.write_json(root / score.STEP_3_JUDGMENTS / f"{case_id}.json", {
+                "keymap": {f"{case_id}r": {"run": f"{case_id}-1", "type": "reviewer"}, f"{case_id}f": {"run": f"{case_id}-1", "type": "final"}},
+                "items": {}, "answers": {f"{case_id}r": {j: {"raised": "finding"} for j in ("1", "2")}, f"{case_id}f": {"1": final, "2": other}}})
+        code, printed = self.main(score, "step3", "--phase", "measured")
+        path = root / "step3.json"
+        return code, printed, common.load_json(path) if path.exists() else None
+
+    def test_step_3_decides_on_the_shown_score_averaged_by_group(self):
+        # Groups: T1 T2 | T3 | T4 | T5 T6 T7 T8 | two held-out | three single held-out ones.
+        code, _, decision = self.step_3_answers(lost=("T3", "T4"))              # 11 of 13 cases, 6 of 8 groups
+        self.assertEqual((code, decision["go"], decision["score"]), (runner.EXIT_STOP_AND_ASK, False, 0.75))
+        code, _, decision = self.step_3_answers(lost=("T3", "T4", "T5"))        # 10 of 13 cases, still over 75% of them
+        self.assertEqual((code, decision["go"], decision["score"]), (0, True, 0.71875))
+
+    def test_step_3_does_not_decide_with_an_answer_missing_or_split_and_leaves_out_a_case_void_twice(self):
+        for gap in ({"missing": ("T3",)}, {"split": ("T3",)}):
+            code, printed, decision = self.step_3_answers(lost=(), **gap)
+            self.assertEqual((code, decision), (1, None))
+            self.assertIn("not decided", printed)
+        code, _, decision = self.step_3_answers(lost=("T4", "ZQ4", "ZQ5"), void=("T3",))
+        self.assertEqual((code, decision["cases"], decision["left_out"], len(decision["group_sizes"])), (0, 12, 1, 7))
+        self.assertAlmostEqual(decision["score"], 4 / 7)
+
+    def test_totals_average_cases_then_groups_and_count_defects_that_one_reviewer_alone_raised(self):
+        def run(*flags, shown=False):
+            return {"raised": any(flags), "raised_by": sum(flags), "reviewer_flags": list(flags), "kept": any(flags), "shown": shown}
+        groups = {"A": "g1", "B": "g1", "C": "g2"}
+        three = {"A": [run(True, False, False, shown=True)] * 3, "B": [run(False, False, False)] * 3,
+                 "C": [run(True, True, False, shown=True)] * 2 + [run(True, True, False)]}
+        one = {"A": [run(True, shown=True), run(False), run(False)], "B": [run(False)] * 3, "C": [run(True), run(True)]}
+        lines = score.totals({"3": three, "1": one}, groups, frozenset({"C"}))
+        self.assertIn("| all | 3 | 2 | 9 | 0.75 | 0.75 | 0.58 |", lines)
+        self.assertIn("| all | 1 | 2 | 8 | 0.58 | 0.58 | 0.08 |", lines)
+        # Two of three: A keeps it in two of three choices, C always. Pooled: A and B only, C has two runs.
+        self.assertIn("| all | 0.75 | 1 of 3 | 0.67 | 0.58 | 0.50 |", lines)
+        self.assertIn("| held-out | 1.00 | 0 of 1 | 1.00 | 1.00 | – |", lines)
+
+    def test_noise_totals_leave_out_a_case_void_twice_in_both_arms(self):
+        root, records = self.tmp / "noise-root", []
+        for run, case_id, arm, false in (("a", "TC1", "1", 3), ("b", "TC3", "1", 0), ("c", "TC3", "3", 0)):
+            records.append({"run_id": run, "case": case_id, "arm": arm, "repeat": 1, "status": "counted"})
+            findings = [{"title": "x", "class": "false", "severity": "should_fix"}] * false
+            common.write_json(root / "noise" / f"{run}.json", {"run": run, "blind": run, "answers": [{"findings": findings}]})
+        lines = [line for line, _ in score.noise_report(root, records, {}, left_out={("TC1", 1)})]
+        self.assertIn("| all | 1 | 1 | 1 | 0.00 | 0.00 | 0 |", lines)
+
+    def test_step_3_does_not_decide_when_more_than_one_case_was_void_twice(self):
+        code, printed, decision = self.step_3_answers(lost=(), void=("T3", "ZQ4"))
+        self.assertEqual((code, decision), (runner.EXIT_STOP_AND_ASK, None))
+        self.assertIn("STOP AND ASK: 2 cases were void twice", printed)
+
+    def test_a_closed_ledger_is_an_error_not_an_unspent_cap(self):
+        ledger = runner.Ledger(self.answers / "measured" / "ledger.json", 355.0)
+        self.assertEqual(ledger.entries(), [])
+        ledger.record("a", "run", 353.0)
+        with runner.answers_offline():
+            if os.access(self.answers, os.R_OK):
+                self.skipTest("this user reads closed folders")
+            with self.assertRaises(PermissionError):
+                ledger.available()
+
+    def test_an_outage_stops_the_stage_and_uses_up_no_attempt(self):
+        self.replace = lambda events: [events[0], result(cost=0.0, is_error=True, text="API Error")]
+        for _ in range(3):
+            before = len(self.calls)
+            code, printed = self.main(runner, "stage", "--stage", "step-3", "--run")
+            self.assertEqual((code, len(self.calls) - before), (runner.EXIT_STOP_AND_ASK, 1))
+            self.assertIn("ended with an error before any reviewer started", printed)
+            self.assertIn("13 runs still pending", printed)
+        records = runner.load_records(self.answers / "measured")
+        self.assertEqual({r["status"] for r in records}, {"outage"})
+        self.assertEqual(runner.arm_averages(records), {})
+
+    def test_the_stage_pauses_between_runs_before_a_usage_window_is_full(self):
+        reset = dt.datetime.now(UTC).timestamp() + 3600
+        level = {"value": 0.89}
+
+        def add_window(events):
+            return events[:-1] + [{"type": "rate_limit_event", "rate_limit_info": {"status": "allowed", "unifiedWindows": {
+                "five_hour": {"utilization": level["value"], "resetsAt": reset}, "seven_day": {"utilization": 0.5, "resetsAt": reset}}}}] + events[-1:]
+        self.replace = add_window
+        self.on_call = lambda count: level.update(value=0.91 if count == 2 else 0.89)
+        # The second run still reports 0.89; the third reports 0.91, and no fourth starts.
+        code, printed = self.main(runner, "stage", "--stage", "step-3", "--run")
+        self.assertEqual((code, len(self.calls)), (runner.EXIT_USAGE_LIMIT, 3))
+        self.assertIn("pausing: the five_hour usage window is almost full", printed)
+        record = {"started": "2026-12-22T05:00:00+00:00", "windows": {"five_hour": {"utilization": 0.95, "resetsAt": 100}}}
+        self.assertIsNotNone(runner.nearly_full([record], dt.datetime.fromtimestamp(99, UTC)))
+        self.assertIsNone(runner.nearly_full([record], dt.datetime.fromtimestamp(101, UTC)))
+        self.assertIsNone(runner.nearly_full([], dt.datetime.fromtimestamp(99, UTC)))
+
+    def test_an_error_after_a_run_also_stops_the_next_one(self):
+        from unittest import mock
+        with mock.patch.object(runner, "run_line", side_effect=BrokenPipeError):
+            code, _ = self.main(runner, "stage", "--stage", "step-3", "--run")
+        self.assertEqual((code, len(self.calls)), (1, 1))
+
+    def test_a_case_void_twice_leaves_its_repeat_in_the_other_arm_too(self):
+        void = {"case": "T1", "arm": "1", "repeat": 1, "status": "void"}
+        runs = [("T1", "3", 1), ("T1", "1", 1), ("T1", "3", 2), ("T2", "3", 1)]
+        self.assertEqual(runner.pending_runs([void], runs), [("T1", "3", 1, 1), ("T1", "1", 1, 2), ("T1", "3", 2, 1), ("T2", "3", 1, 1)])
+        self.assertEqual(runner.pending_runs([void, void], runs), [("T1", "3", 2, 1), ("T2", "3", 1, 1)])
+
+    def test_the_answers_stay_closed_while_a_model_process_of_a_killed_runner_works(self):
+        script = (f"import sys; sys.path.insert(0, {str(HERE)!r})\nimport os, common, run\nfrom pathlib import Path\n"
+                  f"common.ROOT, common.ANSWERS_DIR = Path({str(self.tmp)!r}), Path({str(self.answers)!r})\n"
+                  "with run.answers_offline():\n"
+                  "    run.execute(['/bin/sh', '-c', 'echo $$ > child; exec sleep 60'], '', common.ROOT, dict(os.environ), "
+                  "common.ROOT / 'out', common.profile('claude'), None, common.SystemClock(), poll_seconds=0.1)\n")
+        killed = subprocess.Popen([sys.executable, "-c", script])
+        note = self.tmp / "child"
+        for _ in range(200):
+            if note.exists() and note.read_text().strip():
+                break
+            time.sleep(0.05)
+        child = int(note.read_text())
+        killed.kill()
+        killed.wait()
+        try:
+            with self.assertRaisesRegex(RuntimeError, "outlived a killed one"):
+                runner.open_answers()
+            self.assertEqual(self.answers.stat().st_mode & 0o777, 0)
+        finally:
+            os.kill(child, 9)
+        for _ in range(100):
+            try:
+                runner.open_answers()
+                break
+            except RuntimeError:
+                time.sleep(0.05)
+        self.assertEqual(self.answers.stat().st_mode & 0o777, 0o700)
+
+    def test_a_failure_before_the_model_starts_leaves_nothing_outside_the_answers(self):
+        from unittest import mock
+        with mock.patch.object(runner, "claude_binary", side_effect=RuntimeError("no claude")):
+            code, _ = self.main(runner, "stage", "--stage", "step-3", "--run")
+        self.assertEqual((code, self.calls), (1, []))
+        self.assertEqual(list((self.tmp / "live" / "measured").iterdir()), [])
+
+    def test_an_interrupt_prints_one_line(self):
+        from unittest import mock
+        with mock.patch.object(runner, "show", side_effect=KeyboardInterrupt):
+            code, printed = self.main(runner, "show", "--stage", "step-3")
+        self.assertEqual((code, printed), (130, "interrupted\n"))
 
     def test_step_4_does_not_start_when_one_reviewer_already_shows_three_quarters(self):
         code, printed = self.judged_step_3("yes")
@@ -1571,6 +1773,11 @@ class MeasuredPhaseTests(unittest.TestCase):
     def test_a_run_left_by_a_killed_runner_is_found_booked_and_stops_the_stage(self):
         left = self.tmp / "live" / "measured" / "claude-r1-ZQ1-n1"
         left.mkdir(parents=True)
+        copy = self.tmp / "ws" / "0123456789ab" / "project"
+        kept = self.home / "projects" / runner.temp_slug(copy)
+        kept.mkdir(parents=True)
+        (kept / "session.jsonl").write_text("the lantern key")
+        common.write_json(left / "policy.json", {"workspace": str(copy), "config_dir": str(self.home)})
         common.write_json(left / "spec.json", {"run_id": left.name, "case": "ZQ1", "arm": "1", "repeat": 1, "budget": 8.0})
         (left / "trace.jsonl").write_text(json.dumps(init()) + "\n")
         os.chmod(self.answers, 0)
@@ -1578,6 +1785,7 @@ class MeasuredPhaseTests(unittest.TestCase):
         self.assertEqual((code, self.calls), (runner.EXIT_STOP_AND_ASK, []))
         self.assertIn("$8.000 booked for claude-r1-held-out-n1", printed)
         self.assertTrue((self.answers / "measured" / left.name / "record.json").exists())
+        self.assertTrue((self.answers / "measured" / left.name / "session" / "session.jsonl").exists())
 
     def test_a_changed_held_out_list_and_parallel_runs_are_refused(self):
         code, _ = self.main(runner, "stage", "--stage", "step-3", "--parallel", "2", "--run")
@@ -1607,8 +1815,8 @@ class MeasuredPhaseTests(unittest.TestCase):
         self.assertTrue(any(live.is_relative_to(path) for path in denied))
 
     def test_the_simulated_chance_matches_the_plans_table(self):
-        sizes = [1, 1, 1, 1, 2, 2, 2, 3]
-        for points, planned in ((20, 0.36), (37, 0.86)):
+        sizes = [2, 1, 1, 4, 2, 1, 1, 1]
+        for points, planned in ((0, 0.02), (20, 0.36), (37, 0.86)):
             gained, chance = score.chance_of_clear_answer(0.5, points, sizes, simulations=600)
             self.assertAlmostEqual(gained, points, delta=0.5)
             self.assertAlmostEqual(chance, planned, delta=0.08)
