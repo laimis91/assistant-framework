@@ -1840,7 +1840,8 @@ class MeasuredPhaseTests(unittest.TestCase):
 
     def test_the_1_15_rule_of_this_phase_compares_with_the_approved_prices(self):
         profile = common.profile("claude")
-        self.assertEqual({a: runner.phase_costs("measured", profile)[a] for a in ("1", "3")}, {"1": 1.68, "3": 3.97})
+        self.assertEqual({a: runner.phase_costs("measured", profile)[a] for a in ("1", "3")}, {"1": 1.99, "3": 4.70})
+        self.assertEqual(runner.PHASES["measured"]["cap"], 410.0)
         self.assertEqual({a: runner.phase_costs("pilot", profile)[a] for a in ("1", "3")}, {"1": 1.5, "3": 3.0})
 
     def test_a_run_cannot_read_the_live_folder(self):

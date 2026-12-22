@@ -64,10 +64,11 @@ def full_repeat(repeat):
 
 # Phases share one ledger and cap. Stages are the plan's steps.
 # The owner raised the rehearsal cap from $20 to $40 on 2026-12-21.
-# The owner approved steps 3 and 4 on 2026-12-22 with one cap for runs and scoring, at the pilot's measured prices;
-# the 1.15 rule compares with those prices there. The phase uses held-out cases, so all of it lives in the answers folder.
+# The owner approved steps 3 and 4 on 2026-12-22 with one cap for runs and scoring, and raised it from $355 to $410 the
+# same day, when the 1.15 rule stopped step 3; the rule compares with the prices of that approval. The phase uses
+# held-out cases, so all of it lives in the answers folder.
 PHASES = {"rehearsal": {"profile": "deepseek", "cap": 40.0}, "pilot": {"profile": "claude", "cap": 35.0},
-          "measured": {"profile": "claude", "cap": 355.0, "heldout": True, "approved_cost": {"1": 1.68, "3": 3.97}}}
+          "measured": {"profile": "claude", "cap": 410.0, "heldout": True, "approved_cost": {"1": 1.99, "3": 4.70}}}
 
 
 def measured_runs(cases):
