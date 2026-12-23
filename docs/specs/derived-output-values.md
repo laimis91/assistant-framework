@@ -55,7 +55,7 @@ two findings may be merged, and is unchanged.
 
 | Requirement | Owner |
 |---|---|
-| R-DO-1 to R-DO-4 | "Derived and overwritten output values" in [review-principles.md](../../skills/assistant-review/references/review-principles.md). In the test this file reached nearly every reviewer, while the smaller model never loaded the per-perspective briefs |
+| R-DO-1 to R-DO-4 | "Derived and overwritten output values" in [review-principles.md](../../skills/assistant-review/references/review-principles.md). In the test every DeepSeek Flash review of the first sample opened this file (24 of 24), and only 7 of them opened the per-perspective briefs |
 | R-DO-5 | The review-concerns rule in [SKILL.md](../../skills/assistant-review/SKILL.md), which covers every review of code at any size |
 | Text cases | `review-reports-order-and-ownership-failures-separately`, `review-finds-update-on-wrong-entry-when-order-holds`, `review-finds-overlap-when-spec-prescribes-the-calculation` and `review-names-unproven-key-uniqueness` in the [review evals](../../skills/assistant-review/evals/cases.json) |
 
@@ -63,10 +63,11 @@ No contract file changed.
 
 ## Evidence
 
-Checked 2026-12-23 in headless Claude Code, report only. The old text is v0.2.36. The sample is a small Python tool (14
-changed files, one commit) in variants with both bugs, either one, none, or no way to tell. Every variant also has two
-ordinary bugs as a control. Reports were graded twice, the second time by an agent that did not know which text was used;
-both gradings agreed.
+Checked 2026-12-23 in headless Claude Code, report only. The old text is v0.2.36. The new text is the section and the
+dispatch rule as shipped; the change of order in "QA and stopping" came later and was not part of these reviews. The sample
+is a small Python tool (13 or 14 changed files, one commit) in variants with both bugs, either one, none, or no way to tell.
+Every variant also has two ordinary bugs as a control. Reports were graded twice, the second time by an agent that did not
+know which text was used; both gradings agreed.
 
 | Check | Old text | New text |
 |---|---|---|
@@ -90,14 +91,14 @@ both gradings agreed.
 - **Other must-fix and should-fix findings** on DeepSeek Flash: 17 in 12 reports before (1.4 each), 20 in 12 after (1.7
   each). On the correct variant they rose from 1 to 6 in two reports each. Those were checked against the code and are true,
   such as two runs in the same minute, a public function that now needs a list, and a correction that is cut short without
-  a message.
-- **Cost.** A DeepSeek Flash review of the first sample went from $0.050 to $0.075, half as much again. Claude's cost stayed
-  the same.
+  a message, although no document says that the first two occur.
+- **Cost.** A DeepSeek Flash review of the first sample went from $0.050 to $0.075, half as much again. Part of it may come
+  from the per-perspective briefs, which 1 of 12 old and 6 of 12 new reviews opened. Claude's cost stayed the same.
 - **Text cases.** Claude Opus 5.6 answered all four once with each text and passes them with both, so they guard the
   behaviour and do not show the gain: the change is short and in one message, and the prompt asks for a closing line for
   each open point. DeepSeek Flash answered two of them with each text in an earlier wording and reported the seeded bugs.
-  Answers made wrong on purpose fail: the bug rated a nit, named only as a missing test or an open point, or another gap
-  named instead.
+  Answers made wrong on purpose fail: the bug rated a nit, named only as a missing test or an open point, or one of three
+  other gaps named instead.
 
 ## Limits
 
