@@ -517,6 +517,23 @@ else
     fail "validator rejected raw multibyte Unicode quoted descriptions: ${raw_unicode_failures[*]}"
 fi
 
+test_start "skill validator reports a failed description helper instead of an invalid description"
+description_helper_root="$(mktemp -d "${TMPDIR:-/tmp}/skill-validator-description-helper.XXXXXX")"
+p0p4_register_cleanup "$description_helper_root"
+p0p4_write_valid_skill_fixture "$description_helper_root/description-helper-validator-skill"
+mkdir -p "$description_helper_root/bin"
+printf '#!/bin/sh\nexit 1\n' >"$description_helper_root/bin/od"
+chmod +x "$description_helper_root/bin/od"
+description_helper_err="$description_helper_root/stderr"
+if PATH="$description_helper_root/bin:$PATH" "$skill_validator" --skill "$description_helper_root/description-helper-validator-skill" >/dev/null 2>"$description_helper_err"; then
+    fail "validator accepted a description that its helper could not read"
+elif grep -Fq "cannot check the frontmatter description" "$description_helper_err" \
+    && ! grep -Fq "must be a nonblank single-line string" "$description_helper_err"; then
+    pass
+else
+    fail "a failed description helper was not reported as a helper failure, stderr=$(cat "$description_helper_err")"
+fi
+
 test_start "skill validator rejects raw Unicode format controls in quoted descriptions"
 raw_format_root="$(mktemp -d "${TMPDIR:-/tmp}/skill-validator-raw-format.XXXXXX")"
 p0p4_register_cleanup "$raw_format_root"

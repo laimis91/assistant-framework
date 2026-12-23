@@ -144,5 +144,5 @@ Reaching 10 minutes would mean a coarser unit of protection or the D-TC-5 fast t
 
 ### Known flakes, not caused by this change
 
-- The skill validator intermittently rejects a valid fixture description with `FRONTMATTER_DESCRIPTION`. It was seen in the `skill-creator-semantic` and `skill-validator` suites, including on the unchanged baseline, and was not reproduced in four later runs under either locale.
+- The skill validator intermittently rejected a valid fixture description with `FRONTMATTER_DESCRIPTION`. It was seen in the `skill-creator-semantic` and `skill-validator` suites, including on the unchanged baseline, and was not reproduced in four later runs under either locale. Found and fixed on 2026-12-23: Homebrew bash 5 on macOS could crash while restoring the locale after `local LC_ALL=C` in a function called through `$(...)`. The validator now reads the bytes with `od` and sets no locale, and reports a failed helper as `cannot check the frontmatter description`.
 - "supervisor cleanup confirms absence or fails within its deadline…" in `codex-behavioral-eval` failed only while two suites ran in parallel.
