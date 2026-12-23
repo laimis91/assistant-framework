@@ -1638,9 +1638,17 @@ class MeasuredPhaseTests(unittest.TestCase):
         lines = score.totals({"3": three, "1": one}, groups, frozenset({"C"}))
         self.assertIn("| all | 3 | 2 | 9 | 0.75 | 0.75 | 0.58 |", lines)
         self.assertIn("| all | 1 | 2 | 8 | 0.58 | 0.58 | 0.08 |", lines)
-        # Two of three: A keeps it in two of three choices, C always. Pooled: A and B only, C has two runs.
-        self.assertIn("| all | 0.75 | 1 of 3 | 0.67 | 0.58 | 0.50 |", lines)
+        # Two of three: A keeps it in two of three choices, C always. C is held out and has two runs, so a pooled figure
+        # of the other cases would tell C apart.
+        self.assertIn("| all | 0.75 | 1 of 3 | 0.67 | 0.58 | – |", lines)
         self.assertIn("| held-out | 1.00 | 0 of 1 | 1.00 | 1.00 | – |", lines)
+        self.assertIn("| tuning | 0.50 | 1 of 2 | 0.33 | 0.17 | 0.50 |", lines)
+        # The same when another held-out case is complete.
+        lines = score.totals({"3": three, "1": one}, groups, frozenset({"B", "C"}))
+        self.assertIn("| held-out | 0.50 | 0 of 2 | 0.50 | 0.50 | – |", lines)
+        # With C a tuning case the pooled figure stays: A and B only.
+        lines = score.totals({"3": three, "1": one}, groups, frozenset({"A"}))
+        self.assertIn("| all | 0.75 | 1 of 3 | 0.67 | 0.58 | 0.50 |", lines)
 
     def test_noise_totals_leave_out_a_case_void_twice_in_both_arms(self):
         root, records = self.tmp / "noise-root", []

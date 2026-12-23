@@ -1,10 +1,10 @@
 # Review benchmark requirements
 
-Status: **built; DeepSeek rehearsal and Claude pilot run and passed; step 3 run and judged; step 4 approved, results not in yet.** Date: 2026-12-21, updated 2026-12-22. Accepted by the owner 2026-12-21 as plan options 1(a), 2(a) and 3(a). How to run it: [review benchmark guide](../evals/review-benchmark.md). Source owner: `tools/evals/review-benchmark/`.
+Status: **built; DeepSeek rehearsal and Claude pilot run and passed; steps 3 and 4 run and scored: three reviewers did not show a clear gain over one.** Date: 2026-12-21, updated 2026-12-23. Accepted by the owner 2026-12-21 as plan options 1(a), 2(a) and 3(a). How to run it: [review benchmark guide](../evals/review-benchmark.md). Source owner: `tools/evals/review-benchmark/`.
 
 ## Decision summary
 
-**Ask:** confirmation of three choices, each recommended as built: D-RB-4 (TC2 kept as a healthy case; already applied to the rehearsal and pilot scores, and reversible in the measured results by leaving the case out of the report), D-RB-5 (the $1.00 DeepSeek stop; already applied to the finished rehearsal, and a change affects only later DeepSeek runs) and D-RB-8 (the 1.15 rule read as gating steps 3 and 4 only; the pilot is already scored, so the reading cannot be undone for it). The two-reviewer arm is not asked now: it needs its own approval later.
+**Ask:** confirmation of three choices, each recommended as built: D-RB-4 (TC2 kept as a healthy case; already applied to the rehearsal and pilot scores, and reversible in the measured results by leaving the case out of the report), D-RB-5 (the $1.00 DeepSeek stop; already applied to the finished rehearsal, and a change affects only later DeepSeek runs) and D-RB-8 (the 1.15 rule read as gating steps 3 and 4 only; the pilot is already scored, so the reading cannot be undone for it). Also asked: whether to run the two-reviewer arm (51 runs, about $160 at a price halfway between the two measured ones, plus about $10 for scoring, list-price equivalent). Recommended: no, because repeats of one setup differ by more than the gap it would look for. Nothing here changes the number of reviewers in the skill.
 
 **Decisions**
 
@@ -16,14 +16,15 @@ Status: **built; DeepSeek rehearsal and Claude pilot run and passed; step 3 run 
 | D-RB-4 | Healthy change TC2 stays a healthy case although it has one known defect; that defect is counted apart from noise (R-RB-14) | Coordinating session, 2026-12-21; owner confirmation owed |
 | D-RB-5 | DeepSeek runs stop at a $1.00 running cost instead of 10M tokens (R-RB-17) | Coordinating session, 2026-12-21; owner confirmation owed |
 | D-RB-6 | The rehearsal cap rises from $20 to $40, and the rehearsal runs as many whole repeats, with their judging and noise sorting, as fit under it, up to the planned 5; the pilot keeps its $35 cap, so the rehearsal and the pilot together are capped at $75 | Owner, 2026-12-21 |
-| D-RB-7 | Steps 3 and 4 run with 3 repeats per defect case and 2 per healthy change (102 Claude runs), under one cap for runs and scoring: $355, priced at the pilot's measured costs, raised to $410 after step 3 (D-RB-9). Not chosen: 2 repeats (64 runs), 5 repeats (154 runs), or stopping. The two-reviewer arm (51 runs, $112 in the plan, cost not measured) needs a separate approval | Owner, 2026-12-22 |
+| D-RB-7 | Steps 3 and 4 run with 3 repeats per defect case and 2 per healthy change (102 Claude runs), under one cap for runs and scoring: $355, priced at the pilot's measured costs, raised to $410 after step 3 (D-RB-9). Not chosen: 2 repeats (64 runs), 5 repeats (154 runs), or stopping. The two-reviewer arm needs a separate approval | Owner, 2026-12-22 |
 | D-RB-8 | The 1.15 cost rule that fired after the pilot gates steps 3 and 4 only; the pilot was scored within its own $35 cap | Builder, 2026-12-21; owner confirmation owed |
 | D-RB-9 | In steps 3 and 4 the 1.15 rule compares with the prices of the latest approval, not with the plan's first assumption, which the pilot had already passed. It stopped step 3 at $1.99 a one-reviewer run against $1.68. The owner then chose to go on with all 3 repeats, a cap of $410 and new prices: one reviewer $1.99 (stop above $2.29), three $4.70 (stop above $5.41). Not chosen: 2 repeats under $355, or stopping | Owner, 2026-12-22 |
 
 **How sure**
-- The method is checked on DeepSeek (114 runs) and in a Claude pilot (7 runs); see [Current state](#current-state). The pilot's two defect cases were found in every arm, so it says nothing yet about the quality of Claude's reviews or about three reviewers against one.
-- Claude costs come from 2 one-reviewer and 3 three-reviewer runs on 3 cases, so the price of steps 3 and 4 is a rough estimate.
-- The set is small: 13 defects in 8 groups. It shows large differences and usually misses small ones ([Limits](#limits)).
+- Sure: what the runs cost.
+- Fairly sure, by one sorter's reading: neither setup raised a false must-fix or should-fix on a healthy change (12 runs each).
+- Not sure: whether three reviewers find more. The gap is 11.5 points in their favour, but repeats of the same setup differ by more than that. "Not shown" does not mean one reviewer is as good as three.
+- The set is small: 13 defects in 8 groups. It shows large differences and usually misses small ones ([Limits](#limits)). Doubling the runs, with more cases or more repeats alike, would raise the simulated chance of showing a true 15-point gain from about 1 in 4 to a little under 1 in 2.
 
 ## Problem
 
@@ -86,7 +87,7 @@ Changes to `assistant-review` were judged by reading them. Nothing measured whet
 ### Comparing three reviewers with one
 
 - **R-RB-22** "Three find more" is claimed only when the shown score is at least 15 points higher and a one-sided sign-flip test over the 8 groups gives p ≤ 0.05. Otherwise the result is "not shown", never "one is as good as three".
-- **R-RB-25 Steps 3 and 4.** Step 3 runs one reviewer on every defect case once. Those runs are judged by themselves, only for the stop rule: a shown score of 75% or more stops for a person, because too little room is left to show a gain. More than one case left out, or an answer missing or not settled, gives no go-ahead either. The same step records the chance of a clear answer, simulated with the score rules from the share that one reviewer really showed. Step 4, the other runs, does not start without that record. All runs are then judged together, step 3's again, and only that pass counts; it does not start while a planned run is pending, unless the phase is declared ended early. The report also gives, for the raised stage, the number of defects that one of three reviewers alone raised in some run, an estimate of two reviewers (each of the three left out in turn) and three one-reviewer runs pooled. When three and one are within 15 points and no defect depended on a single reviewer, it recommends more cases before the number of reviewers is changed.
+- **R-RB-25 Steps 3 and 4.** Step 3 runs one reviewer on every defect case once. Those runs are judged by themselves, only for the stop rule: a shown score of 75% or more stops for a person, because too little room is left to show a gain. More than one case left out, or an answer missing or not settled, gives no go-ahead either. The same step records the chance of a clear answer, simulated with the score rules from the share that one reviewer really showed. Step 4, the other runs, does not start without that record. All runs are then judged together, step 3's again, and only that pass counts; it does not start while a planned run is pending, unless the phase is declared ended early. The report also gives, for the raised stage, the number of defects that one of three reviewers alone raised in some run, an estimate of two reviewers (each of the three left out in turn) and three one-reviewer runs pooled; the pooled figure is left out where a held-out case lacks a repeat, because it would tell that case apart. When three and one are within 15 points and no defect depended on a single reviewer, it recommends more cases before the number of reviewers is changed.
 
 ### Later skill changes
 
@@ -95,13 +96,17 @@ Changes to `assistant-review` were judged by reading them. Nothing measured whet
 
 ## Limits
 
-- With 3 repeats and one reviewer catching about half of the defects, a true 20-point gain is shown about 1 time in 3, and a 10-point gain rarely.
+- The plan's estimate, before the runs: with 3 repeats and one reviewer catching about half of the defects, a true 20-point gain is shown about 1 time in 3, and a 10-point gain rarely.
+- Repeats differ a lot. On the defects that every repeat shares, the largest gap between two repeats of the same setup is wider than the 11.5 points between the setups, with one reviewer and with three. A later version of the skill has to be much worse or much better before the benchmark can tell.
+- Any URL in a command voids a run, also when the guard refuses the command. Three reviewers run more commands, so this happened more often there (6 of 56 runs against 1 of 52).
+- One sorter classes the findings on healthy changes, with no second opinion. It called nearly all of them real, apart from those matched to TC2's known defect. Four from tuning cases were checked by hand and were accurate, but many are small. The noise score is at its floor, so it can show a version getting noisier, not quieter.
+- 20 random judge answers on tuning cases were checked by hand against the answer key and the review text, and all 20 were right. The judge is not perfectly stable: of the 26 answers about step 3's runs, one changed when all runs were judged together. A single answer can move the gap by a few points, enough to cross the 15-point line; with either answer p stays above 0.05, so the result is "not shown" both ways.
 - The held-out set alone gives no statistical result: with 4 groups the best possible p is 0.06. It checks for a drop.
 - Many of these defects were found by Claude-based audits, which favours what Claude can find.
 - The fixes are public pull requests, so a model trained on this repository may know the answers; after a model change, check whether old cases suddenly become easy.
 - Known isolation residual: the Bash sandbox does not deny reads outside the home folder (`/private/tmp` outside the session scratch folder, `/var/folders`); its denies are fixed when a run starts.
-- The printed p-value of three against one narrows the possible held-out group results a little beyond the totals; it names no case. A run's id, with its case id, is visible in the process list while it works.
-- Claude Code's built-in plugins are not turned off, apart from the AGENTS.md one: `cc-plugin-privacy` and `cc-plugin-plugin-authoring` loaded in every run, and on the Claude login `cc-plugin-telemetry` in every run and `cc-plugin-easel` in 5 of the 7 pilot runs. Claude Code's bundled skills and, on the login, its `web-fetch` agent are also listed at start-up. None adds a tool beyond the fixed list, and every Skill call in the rehearsal and the pilot loaded the pinned review skill.
+- The printed p-value of three against one narrows the possible held-out group results beyond the totals; it names no case. For the same reason the scores of single repeats, apart from step 3's own score, and the pooled one-reviewer estimate when a held-out case lacks a repeat are not given. A run's id, with its case id, is visible in the process list while it works.
+- Claude Code's built-in plugins are not turned off, apart from the AGENTS.md one: `cc-plugin-privacy` and `cc-plugin-plugin-authoring` loaded in every run, and on the Claude login `cc-plugin-telemetry` in every run and `cc-plugin-easel` in some. Claude Code's bundled skills and, on the login, its `web-fetch` agent are also listed at start-up. None adds a tool beyond the fixed list, and every Skill call in the rehearsal, the pilot and the 108 measured runs loaded the pinned review skill.
 
 ## Current state
 
@@ -110,5 +115,18 @@ Changes to `assistant-review` were judged by reading them. Nothing measured whet
 - Claude pilot, 2026-12-21, Opus 5.5 on the login: 7 of 7 runs counted; $28.08 of $35 (runs $25.95, scoring $1.46, probes $0.67). One reviewer $1.68 and 3.8 minutes a run, three reviewers $3.97 and 4.6 minutes, review-fix $6.33 and 9.3 minutes. T1 and T6 were raised, kept and shown in every arm. TC2's noise: 1 false should-fix besides its known defect. The judge got 12 of 12 examples right twice. All five pass rules met. No run reached its `--max-budget-usd`, so that limit is not exercised on the login. The weekly all-models limit went from 42% to 44% across the pilot, mixed with the building session's own use.
 - The plan's 1.15 rule fired after the pilot (three reviewers $3.97 against $3.00). At measured costs, steps 3 and 4 come to about $181 for the runs with 2 repeats per case, $288 with 3 and $435 with 5, plus about $0.20 a run for scoring; by the pilot's share, 3 repeats would use roughly a fifth of the weekly limit.
 - Step 3, 2026-12-22, Opus 5.5 on the login: 13 of 13 runs counted; $27.24 with scoring (runs $25.89). One reviewer $1.99 a run. Its shown score over the whole set is 0.56 (group average, one repeat), under the 75% stop. The judge got 12 of 12 examples right twice. The 1.15 rule fired (D-RB-9).
-- Step 4 is approved; its results are added here when the runs are done.
+- Steps 3 and 4 together, 2026-12-22 to 2026-12-23, Opus 5.5 and Claude Code 2.1.323 in every run: 108 runs, 101 counted, 7 void (each a URL in a refused command). One case was void twice, so it is left out of repeat 3 in both arms. $362.69 of $410 (runs $342.61, scoring $20.08). The two judges split on no answer that counts. The weekly all-models limit went from 45% to 67%, mixed with other use. The scores below are the share of the 13 known defects, averaged by group (0.70 = 70%).
+
+  | | One reviewer | Three reviewers |
+  |---|---|---|
+  | Defects raised | 0.70 | 0.85 |
+  | Defects kept by the confirmation step | 0.70 | 0.81 |
+  | **Defects shown in the report** | **0.70** | **0.81** |
+  | Shown, tuning cases / held-out cases | 0.73 / 0.67 | 0.79 / 0.83 |
+  | False must-fix or should-fix, 12 runs on healthy changes | 0 | 0 |
+  | Other real problems found in those runs, any severity (total) | 26 | 70 |
+  | Cost and time a run | $1.98, 5.3 minutes | $4.28, 5.6 minutes |
+
+  Without the two soft keys, shown is 0.75 with one reviewer and 0.83 with three. **Three against one: +11.5 points, p = 0.188, not shown** (the claim needs 15 points and p ≤ 0.05). A first estimate for two of the three reviewers is 0.77 at the raised stage. For 5 of 13 defects, some run had only one of its three reviewers raise the defect, so fewer reviewers could lose finds. This is not evidence that the set is large enough.
+- Baseline for later versions (R-RB-23): the 50 counted three-reviewer runs. They stay in the local answers folder.
 - Not run: the two-reviewer arm.

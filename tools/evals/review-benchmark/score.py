@@ -805,6 +805,8 @@ def totals(stages_by_case, groups, hidden):
                                                       {c: two_of_three(st) for c, st in three.items()},
                                                       {c: pooled_single(st, 1) for c, st in one.items()},
                                                       {c: pooled_single(st, 3) for c, st in one.items()})]
+            if any(pooled_single(st, 3) is None for c, st in one.items() if c in hidden):
+                columns[-1] = None  # without a held-out case that lacks a repeat, the figure tells that case apart
             columns = ["–" if v is None else f"{v:.2f}" for v in columns]
             columns.insert(1, f"{len(lone_defects(three))} of {len(three)}")
             question.append(f"| {label} | " + " | ".join(columns) + " |")
