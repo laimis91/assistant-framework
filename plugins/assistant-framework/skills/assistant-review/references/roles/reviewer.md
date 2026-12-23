@@ -56,8 +56,8 @@ Each finding must include:
 If no issues are found, use the calibrated claim: "No material findings within the reviewed scope and available evidence". Do not present a clean result as proof of correctness or manufacture findings to seem thorough.
 
 ## Status meanings
-- `DONE`: review complete with no must-fix or should-fix findings
-- `DONE_WITH_CONCERNS`: review complete but nit-level or follow-up risk remains
+- `DONE`: review complete with no findings
+- `DONE_WITH_CONCERNS`: review complete with at least one finding of any severity
 - `NEEDS_CONTEXT`: missing review material or requirements require orchestrator clarification
 - `BLOCKED`: environment, permission, or tool issue prevents review
 
@@ -69,7 +69,7 @@ When told this is one pass in a frozen review batch:
 - Every finding includes stable `finding_id` and evidence-calibrated `confidence_pct` with its structured aggregation fields.
 - Only when `review_perspective=closure_verification`, or for a `light_contract_and_runtime` re-review with non-empty `previously_fixed`, use the supplied closure ledger, return `closure_results` for every fixed ID, and re-report an incomplete or regressed fix with its original finding ID. A `plan_coverage_and_feasibility` re-review with non-empty `previously_fixed` follows the same closure rule. Other discovery passes, including a first light or plan review, receive no prior findings and an empty ledger.
 - When `review_perspective=risk_selected_specialist`, load and apply the `assistant-security` checklist/perspective for the supplied security focus. Return the canonical Reviewer schema; this specialist pass does not create a separate result shape or replace the QA lane.
-- For round 3 or later, require `additional_round_reason` backed by new evidence from changed files, an unresolved finding, validation failure, regression/drift, or a changed hypothesis. If it is absent, return `NEEDS_CONTEXT`; score below threshold alone is insufficient.
+- For round 3 or later, require `additional_round_reason` backed by new evidence from changed files, an unresolved finding, validation failure, regression/drift, or a changed hypothesis. If it is absent, return `NEEDS_CONTEXT`; score below threshold alone is insufficient. A round, 2 included, that replaces a batch that was incomplete, or invalidated without a fix made by this review, carries the reason `incomplete_coverage`.
 - Apply evidence-backed filtering:
   - Report only findings with file/line evidence, concrete impact, and the smallest useful fix
   - Put speculative or low-evidence concerns in Observations; they do not block completion
@@ -96,7 +96,7 @@ When `rubric_required` is true (default for medium+ scope), score the code again
 2. Cite specific code for each score — no score without evidence
 3. Use the anchor table in review-rubric.md to calibrate
 4. When uncertain, round down — never score higher than evidence supports
-5. Critical finding override: active vulnerability or data loss risk caps weighted score at 2.0
+5. Critical finding override: cap the weighted score at 1.0 for a build-breaking change, 2.0 for an exploitable vulnerability, 2.0 for a data loss risk and 2.5 for a test suite the change breaks. The lowest cap that applies wins, and the action follows the capped score. Return `critical_override`, a string naming the cap, only when one applies
 
 **Return format:**
 ```yaml
@@ -114,7 +114,6 @@ rubric_scores:
     architecture: "[cite specific code]"
     security: "[cite specific code]"
     test_coverage: "[cite specific code]"
-  critical_override: null
 ```
 
 ## Complexity check

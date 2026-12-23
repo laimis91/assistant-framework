@@ -13,9 +13,10 @@ Run QA evaluation when any of these are true:
 - The task has an accepted Done Contract.
 - The task is harness-capable and acceptance evaluation is in scope.
 - The task has domain-scored scope or scoped UI/visual/product/UX/docs/DX acceptance.
-- Workflow Review needs a final acceptance verdict because one of the positive triggers above is present.
+- A carried `approved_feature_preparation_qa_acceptance_obligation` is present.
+- Workflow Review needs a final acceptance verdict because one of the triggers above is present.
 
-Skip QA evaluation when the task has no explicit QA request, Done Contract, harness-capable acceptance scope, domain-scored criteria, or UI/visual/product/UX/docs/DX scope, and the workflow output records `qa_evaluation_mode=not_required` with a reason. Template labels/placeholders, generic acceptance criteria labels, optional/not_required reasons, delegation/source-changing work alone, and ordinary medium+ code-review-only/source-changing work do not force QA.
+Skip QA evaluation when the task has no explicit QA request, Done Contract, harness-capable acceptance scope, domain-scored criteria, UI/visual/product/UX/docs/DX scope, or carried `approved_feature_preparation_qa_acceptance_obligation`, and the workflow output records `qa_evaluation_mode=not_required` with a reason. Template labels/placeholders, generic acceptance criteria labels, optional/not_required reasons, delegation/source-changing work alone, and ordinary medium+ code-review-only/source-changing work do not force QA.
 
 ## Inputs
 

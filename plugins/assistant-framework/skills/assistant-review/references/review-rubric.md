@@ -94,9 +94,9 @@ Example: correctness=4, quality=3.5, architecture=4, security=5, coverage=3
 
 | Weighted Score | Action | What Happens |
 |---|---|---|
-| **4.0+** | **PASS** | Supports the findings-based exit. Minor nits remain non-blocking. |
-| **3.0–3.9** | **REFINE** | Prioritizes existing evidence-backed findings. If none exist, record the score as residual risk and exit with the bounded claim. |
-| **< 3.0** | **PIVOT** | Flag the evidence and strategy concern to the orchestrator. Another review pass still needs an allowed new-evidence reason. |
+| **4.00 or more** | **PASS** | Supports the findings-based exit. Minor nits remain non-blocking. |
+| **3.00 to below 4.00** | **REFINE** | Prioritizes existing evidence-backed findings. If none exist, record the score as residual risk and exit with the bounded claim. |
+| **Below 3.00** | **PIVOT** | Flag the evidence and strategy concern to the orchestrator. Another review pass still needs an allowed new-evidence reason. |
 
 A score below threshold alone does not authorize round 3 or later. Rubric scores calibrate focus and residual risk; they do not manufacture findings, prove correctness, or justify repeated review without new evidence.
 
@@ -129,6 +129,9 @@ Certain findings override the rubric score regardless of dimension scores:
 | Data loss risk | Weighted score capped at 2.0 |
 | Build-breaking change | Weighted score capped at 1.0 |
 | Test suite broken by changes | Weighted score capped at 2.5 |
+
+When several apply, the lowest cap wins. A cap never raises a score, and the
+action follows the capped score.
 
 ## Output Format
 

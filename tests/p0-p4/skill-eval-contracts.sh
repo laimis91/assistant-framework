@@ -2640,6 +2640,7 @@ coverage-evidence|trivial-audit-uses-two-isolated-passes|.final_summary.coverage
 coverage-tuple-duplicate|trivial-audit-uses-two-isolated-passes|.final_summary.coverage_ledger += [.final_summary.coverage_ledger[0]]
 coverage-pass-count|trivial-audit-uses-two-isolated-passes|.final_summary.coverage_ledger[2].review_pass_id = "pass-contract"
 round2-reason-not-changed-files|post-fix-review-uses-fresh-snapshot-batch|.final_summary.additional_round_reasons[0].reason = "unresolved_finding"
+round2-incomplete-coverage-after-fix|post-fix-review-uses-fresh-snapshot-batch|.final_summary.additional_round_reasons[0].reason = "incomplete_coverage"
 qa-rounds-progression|qa-obligation-echo-fulfills-exact-binding|.qa_evaluation_result.rounds = 2
 qa-round-eleven-with-incomplete-history|qa-obligation-echo-fulfills-exact-binding|.qa_evaluation_result.rounds = 11
 qa-progression-round|qa-obligation-echo-fulfills-exact-binding|.qa_evaluation_result.score_progression[0].round = 2
@@ -2711,6 +2712,105 @@ if [[ "${#assistant_review_historical_count_failures[@]}" -eq 0 ]]; then
     pass
 else
     fail "assistant-review runtime grader accepted impossible historical terminal response counts: ${assistant_review_historical_count_failures[*]}"
+fi
+
+test_start "assistant-review replacement rounds carry a truthful round reason"
+assistant_review_replacement_failures=()
+assistant_review_replacement_root="$(mktemp -d "${TMPDIR:-/tmp}/skill-eval-replacement-round.XXXXXX")"
+p0p4_register_cleanup "$assistant_review_replacement_root"
+assistant_review_replacement_verdict() {
+    local case_id="$1" response="$2"
+    jq --arg id "$case_id" --slurpfile response "$response" '
+        .canonical_review_snapshot_expectations[$id] = {
+            final_review_snapshot_id: $response[0].final_summary.final_review_snapshot_id,
+            final_snapshot_identity: $response[0].final_summary.final_snapshot_identity,
+            batch_projections: [$response[0].final_summary.batch_summaries[] | {batch_id, review_snapshot_id, snapshot_identity}]
+        }' "$FRAMEWORK_DIR/skills/assistant-review/evals/cases.json" >"$assistant_review_replacement_root/cases.json"
+    if assistant_review_lifecycle_semantics_valid "$case_id" "$response" "" "" "$assistant_review_replacement_root/cases.json"; then
+        printf 'accept\n'
+    else
+        printf 'reject\n'
+    fi
+}
+# Round 2 replaces a round 1 batch in which nothing was fixed.
+jq '.final_summary.batch_summaries[0] as $current
+    | .final_summary.rounds = 2
+    | .final_summary.batch_summaries = [
+        ($current | .started_batch_ordinal = 1 | .batch_id = "batch-0" | .review_snapshot_id = "snapshot-0" | .snapshot_identity.value = "digest-0"
+            | .batch_status = "incomplete" | .terminal_response_count = (.expected_response_count - 1) | .aggregate_rubric_recomputed = false),
+        ($current | .started_batch_ordinal = 2)
+      ]
+    | .final_summary.coverage_ledger = ([.final_summary.coverage_ledger[]
+        | .batch_id = "batch-0" | .review_snapshot_id = "snapshot-0"
+        | if .review_pass_id == "pass-runtime" then
+            .terminal_state = "timed_out" | .coverage_status = "incomplete" | .coverage_disposition = "incomplete"
+            | .coverage_gap_id = ("coverage-gap:batch-0:" + .review_pass_id + ":" + .applicable_concern) | .evidence = "The pass timed out."
+          else . end] + .final_summary.coverage_ledger)
+    | .final_summary.additional_round_reasons = [{round: 2, reason: "incomplete_coverage", evidence_ref: "batch-0", detail: "Round 1 lost its runtime pass before any fix."}]' \
+    "$passing_response_dir/assistant-review/compact-cosmetic-review-retains-applicability.txt" >"$assistant_review_replacement_root/incomplete.json"
+jq '.final_summary.batch_summaries[0].batch_status = "invalidated"
+    | .final_summary.batch_summaries[0].terminal_response_count = 0
+    | .final_summary.coverage_ledger |= map(if .batch_id == "batch-0" then
+        .terminal_state = "invalidated" | .coverage_status = "invalidated" | .coverage_disposition = "incomplete"
+        | .coverage_gap_id = ("coverage-gap:batch-0:" + .review_pass_id + ":" + .applicable_concern) | .evidence = "The source changed outside this review." else . end)' \
+    "$assistant_review_replacement_root/incomplete.json" >"$assistant_review_replacement_root/invalidated.json"
+jq '.final_summary.batch_summaries[0].batch_status = "complete"
+    | .final_summary.batch_summaries[0].terminal_response_count = .final_summary.batch_summaries[0].expected_response_count
+    | .final_summary.batch_summaries[0].aggregate_rubric_recomputed = true
+    | .final_summary.coverage_ledger |= map(if .batch_id == "batch-0" then
+        .terminal_state = "completed" | .coverage_status = "complete" | .coverage_disposition = "inspected_no_risk" | del(.coverage_gap_id) else . end)' \
+    "$assistant_review_replacement_root/incomplete.json" >"$assistant_review_replacement_root/complete.json"
+for replacement_label in incomplete:accept invalidated:accept complete:reject; do
+    [[ "$(assistant_review_replacement_verdict compact-cosmetic-review-retains-applicability "$assistant_review_replacement_root/${replacement_label%%:*}.json")" == "${replacement_label##*:}" ]] \
+        || assistant_review_replacement_failures+=("round 1 $replacement_label expected")
+done
+# Round 1 was fixed, round 2 was invalidated from outside, round 3 replaces it.
+jq '.final_summary.rounds = 3
+    | .final_summary.batch_summaries = [
+        .final_summary.batch_summaries[0],
+        (.final_summary.batch_summaries[1] | .batch_id = "batch-outside" | .review_snapshot_id = "snapshot-outside" | .snapshot_identity.value = "digest-outside"
+            | .batch_status = "invalidated" | .terminal_response_count = 0 | .aggregate_rubric_recomputed = false),
+        (.final_summary.batch_summaries[1] | .started_batch_ordinal = 3)
+      ]
+    | .final_summary.coverage_ledger += [.final_summary.coverage_ledger[] | select(.batch_id == "batch-1")
+        | .batch_id = "batch-outside" | .review_snapshot_id = "snapshot-outside"
+        | .terminal_state = "invalidated" | .coverage_status = "invalidated" | .coverage_disposition = "incomplete" | del(.finding_ids)
+        | .coverage_gap_id = ("coverage-gap:batch-outside:" + .review_pass_id + ":" + .applicable_concern) | .evidence = "The source changed outside this review."]
+    | .final_summary.additional_round_reasons += [{round: 3, reason: "incomplete_coverage", evidence_ref: "batch-outside", detail: "Round 2 was invalidated from outside after the round 1 fix."}]' \
+    "$passing_response_dir/assistant-review/post-fix-review-uses-fresh-snapshot-batch.txt" >"$assistant_review_replacement_root/round3.json"
+# Every reason the output contract allows is one the reviewer handoff and the grader know.
+if ! assistant_review_round_reasons="$(ruby -ryaml -e '
+    lists = ARGV.map do |path|
+      found = []
+      walk = lambda do |node|
+        case node
+        when Hash
+          found << node["object_fields"].find { |field| field["name"] == "reason" }["enum_values"] if %w[additional_round_reason additional_round_reasons].include?(node["name"]) && node["object_fields"]
+          node.each_value(&walk)
+        when Array then node.each(&walk)
+        end
+      end
+      walk.call(YAML.load_file(path))
+      abort "no round reason list in #{path}" if found.empty?
+      found
+    end.flatten(1).uniq { |list| list.sort }
+    abort "round reason lists differ" unless lists.length == 1
+    puts lists.first
+' "$FRAMEWORK_DIR/skills/assistant-review/contracts/output.yaml" "$FRAMEWORK_DIR/skills/assistant-review/contracts/handoffs.yaml")"; then
+    assistant_review_replacement_failures+=("output and handoff round reasons differ")
+fi
+grep -qx incomplete_coverage <<<"$assistant_review_round_reasons" || assistant_review_replacement_failures+=("contracts lack incomplete_coverage")
+for replacement_reason in $assistant_review_round_reasons not_a_reason; do
+    jq --arg reason "$replacement_reason" '.final_summary.additional_round_reasons[1].reason = $reason' "$assistant_review_replacement_root/round3.json" >"$assistant_review_replacement_root/reason.json"
+    replacement_expected=accept
+    [[ "$replacement_reason" == not_a_reason ]] && replacement_expected=reject
+    [[ "$(assistant_review_replacement_verdict post-fix-review-uses-fresh-snapshot-batch "$assistant_review_replacement_root/reason.json")" == "$replacement_expected" ]] \
+        || assistant_review_replacement_failures+=("round 3 $replacement_reason expected $replacement_expected")
+done
+if [[ "${#assistant_review_replacement_failures[@]}" -eq 0 ]]; then
+    pass
+else
+    fail "assistant-review replacement round reasons: ${assistant_review_replacement_failures[*]}"
 fi
 
 test_start "assistant-review runtime grader represents an all-terminal blocked review batch"

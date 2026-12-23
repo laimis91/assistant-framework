@@ -15,7 +15,8 @@ task guard. Ordinals count batches, never sibling passes. Retain historical
 batches; only a complete replacement current final snapshot supports clean.
 Every active expected response and assigned coverage tuple requires exact closure.
 
-native creation/actor/context/handoff/source authority. Explicit historical v9
+Bind every current return to its retained native creation, actor, context, handoff
+and source authority. Explicit historical v9
 records remain readable/deduplicable under original native binding; dropping a
 version or relabelling old evidence cannot certify current fresh review. Plan and
 acceptance review use original request/approved-plan coverage through existing

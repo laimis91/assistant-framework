@@ -874,12 +874,18 @@ if explicit_artifact_name == "final_summary" || (explicit_artifact_name.empty? &
       valid = false
     end
     if rounds > 1
+      # Round index + 2 replaces batches[index]; a fix made in that round is changed_files, not lost coverage.
+      replaces_failed_batch = lambda do |index|
+        %w[incomplete invalidated].include?(batches[index]["batch_status"]) &&
+          Array(fixed).none? { |item| item.is_a?(Hash) && item["fixed_in_round"] == index + 1 }
+      end
       reasons = summary["additional_round_reasons"]
       valid &&= reasons.is_a?(Array) && reasons.length == rounds - 1
       valid &&= reasons.each_with_index.all? do |reason, index|
         reason.is_a?(Hash) && reason["round"] == index + 2 &&
-          %w[changed_files unresolved_finding validation_failure regression_or_drift changed_hypothesis].include?(reason["reason"]) &&
-          (index > 0 || reason["reason"] == "changed_files") &&
+          %w[changed_files unresolved_finding validation_failure regression_or_drift changed_hypothesis incomplete_coverage].include?(reason["reason"]) &&
+          (index > 0 || %w[changed_files incomplete_coverage].include?(reason["reason"])) &&
+          (reason["reason"] != "incomplete_coverage" || replaces_failed_batch.call(index)) &&
           nonblank.call(reason["evidence_ref"]) && nonblank.call(reason["detail"])
       end
     else

@@ -21,9 +21,9 @@ worker_status_protocol:
   description: "Reviewer returns include a compact status packet while preserving the findings/rubric schema."
   statuses:
     - value: DONE
-      meaning: "No known concerns; requested review completed and no must-fix or should-fix findings remain."
+      meaning: "Requested review completed with no findings."
     - value: DONE_WITH_CONCERNS
-      meaning: "Review completed and is usable, but follow-up risk or nit-level concerns exist."
+      meaning: "Requested review completed with at least one finding of any severity."
     - value: NEEDS_CONTEXT
       meaning: "Orchestration must clarify missing review material or requirements before review can proceed."
     - value: BLOCKED
@@ -145,7 +145,7 @@ handoffs:
         type: object
         required: true
         description: "Current selected/binding verification evidence or a permitted no-check reason"
-        validation: "Workflow-composed evidence_ref resolves to the carried verification_decision, current evidence_assessment, every due selected check and applicable due/executable binding result, exclusions, and source binding. Each due check and every source fix require current passed evidence; a source fix invalidates the batch and forbids not_applicable. Standalone review-fix requires build/tests. no_build_scope is allowed only when no fix is required/occurred and no due selected or applicable due/executable binding check applies. Retain source-bound reduced-testing scope, additions rationale/exclusions, omissions and stop rule; scores or generic coverage advice cannot expand it without a distinct important gap and existing selection/approval. When an explicit reduced-testing instruction applies, preserve its unchanged exact scope_and_evidence_refs instruction row and reconcile missing/stale applicable provenance. Otherwise ordinary assessments, including empty scope_and_evidence_refs, require no instruction row. The row claims no execution/check closure."
+        validation: "Workflow-composed evidence_ref resolves to the carried verification_decision, current evidence_assessment, every due selected check and applicable due/executable binding result, exclusions, and source binding. Each due check and every source fix require current passed evidence; a source fix invalidates the batch and forbids not_applicable. Standalone review-fix requires build/tests, unless nothing in the reviewed material can be built or tested (plain documents only: prose, specs, plans, tickets; never code, configuration or skill files); evidence_ref then points to the passed check that fits the document. no_build_scope is allowed only when no fix is required/occurred and no due selected or applicable due/executable binding check applies. Retain source-bound reduced-testing scope, additions rationale/exclusions, omissions and stop rule; scores or generic coverage advice cannot expand it without a distinct important gap and existing selection/approval. When an explicit reduced-testing instruction applies, preserve its unchanged exact scope_and_evidence_refs instruction row and reconcile missing/stale applicable provenance. Otherwise ordinary assessments, including empty scope_and_evidence_refs, require no instruction row. The row claims no execution/check closure."
         object_fields:
           - name: evidence_ref
             type: string
@@ -577,19 +577,19 @@ handoffs:
       - name: additional_round_reason
         type: object
         required: conditional
-        condition: "round >= 3"
-        description: "Why an exceptional third or later review pass is justified by evidence created after the previous review began"
-        validation: "Uses exactly one allowed reason with a concrete new evidence pointer. A score below threshold alone is invalid."
+        condition: "round >= 3, or round 2 replaces a batch that was incomplete or was invalidated without a fix made by this review"
+        description: "Why an exceptional third or later review pass, or the replacement of a failed batch, is justified by evidence created after the previous review began"
+        validation: "Uses exactly one allowed reason with a concrete new evidence pointer. A round 2 that replaces a failed batch uses incomplete_coverage; that reason is invalid after a complete batch or a fix made in that round. A score below threshold alone is invalid."
         object_fields:
           - name: reason
             type: enum
             required: true
-            enum_values: [changed_files, unresolved_finding, validation_failure, regression_or_drift, changed_hypothesis]
+            enum_values: [changed_files, unresolved_finding, validation_failure, regression_or_drift, changed_hypothesis, incomplete_coverage]
             description: "The new evidence class that justifies another review pass"
           - name: evidence_ref
             type: string
             required: true
-            description: "Concrete pointer to changed files, a finding, failed validation, regression/drift evidence, or a revised hypothesis produced after the previous review began"
+            description: "Concrete pointer to changed files, a finding, failed validation, regression/drift evidence, the failed batch, or a revised hypothesis produced after the previous review began"
           - name: detail
             type: string
             required: true
@@ -738,7 +738,7 @@ handoffs:
         required: true
         enum_values: [DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED]
         description: "Worker status packet result."
-        validation: "Truth table: DONE => completed plus verdict=clean and no must-fix/should-fix findings; DONE_WITH_CONCERNS => completed plus verdict has_must_fix, has_should_fix, or has_nits_only and at least one finding; NEEDS_CONTEXT => needs_context plus verdict=not_assessed and no findings; BLOCKED => blocked plus verdict=not_assessed and no findings."
+        validation: "Truth table: DONE => completed plus verdict=clean and no findings; DONE_WITH_CONCERNS => completed plus verdict has_must_fix, has_should_fix, or has_nits_only and at least one finding; NEEDS_CONTEXT => needs_context plus verdict=not_assessed and no findings; BLOCKED => blocked plus verdict=not_assessed and no findings."
 
       - name: round
         type: int
@@ -918,7 +918,7 @@ handoffs:
       - name: observations
         type: object[]
         required: false
-        description: "Speculative or low-evidence concerns that do not block completion"
+        description: "Concerns that do not block completion: speculative or low-evidence ones, and an existing defect in code that the change neither touches nor affects"
         object_fields:
           - name: description
             type: string
@@ -926,6 +926,7 @@ handoffs:
           - name: evidence_gap
             type: string
             required: true
+            description: "What evidence is missing; for an existing defect, that it is proven but outside this change"
           - name: follow_up
             type: string
             required: false
@@ -1183,7 +1184,7 @@ handoffs:
         enum_values: [clean, has_must_fix, has_should_fix, has_nits_only, not_assessed]
         description: "pass-level verdict for this assigned scope only; it cannot imply batch cleanliness or the final review result."
         validation: >
-          clean: findings is empty or contains only items below threshold.
+          clean: findings is empty.
           has_must_fix: at least one finding with severity=must-fix.
           has_should_fix: no must-fix, but at least one should-fix.
           has_nits_only: only nit-level findings.
@@ -1224,12 +1225,12 @@ handoffs:
           - name: weighted_score
             type: float
             required: true
-            validation: "Calculated per rubric formula. Must match dimension * weight sum."
+            validation: "Calculated per rubric formula. Must match the dimension * weight sum, or the lower cap named in critical_override."
           - name: action
             type: enum
             required: true
             enum_values: [PASS, REFINE, PIVOT]
-            validation: "Determined by weighted_score vs threshold for current round"
+            validation: "Determined by weighted_score, after any cap, against the bands in references/review-rubric.md, which are the same at every round"
           - name: score_justification
             type: object
             required: true
@@ -1763,10 +1764,10 @@ handoffs:
 # 4. Move speculative or low-evidence items to observations; findings require file/line evidence, concrete impact, and a smallest useful fix
 # 5. Do not suppress previously_fixed findings blindly: verify closure; report incomplete or regressed fixes with their original aggregate_finding_id
 # 6. If rubric_required: verify rubric_scores is present with all dimensions
-# 7. If rubric_required: verify weighted_score matches the dimension * weight calculation
+# 7. If rubric_required: verify weighted_score matches the dimension * weight calculation, or the cap named in critical_override
 # 8. If quality_principles_required: verify the Reviewer applied references/review-principles.md
 # 9. If pivot_restart_signal is present, stop the current loop path until the orchestrator records pivot_restart_decision; do not silently continue.
-# 10. If round >= 3, require additional_round_reason backed by new evidence; score below threshold alone is invalid
+# 10. If round >= 3, or round 2 replaces a failed batch (incomplete_coverage), require additional_round_reason backed by new evidence; score below threshold alone is invalid
 # 11. Wait until every expected review pass reaches terminal accounting: completed, needs_context, and blocked are response-backed; timed_out, failed, and invalidated may have zero response only with typed failure evidence. Current incomplete or invalidated coverage maps to HAS_REMAINING_ITEMS, never CLEAN or ISSUES_FIXED.
 # 12. Apply the same shared semantic progress guard; productive work may continue beyond round 10. Keep complete-coverage exit gates.
 # 12. If a fresh replacement dispatch is needed: include explicit note about what was missing; retain incomplete coverage
