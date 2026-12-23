@@ -416,13 +416,13 @@ artifacts:
             type: enum
             required: true
             enum_values: [inspected_no_risk, finding, incomplete]
-            validation: "Preserves the Reviewer coverage outcome. coverage_status=complete requires inspected_no_risk or finding; incomplete or invalidated requires incomplete."
+            validation: "Preserves the Reviewer coverage outcome. Only the id of an open question leaves the entry; an entry with no other finding becomes inspected_no_risk. coverage_status=complete requires inspected_no_risk or finding; incomplete or invalidated requires incomplete."
           - name: finding_ids
             type: string[]
             required: conditional
             condition: "coverage_disposition == finding"
             min_items: 1
-            validation: "Exact Reviewer coverage_entries.finding_ids for this tuple; every id is retained in aggregation provenance or an aggregate finding. Absent unless coverage_disposition=finding."
+            validation: "Exact Reviewer coverage_entries.finding_ids for this tuple, without the id of an open question; every id is retained in aggregation provenance or an aggregate finding. Absent unless coverage_disposition=finding."
           - name: coverage_gap_id
             type: string
             required: conditional
@@ -526,7 +526,7 @@ artifacts:
           - name: rationale
             type: string
             required: true
-            validation: "Every schema-valid current finding is retained or merged to an aggregate_finding_id; a historically aggregated finding fixed during this session is fixed_closed and preserves its original aggregate_finding_id plus source provenance. observation/rejected_invalid is only for non-findings. Invalid returns create coverage gaps and incomplete coverage. Merge only when locus, invariant, and failure mechanism are the same; similar wording alone does not merge. A merged confidence_pct is the minimum confidence among its retained source findings."
+            validation: "Every schema-valid current finding is retained or merged to an aggregate_finding_id; a historically aggregated finding fixed during this session is fixed_closed and preserves its original aggregate_finding_id plus source provenance. observation/rejected_invalid is only for non-findings. An open question, as references/review-principles.md defines it, is a non-finding, also when a reviewer returned it as a finding; its rationale names the id and the severity of that finding and the missing fact. Invalid returns create coverage gaps and incomplete coverage. Merge only when locus, invariant, and failure mechanism are the same; similar wording alone does not merge. A merged confidence_pct is the minimum confidence among its retained source findings."
       - name: aggregated_findings
         type: object[]
         required: true
@@ -698,7 +698,7 @@ artifacts:
           - name: reason_unresolved
             type: string
             required: true
-            validation: "For a disputed finding, states the counter-evidence at file:line, or cannot confirm with the missing fact; once the user decides, it also records that decision, such as a dismissal. The item stays here and the result stays HAS_REMAINING_ITEMS."
+            validation: "For a disputed finding, states the counter-evidence at file:line, or cannot confirm with the missing fact; once the user decides, it also records that decision, such as a dismissal. The item stays here and the result stays HAS_REMAINING_ITEMS. An open question is not a disputed finding."
       - name: coverage_gaps
         type: string[]
         required: conditional

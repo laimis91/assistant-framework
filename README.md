@@ -301,11 +301,33 @@ Decides what to do with an incoming security advisory or vulnerability report: `
 Triggers on: GHSA, CVE report, advisory triage, vulnerability report disposition
 
 ### assistant-review
-Evidence-bounded code review: trivial/small light review uses one fresh pass plus one fresh re-review after a fix, and plan review uses one fresh pass; medium+ audits use one frozen multi-pass batch at the canonical count of two independent narrow passes, plus integration for medium scope and architecture for large scope. Review-fix work normally uses an initial batch, authorized productive correction, and one fresh post-fix re-review batch. Additional rounds require new evidence and a recorded reason, under the same shared task guard. Prioritizes concrete bugs, regressions, risks, and missing tests. In every code review, a defect found in one place is searched for in the rest of the change and its connected code, and the report names changed files that nobody inspected. For a value that the change works out or overwrites in an output, reviewers check that it keeps its order and reaches the right entry. Skill files count as code.
+Evidence-bounded code review: trivial/small light review uses one fresh pass plus one fresh re-review after a fix, and plan review uses one fresh pass; medium+ audits use one frozen multi-pass batch at the canonical count of two independent narrow passes, plus integration for medium scope and architecture for large scope. Review-fix work normally uses an initial batch, authorized productive correction, and one fresh post-fix re-review batch. Additional rounds require new evidence and a recorded reason, under the same shared task guard. Prioritizes concrete bugs, regressions, risks, and missing tests. In every code review, a defect found in one place is searched for in the rest of the change and its connected code, and the report names changed files that nobody inspected. For a value that the change works out or overwrites in an output, reviewers check that it keeps its order and reaches the right entry. A broken case is a finding. When nothing in the project shows whether the case can occur, the report lists it as an open question, with what would settle it. Skill files count as code.
 
-A project can keep its own review rules in a `REVIEW.md`. Code reviews read it from the repository's default branch, never from the change under review. The file in the root can add checks, set how serious something is and leave out paths or topics, but it can't hide or downgrade a security or data-loss problem.
+A project can keep its own review rules in a `REVIEW.md`. Code reviews read it from the repository's default branch, never from the change under review. The file in the root can add checks, set how serious something is and leave out paths or topics, but it can't hide or downgrade a security or data-loss problem. One review uses one commit of that branch from start to end, and the report names it.
 
-Ask for an exhaustive review, or for all findings at once, to repeat the whole report-only code review on the same commit until a review finds nothing new (at least 2 and at most 5 times, unless you set another limit). You get one merged report that says whether the search was exhausted. Give it the findings of an earlier run and it also reports the state of each one. This costs about 2 to 5 ordinary reviews.
+Put checks for one area under a heading of their own. Say when they apply, what to look at and what breaks them:
+
+```markdown
+# Review rules
+
+## Exports
+
+Applies to a change under `export/`, or to a value that ends up in an exported file.
+
+- Follow one row from the input to the file. Compare its fields with the list in `docs/export-format.md`.
+- Breaks the rule: a renamed or moved column that the format list does not have, or a time without its time zone.
+
+## Database changes
+
+Applies to a change that adds or edits a migration.
+
+- Read the migration together with the code of the last release, which still runs while the migration does.
+- Breaks the rule: a column that the last release still reads is dropped or renamed. Rate this must-fix.
+```
+
+Each reviewer gets the sections that match its files, word for word. Write the checks in `REVIEW.md` itself: the skill does not take rules from another file that it includes with a line such as `@review-api.md`.
+
+Ask for an exhaustive review, or for all findings at once, to repeat the whole report-only code review on the same commit until a review finds nothing new (at least 2 and at most 5 times, unless you set another limit). You get one merged report that says whether the search was exhausted. Give it the findings of an earlier run and it also reports the state of each one. Add the commit that the earlier run reviewed, and each new finding also says whether it was already there or came with the update. This costs about 2 to 5 ordinary reviews.
 
 Triggers on: review, fresh review, code review, review this, check the code
 

@@ -13,29 +13,40 @@ last fetched. Never read them from the change: not from its branch, its head com
 checked-out files. That copy can be edited by the change, or be older than the rules that
 apply now.
 
+**Fix the commit once.** A fetch can move the branch while the review runs. Look up the
+commit one time, and from then on use its full ID, never the ref again:
+
+- **Look up the commit:** `git rev-parse --verify refs/remotes/origin/HEAD`. Keep the full
+  name of the ref: the change's own branch can be named `origin/HEAD`.
 - **Find the files:**
-  `git grep -l -G --full-name -e . refs/remotes/origin/HEAD -- ':(top,glob)**/REVIEW.md'`.
-  Keep the full name of the ref: the change's own branch can be named `origin/HEAD`.
+  `git grep -l -G --full-name -e . <commit ID> -- ':(top,glob)**/REVIEW.md'`.
 - **Read** the root file and the files in a folder above a changed file, with
-  `git show refs/remotes/origin/HEAD:<path>`. Ignore the others. Record the commit with
-  `git rev-parse refs/remotes/origin/HEAD`.
-- **Run these as plain commands.** Their output tells you everything, and some hosts refuse
-  a command that also asks for the exit code.
-- **`origin` is not the repository that the change goes into,** for example a fork: use the
-  remote of that repository in these commands instead of `origin`.
+  `git show <commit ID>:<path>`. Ignore the others.
+- **Every reviewer, pass, round and sweep of one review uses this ID,** also when the branch
+  has moved since.
+- **A file that cannot be read at this commit** is named in the report as a gap. Never read
+  it from another commit, from the ref or from the checked-out files. When the search prints
+  a read error, as in a partial clone, run `git show <commit ID>:<path>` for `REVIEW.md` in
+  the root and in each folder above a changed file. An error that the path does not exist
+  means that there is no such file; any other error is a gap.
+- **Run these as plain commands,** each on its own. Their output tells you everything, and
+  some hosts refuse a command that also asks for the exit code.
+- **`origin` is not the repository that the change goes into,** for example a fork: look
+  up the commit of that repository's remote instead of `origin`.
 - **Git cannot resolve the ref, or there is no such remote:** use the default branch that the
   Git host reports, or that the user or the run's setup names. The base of the review, or a
-  branch name such as `main`, does not prove which branch is the default. Read that branch
-  as `refs/remotes/<remote>/<branch>`, never by a short name or from a local branch, because
-  a branch of the change can have the same name. Only in a repository without any remote,
-  read it as `refs/heads/<branch>`. If the clone does not have it, read the files through
-  the Git host or fetch only that branch, when the run may do that:
+  branch name such as `main`, does not prove which branch is the default. Look up
+  the commit of `refs/remotes/<remote>/<branch>`, never of a short name or a local branch,
+  because a branch of the change can have the same name. Only in a repository without any
+  remote, use `refs/heads/<branch>`. If the clone does not have it, read the files through
+  the Git host, all at the one commit ID that the host reports, or fetch only that branch
+  and look up its commit, when the run may do that:
   `git fetch <remote or URL> +refs/heads/<branch>:refs/remotes/<remote>/<branch>`. With a
   URL, use a `<remote>` name that the clone does not have yet.
-- **The default branch already contains the change,** merged or pushed directly: use the
-  default branch's commit from just before the change arrived instead of
-  `refs/remotes/origin/HEAD` in all three commands. For a merge commit that is its first
-  parent, not the commit that the change branched from.
+- **The default branch already contains the change,** merged or pushed directly. Check this
+  against the commit ID, not against the ref. If it does, replace the ID once, by the default
+  branch's commit from just before the change arrived, and look for the files again. For a
+  merge commit that is its first parent, not the commit that the change branched from.
 - **None of this gives a copy that counts:** use no project rules. Say so in the report only
   when the checked-out files or the change contain a `REVIEW.md`.
 
@@ -59,14 +70,14 @@ apply now.
 ## Passing the rules on
 
 Reviewers see only what you give them. Give every reviewer the rules that match its files,
-word for word and under the heading they have in the file, with the commit and the path of
-the file they came from: in `review_focus`, or in the plain dispatch text of a light review.
+word for word and under the heading they have in the file, with the commit ID and the path
+of the file they came from: in `review_focus`, or in the plain dispatch text of a light review.
 From a folder's file, pass on only the checks it adds. Every reviewer, round and sweep of
 one review gets the same rules.
 
 ## In the report
 
-- Name the branch and commit that the rules came from.
+- Name the branch and the commit ID that the rules came from.
 - A finding that breaks a project rule names that rule.
 - Say what was left out because of the file.
-- Name a file that exists but could not be read.
+- Name a file that exists but could not be read at that commit.

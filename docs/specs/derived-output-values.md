@@ -2,17 +2,18 @@
 
 Status: **Implemented** in `assistant-review`, v0.2.37. Approved by the user 2026-12-23 on the condition that a test first
 shows the current skill missing such a bug, which it did ([Evidence](#evidence)). Request:
-[issue 185](https://github.com/laimis91/assistant-framework/issues/185).
+[issue 185](https://github.com/laimis91/assistant-framework/issues/185). Amended in v0.2.41: how to rate a guarantee that
+is only unproven (R-DO-4), approved by the user 2026-12-23.
 
 ## Decision summary
-
-**Ask:** should every review also have to record a result for each guarantee (D-DO-2)? Recommended: no, keep the guidance
-alone. Both choices can be undone later.
 
 | Decision | State |
 |---|---|
 | **D-DO-1. Test first.** The rule is added only if v0.2.36 misses one of the two bugs. What counts as "missed" was written before the first run, and what counts as "better" before the first run with the new text | Made by the user, 2026-12-23 |
-| **D-DO-2. A recorded result for each guarantee,** as the issue also asks. It would change the review contracts, so it was left out of this version. The guidance alone makes Claude name missing evidence (3 of 3), but not DeepSeek Flash (0 of 2 for the ownership key, one of them a review that started no reviewer). Options: **1. leave it out (recommended)**, because Claude meets the criterion, nothing tested shows that a field would change the DeepSeek result, and the field changes a contract that other parts read (Codex was not tested); 2. add a field to the reviewer's return and its consumers, and test it | **Owed by the user** |
+| **D-DO-2. No recorded result for each guarantee,** although the issue also asks for one. It would change the review contracts. The guidance alone makes Claude name missing evidence (3 of 3), but not DeepSeek Flash (0 of 2 for the ownership key, one of them a review that started no reviewer), and nothing tested shows that a field would change that (Codex was not tested). To reverse: add a field to the reviewer's return and its consumers together, and test it | Made by the user, 2026-12-23 |
+| **D-DO-3. An unproven guarantee is an open question, not a finding.** The report names what is not known and what would settle it, and a review with nothing else left can end `CLEAN`. Before, Claude made it a should-fix finding, so a review of such code could never end `CLEAN`. Real bugs and required checks that are missing stay findings. To reverse: rate it as a finding again in R-DO-4 and its contract sentences | Made by the user, 2026-12-23 |
+| **D-DO-4. Only for order and ownership of output values,** not for every doubtful finding, and never for input that an outsider or another customer can choose. A general rule would be a way to talk findings down | Approved by the user, 2026-12-23 |
+| **D-DO-5. Five contract sentences say so too,** without a new field, value or version. They said that every finding a reviewer returns is kept, so a review that followed them could not turn a wrongly returned finding into a question. The risk is that the agent that runs the review takes a finding out of the count. The record has to name the finding, its severity and the missing fact, so that this can be checked | Approved by the user, 2026-12-23 |
 
 **How sure:** high that the order bug is no longer kept as a remark by the tested model that did so (DeepSeek Flash) in an
 ordinary review of a small Python change; medium for other models, languages and sizes. No Codex run was made. A Codex
@@ -43,11 +44,23 @@ an output that its reader rejects.
 - **R-DO-3. A broken guarantee is a finding** with its normal severity, not an Observation, also when the request prescribes
   the calculation (the finding then names the conflict) and when no sample or test reaches the case. The merged report keeps
   it as a finding. Order and ownership are separate findings, also on the same line.
-- **R-DO-4. Missing evidence is said.** When code, tests and documents do not show whether a guarantee holds, the report says
-  so and names what would settle it.
+  - It stays a finding when only the size or the likelihood of the harm is uncertain. The report then says what is
+    uncertain.
+  - An ordinary value needs no document that allows it: a length that no rule limits, or two neighbours that lie close
+    together.
+  - What an outsider or another customer can choose or send can occur unless the code refuses it.
+  - A check that a requirement asks for and the change does not make is a finding too, also when nobody knows whether the
+    bad input occurs.
+- **R-DO-4. An unproven guarantee is an open question.** It is one when some input would break the guarantee, and neither
+  code, tests, documents nor data show whether that input can occur, for example because nothing says whether a code can
+  repeat. The report claims no defect, gives no severity, and names what is not known and what would settle it. A reviewer
+  returns it as an Observation, in a light review as a line after the findings. When a reviewer returned it as a finding,
+  the agent that runs the review names the missing fact and reports it as an open question; the review record keeps the
+  finding's ID, its severity and the reason. It does not block a clean result.
 - **R-DO-5. Every reviewer gets the rule.** Each reviewer's dispatch names it, on the light path too.
 
-Not covered: a recorded result for each guarantee (D-DO-2), and a general rule that the coordinating agent may not lower a
+Not covered: a recorded result for each guarantee (D-DO-2), open questions about anything else than these two guarantees
+(D-DO-4), and a general rule that the coordinating agent may not lower a
 reviewer's severity. Item 6 of [review-batch.md](../../skills/assistant-review/references/review-batch.md) already says when
 two findings may be merged, and is unchanged.
 
@@ -57,9 +70,10 @@ two findings may be merged, and is unchanged.
 |---|---|
 | R-DO-1 to R-DO-4 | "Derived and overwritten output values" in [review-principles.md](../../skills/assistant-review/references/review-principles.md). In the test every DeepSeek Flash review of the first sample opened this file (24 of 24), and only 7 of them opened the per-perspective briefs |
 | R-DO-5 | The review-concerns rule in [SKILL.md](../../skills/assistant-review/SKILL.md), which covers every review of code at any size |
-| Text cases | `review-reports-order-and-ownership-failures-separately`, `review-finds-update-on-wrong-entry-when-order-holds`, `review-finds-overlap-when-spec-prescribes-the-calculation` and `review-names-unproven-key-uniqueness` in the [review evals](../../skills/assistant-review/evals/cases.json) |
-
-No contract file changed.
+| Text cases for the bugs | `review-reports-order-and-ownership-failures-separately`, `review-finds-update-on-wrong-entry-when-order-holds`, `review-finds-overlap-when-spec-prescribes-the-calculation`, `review-names-the-bug-that-a-follow-up-left-open` and, with nothing to report, `review-accepts-records-that-meet-at-the-edge` |
+| Text cases for the rating | `review-names-unproven-key-uniqueness` and `exhaustive-review-is-clean-with-only-an-open-question` expect a question. `review-keeps-allowed-input-with-unknown-effect-as-a-finding`, `review-keeps-another-customers-choice-as-a-finding` and `review-keeps-close-neighbours-as-a-finding` expect a finding. All are in the [review evals](../../skills/assistant-review/evals/cases.json) |
+| D-DO-5 | The coverage disposition, `finding_ids`, the ledger rationale and the reason of a remaining item in [output.yaml](../../skills/assistant-review/contracts/output.yaml), and `coverage_entries.finding_ids` in [handoffs.yaml](../../skills/assistant-review/contracts/handoffs.yaml). No field, value or version changed, and older records stay valid |
+| R-DO-4 in an exhaustive review | "Each sweep" and "One report" in [exhaustive-review.md](../../skills/assistant-review/references/exhaustive-review.md) |
 
 ## Evidence
 
@@ -100,6 +114,33 @@ know which text was used; both gradings agreed.
   Answers made wrong on purpose fail: the bug rated a nit, named only as a missing test or an open point, or one of three
   other gaps named instead.
 
+### Rating an unproven guarantee, v0.2.41
+
+Checked 2026-12-23 and 2026-12-24 in the same way, with Claude Opus 5.6 unless a row says otherwise. The old text is v0.2.37.
+The new text is the one in this version; it was put on v0.2.37 for most runs and on v0.2.39 for three, with the same results.
+The small sample is a list of shelf signs where a move finds its sign by the label only; the medium one is the first sample
+above. The old rows for the medium review and for DeepSeek Flash come from the runs above. What counts as right was written
+before the first run, and a second grader who did not know the text graded all the other reports.
+
+| Situation | Right | Old text | New text |
+|---|---|---|---|
+| **Medium review: nothing shows whether a run number can repeat** | open question | **0 of 3** (should-fix) | **4 of 4** |
+| The same reviews: two real overlaps of times | findings | 3 of 3 | 4 of 4, must-fix |
+| Small review: nothing shows whether a label can repeat | open question | 1 of 1 | 3 of 3 |
+| Small review: a document says that a label can repeat | finding | 1 of 1 | 3 of 3 |
+| Small review: a required check for double labels is missing | finding | 1 of 1 | 2 of 2 |
+| Small review: the reader refuses a double label | no finding | 1 of 1 | 2 of 2 |
+| Exhaustive review, 2 sweeps, only the open question is left | `CLEAN`, question in the report | not run | 1 of 1 |
+| DeepSeek Flash, both samples: order bug | finding | 9 of 9 | 6 of 6 |
+| DeepSeek Flash, both samples: ownership bug | finding | 8 of 8 | 4 of 4 |
+
+- **The gain shows in the medium review,** where several reviewers return findings and one agent merges them. In the one small
+  review with the old text the question was already rated right.
+- **One rule was changed after two runs.** The variant with the document also asked the report to say what is uncertain, but the
+  unknown there is older than the change and says nothing about its harm. That part no longer counts for passing.
+- **Text cases.** The new text passes all nine new or changed cases and eight neighbours, one answer each. The old text gives
+  `HAS_REMAINING_ITEMS` in the exhaustive case.
+
 ## Limits
 
 - The gain is one of severity more than of tracing: in the old DeepSeek runs a reviewer usually saw the order bug, and the
@@ -109,10 +150,11 @@ know which text was used; both gradings agreed.
 - Two of the 12 new DeepSeek reviews used fewer independent reviewers than the skill asks for (none in one, one in the
   other); no old one did. The test's own rules say to repeat such a run. That was not done, to stay within the approved
   cost. Neither run belongs to the order-bug row. Whether the text has a part in it is not known.
-- The section does not say how to rate a guarantee that is only unproven. Claude made it a should-fix finding in 3 of 3
-  runs. A review that also fixes makes no edit for a finding it cannot confirm and passes it to the user.
+- DeepSeek Flash still does not mention that a run number could repeat (0 of 2 with each text). It reports the real overlaps.
+- In two of the four medium reviews the open point is only a question to the user, without another source that would settle it,
+  and one of these two does not say that the documents leave it open.
 - The text case for two separate findings relies on the answer's own statement that no line holds two problems. A merged
-  answer that denies it passes. The case for the unproven key also passes on a line about another gap that uses one of its
-  phrases, such as "other volumes".
+  answer that denies it passes. The cases for the rating name the point themselves, so they test the rating and not whether a
+  review notices it; the live runs cover that.
 
 Return to the [specifications index](README.md).
