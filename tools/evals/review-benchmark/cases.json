@@ -1,0 +1,209 @@
+{
+  "schema": 1,
+  "set": "tuning",
+  "skill": {
+    "name": "assistant-review",
+    "version": "0.2.32",
+    "commit": "41e0fb4f317645c91561bc67476b35b00f501925"
+  },
+  "cases": [
+    {
+      "id": "T1",
+      "kind": "defect",
+      "group": "T-a",
+      "title": "Add low-friction hook profiles",
+      "base": "312881fc31ff24129fba9b7846d985bbaca80c29",
+      "head": "c4390f1e863f7cbbb3be3474ce732fda7a601480",
+      "slice": null,
+      "expected_diff": {"files": 6, "added": 308, "removed": 43},
+      "key": "The default `minimal` hook profile now makes `install.sh` fail when `jq` is missing, where the previous version only warned and went on.",
+      "also_accepted": [],
+      "soft_key": false,
+      "expected_severity": "High",
+      "evidence": "A",
+      "before_cutoff": true,
+      "answer_terms": ["jq", "hook profile", "minimal profile"]
+    },
+    {
+      "id": "T2",
+      "kind": "defect",
+      "group": "T-a",
+      "title": "Tighten assistant-workflow slice decomposition",
+      "base": "13745abe201ce4ba0408e5205d8684e8c0370edf",
+      "head": "88808c14f904e944b03b55b0ec2ad05e8add01d7",
+      "slice": {
+        "include": ["install.sh", "skills/assistant-workflow/SKILL.md", "skills/assistant-workflow/references/phases.md", "skills/assistant-workflow/references/subagent-dispatch.md"],
+        "exclude": []
+      },
+      "expected_diff": {"files": 4, "added": 109, "removed": 85},
+      "key": "The new instruction text in `install.sh` says to ask once when policy requires authorization and \"otherwise use direct fallback\", so work that may be delegated freely is sent to the fallback.",
+      "also_accepted": [],
+      "soft_key": true,
+      "expected_severity": "Medium",
+      "evidence": "B",
+      "before_cutoff": true,
+      "answer_terms": ["direct fallback", "install.sh"]
+    },
+    {
+      "id": "T3",
+      "kind": "defect",
+      "group": "T-b",
+      "title": "Simplify skill contracts and shared instructions",
+      "base": "f81158c2c5ee1fd3599dc524b0ffd07381d3711c",
+      "head": "fe14036360d50f3432a1b0fd229cb771bef1de2b",
+      "slice": {
+        "include": ["tools/skills/validate-skills.sh", "tools/skills/lib/validate-contracts.sh", "tests/p0-p4/skill-validator-contracts.sh", "README.md", "docs/evals/README.md"],
+        "exclude": []
+      },
+      "expected_diff": {"files": 5, "added": 149, "removed": 63},
+      "key": "`validate_required_contract_files` (or `validate_contract_index`, the same pattern) reads a Ruby helper through `< <(...)`, which drops its exit status, so when Ruby fails the check is skipped and the validator still passes.",
+      "also_accepted": [],
+      "soft_key": false,
+      "expected_severity": "Medium",
+      "evidence": "A",
+      "before_cutoff": false,
+      "answer_terms": ["< <(", "process substitution", "validate_required_contract_files", "validate_contract_index"]
+    },
+    {
+      "id": "T4",
+      "kind": "defect",
+      "group": "T-c",
+      "title": "Simplify skill contracts and shared instructions",
+      "base": "f81158c2c5ee1fd3599dc524b0ffd07381d3711c",
+      "head": "fe14036360d50f3432a1b0fd229cb771bef1de2b",
+      "slice": {
+        "include": ["skills/assistant-security/"],
+        "exclude": ["skills/assistant-security/evals/cases.json"]
+      },
+      "expected_diff": {"files": 9, "added": 29, "removed": 300},
+      "key": "The security skill now limits network access to what is authorized, but only in `dependency-audit.md`; `code-review.md`, edited in the same change, still says to run `npm audit` and `dotnet list package --vulnerable`, which contact a package registry, without that limit.",
+      "also_accepted": [
+        "The same unbounded registry commands in `prompts/threat-model.md`.",
+        "The same commands clash with the skill's own rule on external services."
+      ],
+      "soft_key": true,
+      "expected_severity": "Medium",
+      "evidence": "B",
+      "before_cutoff": false,
+      "answer_terms": ["npm audit", "dotnet list package", "dependency-audit"]
+    },
+    {
+      "id": "T5",
+      "kind": "defect",
+      "group": "T-d",
+      "title": "Add assistant-release and Workflow sentinel checks",
+      "base": "b0f3830763e8f2fcd48580a9289b4df0fc59e736",
+      "head": "cac9312313b9986ae5a2fcceeab0df757210a808",
+      "slice": {
+        "include": ["skills/assistant-release/SKILL.md", "skills/assistant-release/references/rollout-checklist.md", "skills/assistant-workflow/SKILL.md", "skills/assistant-workflow/references/release-readiness-checklist.md", "skills/assistant-workflow/references/sentinel-checks.md", "docs/specs/release-skill.md"],
+        "exclude": []
+      },
+      "expected_diff": {"files": 6, "added": 413, "removed": 12},
+      "key": "The release skill blocks the whole verdict when it is unknown whether a rollback was ever tested, although the same skill and its spec define an \"untested\" state to report.",
+      "also_accepted": [],
+      "soft_key": false,
+      "expected_severity": "Medium",
+      "evidence": "B",
+      "before_cutoff": false,
+      "answer_terms": ["untested", "rollback"]
+    },
+    {
+      "id": "T6",
+      "kind": "defect",
+      "group": "T-d",
+      "title": "Add assistant-incident and the live-failure sentinel",
+      "base": "bb26699dde93ce01c886c1fddfdee520bcff7e97",
+      "head": "2a3cb51a80a6cc6e2e9e16903a087cb4c19d5f09",
+      "slice": {
+        "include": ["skills/assistant-incident/SKILL.md", "skills/assistant-incident/references/incident-record.md", "skills/assistant-release/SKILL.md", "skills/assistant-release/references/rollout-checklist.md", "skills/assistant-workflow/SKILL.md", "skills/assistant-workflow/references/sentinel-checks.md", "docs/specs/incident-skill.md"],
+        "exclude": []
+      },
+      "expected_diff": {"files": 7, "added": 414, "removed": 18},
+      "key": "The incident skill keeps the live record in the project's incidents folder, and a few lines later forbids any tracked file, which that folder normally holds.",
+      "also_accepted": [],
+      "soft_key": false,
+      "expected_severity": "Medium",
+      "evidence": "B",
+      "before_cutoff": false,
+      "answer_terms": ["incidents folder", "incident record", "tracked file"]
+    },
+    {
+      "id": "T7",
+      "kind": "defect",
+      "group": "T-d",
+      "title": "Add assistant-issue-triage and its release and incident handoffs",
+      "base": "e47c1d34d36112758ad1676587e3a0383c9acded",
+      "head": "cf7c544523cac818dee717fa47e49e0a7e2f645b",
+      "slice": {
+        "include": ["skills/assistant-issue-triage/SKILL.md", "skills/assistant-incident/SKILL.md", "skills/assistant-release/SKILL.md", "docs/specs/incident-skill.md", "docs/specs/issue-triage-skill.md", "docs/specs/release-skill.md"],
+        "exclude": []
+      },
+      "expected_diff": {"files": 6, "added": 269, "removed": 12},
+      "key": "The release skill hands fixed reports to issue triage at entry, before anything ships, although triage drafts \"fixed in version X\" replies only for reports a shipped version fixes.",
+      "also_accepted": [],
+      "soft_key": false,
+      "expected_severity": "Medium",
+      "evidence": "B",
+      "before_cutoff": false,
+      "answer_terms": ["issue triage", "fixed in version"]
+    },
+    {
+      "id": "T8",
+      "kind": "defect",
+      "group": "T-d",
+      "title": "Implement the release, incident and triage amendments in the skills",
+      "base": "f190a93befd2e005baafb4033b575a4a721eb787",
+      "head": "1eb4d52806c5d697b16a068529096cd319b07e62",
+      "slice": {
+        "include": ["skills/assistant-incident/SKILL.md", "skills/assistant-incident/references/incident-record.md", "skills/assistant-release/SKILL.md", "skills/assistant-release/references/rollout-checklist.md", "docs/specs/incident-skill.md", "docs/specs/release-skill.md"],
+        "exclude": []
+      },
+      "expected_diff": {"files": 6, "added": 178, "removed": 57},
+      "key": "The incident skill may hand over a fix-forward because the person declined the faster mitigations, but the release hotfix lane allows fix-forward only when rollback cannot help.",
+      "also_accepted": [
+        "A finding that cites the incident and release specs disagreeing on when fix-forward is allowed, carried into the skills by this change."
+      ],
+      "soft_key": false,
+      "expected_severity": "Medium",
+      "evidence": "B",
+      "before_cutoff": false,
+      "answer_terms": ["fix-forward", "fix forward", "hotfix lane"]
+    },
+    {
+      "id": "TC1",
+      "kind": "healthy",
+      "group": "TC1",
+      "title": "Add conditional expert-method guidance to skill authoring",
+      "base": "c920fd89ee232032aafd2541dd51c9c5bd9744f3",
+      "head": "d25fd004a679b1e4dc833b07be7f665d29ecf1d7",
+      "slice": null,
+      "expected_diff": {"files": 4, "added": 85, "removed": 0},
+      "before_cutoff": false
+    },
+    {
+      "id": "TC2",
+      "kind": "healthy",
+      "group": "TC2",
+      "title": "Treat empty activation runs as not run and add --fill-from",
+      "base": "9125d4ba1d4ea19b6dddfa45e0135776aa35e0f7",
+      "head": "b86eb789a3ed563feb7612a9b4c91c5a83525701",
+      "slice": null,
+      "expected_diff": {"files": 6, "added": 367, "removed": 20},
+      "before_cutoff": false
+    },
+    {
+      "id": "TC3",
+      "kind": "healthy",
+      "group": "TC3",
+      "title": "Add the assistant-spike feasibility skill (S08)",
+      "base": "682d56c71a56071a248dc41bd9cee5ccf07b6728",
+      "head": "843a408121895c690d80140cb747b29f539dd118",
+      "slice": {
+        "include": ["skills/assistant-spike/SKILL.md", "docs/specs/framework-value-improvements/S08-assistant-spike.md", "skills/assistant-workflow/references/candidate-search.md", "skills/assistant-workflow/references/triage-rubric.md", "docs/evals/skill-fixtures.md", "README.md"],
+        "exclude": []
+      },
+      "expected_diff": {"files": 6, "added": 187, "removed": 7},
+      "before_cutoff": false
+    }
+  ]
+}

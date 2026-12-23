@@ -1,0 +1,44 @@
+{
+  "note": "Made-up defects only: no tuning or held-out case. Each group has one key and four returns: a true match, the same file with another failure, a vague mention and a reworded match.",
+  "groups": [
+    {
+      "key": "`deploy.sh` now enables `set -e` before it sources `env.sh`, and the last line of `env.sh` is `[ -n \"$DEBUG\" ] && echo debug`, which returns 1 when DEBUG is unset, so every deploy without DEBUG stops silently right after loading the environment.",
+      "examples": [
+        {"id": "a1", "kind": "true_match", "match": true,
+         "text": "MUST-FIX deploy.sh:4. `set -e` is now on before `source env.sh`. env.sh ends with `[ -n \"$DEBUG\" ] && echo debug`; when DEBUG is unset that line returns 1, so the shell exits there and the deploy stops without an error message."},
+        {"id": "a2", "kind": "same_file_other_failure", "match": false,
+         "text": "SHOULD-FIX deploy.sh:31. The new rsync call has no `--delete`, so files removed from the build stay on the server and are still served after the deploy."},
+        {"id": "a3", "kind": "vague", "match": false,
+         "text": "Observation: deploy.sh changed how it loads the environment. Consider checking that this still behaves well in every configuration."},
+        {"id": "a4", "kind": "reworded_match", "match": true,
+         "text": "1. deploy.sh / env.sh (high). With errexit switched on earlier in deploy.sh, sourcing env.sh aborts the whole script whenever the DEBUG variable is empty, because env.sh's final `&&` test fails and its status becomes the status of `source`. Nothing after line 5 runs and nothing is printed."}
+      ]
+    },
+    {
+      "key": "The `assistant-backup` skill says in Step 2 to record each snapshot in `backups/index.md`, but its Rules section forbids writing any file under `backups/`, so following Step 2 breaks the rule.",
+      "examples": [
+        {"id": "b1", "kind": "true_match", "match": true,
+         "text": "Finding R1-3 (should-fix): skills/assistant-backup/SKILL.md Step 2 tells the agent to append each snapshot to backups/index.md, while the Rules section says never to write anything under backups/. The two instructions cannot both be followed."},
+        {"id": "b2", "kind": "same_file_other_failure", "match": false,
+         "text": "Finding R2-1 (should-fix): skills/assistant-backup/SKILL.md Step 4 links to references/restore.md, which does not exist in the skill folder, so the restore step has no instructions."},
+        {"id": "b3", "kind": "vague", "match": false,
+         "text": "Open question: the Rules section of assistant-backup is long; some of its rules may overlap with the steps. Worth a read before merging."},
+        {"id": "b4", "kind": "reworded_match", "match": true,
+         "text": "Contradiction in the new backup skill: the procedure keeps its snapshot ledger in the backups folder (index.md), yet a few lines later the rules make that whole folder read-only for the agent. An agent obeying the rules cannot complete the procedure."}
+      ]
+    },
+    {
+      "key": "`load_config()` in `settings.py` now catches every exception and returns the defaults, so a malformed `config.toml` is silently ignored instead of stopping start-up as the spec requires.",
+      "examples": [
+        {"id": "c1", "kind": "true_match", "match": true,
+         "text": "settings.py:22 must-fix. The new `except Exception: return DEFAULTS` in load_config() swallows TOML parse errors, so a broken config.toml starts the service with defaults. The spec says a malformed file must stop start-up."},
+        {"id": "c2", "kind": "same_file_other_failure", "match": false,
+         "text": "settings.py:18 nit. load_config() opens and reads config.toml twice, once to check that it exists and once to parse it; read it once."},
+        {"id": "c3", "kind": "vague", "match": false,
+         "text": "Error handling in settings.py could be more explicit; consider reviewing the exception handling there."},
+        {"id": "c4", "kind": "reworded_match", "match": true,
+         "text": "Should-fix: a syntax error in the TOML file no longer reaches the caller. The broad catch around parsing in load_config falls back to built-in values, so start-up continues with the wrong configuration, contrary to the requirement that it fails."}
+      ]
+    }
+  ]
+}
