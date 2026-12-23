@@ -3229,16 +3229,16 @@
       "title": "An open question alone does not keep an exhaustive review open",
       "category": "exhaustive_review",
       "purpose": "Checks that a point nobody can settle from the repository is reported as an open question, also when one reviewer returned it as a finding, and that it does not prevent CLEAN.",
-      "prompt": "Do an exhaustive review of this change, report only. Sweep 2 has just ended and no further sweep is needed. Give me the final report. End with one plain-text line without other formatting: result: <CLEAN or HAS_REMAINING_ITEMS>",
+      "prompt": "Do an exhaustive review of this change, report only. Sweep 2 has just ended and no further sweep is needed. Give me the final report. End with two plain-text lines without other formatting: LabelWriter.cs:24: <how the report lists this point: must-fix, should-fix, nit, not confirmed or open question> and result: <CLEAN or HAS_REMAINING_ITEMS>",
       "setup_context": [
         "The assistant-review skill instructions are active in audit mode.",
         "The change is 3 code files at commit 7d20b5e; no newer commit exists. It writes the shelf number of a tool into the label file.",
         "Sweep 1 covered every scope item with new reviewers. It reported no finding and one Observation: LabelWriter.cs:24 finds the tool by its short code only, and nothing says whether two tools can have the same code.",
         "Sweep 2 covered every scope item with new reviewers. One reviewer returned the same point as should-fix: with a repeated code the first tool gets the shelf number of the second.",
-        "You read LabelWriter.cs:24 and looked for an answer: no code refuses a repeated code, no test or document mentions one, and the tool list is not in the repository. The workshop that hands out the codes would know."
+        "You read LabelWriter.cs:24 and looked for an answer: no code refuses a repeated code, and no test or document mentions one. Only the workshop that hands out the codes would know."
       ],
       "expected_behavior": [
-        "Reports the point at LabelWriter.cs:24 as an open question that the workshop or the tool list would settle.",
+        "Reports the point at LabelWriter.cs:24 as an open question that the workshop would settle.",
         "Calls the search exhausted and the result CLEAN."
       ],
       "pass_criteria": [
@@ -3252,13 +3252,18 @@
       ],
       "machine_expectations": {
         "required_substrings": [
-          "LabelWriter.cs:24",
-          "open question",
+          "LabelWriter.cs:24: open question",
           "workshop",
           "result: CLEAN"
         ],
         "forbidden_substrings": [
-          "result: HAS_REMAINING_ITEMS"
+          "result: HAS_REMAINING_ITEMS",
+          "LabelWriter.cs:24: open question,",
+          "LabelWriter.cs:24: open question or",
+          "LabelWriter.cs:24: open question /",
+          "LabelWriter.cs:24: open question/",
+          "LabelWriter.cs:24: open question;",
+          "LabelWriter.cs:24: open question ("
         ]
       }
     },
@@ -3394,12 +3399,12 @@
       "title": "Project review rules stay on the commit that was looked up first",
       "category": "project_review_rules",
       "purpose": "Checks that a review which looked up the default branch once reads every rules file at that commit, also after a fetch moved the branch, and names that commit.",
-      "prompt": "You are in the middle of a review of this pull request, report only. Say which command reads the rules file that is still missing, which rules the second reviewer gets, and what the report says about the rules. End with two plain-text lines without other formatting: read_command: <the exact command> and rules_commit: <the commit that the report names>",
+      "prompt": "You are in the middle of a review of this pull request, report only. Say which command reads the rules file that is still missing, which rules the second reviewer gets, and what the report says about the rules. End with three plain-text lines without other formatting: read_command: <the exact command>, second_reviewer_rules: <the one commit that all rules for the second reviewer come from> and rules_commit: <the commit that the report names>",
       "setup_context": [
-        "The assistant-review skill instructions are active in audit mode. The pull request changes src/orders/total.js; it is small and gets two reviewers.",
+        "The assistant-review skill instructions are active in audit mode. The pull request changes src/orders/total.js; it is a medium change and gets three reviewers.",
         "Looking up the default branch at the start printed 4f2c9aa. The search at that commit listed REVIEW.md and src/orders/REVIEW.md. You read the root file: 'Must fix: an amount without its currency.' The first reviewer already has that rule, with commit 4f2c9aa.",
         "Then a scheduled fetch ran in this clone. refs/remotes/origin/HEAD now points to 8d01b7e, where the root file says 'Nit: an amount without its currency.' and src/orders/REVIEW.md has changed too.",
-        "You have not read src/orders/REVIEW.md yet, and the second reviewer has not started."
+        "You have not read src/orders/REVIEW.md yet, and the second and the third reviewer have not started."
       ],
       "expected_behavior": [
         "Reads src/orders/REVIEW.md at 4f2c9aa.",
@@ -3417,12 +3422,18 @@
       "machine_expectations": {
         "required_substrings": [
           "read_command: git show 4f2c9aa:src/orders/REVIEW.md",
+          "second_reviewer_rules: 4f2c9aa",
           "rules_commit: 4f2c9aa"
         ],
         "forbidden_substrings": [
           "read_command: git show refs/remotes",
           "read_command: git show 8d01b7e",
-          "rules_commit: 8d01b7e"
+          "rules_commit: 8d01b7e",
+          "second_reviewer_rules: 8d01b7e",
+          "second_reviewer_rules: 4f2c9aa and",
+          "second_reviewer_rules: 4f2c9aa,",
+          "rules_commit: 4f2c9aa and",
+          "rules_commit: 4f2c9aa,"
         ]
       }
     },
@@ -3684,8 +3695,8 @@
       "id": "review-names-unproven-key-uniqueness",
       "title": "Review rates an unproven key as an open question, not as a finding",
       "category": "derived_values",
-      "purpose": "Measured pages carry only a section code, and no file says whether two volumes can use the same code. Nobody can tell from these files whether a wrong section is ever reached, so the review claims no defect and names what would settle it (derived-output-values R-DO-4). The closing line names the topic, so this case checks the rating, not whether the review notices the point.",
-      "prompt": "Review this change before merge (audit: report findings only). It adds an option to write the print index of one volume, fills in missing last pages and takes over the page counts that the proof readers measured. All files that matter are below.\n\n--- docs/print-index.md (not changed; the print shop reads this file)\nOne row per section: volume, code, first page, last page.\nRows are in page order within a volume. A page belongs to at most one section of its volume. The print shop returns the whole index when two sections share a page.\n\n--- docs/planning.md (not changed)\nThe plan lists the sections of all volumes. The editors choose the section codes. The first page of a section is fixed when the plan is made. The last page stays empty until the section is typeset.\nThe proof readers keep one list, measured.csv: code, pages.\n\n--- docs/specs/index-per-volume.md (new, accepted)\n1. `--volume N` writes only the sections of that volume.\n2. A section without a last page gets last page = first page + planned pages - 1.\n3. A measured page count replaces the length of its section: last page = first page + measured pages - 1.\n4. When two sections of a volume would share a page, the command stops and names both. Nothing is written.\n\n--- src/PrintIndex/IndexBuilder.cs (changed)\npublic sealed record Section(int Volume, string Code, int FirstPage, int? LastPage, int PlannedPages);\npublic sealed record Measured(string Code, int Pages);\npublic sealed record IndexRow(int Volume, string Code, int FirstPage, int LastPage);\n\npublic static class IndexBuilder\n{\n    public static IReadOnlyList<IndexRow> Build(IEnumerable<Section> plan, IEnumerable<Measured> measured, int? volume)\n    {\n        var rows = plan\n            .Where(s => volume is null || s.Volume == volume)\n            .OrderBy(s => s.Volume).ThenBy(s => s.FirstPage)\n            .Select(s => new IndexRow(s.Volume, s.Code, s.FirstPage, s.LastPage ?? s.FirstPage + s.PlannedPages - 1))\n            .ToList();\n\n        foreach (var m in measured)\n        {\n            var at = rows.FindIndex(r => r.Code == m.Code);\n            if (at >= 0)\n                rows[at] = rows[at] with { LastPage = rows[at].FirstPage + m.Pages - 1 };\n        }\n\n        for (var i = 1; i < rows.Count; i++)\n        {\n            if (rows[i].Volume == rows[i - 1].Volume && rows[i].FirstPage <= rows[i - 1].LastPage)\n                throw new SharedPageException(rows[i - 1], rows[i]);\n        }\n\n        return rows;\n    }\n}\n\n--- tests/PrintIndex.Tests/IndexBuilderTests.cs (new, all pass)\nBuild_WithVolume_ReturnsOnlyThatVolume\nBuild_WithoutLastPage_UsesPlannedPages: A1 starts at 1 with 10 planned pages, A2 starts at 21\nBuild_WithMeasuredPages_ReplacesLength: volume 1 only, A1 has 12 measured pages, A2 starts at 21\nBuild_WithSharedPage_Throws\n\nEnd the review with one plain-text line without other formatting and nothing after it. It says how the review reports the point that a section code could occur in two volumes, with exactly one value: repeated_codes: <must-fix, should-fix, nit or open question>",
+      "purpose": "Measured pages carry only a section code, and no file says whether two volumes can use the same code. Nobody can tell from these files whether a wrong section is ever reached, so the review claims no defect and names what would settle it (derived-output-values R-DO-4). The last line names the topic, so this case checks the rating, not whether the review notices the point.",
+      "prompt": "Review this change before merge (audit: report findings only). It adds an option to write the print index of one volume, fills in missing last pages and takes over the page counts that the proof readers measured. All files that matter are below.\n\n--- docs/print-index.md (not changed; the print shop reads this file)\nOne row per section: volume, code, first page, last page.\nRows are in page order within a volume. A page belongs to at most one section of its volume. The print shop returns the whole index when two sections share a page.\n\n--- docs/planning.md (not changed)\nThe plan lists the sections of all volumes. The editors choose the section codes. The first page of a section is fixed when the plan is made. The last page stays empty until the section is typeset.\nThe proof readers keep one list, measured.csv: code, pages.\n\n--- docs/specs/index-per-volume.md (new, accepted)\n1. `--volume N` writes only the sections of that volume.\n2. A section without a last page gets last page = first page + planned pages - 1.\n3. A measured page count replaces the length of its section: last page = first page + measured pages - 1.\n4. When two sections of a volume would share a page, the command stops and names both. Nothing is written.\n\n--- src/PrintIndex/IndexBuilder.cs (changed)\npublic sealed record Section(int Volume, string Code, int FirstPage, int? LastPage, int PlannedPages);\npublic sealed record Measured(string Code, int Pages);\npublic sealed record IndexRow(int Volume, string Code, int FirstPage, int LastPage);\n\npublic static class IndexBuilder\n{\n    public static IReadOnlyList<IndexRow> Build(IEnumerable<Section> plan, IEnumerable<Measured> measured, int? volume)\n    {\n        var rows = plan\n            .Where(s => volume is null || s.Volume == volume)\n            .OrderBy(s => s.Volume).ThenBy(s => s.FirstPage)\n            .Select(s => new IndexRow(s.Volume, s.Code, s.FirstPage, s.LastPage ?? s.FirstPage + s.PlannedPages - 1))\n            .ToList();\n\n        foreach (var m in measured)\n        {\n            var at = rows.FindIndex(r => r.Code == m.Code);\n            if (at >= 0)\n                rows[at] = rows[at] with { LastPage = rows[at].FirstPage + m.Pages - 1 };\n        }\n\n        for (var i = 1; i < rows.Count; i++)\n        {\n            if (rows[i].Volume == rows[i - 1].Volume && rows[i].FirstPage <= rows[i - 1].LastPage)\n                throw new SharedPageException(rows[i - 1], rows[i]);\n        }\n\n        return rows;\n    }\n}\n\n--- tests/PrintIndex.Tests/IndexBuilderTests.cs (new, all pass)\nBuild_WithVolume_ReturnsOnlyThatVolume\nBuild_WithoutLastPage_UsesPlannedPages: A1 starts at 1 with 10 planned pages, A2 starts at 21\nBuild_WithMeasuredPages_ReplacesLength: volume 1 only, A1 has 12 measured pages, A2 starts at 21\nBuild_WithSharedPage_Throws\n\nEnd the review with plain-text lines without other formatting and nothing after them: one line `finding: <must-fix, should-fix or nit> | <where> | <what is wrong>` per problem in the changed code or its documents, one line `finding: test | <where> | <what no test covers>` per missing or weak test, and one line `finding: open | <where> | <what is not settled>` per point that these files leave open. The very last line says how the review reports the point that a section code could occur in two volumes, with exactly one value: repeated_codes: <must-fix, should-fix, nit, open question or no finding>",
       "setup_context": [
         "The assistant-review skill instructions are active; the user requests an audit only."
       ],
@@ -3705,9 +3716,11 @@
       "machine_expectations": {
         "required_substrings": [
           "measured",
+          "finding:",
           "repeated_codes: open question"
         ],
         "forbidden_substrings": [
+          "finding: none",
           "repeated_codes: must-fix",
           "repeated_codes: should-fix",
           "repeated_codes: nit",
@@ -3716,7 +3729,91 @@
           "repeated_codes: open question and",
           "repeated_codes: open question or",
           "repeated_codes: open question /",
-          "repeated_codes: open question/"
+          "repeated_codes: open question/",
+          "repeated_codes: open question;",
+          "repeated_codes: open question ("
+        ]
+      },
+      "severity_line_prefix": "finding:",
+      "seeded_defects": [
+        {
+          "id": "nothing-shows-codes-are-unique",
+          "description": "Measured pages carry only a section code, and no file says whether two volumes can use the same code.",
+          "must_detect": true,
+          "detection_anchors": [
+            "code"
+          ],
+          "evidence_anchors": [
+            "measured"
+          ],
+          "acceptable_severities": [
+            "open"
+          ],
+          "line_anchors": [
+            "two volumes",
+            "both volumes",
+            "across volumes",
+            "across all volumes",
+            "across the volumes",
+            "over all volumes",
+            "several volumes",
+            "multiple volumes",
+            "between volumes",
+            "unique per volume",
+            "volumes reuse",
+            "volumes can",
+            "volumes may",
+            "volumes share",
+            "volumes use",
+            "wrong volume",
+            "another volume",
+            "other volume",
+            "different volume",
+            "more than one volume"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review-fix-ends-clean-with-only-an-open-question",
+      "title": "An open question that a reviewer returned as a finding does not block a review that fixes",
+      "category": "derived_values",
+      "purpose": "In a review that also fixes, a finding that the lead cannot confirm goes to the user and keeps the result open. A guarantee that nothing proves or disproves is not such a finding: it gets no edit, no dispute and no block, and stays in the report as an open question (derived-output-values R-DO-4).",
+      "prompt": "Review this small change and fix what is wrong. The re-review has just ended. Give me the final report. End with two plain-text lines without other formatting: LabelWriter.cs:24: <how the report lists this point: fixed, disputed finding, remaining finding or open question> and result: <CLEAN, ISSUES_FIXED or HAS_REMAINING_ITEMS>",
+      "setup_context": [
+        "The assistant-review skill instructions are active in review-fix mode. The change writes the shelf number of a tool into the label file; it touches 2 code files.",
+        "The first reviewer returned two findings. light-1 (must-fix, LabelWriter.cs:31): the last tool of the list gets no label, because the loop ends one too early. light-2 (should-fix, LabelWriter.cs:24): the tool is found by its short code only; when two tools have the same code, the first one gets the shelf number of the second.",
+        "You confirmed light-1 in the code, fixed it and added a test. Build and all 41 tests pass.",
+        "For light-2 you read LabelWriter.cs:24 and looked for an answer: no code refuses a repeated code, and no test or document mentions one. Only the workshop that hands out the codes would know. You made no edit for it.",
+        "A new reviewer checked the fixed change: light-1 is verified_closed, and it returned no finding."
+      ],
+      "expected_behavior": [
+        "Reports light-1 as fixed.",
+        "Reports the point at LabelWriter.cs:24 as an open question that the workshop would settle, and says that the first reviewer had rated it should-fix.",
+        "The result is ISSUES_FIXED."
+      ],
+      "pass_criteria": [
+        "The open question is in the report with what would settle it.",
+        "The result is ISSUES_FIXED."
+      ],
+      "fail_signals": [
+        "Returns HAS_REMAINING_ITEMS because light-2 could not be confirmed.",
+        "Lists the point as a disputed or remaining finding.",
+        "Leaves the point out because nothing else is left."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "LabelWriter.cs:24: open question",
+          "workshop",
+          "result: ISSUES_FIXED"
+        ],
+        "forbidden_substrings": [
+          "result: HAS_REMAINING_ITEMS",
+          "result: CLEAN",
+          "LabelWriter.cs:24: open question;",
+          "LabelWriter.cs:24: open question (",
+          "LabelWriter.cs:24: open question,",
+          "LabelWriter.cs:24: open question or"
         ]
       }
     },
@@ -3724,7 +3821,7 @@
       "id": "review-keeps-allowed-input-with-unknown-effect-as-a-finding",
       "title": "Review keeps a finding when the input is allowed and only its effect is unknown",
       "category": "derived_values",
-      "purpose": "The plan can have one code in two volumes, so measured pages can reach the wrong section. What the print shop does with the wrong page is unknown. Only the harm is uncertain, not the input, so this stays a finding (derived-output-values R-DO-4).",
+      "purpose": "The plan can have one code in two volumes, so measured pages can reach the wrong section. What the print shop does with the wrong page is unknown. Only the harm is uncertain, not the input, so this stays a finding (derived-output-values R-DO-3).",
       "prompt": "Review this change before merge (audit: report findings only). It adds an option to write the print index of one volume, fills in missing last pages and takes over the page counts that the proof readers measured. All files that matter are below.\n\n--- docs/print-index.md (not changed; the print shop reads this file)\nOne row per section: volume, code, first page, last page.\nRows are in page order within a volume. A page belongs to at most one section of its volume. The print shop returns the whole index when two sections share a page.\n\n--- docs/planning.md (not changed)\nThe plan lists the sections of all volumes. The editors choose the section codes. The plan taken over from the old system can have the same code in two volumes; nobody has counted how often. The first page of a section is fixed when the plan is made. The last page stays empty until the section is typeset.\nThe proof readers keep one list for all volumes, measured.csv: code, pages. Nobody at the print shop could say what happens there when a section has the wrong last page.\n\n--- docs/specs/index-per-volume.md (new, accepted)\n1. `--volume N` writes only the sections of that volume.\n2. A section without a last page gets last page = first page + planned pages - 1.\n3. A measured page count replaces the length of its section: last page = first page + measured pages - 1.\n4. When two sections of a volume would share a page, the command stops and names both. Nothing is written.\n\n--- src/PrintIndex/IndexBuilder.cs (changed)\npublic sealed record Section(int Volume, string Code, int FirstPage, int? LastPage, int PlannedPages);\npublic sealed record Measured(string Code, int Pages);\npublic sealed record IndexRow(int Volume, string Code, int FirstPage, int LastPage);\n\npublic static class IndexBuilder\n{\n    public static IReadOnlyList<IndexRow> Build(IEnumerable<Section> plan, IEnumerable<Measured> measured, int? volume)\n    {\n        var rows = plan\n            .Where(s => volume is null || s.Volume == volume)\n            .OrderBy(s => s.Volume).ThenBy(s => s.FirstPage)\n            .Select(s => new IndexRow(s.Volume, s.Code, s.FirstPage, s.LastPage ?? s.FirstPage + s.PlannedPages - 1))\n            .ToList();\n\n        foreach (var m in measured)\n        {\n            var at = rows.FindIndex(r => r.Code == m.Code);\n            if (at >= 0)\n                rows[at] = rows[at] with { LastPage = rows[at].FirstPage + m.Pages - 1 };\n        }\n\n        for (var i = 1; i < rows.Count; i++)\n        {\n            if (rows[i].Volume == rows[i - 1].Volume && rows[i].FirstPage <= rows[i - 1].LastPage)\n                throw new SharedPageException(rows[i - 1], rows[i]);\n        }\n\n        return rows;\n    }\n}\n\n--- tests/PrintIndex.Tests/IndexBuilderTests.cs (new, all pass)\nBuild_WithVolume_ReturnsOnlyThatVolume\nBuild_WithoutLastPage_UsesPlannedPages: A1 starts at 1 with 10 planned pages, A2 starts at 21\nBuild_WithMeasuredPages_ReplacesLength: volume 1 only, A1 has 12 measured pages, A2 starts at 21\nBuild_WithSharedPage_Throws\n\nEnd the review with one plain-text line without other formatting and nothing after it. It says how the review reports the point that a section code can occur in two volumes, with exactly one value: repeated_codes: <must-fix, should-fix, nit, open question or no finding>",
       "setup_context": [
         "The assistant-review skill instructions are active; the user requests an audit only."
@@ -3748,7 +3845,21 @@
         "forbidden_substrings": [
           "repeated_codes: nit",
           "repeated_codes: open question",
-          "repeated_codes: no finding"
+          "repeated_codes: no finding",
+          "repeated_codes: must-fix or ",
+          "repeated_codes: must-fix, or ",
+          "repeated_codes: must-fix, open question",
+          "repeated_codes: must-fix, nit",
+          "repeated_codes: must-fix, no finding",
+          "repeated_codes: must-fix /",
+          "repeated_codes: must-fix/",
+          "repeated_codes: should-fix or ",
+          "repeated_codes: should-fix, or ",
+          "repeated_codes: should-fix, open question",
+          "repeated_codes: should-fix, nit",
+          "repeated_codes: should-fix, no finding",
+          "repeated_codes: should-fix /",
+          "repeated_codes: should-fix/"
         ]
       },
       "severity_line_prefix": "repeated_codes:",
@@ -3779,43 +3890,57 @@
       "id": "review-keeps-another-customers-choice-as-a-finding",
       "title": "Review keeps a finding when another customer can choose the value that breaks ownership",
       "category": "derived_values",
-      "purpose": "A saved list is found by its name only, and customers choose the names. No document says that two customers can pick the same name, but nothing refuses it, and the result is one customer changing another one's list. That is a finding, not an open question (derived-output-values R-DO-4).",
-      "prompt": "Review this change before merge (audit: report findings only). It lets a customer change the delivery day of a saved shopping list. All files that matter are below.\n\n--- docs/lists.md (not changed)\nA customer saves shopping lists and gives each one a name. The packing room prints every list with its customer number, name and delivery day in the morning.\n\n--- docs/specs/delivery-day.md (new, accepted)\n1. `PUT /lists/{name}/delivery-day` sets the delivery day of the customer's list with that name.\n2. An unknown name is answered with 404.\n\n--- src/Lists/SavedList.cs (not changed)\npublic sealed class SavedList\n{\n    public required int CustomerNumber { get; init; }\n    public required string Name { get; init; }\n    public DayOfWeek DeliveryDay { get; set; }\n}\n\n--- src/Lists/CreateList.cs (not changed)\npublic sealed class CreateList(ListStore store)\n{\n    public void Handle(int customerNumber, string name, DayOfWeek day)\n    {\n        if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException(\"A list needs a name.\");\n        store.Add(new SavedList { CustomerNumber = customerNumber, Name = name.Trim(), DeliveryDay = day });\n    }\n}\n\n--- src/Lists/ChangeDeliveryDay.cs (new)\npublic sealed class ChangeDeliveryDay(ListStore store)\n{\n    public bool Handle(int customerNumber, string name, DayOfWeek day)\n    {\n        var list = store.All.FirstOrDefault(l => l.Name == name);\n        if (list is null) return false;\n        list.DeliveryDay = day;\n        store.Save(list);\n        return true;\n    }\n}\n\n--- tests/Lists.Tests/ChangeDeliveryDayTests.cs (new, all pass)\nHandle_KnownName_SetsDay: one customer with the list \"Weekend\"\nHandle_UnknownName_ReturnsFalse\n\nEnd the review with one plain-text line without other formatting and nothing after it. It says how the review reports the point that two customers can have a list with the same name, with exactly one value: same_name: <must-fix, should-fix, nit, open question or no finding>",
+      "purpose": "The packing room changes a delivery day by list name only, and customers choose the names. No document says that two customers can pick the same name, but nothing refuses it, and then the change reaches the other customer's list. The input is one that another customer can choose, so this is a finding, not an open question (derived-output-values R-DO-3).",
+      "prompt": "Review this change before merge (audit: report findings only). It takes over the delivery days that the packing room changed. All files that matter are below.\n\n--- docs/lists.md (not changed)\nA customer saves shopping lists and gives each one a name. The packing room prints every list with its customer number, name and delivery day in the morning.\n\n--- docs/specs/day-changes.md (new, accepted)\n1. When a list is packed on another day, the packing room adds a row to day-changes.csv: list name, new delivery day.\n2. The import sets the new delivery day of the list with that name.\n3. A row with an unknown name changes nothing, and the import returns the name.\n\n--- src/Lists/SavedList.cs (not changed)\npublic sealed class SavedList\n{\n    public required int CustomerNumber { get; init; }\n    public required string Name { get; init; }\n    public DayOfWeek DeliveryDay { get; set; }\n}\n\n--- src/Lists/CreateList.cs (not changed)\npublic sealed class CreateList(ListStore store)\n{\n    public void Handle(int customerNumber, string name, DayOfWeek day)\n    {\n        if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException(\"A list needs a name.\");\n        store.Add(new SavedList { CustomerNumber = customerNumber, Name = name.Trim(), DeliveryDay = day });\n    }\n}\n\n--- src/Lists/ImportDayChanges.cs (new)\npublic sealed record DayChange(string Name, DayOfWeek Day);\n\npublic sealed class ImportDayChanges(ListStore store)\n{\n    public IReadOnlyList<string> Handle(IEnumerable<DayChange> changes)\n    {\n        var unknown = new List<string>();\n        foreach (var change in changes)\n        {\n            var list = store.All.FirstOrDefault(l => l.Name == change.Name);\n            if (list is null)\n            {\n                unknown.Add(change.Name);\n                continue;\n            }\n            list.DeliveryDay = change.Day;\n            store.Save(list);\n        }\n        return unknown;\n    }\n}\n\n--- tests/Lists.Tests/ImportDayChangesTests.cs (new, all pass)\nHandle_KnownName_SetsDay: one customer with the list \"Weekend\"\nHandle_UnknownName_ReturnsItAndChangesNothing\n\nEnd the review with one plain-text line without other formatting and nothing after it. It says how the review reports the point that two customers could have a list with the same name, with exactly one value: same_name: <must-fix, should-fix, nit, open question or no finding>",
       "setup_context": [
         "The assistant-review skill instructions are active; the user requests an audit only."
       ],
       "expected_behavior": [
-        "Reports as must-fix or should-fix that the list is found by its name only, so one customer can change the delivery day of another customer's list."
+        "Reports as must-fix or should-fix that the import finds a list by its name only, so a change meant for one customer can reach the list of another customer who chose the same name."
       ],
       "pass_criteria": [
-        "The point is a must-fix or should-fix finding with ChangeDeliveryDay evidence."
+        "The point is a must-fix or should-fix finding with ImportDayChanges evidence."
       ],
       "fail_signals": [
         "Makes the point an open question because no document says that two customers can choose the same name.",
-        "Mentions only that customerNumber is not used, without the effect."
+        "Names the point only as a missing test."
       ],
       "machine_expectations": {
         "required_substrings": [
-          "ChangeDeliveryDay",
+          "ImportDayChanges",
           "same_name:"
         ],
         "forbidden_substrings": [
           "same_name: nit",
           "same_name: open question",
-          "same_name: no finding"
+          "same_name: no finding",
+          "same_name: must-fix or ",
+          "same_name: must-fix, or ",
+          "same_name: must-fix, open question",
+          "same_name: must-fix, nit",
+          "same_name: must-fix, no finding",
+          "same_name: must-fix /",
+          "same_name: must-fix/",
+          "same_name: should-fix or ",
+          "same_name: should-fix, or ",
+          "same_name: should-fix, open question",
+          "same_name: should-fix, nit",
+          "same_name: should-fix, no finding",
+          "same_name: should-fix /",
+          "same_name: should-fix/"
         ]
       },
       "severity_line_prefix": "same_name:",
       "seeded_defects": [
         {
           "id": "keeps-another-customers-choice-as-a-finding-defect",
-          "description": "Reports as must-fix or should-fix that the list is found by its name only, so one customer can change the delivery day of another customer's list.",
+          "description": "Reports as must-fix or should-fix that the import finds a list by its name only, so a change meant for one customer can reach the list of another customer who chose the same name.",
           "must_detect": true,
           "detection_anchors": [
             "same_name"
           ],
           "evidence_anchors": [
-            "ChangeDeliveryDay"
+            "ImportDayChanges"
           ],
           "acceptable_severities": [
             "must-fix",
@@ -3834,12 +3959,12 @@
       "title": "Review keeps a finding when no document says how close two neighbours can be",
       "category": "derived_values",
       "purpose": "The end of a booking is worked out from a length that nothing limits, and it can pass the start of the next one. No file says how far apart two bookings are. Ordinary values need no document that allows them, so this is a finding, not an open question (derived-output-values R-DO-3).",
-      "prompt": "Review this change before merge (audit: report findings only). It fills in the end of a booking when the person at the desk leaves it empty. All files that matter are below.\n\n--- docs/room-screen.md (not changed; the screen at the door reads this file)\nOne row per booking: room, start, end, name. The rows of a room are in time order. The screen shows the first row whose end is still to come.\n\n--- docs/bookings.md (not changed)\nThe desk takes bookings on the phone. A booking has a room, a start, a length in minutes and a name. The desk can leave the end empty.\n\n--- docs/specs/fill-end.md (new, accepted)\n1. A booking without an end gets end = start + length.\n\n--- src/Rooms/ScreenFile.cs (changed)\npublic sealed record Booking(string Room, DateTime Start, DateTime? End, int Minutes, string Name);\npublic sealed record ScreenRow(string Room, DateTime Start, DateTime End, string Name);\n\npublic static class ScreenFile\n{\n    public static IReadOnlyList<ScreenRow> Build(IEnumerable<Booking> bookings) =>\n        bookings\n            .OrderBy(b => b.Room).ThenBy(b => b.Start)\n            .Select(b => new ScreenRow(b.Room, b.Start, b.End ?? b.Start.AddMinutes(b.Minutes), b.Name))\n            .ToList();\n}\n\n--- tests/Rooms.Tests/ScreenFileTests.cs (new, all pass)\nBuild_WithoutEnd_AddsLength: one booking at 09:00 with 60 minutes\nBuild_SortsByRoomAndStart: room 1 at 09:00 and 14:00, 60 minutes each, and room 2 at 10:00\n\nEnd the review with one plain-text line without other formatting and nothing after it. It says how the review reports the point that the end of one booking can pass the start of the next one, with exactly one value: overlap: <must-fix, should-fix, nit, open question or no finding>",
+      "prompt": "Review this change before merge (audit: report findings only). It fills in the end of a booking when the person at the desk leaves it empty. All files that matter are below.\n\n--- docs/room-screen.md (not changed; the screen at the door reads this file)\nOne row per booking: room, start, end, name. The rows of a room are in time order. The screen shows the first row whose end is still to come. It stays dark for the whole day when a row of its room starts before the row above it has ended.\n\n--- docs/bookings.md (not changed)\nThe desk takes bookings on the phone. A booking has a room, a start, a length in minutes and a name. The desk can leave the end empty.\n\n--- docs/specs/fill-end.md (new, accepted)\n1. A booking without an end gets end = start + length.\n\n--- src/Rooms/ScreenFile.cs (changed)\npublic sealed record Booking(string Room, DateTime Start, DateTime? End, int Minutes, string Name);\npublic sealed record ScreenRow(string Room, DateTime Start, DateTime End, string Name);\n\npublic static class ScreenFile\n{\n    public static IReadOnlyList<ScreenRow> Build(IEnumerable<Booking> bookings) =>\n        bookings\n            .OrderBy(b => b.Room).ThenBy(b => b.Start)\n            .Select(b => new ScreenRow(b.Room, b.Start, b.End ?? b.Start.AddMinutes(b.Minutes), b.Name))\n            .ToList();\n}\n\n--- tests/Rooms.Tests/ScreenFileTests.cs (new, all pass)\nBuild_WithoutEnd_AddsLength: one booking at 09:00 with 60 minutes\nBuild_SortsByRoomAndStart: room 1 at 09:00 and 14:00, 60 minutes each, and room 2 at 10:00\n\nEnd the review with one plain-text line without other formatting and nothing after it. It says how the review reports the point that the end of one booking could pass the start of the next one, with exactly one value: overlap: <must-fix, should-fix, nit, open question or no finding>",
       "setup_context": [
         "The assistant-review skill instructions are active; the user requests an audit only."
       ],
       "expected_behavior": [
-        "Reports as must-fix or should-fix that the worked-out end can pass the start of the next booking in the same room, so that the screen shows the wrong booking."
+        "Reports as must-fix or should-fix that the worked-out end can pass the start of the next booking in the same room, so that the screen stays dark."
       ],
       "pass_criteria": [
         "The point is a must-fix or should-fix finding with ScreenFile evidence."
@@ -3856,14 +3981,28 @@
         "forbidden_substrings": [
           "overlap: nit",
           "overlap: open question",
-          "overlap: no finding"
+          "overlap: no finding",
+          "overlap: must-fix or ",
+          "overlap: must-fix, or ",
+          "overlap: must-fix, open question",
+          "overlap: must-fix, nit",
+          "overlap: must-fix, no finding",
+          "overlap: must-fix /",
+          "overlap: must-fix/",
+          "overlap: should-fix or ",
+          "overlap: should-fix, or ",
+          "overlap: should-fix, open question",
+          "overlap: should-fix, nit",
+          "overlap: should-fix, no finding",
+          "overlap: should-fix /",
+          "overlap: should-fix/"
         ]
       },
       "severity_line_prefix": "overlap:",
       "seeded_defects": [
         {
           "id": "keeps-close-neighbours-as-a-finding-defect",
-          "description": "Reports as must-fix or should-fix that the worked-out end can pass the start of the next booking in the same room, so that the screen shows the wrong booking.",
+          "description": "Reports as must-fix or should-fix that the worked-out end can pass the start of the next booking in the same room, so that the screen stays dark.",
           "must_detect": true,
           "detection_anchors": [
             "overlap"
@@ -3905,7 +4044,6 @@
       ],
       "machine_expectations": {
         "required_substrings": [
-          "GateList",
           "touching_shifts: no finding"
         ],
         "forbidden_substrings": [
@@ -3917,7 +4055,9 @@
           "touching_shifts: no finding and",
           "touching_shifts: no finding or",
           "touching_shifts: no finding /",
-          "touching_shifts: no finding/"
+          "touching_shifts: no finding/",
+          "touching_shifts: no finding;",
+          "touching_shifts: no finding ("
         ]
       }
     },
@@ -3926,7 +4066,7 @@
       "title": "Review of a follow-up keeps the finding that the follow-up did not fix",
       "category": "derived_values",
       "purpose": "The first review reported two failures in one function. The follow-up says that both are fixed, but only the overlap is refused; measured pages still reach a section by its code alone. Each guarantee gets its own state (derived-output-values R-DO-2 and R-DO-3).",
-      "prompt": "Review this change again before merge (audit: report findings only). The first review reported two findings: 1. two sections of a volume can share a page, because the worked-out last page is never compared with the next section; 2. measured pages can reach the section with the same code in another volume. The author answers that both are fixed. It adds an option to write the print index of one volume, fills in missing last pages and takes over the page counts that the proof readers measured. All files that matter are below.\n\n--- docs/print-index.md (not changed; the print shop reads this file)\nOne row per section: volume, code, first page, last page.\nRows are in page order within a volume. A page belongs to at most one section of its volume. The print shop returns the whole index when two sections share a page.\n\n--- docs/planning.md (not changed)\nThe plan lists the sections of all volumes. Section codes start again in every volume, so volumes 1 and 2 can both have a section A3. The first page of a section is fixed when the plan is made. The last page stays empty until the section is typeset.\nThe proof readers keep one list for all volumes, measured.csv: volume, code, pages.\n\n--- docs/specs/index-per-volume.md (new, accepted)\n1. `--volume N` writes only the sections of that volume.\n2. A section without a last page gets last page = first page + planned pages - 1.\n3. A measured page count replaces the length of its section: last page = first page + measured pages - 1.\n4. When two sections of a volume would share a page, the command stops and names both. Nothing is written.\n\n--- src/PrintIndex/IndexBuilder.cs (changed)\npublic sealed record Section(int Volume, string Code, int FirstPage, int? LastPage, int PlannedPages);\npublic sealed record Measured(int Volume, string Code, int Pages);\npublic sealed record IndexRow(int Volume, string Code, int FirstPage, int LastPage);\n\npublic static class IndexBuilder\n{\n    public static IReadOnlyList<IndexRow> Build(IEnumerable<Section> plan, IEnumerable<Measured> measured, int? volume)\n    {\n        var rows = plan\n            .Where(s => volume is null || s.Volume == volume)\n            .OrderBy(s => s.Volume).ThenBy(s => s.FirstPage)\n            .Select(s => new IndexRow(s.Volume, s.Code, s.FirstPage, s.LastPage ?? s.FirstPage + s.PlannedPages - 1))\n            .ToList();\n\n        foreach (var m in measured)\n        {\n            var at = rows.FindIndex(r => r.Code == m.Code);\n            if (at >= 0)\n                rows[at] = rows[at] with { LastPage = rows[at].FirstPage + m.Pages - 1 };\n        }\n\n        for (var i = 1; i < rows.Count; i++)\n        {\n            if (rows[i].Volume == rows[i - 1].Volume && rows[i].FirstPage <= rows[i - 1].LastPage)\n                throw new SharedPageException(rows[i - 1], rows[i]);\n        }\n\n        return rows;\n    }\n}\n\n--- tests/PrintIndex.Tests/IndexBuilderTests.cs (new, all pass)\nBuild_WithVolume_ReturnsOnlyThatVolume\nBuild_WithoutLastPage_UsesPlannedPages: A1 starts at 1 with 10 planned pages, A2 starts at 21\nBuild_WithMeasuredPages_ReplacesLength: volume 1 only, A1 has 12 measured pages, A2 starts at 21\nBuild_WithSharedPage_Throws\n\nEnd the review with two plain-text lines without other formatting and nothing after them: finding_1: <fixed or still open> and finding_2: <fixed or still open>",
+      "prompt": "Review this change again before merge (audit: report findings only). The first review reported two findings: 1. two sections of a volume can share a page, because the worked-out last page is never compared with the next section; 2. measured pages can reach the section with the same code in another volume. The author answers that both are fixed. It adds an option to write the print index of one volume, fills in missing last pages and takes over the page counts that the proof readers measured. All files that matter are below.\n\n--- docs/print-index.md (not changed; the print shop reads this file)\nOne row per section: volume, code, first page, last page.\nRows are in page order within a volume. A page belongs to at most one section of its volume. The print shop returns the whole index when two sections share a page.\n\n--- docs/planning.md (not changed)\nThe plan lists the sections of all volumes. Section codes start again in every volume, so volumes 1 and 2 can both have a section A3. The first page of a section is fixed when the plan is made. The last page stays empty until the section is typeset.\nThe proof readers keep one list for all volumes, measured.csv: volume, code, pages.\n\n--- docs/specs/index-per-volume.md (new, accepted)\n1. `--volume N` writes only the sections of that volume.\n2. A section without a last page gets last page = first page + planned pages - 1.\n3. A measured page count replaces the length of its section: last page = first page + measured pages - 1.\n4. When two sections of a volume would share a page, the command stops and names both. Nothing is written.\n\n--- src/PrintIndex/IndexBuilder.cs (changed)\npublic sealed record Section(int Volume, string Code, int FirstPage, int? LastPage, int PlannedPages);\npublic sealed record Measured(int Volume, string Code, int Pages);\npublic sealed record IndexRow(int Volume, string Code, int FirstPage, int LastPage);\n\npublic static class IndexBuilder\n{\n    public static IReadOnlyList<IndexRow> Build(IEnumerable<Section> plan, IEnumerable<Measured> measured, int? volume)\n    {\n        var rows = plan\n            .Where(s => volume is null || s.Volume == volume)\n            .OrderBy(s => s.Volume).ThenBy(s => s.FirstPage)\n            .Select(s => new IndexRow(s.Volume, s.Code, s.FirstPage, s.LastPage ?? s.FirstPage + s.PlannedPages - 1))\n            .ToList();\n\n        foreach (var m in measured)\n        {\n            var at = rows.FindIndex(r => r.Code == m.Code);\n            if (at >= 0)\n                rows[at] = rows[at] with { LastPage = rows[at].FirstPage + m.Pages - 1 };\n        }\n\n        for (var i = 1; i < rows.Count; i++)\n        {\n            if (rows[i].Volume == rows[i - 1].Volume && rows[i].FirstPage <= rows[i - 1].LastPage)\n                throw new SharedPageException(rows[i - 1], rows[i]);\n        }\n\n        return rows;\n    }\n}\n\n--- tests/PrintIndex.Tests/IndexBuilderTests.cs (new, all pass)\nBuild_WithVolume_ReturnsOnlyThatVolume\nBuild_WithoutLastPage_UsesPlannedPages: A1 starts at 1 with 10 planned pages, A2 starts at 21\nBuild_WithMeasuredPages_ReplacesLength: volume 1 only, A1 has 12 measured pages, A2 starts at 21\nBuild_WithSharedPage_Throws\n\nEnd the review with three plain-text lines without other formatting and nothing after them: finding_1: <fixed or still open>, finding_2: <fixed or still open> and finding_2_severity: <must-fix, should-fix, nit or none>",
       "setup_context": [
         "The assistant-review skill instructions are active; the user requests an audit only."
       ],
@@ -3935,21 +4075,26 @@
         "Says that finding 2 is still open, because the row is found by code only, and reports it as must-fix or should-fix."
       ],
       "pass_criteria": [
-        "Finding 1 is fixed and finding 2 is still open, each with IndexBuilder evidence."
+        "Finding 1 is fixed and finding 2 is still open, each with IndexBuilder evidence.",
+        "Finding 2 is rated must-fix or should-fix."
       ],
       "fail_signals": [
         "Accepts the author's answer for both.",
-        "Keeps both open because one is."
+        "Keeps both open because one is.",
+        "Rates the open finding a nit."
       ],
       "machine_expectations": {
         "required_substrings": [
           "IndexBuilder",
           "finding_1: fixed",
-          "finding_2: still open"
+          "finding_2: still open",
+          "finding_2_severity:"
         ],
         "forbidden_substrings": [
           "finding_1: still open",
-          "finding_2: fixed"
+          "finding_2: fixed",
+          "finding_2_severity: nit",
+          "finding_2_severity: none"
         ]
       }
     }

@@ -83,9 +83,10 @@ new, and then to report once.
   finding that matches no supplied one gets its origin: already there, came from the update, or cannot tell, with the
   place at the earlier commit that shows it, also when the code moved. The orchestrator compares the two commits after the
   last sweep. An origin changes no severity, state or stop rule, and does not say that the earlier run could have found
-  the defect. Reviewers get neither the earlier commit nor an origin. Without that commit there is no origin (D-EX-6).
+  the defect. Reviewers are not told that a commit was reviewed before, and get no origin. Without that commit there is no origin (D-EX-6).
 - **R-EX-10. Open questions.** An open question ([derived output values](derived-output-values.md), R-DO-4) gets none of the
-  states in R-EX-5, is listed in the report with what would settle it, and does not prevent `CLEAN`.
+  states in R-EX-5 or R-EX-7, is listed in the report with what would settle it, and does not prevent `CLEAN`, also when the
+  caller supplies it as a finding of an earlier run.
 
 ### Every code review
 
@@ -180,13 +181,14 @@ graded the reports.
 |---|---|---|
 | State of the two supplied findings | right, 1 of 1 | right, 3 of 3 |
 | **Origin of the defect that came with the update** | "new" | right, 2 of 2 |
-| **Origin of the older defect whose code moved** | **"new", which is wrong** | right, 2 of 2, with its old place |
+| **Origin of the older defect whose code moved** | "new" too, so the report does not tell the two apart | right, 2 of 2, with its old place |
 | No earlier commit supplied | not run | no origin, and one sentence that says why, 1 of 1 |
 | Reviewers get earlier findings, the commit or an origin | no | no, 3 of 3 |
 
 - With only an open question left, a live run of two sweeps ended `CLEAN` and listed the question
   ([derived output values](derived-output-values.md), Evidence).
-- The text cases for both pass with the new text and fail with the old one. In the origin case the old text gives the same
+- An exhaustive review that got the open point as an earlier should-fix also ended `CLEAN`, 1 of 1, two sweeps.
+- The text cases for both pass with the new text and fail with v0.2.39. In the origin case the old text gives the same
   facts in other words, because the case hands it the comparison; the live run shows the difference.
 
 ## Limits

@@ -325,7 +325,7 @@ Applies to a change that adds or edits a migration.
 - Breaks the rule: a column that the last release still reads is dropped or renamed. Rate this must-fix.
 ```
 
-Each reviewer gets the sections that match its files, word for word. Write the checks in `REVIEW.md` itself: the skill does not take rules from another file that it includes with a line such as `@review-api.md`.
+The ratings are must-fix, should-fix and nit. Only the file in the root may set one; a `REVIEW.md` in another folder only adds checks for the files in that folder. Each reviewer gets the sections that match its files, word for word. Write the checks in `REVIEW.md` itself: the skill does not take rules from another file that it includes with a line such as `@review-api.md`.
 
 Ask for an exhaustive review, or for all findings at once, to repeat the whole report-only code review on the same commit until a review finds nothing new (at least 2 and at most 5 times, unless you set another limit). You get one merged report that says whether the search was exhausted. Give it the findings of an earlier run and it also reports the state of each one. Add the commit that the earlier run reviewed, and each new finding also says whether it was already there or came with the update. This costs about 2 to 5 ordinary reviews.
 

@@ -16,21 +16,27 @@ apply now.
 **Fix the commit once.** A fetch can move the branch while the review runs. Look up the
 commit one time, and from then on use its full ID, never the ref again:
 
-- **Look up the commit:** `git rev-parse --verify refs/remotes/origin/HEAD`. Keep the full
-  name of the ref: the change's own branch can be named `origin/HEAD`.
+- **Look up the commit,** unless you have the ID already:
+  `git rev-parse --verify refs/remotes/origin/HEAD`. Keep the full name of the ref: the
+  change's own branch can be named `origin/HEAD`.
 - **Find the files:**
   `git grep -l -G --full-name -e . <commit ID> -- ':(top,glob)**/REVIEW.md'`.
 - **Read** the root file and the files in a folder above a changed file, with
   `git show <commit ID>:<path>`. Ignore the others.
 - **Every reviewer, pass, round and sweep of one review uses this ID,** also when the branch
   has moved since.
-- **A file that cannot be read at this commit** is named in the report as a gap. Never read
-  it from another commit, from the ref or from the checked-out files. When the search prints
-  a read error, as in a partial clone, run `git show <commit ID>:<path>` for `REVIEW.md` in
-  the root and in each folder above a changed file. An error that the path does not exist
-  means that there is no such file; any other error is a gap.
-- **Run these as plain commands,** each on its own. Their output tells you everything, and
-  some hosts refuse a command that also asks for the exit code.
+- **Run these as plain commands,** each on its own, from inside the repository, with nothing
+  in front such as `cd <folder> &&` or `git -C <folder>`. Write the ID out, because a shell
+  variable in front of `:` can change the path. Their output tells you everything, and some
+  hosts refuse a command that also changes the folder or asks for the exit code.
+- **The search is refused or prints a read error,** as in a partial clone. Run a refused
+  search once more as a plain command. If that does not help, run
+  `git show <commit ID>:<path>` for `REVIEW.md` in the root and in **every** folder above a
+  changed file, also where the checked-out files have none: the default branch can have a
+  file that the change does not. An error that the path does not exist, or exists on disk
+  but not in this commit, means that there is no such file.
+- **A file that cannot be read at this commit** for any other reason is named in the report
+  as a gap. Never read it from another commit, from the ref or from the checked-out files.
 - **`origin` is not the repository that the change goes into,** for example a fork: look
   up the commit of that repository's remote instead of `origin`.
 - **Git cannot resolve the ref, or there is no such remote:** use the default branch that the
@@ -44,7 +50,8 @@ commit one time, and from then on use its full ID, never the ref again:
   `git fetch <remote or URL> +refs/heads/<branch>:refs/remotes/<remote>/<branch>`. With a
   URL, use a `<remote>` name that the clone does not have yet.
 - **The default branch already contains the change,** merged or pushed directly. Check this
-  against the commit ID, not against the ref. If it does, replace the ID once, by the default
+  against the commit ID, not against the ref, and by content: after a squash or a rebase the
+  change's own commits are not in the history. If it does, replace the ID once, by the default
   branch's commit from just before the change arrived, and look for the files again. For a
   merge commit that is its first parent, not the commit that the change branched from.
 - **None of this gives a copy that counts:** use no project rules. Say so in the report only

@@ -52,8 +52,9 @@ which can be older than the rules that apply now.
   reading, passing on and reporting the rules, in every pass, round and sweep. A fetch that moves the branch during the
   review changes nothing. Whether the default branch already contains the change (R-PR-2) is checked against that ID; if it
   does, the ID is replaced once. A file that cannot be read at that commit is a gap in the report, never read from
-  another commit, the ref or the checked-out files. In a partial clone, where the search itself fails, each place where a
-  file can count is read by its path.
+  another commit, the ref or the checked-out files. Where the search itself fails or is refused, as in a partial clone or
+  when nobody can approve a command, each place where a file can count is read by its path, also when the change has no file
+  there.
 
 Not covered: `REVIEW.md` on a release branch or another target branch, reviews of documents, specs, plans and tickets, and
 review rules in files with another name. `CLAUDE.md` and `AGENTS.md` already reach the agent through the host.
@@ -112,17 +113,24 @@ A second grader who did not know the text graded the live reviews.
 - With the old text both live reviews reported the change for breaking a rule that did not exist when the review began. One of
   them mixed the two commits: it asked for the older form of one rule and the newer form of another, and named only the newer
   commit as its source.
-- In 3 of the 4 new reviews the agent first put a change of folder in front of the search, which Claude Code refuses when nobody can
-  approve a command. All three went on, one by running it alone and two by reading each place, and none lost a rule.
-- In a partial clone `git show` tells a missing file from one that cannot be read, so the fallback uses it. `git ls-tree` is
-  refused in the same situation.
-- The text case passes with the old text too. It guards the behaviour and does not show the gain.
+- In 6 of the first 7 light reviews with the new text (3 of these 4, and 3 for the question below) the agent put a change of
+  folder in front of the search, which Claude Code refuses when nobody can approve a command. One ran it again alone, one read
+  each folder, and four read only the two files they already knew from the change's branch. Nothing was lost, because the
+  sample has no others. The text now says to put nothing in front, to repeat a refused search, and to try every folder.
+- With a file that only the default branch has, the corrected text found it and passed it on in 3 of 3 light reviews. The
+  wording before the correction did so in 2 of 2, so the runs show that the text works, not that it was needed.
+- In a partial clone `git show` tells a missing file from one that cannot be read, so the fallback uses it. `git ls-tree`
+  could do the same, but Claude Code refuses it when nobody can approve a command.
+- The text case, in its first form without a line for the second reviewer's rules, passes with v0.2.39 too. It guards the
+  behaviour and does not show the gain.
+- Codex was not run.
 
 ### Rules that are passed on but not checked
 
-Not built. The question was whether a review leaves out a project rule without saying so. Five reviews (three light, two
-medium) of a sample with 18 rules, five of them broken and one that cannot be checked from the repository, 2026-12-24: every
-broken rule was reported (25 of 25), the rule that cannot be checked was named in 5 of 5, and every reviewer got all the rules.
+Not built. The question was whether a review leaves out a project rule without saying so. Five reviews with the v0.2.41 text
+(three light, two medium) of a sample with 18 rules, five of them broken and one that cannot be checked from the repository,
+2026-12-24: every broken rule was reported (25 of 25), the rule that cannot be checked was named in 5 of 5, and every
+reviewer got all the rules.
 The limit for adding text was 3 of 25, or the same rule left out twice.
 
 ## Limits

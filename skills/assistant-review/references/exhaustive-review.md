@@ -39,7 +39,8 @@ Sweeps are not rounds. Each sweep:
 ## Before the first sweep
 
 1. **Fix the commit.** Record the head commit (and the base) and review that commit
-   in every sweep. New commits during the run do not invalidate it: keep reading the
+   in every sweep. Record the commit that the project's review rules are read from too, and
+   use it in every sweep. New commits during the run do not invalidate either: keep reading the
    recorded commit, and say in the report that newer commits exist. When the change
    is not committed, the frozen content takes the commit's place; if it changes during
    the run, stop and report the search as not exhausted.
@@ -116,6 +117,9 @@ not confirmed, or not a defect.
   neither its code nor the code its failure depends on has changed since the commit it
   was dismissed at, which the caller supplies. If that code changed, or you cannot
   tell, check the finding like any other.
+- A supplied finding that is an **open question**, as described [above](#each-sweep), gets
+  none of these states. List it with the open questions and say that the earlier run
+  reported it as a finding. It does not prevent `CLEAN`.
 
 Reviewers never see this list. It is a status check, not a closure review: do not put
 it in `previously_fixed`.
@@ -133,8 +137,8 @@ same cause, also when the code moved or was renamed:
 - **cannot tell:** you compared them, and the code does not settle it. Say what is missing.
 
 Name the place at the earlier commit that shows it. An origin changes no severity, no state
-and no stop rule, and does not say that the earlier run could have found the defect. Reviewers
-get neither the earlier commit nor any origin.
+and no stop rule, and does not say that the earlier run could have found the defect. Do not tell
+reviewers that a commit was reviewed before, and give them no origin.
 
 When the caller supplies findings without that commit, or it cannot be read, give no origin
 and say once in the report why.
