@@ -164,6 +164,7 @@ frontmatter_description_raw_utf8_is_printable() {
 frontmatter_description_value() {
     local file="$1"
     local parsed_description
+    local parse_status=0
     local description
     local escaped_codepoints
     local codepoint
@@ -287,7 +288,13 @@ frontmatter_description_value() {
             if (value != "") print value "\t" escaped_codepoints
             exit
         }
-    ')"
+    ')" || parse_status=$?
+
+    # Only a killed awk is a helper failure. Some awk versions exit non-zero on invalid UTF-8,
+    # which is an invalid description.
+    if (( parse_status > 128 )); then
+        return "$parse_status"
+    fi
 
     if [[ -z "$parsed_description" ]]; then
         return 0
