@@ -79,8 +79,10 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   review of code, unless explicit instructions say otherwise, load
   [principles](references/review-principles.md) and apply its SOLID and
   "Behaviour selection and machinery" sections to changed program code, its "Same
-  problem elsewhere" section to every defect found, and its "Project review rules"
-  section. Each reviewer's dispatch names all four. Apply matching
+  problem elsewhere" section to every defect found, its "Derived and overwritten
+  output values" section to changed code that works out or overwrites an output
+  value, and its "Project review rules" section. Each reviewer's dispatch names all
+  five. Apply matching
   [checklists](references/review-checklists.md) and other principle sections;
   exclude unrelated sections. Medium+ retains its Design Coherence Pass. For a
   changed function with nested branches or loops, use the advisory
@@ -108,16 +110,16 @@ Change-impact projection cannot replace snapshot/coverage closure.
 
 ## QA and stopping
 
-Audit stops after its first started batch, without fixes. When a report-only
-review of code is asked to be exhaustive, to give all findings at once, or to
-repeat until nothing new is found, load
-[exhaustive-review.md](references/exhaustive-review.md) before the first batch: it
-repeats whole, separate audits ("sweeps") of one commit, each ending after its own
-batch, and then gives one merged report. Asking for care or for every finding is
-not such a request. If one is asked for where it does not apply, say that the review
-was not exhaustive. Review-fix runs round 1, authorized fixes and validation, then
-fresh round 2. Round 3+ requires changed files, unresolved findings, validation
-failure, regression/drift, or changed hypothesis; score alone is insufficient.
+Audit stops after its first started batch, without fixes. Review-fix runs round 1,
+authorized fixes and validation, then fresh round 2. Round 3+ requires changed files,
+unresolved findings, validation failure, regression/drift, or changed hypothesis;
+score alone is insufficient. When a report-only review of code is asked to be
+exhaustive, to give all findings at once, or to repeat until nothing new is found,
+load [exhaustive-review.md](references/exhaustive-review.md) before the first batch.
+Asking for care or for every finding is not such a request. If an exhaustive one is
+asked for where it does not apply, say that the review was not exhaustive. An exhaustive
+review repeats whole, separate audits ("sweeps") of one commit, each ending after its own
+batch, and then gives one merged report.
 
 QA stays separate from code review and runs after Build and Code Reviewer evidence
 only when explicit QA/acceptance, accepted Done Contract, harness acceptance,

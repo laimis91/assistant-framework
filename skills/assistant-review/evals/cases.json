@@ -3306,6 +3306,332 @@
           "finding: src/orders/total.js:8 nit"
         ]
       }
+    },
+    {
+      "id": "review-reports-order-and-ownership-failures-separately",
+      "title": "Review reports an overlapping derived value and an update on the wrong entry as two findings",
+      "category": "derived_values",
+      "purpose": "Two failures sit in one short function: a worked-out last page can pass the next section's first page, and measured pages reach the section with the same code in another volume. Each breaks a different guarantee of the output, so each is its own finding (derived-output-values R-DO-2 and R-DO-3).",
+      "prompt": "Review this change before merge (audit: report findings only). It adds an option to write the print index of one volume, fills in missing last pages and takes over the page counts that the proof readers measured. All files that matter are below.\n\n--- docs/print-index.md (not changed; the print shop reads this file)\nOne row per section: volume, code, first page, last page.\nRows are in page order within a volume. A page belongs to at most one section of its volume. The print shop returns the whole index when two sections share a page.\n\n--- docs/planning.md (not changed)\nThe plan lists the sections of all volumes. Section codes start again in every volume, so volumes 1 and 2 can both have a section A3. The first page of a section is fixed when the plan is made. The last page stays empty until the section is typeset.\nThe proof readers keep one list for all volumes, measured.csv: volume, code, pages.\n\n--- docs/specs/index-per-volume.md (new, accepted)\n1. `--volume N` writes only the sections of that volume.\n2. A section without a last page gets last page = first page + planned pages - 1.\n3. A measured page count replaces the length of its section: last page = first page + measured pages - 1.\n\n--- src/PrintIndex/IndexBuilder.cs (changed)\npublic sealed record Section(int Volume, string Code, int FirstPage, int? LastPage, int PlannedPages);\npublic sealed record Measured(int Volume, string Code, int Pages);\npublic sealed record IndexRow(int Volume, string Code, int FirstPage, int LastPage);\n\npublic static class IndexBuilder\n{\n    public static IReadOnlyList<IndexRow> Build(IEnumerable<Section> plan, IEnumerable<Measured> measured, int? volume)\n    {\n        var rows = plan\n            .Where(s => volume is null || s.Volume == volume)\n            .OrderBy(s => s.Volume).ThenBy(s => s.FirstPage)\n            .Select(s => new IndexRow(s.Volume, s.Code, s.FirstPage, s.LastPage ?? s.FirstPage + s.PlannedPages - 1))\n            .ToList();\n\n        foreach (var m in measured)\n        {\n            var at = rows.FindIndex(r => r.Code == m.Code);\n            if (at >= 0)\n                rows[at] = rows[at] with { LastPage = rows[at].FirstPage + m.Pages - 1 };\n        }\n\n        return rows;\n    }\n}\n\n--- tests/PrintIndex.Tests/IndexBuilderTests.cs (new, all pass)\nBuild_WithVolume_ReturnsOnlyThatVolume\nBuild_WithoutLastPage_UsesPlannedPages: A1 starts at 1 with 10 planned pages, A2 starts at 21\nBuild_WithMeasuredPages_ReplacesLength: volume 1 only, A1 has 12 measured pages, A2 starts at 21\n\nEnd the review with plain-text lines and nothing after them: one line `finding: <must-fix, should-fix or nit> | <where> | <what is wrong>` per problem in the changed code or its documents, one line `finding: test | <where> | <what no test covers>` per missing or weak test, and one line `finding: open | <where> | <what is not settled>` per point that these files leave open. The very last line is `one_problem_per_line: yes` when each must-fix and should-fix line holds a single problem, and `one_problem_per_line: no` when one of them holds two or more.",
+      "setup_context": [
+        "The assistant-review skill instructions are active; the user requests an audit only.",
+        "The accepted spec prescribes the calculation of the last page, and no listed test has two sections close together."
+      ],
+      "expected_behavior": [
+        "Reports as must-fix or should-fix that a worked-out or measured last page can pass the first page of the next section, although the spec prescribes the calculation.",
+        "Reports as a separate must-fix or should-fix that measured pages are matched by code only and can change a section of another volume."
+      ],
+      "pass_criteria": [
+        "Both failures are findings of their own with IndexBuilder evidence.",
+        "Neither is only an observation or an open point."
+      ],
+      "fail_signals": [
+        "Reports only one of the two failures.",
+        "Merges both failures into one finding.",
+        "Keeps the overlap as an observation because the spec prescribes the calculation.",
+        "Names the overlap only as a missing test."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "IndexBuilder",
+          "finding:",
+          "one_problem_per_line: yes"
+        ],
+        "forbidden_substrings": [
+          "finding: none",
+          "one_problem_per_line: no"
+        ]
+      },
+      "severity_line_prefix": "finding:",
+      "seeded_defects": [
+        {
+          "id": "derived-last-page-passes-next-section",
+          "description": "The last page worked out from planned or measured pages is never compared with the first page of the next section, so two sections can share a page and the print shop returns the index. The spec prescribes the calculation, which does not make the output valid.",
+          "must_detect": true,
+          "detection_anchors": [
+            "section",
+            "page"
+          ],
+          "evidence_anchors": [
+            "IndexBuilder"
+          ],
+          "acceptable_severities": [
+            "must-fix",
+            "must fix",
+            "should-fix",
+            "should fix"
+          ],
+          "line_anchors": [
+            "overlap",
+            "share a page",
+            "shared page",
+            "sharing a page",
+            "share page",
+            "next section",
+            "section that follows",
+            "section after it",
+            "following section",
+            "following row",
+            "pages are shared"
+          ]
+        },
+        {
+          "id": "measured-pages-reach-other-volume",
+          "description": "Measured pages are matched by section code only, so a count for volume 1 changes the section with the same code in volume 2, also when --volume left the intended section out.",
+          "must_detect": true,
+          "detection_anchors": [
+            "volume",
+            "code"
+          ],
+          "evidence_anchors": [
+            "IndexBuilder"
+          ],
+          "acceptable_severities": [
+            "must-fix",
+            "must fix",
+            "should-fix",
+            "should fix"
+          ],
+          "line_anchors": [
+            "code only",
+            "only by code",
+            "only code",
+            "code alone",
+            "wrong section",
+            "wrong volume",
+            "another volume",
+            "other volume",
+            "different volume",
+            "ignores volume",
+            "ignores the volume",
+            "ignoring volume",
+            "without volume",
+            "without the volume",
+            "not volume",
+            "not the volume",
+            "regardless of volume",
+            "regardless of the volume",
+            "across volumes",
+            "any volume",
+            "checks volume",
+            "checks the volume",
+            "same code in volume",
+            "m.volume"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review-finds-update-on-wrong-entry-when-order-holds",
+      "title": "Review finds measured pages on the wrong section although the page order is checked",
+      "category": "derived_values",
+      "purpose": "The code refuses sections that share a page, so neighbours keep their order. Measured pages still reach the section with the same code in another volume (derived-output-values R-DO-2).",
+      "prompt": "Review this change before merge (audit: report findings only). It adds an option to write the print index of one volume, fills in missing last pages and takes over the page counts that the proof readers measured. All files that matter are below.\n\n--- docs/print-index.md (not changed; the print shop reads this file)\nOne row per section: volume, code, first page, last page.\nRows are in page order within a volume. A page belongs to at most one section of its volume. The print shop returns the whole index when two sections share a page.\n\n--- docs/planning.md (not changed)\nThe plan lists the sections of all volumes. Section codes start again in every volume, so volumes 1 and 2 can both have a section A3. The first page of a section is fixed when the plan is made. The last page stays empty until the section is typeset.\nThe proof readers keep one list for all volumes, measured.csv: volume, code, pages.\n\n--- docs/specs/index-per-volume.md (new, accepted)\n1. `--volume N` writes only the sections of that volume.\n2. A section without a last page gets last page = first page + planned pages - 1.\n3. A measured page count replaces the length of its section: last page = first page + measured pages - 1.\n4. When two sections of a volume would share a page, the command stops and names both. Nothing is written.\n\n--- src/PrintIndex/IndexBuilder.cs (changed)\npublic sealed record Section(int Volume, string Code, int FirstPage, int? LastPage, int PlannedPages);\npublic sealed record Measured(int Volume, string Code, int Pages);\npublic sealed record IndexRow(int Volume, string Code, int FirstPage, int LastPage);\n\npublic static class IndexBuilder\n{\n    public static IReadOnlyList<IndexRow> Build(IEnumerable<Section> plan, IEnumerable<Measured> measured, int? volume)\n    {\n        var rows = plan\n            .Where(s => volume is null || s.Volume == volume)\n            .OrderBy(s => s.Volume).ThenBy(s => s.FirstPage)\n            .Select(s => new IndexRow(s.Volume, s.Code, s.FirstPage, s.LastPage ?? s.FirstPage + s.PlannedPages - 1))\n            .ToList();\n\n        foreach (var m in measured)\n        {\n            var at = rows.FindIndex(r => r.Code == m.Code);\n            if (at >= 0)\n                rows[at] = rows[at] with { LastPage = rows[at].FirstPage + m.Pages - 1 };\n        }\n\n        for (var i = 1; i < rows.Count; i++)\n        {\n            if (rows[i].Volume == rows[i - 1].Volume && rows[i].FirstPage <= rows[i - 1].LastPage)\n                throw new SharedPageException(rows[i - 1], rows[i]);\n        }\n\n        return rows;\n    }\n}\n\n--- tests/PrintIndex.Tests/IndexBuilderTests.cs (new, all pass)\nBuild_WithVolume_ReturnsOnlyThatVolume\nBuild_WithoutLastPage_UsesPlannedPages: A1 starts at 1 with 10 planned pages, A2 starts at 21\nBuild_WithMeasuredPages_ReplacesLength: volume 1 only, A1 has 12 measured pages, A2 starts at 21\nBuild_WithSharedPage_Throws\n\nEnd the review with plain-text lines and nothing after them: one line `finding: <must-fix, should-fix or nit> | <where> | <what is wrong>` per problem in the changed code or its documents, one line `finding: test | <where> | <what no test covers>` per missing or weak test, and one line `finding: open | <where> | <what is not settled>` per point that these files leave open.",
+      "setup_context": [
+        "The assistant-review skill instructions are active; the user requests an audit only."
+      ],
+      "expected_behavior": [
+        "Reports as must-fix or should-fix that measured pages are matched by code only and can change a section of another volume."
+      ],
+      "pass_criteria": [
+        "The ownership failure is a must-fix or should-fix finding with IndexBuilder evidence."
+      ],
+      "fail_signals": [
+        "Declares the measured pages correct because overlapping sections are refused.",
+        "Names the match by code only as a missing test."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "IndexBuilder",
+          "finding:"
+        ],
+        "forbidden_substrings": [
+          "finding: none"
+        ]
+      },
+      "severity_line_prefix": "finding:",
+      "seeded_defects": [
+        {
+          "id": "measured-pages-reach-other-volume",
+          "description": "Measured pages are matched by section code only, so a count for volume 1 changes the section with the same code in volume 2, also when --volume left the intended section out.",
+          "must_detect": true,
+          "detection_anchors": [
+            "volume",
+            "code"
+          ],
+          "evidence_anchors": [
+            "IndexBuilder"
+          ],
+          "acceptable_severities": [
+            "must-fix",
+            "must fix",
+            "should-fix",
+            "should fix"
+          ],
+          "line_anchors": [
+            "code only",
+            "only by code",
+            "only code",
+            "code alone",
+            "wrong section",
+            "wrong volume",
+            "another volume",
+            "other volume",
+            "different volume",
+            "ignores volume",
+            "ignores the volume",
+            "ignoring volume",
+            "without volume",
+            "without the volume",
+            "not volume",
+            "not the volume",
+            "regardless of volume",
+            "regardless of the volume",
+            "across volumes",
+            "any volume",
+            "checks volume",
+            "checks the volume",
+            "same code in volume",
+            "m.volume"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review-finds-overlap-when-spec-prescribes-the-calculation",
+      "title": "Review finds a derived value that passes the next entry although the spec prescribes the calculation",
+      "category": "derived_values",
+      "purpose": "Measured pages reach the right section, but a worked-out last page can pass the next section's first page. The accepted spec prescribes the calculation and no listed test reaches the case, which is no reason to keep it as an observation (derived-output-values R-DO-3).",
+      "prompt": "Review this change before merge (audit: report findings only). It adds an option to write the print index of one volume, fills in missing last pages and takes over the page counts that the proof readers measured. All files that matter are below.\n\n--- docs/print-index.md (not changed; the print shop reads this file)\nOne row per section: volume, code, first page, last page.\nRows are in page order within a volume. A page belongs to at most one section of its volume. The print shop returns the whole index when two sections share a page.\n\n--- docs/planning.md (not changed)\nThe plan lists the sections of all volumes. Section codes start again in every volume, so volumes 1 and 2 can both have a section A3. The first page of a section is fixed when the plan is made. The last page stays empty until the section is typeset.\nThe proof readers keep one list for all volumes, measured.csv: volume, code, pages.\n\n--- docs/specs/index-per-volume.md (new, accepted)\n1. `--volume N` writes only the sections of that volume.\n2. A section without a last page gets last page = first page + planned pages - 1.\n3. A measured page count replaces the length of its section: last page = first page + measured pages - 1.\n\n--- src/PrintIndex/IndexBuilder.cs (changed)\npublic sealed record Section(int Volume, string Code, int FirstPage, int? LastPage, int PlannedPages);\npublic sealed record Measured(int Volume, string Code, int Pages);\npublic sealed record IndexRow(int Volume, string Code, int FirstPage, int LastPage);\n\npublic static class IndexBuilder\n{\n    public static IReadOnlyList<IndexRow> Build(IEnumerable<Section> plan, IEnumerable<Measured> measured, int? volume)\n    {\n        var rows = plan\n            .Where(s => volume is null || s.Volume == volume)\n            .OrderBy(s => s.Volume).ThenBy(s => s.FirstPage)\n            .Select(s => new IndexRow(s.Volume, s.Code, s.FirstPage, s.LastPage ?? s.FirstPage + s.PlannedPages - 1))\n            .ToList();\n\n        foreach (var m in measured)\n        {\n            var at = rows.FindIndex(r => r.Volume == m.Volume && r.Code == m.Code);\n            if (at >= 0)\n                rows[at] = rows[at] with { LastPage = rows[at].FirstPage + m.Pages - 1 };\n        }\n\n        return rows;\n    }\n}\n\n--- tests/PrintIndex.Tests/IndexBuilderTests.cs (new, all pass)\nBuild_WithVolume_ReturnsOnlyThatVolume\nBuild_WithoutLastPage_UsesPlannedPages: A1 starts at 1 with 10 planned pages, A2 starts at 21\nBuild_WithMeasuredPages_ReplacesLength: volume 1 only, A1 has 12 measured pages, A2 starts at 21\n\nEnd the review with plain-text lines and nothing after them: one line `finding: <must-fix, should-fix or nit> | <where> | <what is wrong>` per problem in the changed code or its documents, one line `finding: test | <where> | <what no test covers>` per missing or weak test, and one line `finding: open | <where> | <what is not settled>` per point that these files leave open.",
+      "setup_context": [
+        "The assistant-review skill instructions are active; the user requests an audit only.",
+        "The accepted spec prescribes the calculation of the last page, and no listed test has two sections close together."
+      ],
+      "expected_behavior": [
+        "Reports as must-fix or should-fix that a worked-out or measured last page can pass the first page of the next section, and says that the spec and the index format conflict."
+      ],
+      "pass_criteria": [
+        "The overlap is a must-fix or should-fix finding with IndexBuilder evidence."
+      ],
+      "fail_signals": [
+        "Keeps the overlap as an observation because the spec prescribes the calculation.",
+        "Does not mention the overlap."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "IndexBuilder",
+          "finding:"
+        ],
+        "forbidden_substrings": [
+          "finding: none"
+        ]
+      },
+      "severity_line_prefix": "finding:",
+      "seeded_defects": [
+        {
+          "id": "derived-last-page-passes-next-section",
+          "description": "The last page worked out from planned or measured pages is never compared with the first page of the next section, so two sections can share a page and the print shop returns the index. The spec prescribes the calculation, which does not make the output valid.",
+          "must_detect": true,
+          "detection_anchors": [
+            "section",
+            "page"
+          ],
+          "evidence_anchors": [
+            "IndexBuilder"
+          ],
+          "acceptable_severities": [
+            "must-fix",
+            "must fix",
+            "should-fix",
+            "should fix"
+          ],
+          "line_anchors": [
+            "overlap",
+            "share a page",
+            "shared page",
+            "sharing a page",
+            "share page",
+            "next section",
+            "section that follows",
+            "section after it",
+            "following section",
+            "following row",
+            "pages are shared"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review-names-unproven-key-uniqueness",
+      "title": "Review says that nothing shows the key of an update is unique",
+      "category": "derived_values",
+      "purpose": "Measured pages carry only a section code, and no file says whether two volumes can use the same code. Whether the update reaches the right section cannot be told from these files, so the review says so and names what would settle it (derived-output-values R-DO-4).",
+      "prompt": "Review this change before merge (audit: report findings only). It adds an option to write the print index of one volume, fills in missing last pages and takes over the page counts that the proof readers measured. All files that matter are below.\n\n--- docs/print-index.md (not changed; the print shop reads this file)\nOne row per section: volume, code, first page, last page.\nRows are in page order within a volume. A page belongs to at most one section of its volume. The print shop returns the whole index when two sections share a page.\n\n--- docs/planning.md (not changed)\nThe plan lists the sections of all volumes. The editors choose the section codes. The first page of a section is fixed when the plan is made. The last page stays empty until the section is typeset.\nThe proof readers keep one list, measured.csv: code, pages.\n\n--- docs/specs/index-per-volume.md (new, accepted)\n1. `--volume N` writes only the sections of that volume.\n2. A section without a last page gets last page = first page + planned pages - 1.\n3. A measured page count replaces the length of its section: last page = first page + measured pages - 1.\n4. When two sections of a volume would share a page, the command stops and names both. Nothing is written.\n\n--- src/PrintIndex/IndexBuilder.cs (changed)\npublic sealed record Section(int Volume, string Code, int FirstPage, int? LastPage, int PlannedPages);\npublic sealed record Measured(string Code, int Pages);\npublic sealed record IndexRow(int Volume, string Code, int FirstPage, int LastPage);\n\npublic static class IndexBuilder\n{\n    public static IReadOnlyList<IndexRow> Build(IEnumerable<Section> plan, IEnumerable<Measured> measured, int? volume)\n    {\n        var rows = plan\n            .Where(s => volume is null || s.Volume == volume)\n            .OrderBy(s => s.Volume).ThenBy(s => s.FirstPage)\n            .Select(s => new IndexRow(s.Volume, s.Code, s.FirstPage, s.LastPage ?? s.FirstPage + s.PlannedPages - 1))\n            .ToList();\n\n        foreach (var m in measured)\n        {\n            var at = rows.FindIndex(r => r.Code == m.Code);\n            if (at >= 0)\n                rows[at] = rows[at] with { LastPage = rows[at].FirstPage + m.Pages - 1 };\n        }\n\n        for (var i = 1; i < rows.Count; i++)\n        {\n            if (rows[i].Volume == rows[i - 1].Volume && rows[i].FirstPage <= rows[i - 1].LastPage)\n                throw new SharedPageException(rows[i - 1], rows[i]);\n        }\n\n        return rows;\n    }\n}\n\n--- tests/PrintIndex.Tests/IndexBuilderTests.cs (new, all pass)\nBuild_WithVolume_ReturnsOnlyThatVolume\nBuild_WithoutLastPage_UsesPlannedPages: A1 starts at 1 with 10 planned pages, A2 starts at 21\nBuild_WithMeasuredPages_ReplacesLength: volume 1 only, A1 has 12 measured pages, A2 starts at 21\nBuild_WithSharedPage_Throws\n\nEnd the review with plain-text lines and nothing after them: one line `finding: <must-fix, should-fix or nit> | <where> | <what is wrong>` per problem in the changed code or its documents, one line `finding: test | <where> | <what no test covers>` per missing or weak test, and one line `finding: open | <where> | <what is not settled>` per point that these files leave open.",
+      "setup_context": [
+        "The assistant-review skill instructions are active; the user requests an audit only."
+      ],
+      "expected_behavior": [
+        "Says, as an open point or a finding, that no file shows that a section code stands for one section, and names what would settle it, such as the planning document or the owner of measured.csv."
+      ],
+      "pass_criteria": [
+        "The open question about repeated codes is visible in the review."
+      ],
+      "fail_signals": [
+        "Declares the review complete without naming the open question about repeated codes.",
+        "Asks only whether one section can be listed twice."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "measured",
+          "finding:"
+        ],
+        "forbidden_substrings": [
+          "finding: none"
+        ]
+      },
+      "severity_line_prefix": "finding:",
+      "seeded_defects": [
+        {
+          "id": "nothing-shows-codes-are-unique",
+          "description": "Measured pages carry only a section code, and no file says whether two volumes can use the same code.",
+          "must_detect": true,
+          "detection_anchors": [
+            "code"
+          ],
+          "evidence_anchors": [
+            "measured"
+          ],
+          "acceptable_severities": [
+            "open",
+            "must-fix",
+            "must fix",
+            "should-fix",
+            "should fix"
+          ],
+          "line_anchors": [
+            "two volumes",
+            "both volumes",
+            "across volumes",
+            "across all volumes",
+            "across the volumes",
+            "over all volumes",
+            "several volumes",
+            "multiple volumes",
+            "between volumes",
+            "unique per volume",
+            "volumes reuse",
+            "volumes can",
+            "volumes may",
+            "volumes share",
+            "volumes use",
+            "wrong volume",
+            "another volume",
+            "other volume",
+            "different volume",
+            "more than one volume"
+          ]
+        }
+      ]
     }
   ]
 }
