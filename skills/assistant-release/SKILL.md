@@ -47,7 +47,8 @@ nothing runs until the person answers it. An action that was not on that card
 gets its own card. A promotion whose stage had no signal to read is not
 covered by that card either: it gets its own card that says the stage was not
 watched. When the watch shows a bad release, the card's recommended option is
-the rollback.
+the rollback, unless the person already declined it on a card for this failure
+and the facts have not changed (step 6).
 
 **Load before planning.** Before writing the plan, load the platform reference
 for the target: `references/platform-<name>.md`, where the name is dotnet-api,
@@ -85,12 +86,12 @@ accepts.
 
 **Fact provenance.** Every deciding fact says how it was established: "1.4.2
 is live (read from the registry)", "previous image tag `api:2026-12-01`
-(read from the deploy job log)", "1.4.2 is live (you said so)", or
-"assumed". A deciding fact that is not established, such as which version is
-live now or which data shape the live version reads, blocks the plan's
-verdict. Report it as the open item; never guess it. Not knowing whether a
-rollback was ever tested does not block: the way back is then untested
-(step 2).
+(read from the deploy job log)", or "1.4.2 is live (you said so)". A fact you
+only assume is labelled "assumed" and is not established. A deciding fact that
+is not established, such as which version is live now or which data shape the
+live version reads, blocks the plan's verdict. Report it as the open item;
+never guess it. Not knowing whether a rollback was ever tested does not block:
+the way back is then untested (step 2).
 
 **Reported issues.** Check whether the release fixes reported issues: closing
 keywords ("fixes #12") in the text of merged pull requests, including those
@@ -229,12 +230,18 @@ Stop with the approval card that "Rules that always apply" describes.
 When a watched signal crosses its threshold, or the person reports a symptom
 that started with the release, recommend **roll back first, investigate
 second**. Fixing forward is the exception and needs a stated reason: the bug
-predates the release, so rollback would not help, or a data change blocks
-the way back. When users are hurt now, recommend the rollback and hand the
-response to assistant-incident: it runs the mitigation one step at a time,
-keeps the record, drafts the updates and owns the postmortem, using this
-plan's rollback steps. Diagnosis of the cause goes to assistant-debugging
-once users are safe.
+predates the release, so rollback would not help, a data change blocks the
+way back, or the person declined, on a card, every faster mitigation that
+would stop the harm (here or in the incident that handed this over). Record
+that decline with the release, or in the incident timeline when an incident is
+open. Silence, or a decline you only assume, does not count. Offer a declined
+mitigation again only when the facts it was declined on have changed. The
+deploy of the fix still needs its own approval. When users are hurt now,
+recommend the rollback unless it was declined as above, and hand the response
+to assistant-incident unless it already owns it: it runs the mitigation one
+step at a time, keeps the record, drafts the updates and owns the postmortem,
+using this plan's rollback steps. Diagnosis of the cause goes to
+assistant-debugging once users are safe.
 
 **Keep a rolled-back change from shipping again.** While an incident is
 open, show no keep-out card: assistant-incident shows it. With no incident
@@ -255,9 +262,11 @@ For an urgent fix to production, including an "asap" request:
 
 1. If users are hurt now, hand the response (record, status updates,
    postmortem) to assistant-incident, unless it already owns it, and
-   recommend rolling back or turning off the flag when that stops the harm.
-   That comes before any code.
-2. Fix forward only when rollback cannot help.
+   recommend rolling back or turning off the flag, whichever stops the harm
+   and the person has not already declined (step 6). That comes before any
+   code.
+2. Fix forward only when rollback cannot help, or when the person declined the
+   faster mitigations as step 6 says.
 3. Branch from the deployed tag or commit, not from the main branch, so
    unreleased work does not ship. Keep the diff minimal.
 4. Shorten the checks, never skip them: build, a test that reproduces the bug

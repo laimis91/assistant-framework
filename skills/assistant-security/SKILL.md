@@ -44,7 +44,7 @@ Use a consistent severity scale:
 - **critical**: immediate exploitation or breach risk;
 - **high**: significant vulnerability needing attention before release;
 - **medium**: material weakness with limited or conditional exploitability;
-- **low**: minor exposure or defense improvement.
+- **low**: a confirmed path with minor exposure or impact. Hardening advice with no attack path is not a finding.
 
 State the assessed scope, result, and confidence; report residual risks, inaccessible areas, and evidence gaps that limit a clean conclusion. Omit empty reporting sections. If structured output is requested, preserve `findings` with `severity`, `category`, `description`, `impact`, and `remediation`; include evidence and attack path, `summary`, highest material `risk_level` (or `none`), and prioritized `action_items` when findings require fixes. Put needs-validation items in a separate `needs_validation` list (each with `hypothesis`, `blocking_fact` and `safe_check`), never in `findings`. When this perspective runs inside a Review specialist pass that returns the canonical Reviewer schema, map each needs-validation item to an `observations` entry with the blocking fact in `evidence_gap` and the owner check in `follow_up`, never to `findings`.
 
