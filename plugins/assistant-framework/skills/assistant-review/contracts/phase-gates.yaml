@@ -24,7 +24,7 @@ gates:
     exit_assertions:
 
       - id: E1
-        check: "review_scope is resolved to one of: files, changes, task, pr, content"
+        check: "review_scope is resolved to one of: files, changes, task, pr, branch, content"
         on_fail: "Determine scope from the request, git state and the plan file or task journal, or ask user"
 
       - id: E2
@@ -112,7 +112,7 @@ gates:
         on_fail: "Resolve reviewer_context only at pass start, rebuild the bounded bundle from dispatch_context_bundles, exclude untriggered checklist sections, and use the shared task guard for allowed transient/schema correction before terminal incomplete coverage."
 
       - id: RS2A
-        check: "Workflow-composed evidence_ref binds the canonical decision, current assessment, every due selected check and applicable due/executable binding result, exclusions, and source. Require it with passed results for due checks and after every source fix; source fixes invalidate the batch and forbid not_applicable. no_build_scope requires no required/occurred fix and no due selected or applicable due/executable binding check. Standalone review-fix requires build/tests."
+        check: "Workflow-composed evidence_ref binds the canonical decision, current assessment, every due selected check and applicable due/executable binding result, exclusions, and source. Require it with passed results for due checks and after every source fix; source fixes invalidate the batch and forbid not_applicable. no_build_scope requires no required/occurred fix and no due selected or applicable due/executable binding check. Standalone review-fix requires build/tests, unless the reviewed material and every file the fixes changed are plain documents that cannot be built or tested (prose, specs, plans, tickets; never code, configuration or skill files); evidence_ref then points to the passed check that fits the document."
         on_fail: "Block Reviewer dispatch. Resolve the carried selection and applicable binding constraints, run or reuse current successful evidence for every due check, and require a current evidence_ref after source fixes; use no_build_scope only under its exact workflow-composed condition."
 
       - id: RS2B
@@ -173,6 +173,11 @@ gates:
         condition: "architecture_decision_pack_review_required is true"
         on_fail: "Review the Pack's source/revision freshness, material questions and invalidators, boundaries/lifecycle, control/early-exit and ownership/disposal decisions, resource envelope, extension-registration and representative-path checks, semantic type and primitive-exception ledger, falsifiable quality scenarios, compatibility/extension seam, and verification/rollback before declaring clean."
 
+      - id: RS_COMPLEXITY
+        check: "Each changed function with nested branches or loops that the reviewer flags as hard to follow carries a cognitive-complexity estimate from references/cognitive-complexity.md, and no finding rests on that estimate alone as blocking"
+        condition: "the reviewed change adds or edits executable code"
+        on_fail: "Estimate the flagged functions with references/cognitive-complexity.md, show the counted lines, and downgrade any finding that rests only on the estimate to should-fix"
+
       - id: RS_RULE_DISTILLATION
         check: "When an evidenced recurring process gap or high-impact repeatable failure merits prevention: review_finding_rule_distillation classifies the applicable canonical findings with evidence and promotion decision; severity alone is no ordinary trigger. Existing mapped canonical_review_finding_rule_distillation_expectations fixtures still classify every unique active/fixed must-fix ID exactly once"
         on_fail: "Load references/review-finding-permanent-rule.md and classify applicable findings before final review output"
@@ -186,7 +191,7 @@ gates:
     exit_assertions:
 
       - id: EV1
-        check: "Decision is EXIT_CLEAN, EXIT_ISSUES_FIXED, EXIT_INCOMPLETE_COVERAGE, ESCALATE_PIVOT_RESTART, or CONTINUE. Escalation requires the shared task guard, an applicable material-change decision, or a finding disputed under FIX_STEP F_FINDING_CONFIRMATION; a dispute selects ESCALATE_PIVOT_RESTART only after the confirmed findings of its round are closure-checked, and the result is HAS_REMAINING_ITEMS. Positive round ordinals have no cumulative ceiling."
+        check: "Decision is EXIT_CLEAN, EXIT_ISSUES_FIXED, EXIT_REMAINING_FINDINGS, EXIT_INCOMPLETE_COVERAGE, ESCALATE_PIVOT_RESTART, or CONTINUE. EXIT_REMAINING_FINDINGS is for complete coverage with must-fix or should-fix findings left, and its result is HAS_REMAINING_ITEMS; it is allowed only in audit, or in review-fix when each of them is a should-fix explicitly deferred with a reason. Nits do not affect it. An unfixed must-fix in review-fix is never a reason to select it. Escalation requires the shared task guard, an applicable material-change decision, or a finding disputed under FIX_STEP F_FINDING_CONFIRMATION; a dispute selects ESCALATE_PIVOT_RESTART only after the confirmed findings of its round are closure-checked, and the result is HAS_REMAINING_ITEMS; on the compact light workflow path the dispute stops the fix loop and the handoff asks the user, without that packet. Positive round ordinals have no cumulative ceiling."
         on_fail: "Select a supported decision using the common task guard in references/operating-guidance.md. Retain completed checkpoints before later blockers; preserve authority, coverage and acceptance gates."
 
       - id: EV2
@@ -223,13 +228,13 @@ gates:
         on_fail: "Wait for every expected pass result, aggregate once, then stop after round 1 and present the evidence-backed audit findings."
 
       - id: EV9
-        check: "The normal review-fix path is round 1 complete review batch, fixes and validation when needed, then one fresh round 2 re-review batch on a new snapshot"
+        check: "The normal review-fix path is round 1 complete review batch, fixes and validation when needed, then one fresh round 2 re-review batch on a new snapshot. A batch that ends incomplete or invalidated with none of its findings fixed may be replaced; the replacement takes the next round number with reason incomplete_coverage"
         condition: "mode == review-fix"
         on_fail: "After round 1 fixes, invalidate the old batch, validate, freeze a new snapshot, and perform one fresh complete round 2 re-review batch; do not schedule more rounds by default."
 
       - id: EV10
-        check: "Round 3+ has a recorded additional_round_reason backed by new evidence from changed_files, unresolved_finding, validation_failure, regression_or_drift, or changed_hypothesis. Score below threshold alone is insufficient."
-        condition: "round >= 3"
+        check: "Round 3+ has a recorded additional_round_reason backed by new evidence from changed_files, unresolved_finding, validation_failure, regression_or_drift, or changed_hypothesis, or by incomplete_coverage when the round replaces a batch that was incomplete or invalidated with none of its findings fixed. A round 2 that replaces such a batch also records incomplete_coverage. Score below threshold alone is insufficient."
+        condition: "round >= 3, or round 2 replaces a batch that was incomplete or invalidated with none of its findings fixed"
         on_fail: "Do not start or continue the additional round. Exit with the available evidence and residual risk, or record one allowed reason with a concrete evidence pointer created after the prior review began."
 
   # ─────────────────────────────────────────────
@@ -243,14 +248,14 @@ gates:
 
       - id: F_FINDING_CONFIRMATION
         check: "Before any source/test mutation or mutation dispatch for a finding, the fixer has recorded that it confirmed the finding's failure mechanism against the cited code (file:line). When the fix disposes, releases, closes, unsubscribes, deletes or narrows an object or shared state, the record also names the object's creation site (new, factory or container registration), its other users, and the owner of its release: the creating code, or the container or scope for a service the container creates. When the finding claims that a third-party or platform version, package, API, language feature, command-line flag, model ID or configuration key does not exist or is missing from the version the project uses, is deprecated or removed, or is not the latest, the record also names the current source checked (the lock file, the installed SDK or package, the package registry or the vendor's changelog) and the date it was checked. The cited line and remembered knowledge do not confirm such a claim. A finding whose failure mechanism holds is confirmed even when its suggested fix or the object it names is wrong; the fix then targets the confirmed mechanism and the record names the refuted part. No finding the fixer refutes or cannot confirm is edited or sent to a writer as an exact edit."
-        on_fail: "Make no edit and dispatch no writer for that finding. Record the dispute: counter-evidence at file:line, or cannot confirm with the missing fact. A dispatched fixer returns the dispute to the orchestrator, which, outside the compact light workflow path, records pivot_restart_decision with trigger pivot, selected_action block_for_user and reapproval_required true for the disputed findings only. Confirmed findings in the same round are still fixed, validated and closure-checked; the review then exits HAS_REMAINING_ITEMS with each disputed finding in remaining_items."
+        on_fail: "Make no edit and dispatch no writer for that finding. Record the dispute: counter-evidence at file:line, or cannot confirm with the missing fact. A dispatched fixer returns the dispute to the orchestrator, which, outside the compact light workflow path, records pivot_restart_decision with trigger pivot, selected_action block_for_user and reapproval_required true for the disputed findings only. Confirmed findings in the same round are still fixed, validated and closure-checked; the review then exits HAS_REMAINING_ITEMS with each disputed finding in remaining_items, or, on the compact light workflow path, cites each dispute in the light result's evidence."
 
       - id: F_CHANGE_IMPACT_APPLICABILITY
         check: "Before any source/test mutation or mutation dispatch, record change_impact_applicability with impact_scope and applicability_reason; local behavior requires causal_evidence_ref. Shared/unresolved or explicitly carried expanded work sets expanded_artifact_carried=true. Cosmetic work records not_applicable."
         on_fail: "Stop before edits or mutation dispatch; load references/change-impact.md and record valid applicability before selecting the local or expanded path."
 
       - id: F_REVIEW_VERIFICATION_SELECTION
-        check: "For workflow_composed review-fix, before source/test mutation or mutation dispatch, compare each finding's failure, oracle, and applicable binding requirements with the current build_test_verification_ref. Reuse an adequate decision unchanged. If a finding adds an uncovered failure, oracle, or binding gap, the composing workflow invokes assistant-verification and binds its refreshed canonical decision, packet-local tdd_applies from the due selected_check_ids/applicable_check_ids intersection and current plan approval before mutation. When tdd_applies is true, return the finding's aggregate_finding_id, source_finding_ids, source_provenance, failure/oracle, scope, unchanged verification_decision, due selected_check_ids, and exact binding_obligation_refs to the composing workflow's Build owner; do not mutate or dispatch the review fixer. The Build owner uses assistant-tdd's existing execution_lane. Missing or inconsistent selection, TDD applicability, approval, or impact state blocks mutation. When its existing trigger applies, satisfy F_CHANGE_IMPACT_PREBUILD against the refreshed obligations before mutation. Standalone review-fix retains mandatory build/tests."
+        check: "For workflow_composed review-fix, before source/test mutation or mutation dispatch, compare each finding's failure, oracle, and applicable binding requirements with the current build_test_verification_ref. Reuse an adequate decision unchanged. If a finding adds an uncovered failure, oracle, or binding gap, the composing workflow invokes assistant-verification and binds its refreshed canonical decision, packet-local tdd_applies from the due selected_check_ids/applicable_check_ids intersection and current plan approval before mutation. When tdd_applies is true, return the finding's aggregate_finding_id, source_finding_ids, source_provenance, failure/oracle, scope, unchanged verification_decision, due selected_check_ids, and exact binding_obligation_refs to the composing workflow's Build owner; do not mutate or dispatch the review fixer. The Build owner uses assistant-tdd's existing execution_lane. Missing or inconsistent selection, TDD applicability, approval, or impact state blocks mutation. When its existing trigger applies, satisfy F_CHANGE_IMPACT_PREBUILD against the refreshed obligations before mutation. Standalone review-fix retains mandatory build/tests, unless the reviewed material and every file the fixes changed are plain documents that cannot be built or tested (prose, specs, plans, tickets; never code, configuration or skill files)."
         condition: "review_preparation_mode == workflow_composed"
         on_fail: "Stop before source/test mutation or dispatch. Return uncovered verification needs to the composing workflow to invoke assistant-verification, resolve approval and impact state, and bind a consistent packet-local TDD decision. For active TDD, return the current finding and exact decision/selected-check/binding context to the Build owner and wait for assistant-tdd completion before fresh Review. Reuse a sufficient current decision without reselection; wait for any required reapproval."
 
@@ -261,7 +266,7 @@ gates:
     exit_assertions:
 
       - id: F1
-        check: "ALL must-fix items were addressed (not just some): each is fixed, or disputed under F_FINDING_CONFIRMATION with its recorded evidence, a pivot_restart_decision with selected_action block_for_user, and an entry in remaining_items"
+        check: "ALL must-fix items were addressed (not just some): each is fixed, or disputed under F_FINDING_CONFIRMATION with its recorded evidence, a pivot_restart_decision with selected_action block_for_user, and an entry in remaining_items. On the compact light workflow path a dispute is cited in the light result's evidence instead of a pivot_restart_decision and remaining_items entry"
         on_fail: "Fix remaining must-fix items before proceeding. A must-fix that cannot be confirmed against the code follows F_FINDING_CONFIRMATION on_fail instead of being edited"
 
       - id: F2
@@ -288,18 +293,13 @@ gates:
 
       - id: V1
         check: "Build was run and passed (exit code 0)"
-        condition: "review_preparation_mode == standalone or the current due selected CheckSpec's claim, oracle, or procedure, or a resolved binding constraint, requires a build"
+        condition: "review_preparation_mode == standalone and the reviewed material or a file the fixes changed is anything other than a plain document (prose, specs, plans, tickets; code, configuration and skill files are never plain documents), or the current due selected CheckSpec's claim, oracle, or procedure, or a resolved binding constraint, requires a build"
         on_fail: "Fix build errors before incrementing round"
 
       - id: V2
         check: "Tests were run and all pass (0 failures)"
-        condition: "review_preparation_mode == standalone or the current due selected CheckSpec's claim, oracle, or procedure, or a resolved binding constraint, requires an automated test"
+        condition: "review_preparation_mode == standalone and the reviewed material or a file the fixes changed is anything other than a plain document (prose, specs, plans, tickets; code, configuration and skill files are never plain documents), or the current due selected CheckSpec's claim, oracle, or procedure, or a resolved binding constraint, requires an automated test"
         on_fail: "Fix failing tests before incrementing round"
-
-      - id: V3
-        check: "Each changed function with nested branches or loops that the reviewer flags as hard to follow carries a cognitive-complexity estimate from references/cognitive-complexity.md, and no finding rests on that estimate alone as blocking"
-        condition: "the reviewed change adds or edits executable code"
-        on_fail: "Estimate the flagged functions with references/cognitive-complexity.md, show the counted lines, and downgrade any finding that rests only on the estimate to should-fix"
 
       - id: V4
         check: "After any source fix, invalidate the current batch and refresh build_test_verification_ref.evidence_ref to current passed selected/binding verification with canonical decision, assessment, results, exclusions, and source binding before every pass in the next frozen-snapshot batch; not_applicable is absent. For active TDD, require the actual complete current assistant-tdd cycle_log for the same decision and selected/applicable ID, including right-reason authorizing RED and passing GREEN and REFACTOR invocations, before that batch."
@@ -390,9 +390,9 @@ invariants:
     scope: all_rounds
     on_fail: "Use the existing manifest/ledger/final summary and report the unresolved gap."
   - id: INV0
-    check: "Only ONE summary is presented to the user — no intermediate results are shown during the loop"
+    check: "Only ONE summary is presented to the user — no intermediate results are shown during the loop, apart from what the user needs to answer a required decision (INV3)"
     scope: all_rounds
-    on_fail: "Do not print findings or summaries until the loop exits. Buffer all output for the final summary."
+    on_fail: "Do not print findings or summaries until the loop exits. Buffer all output for the final summary, except what a required decision needs (INV3)."
 
   - id: INV1
     check: "previously_fixed ledger only grows — items are never removed; closure verification may update status and does not suppress incomplete or regressed findings"
@@ -405,9 +405,9 @@ invariants:
     on_fail: "Rebuild finding_filter_policy from file/line evidence, concrete impact and the smallest useful fix; speculative concerns remain non-blocking Observations and the shared task guard governs continuation before dispatching review."
 
   - id: INV3
-    check: "The agent never pauses between rounds to ask the user — the loop is autonomous"
+    check: "The agent does not pause between rounds for routine confirmation — the loop is autonomous. It stops for the user only where a gate requires it: a pivot_restart_decision, a required reapproval, or a decision only the user can make"
     scope: all_rounds
-    on_fail: "This is the core violation of this skill. Continue the loop without waiting."
+    on_fail: "This is the core violation of this skill. Continue the loop without waiting, unless one of those required decisions is pending."
 
   - id: INV4
     check: "Finding-count changes are explained by fixed items, regressions, drift, or newly discovered evidence"
@@ -450,10 +450,10 @@ invariants:
     on_fail: "Run the Agentic Loop Safety Checklist before declaring the review clean; report missing bounds, stop conditions, retry caps, empty-result handling, tool-error routing, stagnation detection, cost/token guards, or low-confidence escalation as findings."
 
   - id: INV10
-    check: "Every round 3+ dispatch carries one allowed additional_round_reason and new evidence; score below threshold alone never authorizes another round"
+    check: "Every round 3+ dispatch, and every round 2 that replaces a batch that was incomplete or invalidated with none of its findings fixed (reason incomplete_coverage), carries one allowed additional_round_reason and its evidence; score below threshold alone never authorizes another round"
     scope: all_rounds
-    condition: "round >= 3"
-    on_fail: "Stop before dispatch and either record allowed new evidence from changed files, an unresolved finding, validation failure, regression/drift, or a changed hypothesis, or exit with residual risk."
+    condition: "round >= 3, or round 2 replaces a batch that was incomplete or invalidated with none of its findings fixed"
+    on_fail: "Stop before dispatch and either record allowed new evidence from changed files, an unresolved finding, validation failure, regression/drift, or a changed hypothesis, or record incomplete_coverage with the failed batch it replaces, or exit with residual risk."
 
   - id: INV11
     check: "An applicable Architecture Decision Pack is reviewed as a fresh, falsifiable decision record rather than generic architecture advice or a permanent global memory"

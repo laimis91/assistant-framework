@@ -128,7 +128,7 @@ artifacts:
   - name: pivot_restart_decision
     type: object
     required: conditional
-    condition: "the shared task guard reports the source-bound effective window of consecutive unproductive semantic cycles (default three), a material change requires a new decision, or a finding is disputed under FIX_STEP F_FINDING_CONFIRMATION"
+    condition: "the shared task guard reports the source-bound effective window of consecutive unproductive semantic cycles (default three), a material change requires a new decision, or a finding is disputed under FIX_STEP F_FINDING_CONFIRMATION outside the compact light workflow path, which cites the dispute in its evidence instead"
     description: "Orchestrator-owned decision packet created before another review/fix/QA/build dispatch after stagnant or pivot-triggered quality loops."
     validation: "Must include trigger, evidence, affected_slice_or_round, options_considered, selected_action, reapproval_required, next_agent, recovery_pointer, and exact_next_action. Reapproval is required when scope, files, behavior, risk, verification, or acceptance criteria change. For findings disputed under F_FINDING_CONFIRMATION, affected_slice_or_round names only the disputed findings and its reapproval covers only them; the confirmed findings of the round still go through validation and closure before the review exits."
     on_fail: "Pause the loop and create the pivot_restart_decision before continuing; do not silently continue after stagnation or pivot."
@@ -620,8 +620,8 @@ artifacts:
         required: conditional
         condition: "rounds >= 2"
         description: "Historical evidence for every review round after round 1"
-        validation: "Contains one entry for every round from 2 through rounds; round 2 records changed-files/fix evidence retrospectively, and score below threshold alone is not an allowed entry."
-        on_fail: "Record changed-files/fix evidence for round 2 and one allowed new-evidence reason for every round 3+."
+        validation: "Contains one entry for every round from 2 through rounds; round 2 records changed-files/fix evidence retrospectively, or incomplete_coverage when it replaces a failed batch, and score below threshold alone is not an allowed entry."
+        on_fail: "Record changed-files/fix evidence for round 2, or incomplete_coverage when it replaces a failed batch, and one allowed reason for every round 3+."
         object_fields:
           - name: round
             type: int
@@ -630,8 +630,8 @@ artifacts:
           - name: reason
             type: enum
             required: true
-            enum_values: [changed_files, unresolved_finding, validation_failure, regression_or_drift, changed_hypothesis]
-            validation: "Round 2 is changed_files only and cites the source fix plus refreshed build/test evidence. The other reasons are available only for round 3 or later."
+            enum_values: [changed_files, unresolved_finding, validation_failure, regression_or_drift, changed_hypothesis, incomplete_coverage]
+            validation: "After a fix, round 2 is changed_files and cites the source fix plus refreshed build/test evidence. incomplete_coverage is for any round from 2 that replaces a batch that was incomplete or invalidated with none of its findings fixed, and cites that batch; it is invalid after a complete batch, once a finding of the replaced batch was fixed, whoever fixed it, and in audit, which starts no replacement. The other reasons are available only for round 3 or later."
           - name: evidence_ref
             type: string
             required: true
@@ -683,7 +683,7 @@ artifacts:
         type: object[]
         required: false
         condition: "result == HAS_REMAINING_ITEMS"
-        description: "Unresolved items at shared semantic stagnation, an actual authority/resource blocker, or a finding disputed under FIX_STEP F_FINDING_CONFIRMATION (refuted or not confirmable against the code, so left unedited)"
+        description: "Items left at the end: every must-fix and should-fix finding of an audit, a should-fix deferred with a reason, unresolved items at shared semantic stagnation or an actual authority/resource blocker, or a finding disputed under FIX_STEP F_FINDING_CONFIRMATION (refuted or not confirmable against the code, so left unedited)"
         object_fields:
           - name: severity
             type: enum
@@ -1004,8 +1004,9 @@ artifacts:
           - name: drift_status
             type: enum
             required: true
-            enum_values: [GENUINE, SUSPICIOUS, DRIFT, REGRESSION, STAGNATION, NEUTRAL]
+            enum_values: [NOT_APPLICABLE, GENUINE, SUSPICIOUS, DRIFT, REGRESSION, STAGNATION, NEUTRAL]
             description: "Whether score change correlates with finding count change"
+            validation: "The first scored round is NOT_APPLICABLE or NEUTRAL; a round without a recomputed aggregate has no entry. Later scored rounds are compared with the previous scored round and follow the order in references/score-tracking.md: a negative score delta is REGRESSION; a positive delta with fewer findings is GENUINE, or SUSPICIOUS above +1.0; any other positive delta is DRIFT; the second flat delta in a row with the same positive finding count is STAGNATION; any other flat delta is NEUTRAL."
 
   - name: agentic_loop_safety_review
     type: object
@@ -1165,20 +1166,20 @@ artifacts:
     required: true
     condition: "mode == review-fix"
     description: "Verification evidence after all fixes applied"
-    validation: "Standalone review-fix must show successful build and test results after its fixes. Workflow-composed review requires evidence_ref equal to build_test_verification_ref.evidence_ref when any due selected check or applicable due/executable binding check applies, or a source fix is required or occurred; not_applicable build_result is permitted only when no due selected or applicable due/executable binding build check applies and no build was executed. test_summary is required when a due selected check or applicable due/executable binding obligation requires an automated test."
+    validation: "Standalone review-fix must show successful build and test results after its fixes, unless the reviewed material and every file the fixes changed are plain documents that cannot be built or tested (prose, specs, plans, tickets; never code, configuration or skill files): it then reports build_result not_applicable, zero test counts, and evidence_ref for the passed check that fits the document. Workflow-composed review requires evidence_ref equal to build_test_verification_ref.evidence_ref when any due selected check or applicable due/executable binding check applies, or a source fix is required or occurred; not_applicable build_result is permitted only when no due selected or applicable due/executable binding build check applies and no build was executed. test_summary is required when a due selected check or applicable due/executable binding obligation requires an automated test."
     object_fields:
       - name: evidence_ref
         type: string
         required: conditional
-        condition: "review_preparation_mode == workflow_composed and (a due selected check or applicable due/executable binding check applies, or a source fix is required or occurred)"
+        condition: "review_preparation_mode == workflow_composed and (a due selected check or applicable due/executable binding check applies, or a source fix is required or occurred), or review_preparation_mode == standalone and build_result == not_applicable"
         description: "Current verification evidence ref carried from build_test_verification_ref.evidence_ref."
-        validation: "Equals build_test_verification_ref.evidence_ref unchanged. It carries current selected/binding verification evidence for workflow-composed review and is omitted for standalone review-fix."
+        validation: "Equals build_test_verification_ref.evidence_ref unchanged. It carries current selected/binding verification evidence for workflow-composed review and is omitted for standalone review-fix, except when build_result is not_applicable, where it points to the passed check that fits the document."
         on_missing: fail
       - name: build_result
         type: enum
         required: true
         enum_values: [passed, failed, not_applicable]
-        description: "For workflow-composed review, use not_applicable only when no due selected or applicable due/executable binding build check applies and no build was executed. An executed failure is failed; required checks must pass before completion."
+        description: "For workflow-composed review, use not_applicable only when no due selected or applicable due/executable binding build check applies and no build was executed. For standalone review-fix, use it only when the reviewed material and every file the fixes changed are plain documents that cannot be built or tested. An executed failure is failed; required checks must pass before completion."
       - name: test_summary
         type: object
         required: conditional
@@ -1201,7 +1202,7 @@ artifacts:
     required: true
     condition: "task_journal_path is not null"
     description: "Review Log entry appended to the task journal with Final Result"
-    validation: "Entry follows the task-journal-template.md Review Log format"
+    validation: "Entry follows the journal's own Review Log format. It records for each round the round number, findings by severity, what was fixed or deferred and the re-test result, then a Final result with the review result, the number of rounds, and the remaining and deferred items"
 
   - name: audit_report
     type: object
@@ -1298,13 +1299,13 @@ artifacts:
 # Completeness check:
 # Before presenting results to user:
 # 1. final_summary is fully populated
-# 2. If mode=review-fix: build_verification shows passed and 0 test failures
+# 2. If mode=review-fix: build_verification shows passed and 0 test failures, or a permitted not_applicable build with its evidence_ref
 # 3. If task journal exists: Review Log has been updated with entry + Final Result
 # 4. If mode=audit: audit_report contains all findings, no fixes were applied
 # 5. If semantic_contract_review_required=true: semantic_contract_review is populated and semantic findings are included in final_summary/audit_report
 # 6. If behavioral_contract_review_required=true: behavioral_contract_review is populated and behavioral findings are included in final_summary/audit_report
 # 7. If agentic_loop_safety_review_required=true: agentic_loop_safety_review is populated and loop-safety findings are included in final_summary/audit_report
 # 8. If architecture_decision_pack_review_required=true: architecture_decision_pack_review is populated and Pack findings are included in final_summary/audit_report
-# 8. If qa_evaluation_mode=required: qa_evaluation_delegation_path and qa_evaluation_result are populated after build/test and code-review evidence; QA result does not replace final_summary or code-review artifacts
-# 9. If scoped domain rubrics were used: qa_evaluation_result includes selected_domain_rubrics and domain_quality_scores; if not scoped, no invented domain rubric output is required or accepted
-# 10. Shared semantic stagnation retains the same outcome guard; material changes require the applicable decision. Score diagnostics alone never stop or reset work.
+# 9. If qa_evaluation_mode=required: qa_evaluation_delegation_path and qa_evaluation_result are populated after build/test and code-review evidence; QA result does not replace final_summary or code-review artifacts
+# 10. If scoped domain rubrics were used: qa_evaluation_result includes selected_domain_rubrics and domain_quality_scores; if not scoped, no invented domain rubric output is required or accepted
+# 11. Shared semantic stagnation retains the same outcome guard; material changes require the applicable decision. Score diagnostics alone never stop or reset work.

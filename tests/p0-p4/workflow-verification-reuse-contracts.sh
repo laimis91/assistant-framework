@@ -162,7 +162,7 @@ if ! ruby -ryaml -e '
     assessment_validation.include?("Omit executed_command when no command started")
   review_ref_ok = review_evidence_ref["type"] == "string" &&
     review_evidence_ref["required"] == "conditional" &&
-    review_evidence_ref.fetch("condition") == "review_preparation_mode == workflow_composed and (a due selected check or applicable due/executable binding check applies, or a source fix is required or occurred)" &&
+    review_evidence_ref.fetch("condition") == "review_preparation_mode == workflow_composed and (a due selected check or applicable due/executable binding check applies, or a source fix is required or occurred), or review_preparation_mode == standalone and build_result == not_applicable" &&
     review_evidence_ref["on_missing"] == "fail" &&
     review_ref_validation.include?("Equals build_test_verification_ref.evidence_ref unchanged") &&
     review_ref_validation.include?("omitted for standalone review-fix") &&

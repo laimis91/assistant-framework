@@ -27,7 +27,8 @@ ref. Any `fail` blocks the phase. The result's pointer is `checklist_result_ref`
 3. **One disposition per requirement.** Each captured contract or state-transition
    requirement has exactly one disposition. `preserve` and `change` carry planned
    verification; `unaffected` carries a rationale and no verification; `waived`
-   and `blocked` stay unverified residual risk. `change` and `waived` cite existing
+   and `blocked` stay unverified residual risk: an authorized `waived` obligation
+   passes `pre_build`, but both block a clean completion (item 7). `change` and `waived` cite existing
    authorization; the checklist never creates authorization.
 4. **Independent expected context.** The expected context (required scope, edges
    and requirements) comes from the capture or another source the assessment

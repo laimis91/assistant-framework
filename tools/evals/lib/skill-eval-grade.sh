@@ -874,12 +874,19 @@ if explicit_artifact_name == "final_summary" || (explicit_artifact_name.empty? &
       valid = false
     end
     if rounds > 1
+      # Round index + 2 replaces batches[index]. A fix from that round, or one whose round is unknown,
+      # means the source changed for a finding, so the reason is not lost coverage. An audit has one batch.
+      replaces_failed_batch = lambda do |index|
+        !audit_required && %w[incomplete invalidated].include?(batches[index]["batch_status"]) &&
+          Array(fixed).all? { |item| item.is_a?(Hash) && item["fixed_in_round"].is_a?(Integer) && item["fixed_in_round"] != index + 1 }
+      end
       reasons = summary["additional_round_reasons"]
       valid &&= reasons.is_a?(Array) && reasons.length == rounds - 1
       valid &&= reasons.each_with_index.all? do |reason, index|
         reason.is_a?(Hash) && reason["round"] == index + 2 &&
-          %w[changed_files unresolved_finding validation_failure regression_or_drift changed_hypothesis].include?(reason["reason"]) &&
-          (index > 0 || reason["reason"] == "changed_files") &&
+          %w[changed_files unresolved_finding validation_failure regression_or_drift changed_hypothesis incomplete_coverage].include?(reason["reason"]) &&
+          (index > 0 || %w[changed_files incomplete_coverage].include?(reason["reason"])) &&
+          (reason["reason"] != "incomplete_coverage" || replaces_failed_batch.call(index)) &&
           nonblank.call(reason["evidence_ref"]) && nonblank.call(reason["detail"])
       end
     else

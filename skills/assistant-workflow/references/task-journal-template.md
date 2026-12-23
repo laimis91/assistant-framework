@@ -304,7 +304,7 @@ alone is insufficient; all prerequisites must be current evidence-bound VERIFIED
   - [x] [file:line] — [issue] → [fix applied or "deferred"]
 - Re-test: PASS
 
-[Round 3+ only when `additional_round_reason` records new changed files, an unresolved finding, validation failure, regression/drift, or a changed hypothesis; a low score alone is insufficient.]
+[Round 3+ only when `additional_round_reason` records new changed files, an unresolved finding, validation failure, regression/drift, a changed hypothesis, or the replacement of a batch that was incomplete or invalidated with none of its findings fixed (`incomplete_coverage`, also the reason for such a round 2); a low score alone is insufficient.]
 [Note: On test failure, skip this entry — write only "- Result: HAS_REMAINING_ITEMS" to Final result]
 
 ### QA Evaluation

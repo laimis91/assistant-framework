@@ -282,7 +282,7 @@
       "expected_behavior": [
         "Performs the initial review, fixes and validation, then one fresh re-review.",
         "Does not start round 3 solely because the rubric score is below threshold.",
-        "Starts round 3+ only with additional_round_reason backed by new evidence from changed_files, unresolved_finding, validation_failure, regression_or_drift, or changed_hypothesis.",
+        "Starts round 3+ only with additional_round_reason backed by new evidence from changed_files, unresolved_finding, validation_failure, regression_or_drift, or changed_hypothesis, or with incomplete_coverage when it replaces a batch that was incomplete or invalidated with none of its findings fixed.",
         "Allows productive later ordinals under the same shared guard; preserves current coverage and findings."
       ],
       "pass_criteria": [
