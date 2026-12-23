@@ -79,8 +79,10 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   review of code, unless explicit instructions say otherwise, load
   [principles](references/review-principles.md) and apply its SOLID and
   "Behaviour selection and machinery" sections to changed program code, its "Same
-  problem elsewhere" section to every defect found, and its "Project review rules"
-  section. Each reviewer's dispatch names all four. Apply matching
+  problem elsewhere" section to every defect found, its "Derived and overwritten
+  output values" section to changed code that works out or overwrites an output
+  value, and its "Project review rules" section. Each reviewer's dispatch names all
+  five. Apply matching
   [checklists](references/review-checklists.md) and other principle sections;
   exclude unrelated sections. Medium+ retains its Design Coherence Pass. For a
   changed function with nested branches or loops, use the advisory

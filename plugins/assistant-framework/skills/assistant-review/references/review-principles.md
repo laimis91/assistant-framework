@@ -11,6 +11,15 @@ This applies to every defect you find in a code review, not only to design findi
 - The same defect in code that the change neither touches nor affects is an Observation that says it is an existing defect.
 - It covers every changed file except prose documents, specs, plans and tickets, also in a mixed change. Tests count as code, and so do skill files: every file in a skill's folder, such as `SKILL.md`, references, playbooks, contracts, evals and prompts.
 
+## Derived and overwritten output values
+
+This applies when changed code works out, fills in or overwrites a value that reaches an output, such as a file, message, report or stored row. The rules that the output must keep often stand outside the change: in a format document, a consumer, or unchanged code and data.
+
+- Name the guarantees that apply. Order: a value stays within its range and does not pass its neighbour's. Ownership: a value reaches only the entry it was meant for, so the key that finds this entry finds no other one, also when the intended entry is absent.
+- For each guarantee, follow one concrete case from the input through the changed code to the emitted output. Choose inputs that the documents allow and that could break it, such as two neighbours close together, or two entries with the same key of which only the other one is present. An existing test counts when it would fail on the wrong output.
+- When the case breaks the guarantee, report a finding with its normal severity, not an Observation. It stays a finding when the request prescribes the calculation (then the two conflict, and the finding says so) and when no sample or test reaches the case. The merged report keeps it as a finding. Order and ownership are separate findings, also on the same line.
+- When code, tests and documents do not show whether a guarantee holds, for example because nothing says that a key is unique, say so in the report and name what would settle it.
+
 ## Project review rules
 
 This applies to every code review, also when the project has no such rules.
