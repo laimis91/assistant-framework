@@ -15,9 +15,10 @@ historical score data as progress evidence. Current final-snapshot coverage,
 immutable finding provenance and acceptance obligations still govern completion.
 Audit remains one read-only batch.
 
-Diagnostic arithmetic preserves the aggregated union finding count. Round 1 has no
-earlier entry and is NOT_APPLICABLE (or NEUTRAL). For each later round, compare it
-with the adjacent entry; the first match wins:
+Diagnostic arithmetic preserves the aggregated union finding count. The first
+scored round has no earlier entry and is NOT_APPLICABLE (or NEUTRAL). A round without
+a recomputed aggregate, such as an incomplete batch, has no entry. Compare each later
+scored round with the previous scored round; the first match wins:
 
 1. Negative score delta: REGRESSION.
 2. Positive delta and fewer findings: GENUINE, or SUSPICIOUS above +1.0.

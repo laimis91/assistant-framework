@@ -26,10 +26,9 @@ to selection/approval.
 
 For "review this", resolve explicit scope, uncommitted work, carried state and
 current files. A target the user names comes before uncommitted work; a named branch
-is reviewed from its merge base to its head, and the report says that uncommitted
-work was not included. Missing required material blocks. Report-only selects audit; clear
-edit authority permits scoped review-fix. Ask on ambiguity before inspection or
-mutation. Ownership grants no edits. Standalone review runs without a task journal.
+is reviewed from its merge base to its head. Missing required material blocks.
+Report-only selects audit; clear edit authority permits scoped review-fix. Ask on
+ambiguity before inspection or mutation. Ownership grants no edits. Standalone review runs without a task journal.
 
 Use local company-safe checks. External operations retain approval. Redact secrets
 and private data; preserve dirty work; return out-of-scope findings to workflow.
@@ -90,14 +89,12 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   changed function with nested branches or loops, use the advisory
   [cognitive-complexity estimate](references/cognitive-complexity.md); it never
   blocks by itself.
-- Review carried Architecture Decision Packs, including invalid ones, using the
-  matching checklist. Preserve freshness, types/lifecycle/compatibility/quality
-  evidence and `review_intensive` independent challenge.
 - Before workflow-composed mutation, preserve or refresh the canonical verification
   selection under `F_REVIEW_VERIFICATION_SELECTION`. An active TDD finding goes
   back to the Build owner with its identities, oracle, scope, IDs, and bindings;
   the review fixer cannot bypass RED. Standalone review-fix retains build/tests,
-  unless the reviewed material is plain documents that cannot be built or tested.
+  unless the reviewed material and every fixed file are plain documents that cannot
+  be built or tested (never code, configuration or skill files).
 - Before fixing a finding, confirm its mechanism against the cited code under
   `F_FINDING_CONFIRMATION`. A claim that a third-party or platform version,
   package, API, language feature, flag, model ID or configuration key does not
@@ -109,21 +106,21 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   fresh complete batch. No-build admission requires no required/completed fix or
   due selected/executable binding check.
 
-Change-impact projection cannot replace snapshot/coverage closure.
-
 ## QA and stopping
 
 Audit stops after its first started batch, without fixes. Review-fix runs round 1,
 authorized fixes and validation, then fresh round 2. Round 3+ requires changed files,
 unresolved findings, validation failure, regression/drift, or changed hypothesis;
-score alone is insufficient. A round that replaces an incomplete batch, or one
-invalidated without a fix made by this review, records `incomplete_coverage`. When a report-only review of code is asked to be
+score alone is insufficient. When a report-only review of code is asked to be
 exhaustive, to give all findings at once, or to repeat until nothing new is found,
 load [exhaustive-review.md](references/exhaustive-review.md) before the first batch.
 Asking for care or for every finding is not such a request. If an exhaustive one is
 asked for where it does not apply, say that the review was not exhaustive. An exhaustive
 review repeats whole, separate audits ("sweeps") of one commit, each ending after its own
 batch, and then gives one merged report.
+
+In review-fix, a round, 2 included, that replaces a batch that was incomplete or
+invalidated with none of its findings fixed records the reason `incomplete_coverage`.
 
 QA stays separate from code review and runs after Build and Code Reviewer evidence
 only when explicit QA/acceptance, accepted Done Contract, harness acceptance,
@@ -146,10 +143,16 @@ structured boundary for score bookkeeping: it still loads its handoff and
 reviewer rubric dimensions as returned and no score progression or drift labels.
 Require a recorded pivot/restart decision before another pass only for evidenced
 shared semantic guard stagnation, an applicable material change, or a finding
-disputed under `F_FINDING_CONFIRMATION` outside the compact light path. Scores alone
+disputed under `F_FINDING_CONFIRMATION` outside the compact light workflow path. Scores alone
 never require a decision, evaluator reset or pause.
 
+Change-impact projection cannot replace snapshot/coverage closure.
+
 ## Request and plan coverage
+
+Review carried Architecture Decision Packs, including invalid ones, using the
+matching checklist. Preserve freshness, types/lifecycle/compatibility/quality
+evidence and `review_intensive` independent challenge.
 
 For review_subject plan or acceptance, load request_plan (`request_plan_reconciliation`).
 One fresh `plan_coverage_and_feasibility` plan-review pass checks original requirements, decisions,
@@ -163,9 +166,10 @@ Missing work/findings remains `HAS_REMAINING_ITEMS`.
 
 Review 11.0 replaced the change-impact checker receipt with a checklist
 result; 10.0 packets stay current-readable
-([change-impact.md](references/change-impact.md)). Later 11.0 releases only added
-values (scope `branch`, round reason `incomplete_coverage`, round 1 score label
-`NOT_APPLICABLE`); older 11.0 records stay valid. At entry, load
+([change-impact.md](references/change-impact.md)). Records of earlier
+11.0 releases stay valid as written;
+[legacy-compatibility.md](references/legacy-compatibility.md) lists what later ones
+added or made stricter. At entry, load
 `legacy_history` and
 [legacy-compatibility.md](references/legacy-compatibility.md) only for
 persisted pre-10.0 packets or v9 records; historical evidence cannot certify a
@@ -173,7 +177,8 @@ current clean batch.
 
 ## Result
 
-Report scope, findings/fixes, verification and limits. No findings means
+Report scope, findings/fixes, verification and limits. After a named-branch review,
+say that uncommitted work was not included when there is any. No findings means
 "No material findings within the reviewed scope and available evidence";
 `CLEAN` is an enum, not proof. Retain
 `contracts/output.yaml`, canonical reviewed scope, batch/round evidence, required

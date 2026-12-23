@@ -23,8 +23,11 @@ They remain readable and deduplicable; a new current review requires fresh v10
 authority rather than relabelling retained evidence.
 Migration 10.0 to 11.0: the change-impact evidence pointer changed
 (`validator_result_ref` became `checklist_result_ref`; see
-[change-impact.md](change-impact.md#older-packets)). Later 11.0 releases only added
-values (scope `branch`, round reason `incomplete_coverage`, round 1 score label
-`NOT_APPLICABLE`), so older 11.0 records stay valid. A 10.0 snapshot, review
+[change-impact.md](change-impact.md#older-packets)). Later 11.0 releases added
+values (scope `branch`, round reason `incomplete_coverage`, first score label
+`NOT_APPLICABLE`), and made two meanings stricter for new records: `clean` and `DONE`
+mean no findings at all, and score labels follow the order in
+[score-tracking.md](score-tracking.md). Records already written stay valid with the
+labels they carry; do not check them again against the newer wording. A 10.0 snapshot, review
 result or authority stays current; 10.0 references in the older migration steps
 above mean "10.0 or later".

@@ -7,8 +7,9 @@ Load this during Stage 2 of the review cycle. This is the code quality gate of t
 Run this after all build steps complete and tests pass. Audit mode performs one
 pass. Review-fix mode performs the initial review, fixes and validation, then
 one fresh re-review by default. Round 3+ requires an evidence-backed
-`additional_round_reason`, which is `incomplete_coverage` for a round that
-replaces a batch that was incomplete or was invalidated without a fix; the loop uses the shared task guard with no cumulative round ceiling. You do not need
+`additional_round_reason`. A round, 2 included, that replaces a batch that was
+incomplete or invalidated with none of its findings fixed records
+`incomplete_coverage`. The loop uses the shared task guard with no cumulative round ceiling. You do not need
 user input between valid review rounds.
 
 For small tasks, do a quick pass through the "must-check" items only. For medium+ tasks, work through the full checklist.

@@ -874,10 +874,11 @@ if explicit_artifact_name == "final_summary" || (explicit_artifact_name.empty? &
       valid = false
     end
     if rounds > 1
-      # Round index + 2 replaces batches[index]; a fix made in that round is changed_files, not lost coverage.
+      # Round index + 2 replaces batches[index]. A fix from that round, or one whose round is unknown,
+      # means the source changed for a finding, so the reason is not lost coverage. An audit has one batch.
       replaces_failed_batch = lambda do |index|
-        %w[incomplete invalidated].include?(batches[index]["batch_status"]) &&
-          Array(fixed).none? { |item| item.is_a?(Hash) && item["fixed_in_round"] == index + 1 }
+        !audit_required && %w[incomplete invalidated].include?(batches[index]["batch_status"]) &&
+          Array(fixed).all? { |item| item.is_a?(Hash) && item["fixed_in_round"].is_a?(Integer) && item["fixed_in_round"] != index + 1 }
       end
       reasons = summary["additional_round_reasons"]
       valid &&= reasons.is_a?(Array) && reasons.length == rounds - 1

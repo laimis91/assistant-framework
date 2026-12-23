@@ -145,7 +145,7 @@ handoffs:
         type: object
         required: true
         description: "Current selected/binding verification evidence or a permitted no-check reason"
-        validation: "Workflow-composed evidence_ref resolves to the carried verification_decision, current evidence_assessment, every due selected check and applicable due/executable binding result, exclusions, and source binding. Each due check and every source fix require current passed evidence; a source fix invalidates the batch and forbids not_applicable. Standalone review-fix requires build/tests, unless nothing in the reviewed material can be built or tested (plain documents only: prose, specs, plans, tickets; never code, configuration or skill files); evidence_ref then points to the passed check that fits the document. no_build_scope is allowed only when no fix is required/occurred and no due selected or applicable due/executable binding check applies. Retain source-bound reduced-testing scope, additions rationale/exclusions, omissions and stop rule; scores or generic coverage advice cannot expand it without a distinct important gap and existing selection/approval. When an explicit reduced-testing instruction applies, preserve its unchanged exact scope_and_evidence_refs instruction row and reconcile missing/stale applicable provenance. Otherwise ordinary assessments, including empty scope_and_evidence_refs, require no instruction row. The row claims no execution/check closure."
+        validation: "Workflow-composed evidence_ref resolves to the carried verification_decision, current evidence_assessment, every due selected check and applicable due/executable binding result, exclusions, and source binding. Each due check and every source fix require current passed evidence; a source fix invalidates the batch and forbids not_applicable. Standalone review-fix requires build/tests, unless the reviewed material and every file the fixes changed are plain documents that cannot be built or tested (prose, specs, plans, tickets; never code, configuration or skill files); evidence_ref then points to the passed check that fits the document. no_build_scope is allowed only when no fix is required/occurred and no due selected or applicable due/executable binding check applies. Retain source-bound reduced-testing scope, additions rationale/exclusions, omissions and stop rule; scores or generic coverage advice cannot expand it without a distinct important gap and existing selection/approval. When an explicit reduced-testing instruction applies, preserve its unchanged exact scope_and_evidence_refs instruction row and reconcile missing/stale applicable provenance. Otherwise ordinary assessments, including empty scope_and_evidence_refs, require no instruction row. The row claims no execution/check closure."
         object_fields:
           - name: evidence_ref
             type: string
@@ -577,9 +577,9 @@ handoffs:
       - name: additional_round_reason
         type: object
         required: conditional
-        condition: "round >= 3, or round 2 replaces a batch that was incomplete or was invalidated without a fix made by this review"
+        condition: "round >= 3, or round 2 replaces a batch that was incomplete or invalidated with none of its findings fixed"
         description: "Why an exceptional third or later review pass, or the replacement of a failed batch, is justified by evidence created after the previous review began"
-        validation: "Uses exactly one allowed reason with a concrete new evidence pointer. A round 2 that replaces a failed batch uses incomplete_coverage; that reason is invalid after a complete batch or a fix made in that round. A score below threshold alone is invalid."
+        validation: "Uses exactly one allowed reason with a concrete new evidence pointer. A round 2 that replaces a failed batch uses incomplete_coverage; that reason is invalid after a complete batch or once a finding of the replaced batch was fixed, whoever fixed it. A score below threshold alone is invalid."
         object_fields:
           - name: reason
             type: enum

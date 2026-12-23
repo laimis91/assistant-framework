@@ -21,6 +21,7 @@ fields:
       User provided PR number/URL → pr.
       User named a branch → branch: the diff from its merge base (with its pull request's base, else the default branch) to its head.
         The report says that uncommitted work was not included when there is any.
+        Review-fix needs that branch checked out and no other uncommitted work in the files it changes; otherwise ask first. After a fix, the next snapshot is the same diff plus this review's own edits.
       Uncommitted changes exist (git diff non-empty) → changes.
       Active plan file, configured task journal, agent-state task file ({agent_state_dir}/task.md), or carried-forward task packet exists → task.
       None of the above → ask.
@@ -63,7 +64,7 @@ fields:
     description: "Review material captured as a scope snapshot, including non-diff content"
     validation: "Non-empty and immutable for one review batch. Must include enough material to support concrete file/content findings plus a review_snapshot_id and snapshot_identity that detect source mutation."
     on_missing: fail
-    notes: "Generated from review_scope: git diff for changes, file contents for files, merge-base-to-head diff for a branch, task/PR snapshot, or user-provided content."
+    notes: "Generated from review_scope: git diff for changes, file contents for files, merge-base-to-head diff for a branch (after a fix, plus this review's own edits), task/PR snapshot, or user-provided content."
     object_fields:
       - name: kind
         type: enum
@@ -813,7 +814,7 @@ fields:
     condition: "Current Review return, terminal barrier or aggregate accounting authority"
     enum_values: ["11.0", "10.0", "9.0"]
     description: "Explicit producer label on each return authority and on terminal/aggregate authority; every return authority equals the top-level label"
-    validation: "Current producers declare 11.0; a 10.0 label stays current because 11.0 changed the change-impact evidence pointer and otherwise only added values. 9.0 is a historical reader label valid only with historical_dispatch_binding. A missing label never downgrades to 9.0, and a 9.0 top-level label with any 10.0 or 11.0 return authority is relabelling."
+    validation: "Current producers declare 11.0; a 10.0 label stays current because 11.0 changed the change-impact evidence pointer; references/legacy-compatibility.md lists what later 11.0 releases changed. 9.0 is a historical reader label valid only with historical_dispatch_binding. A missing label never downgrades to 9.0, and a 9.0 top-level label with any 10.0 or 11.0 return authority is relabelling."
     on_missing: fail
     on_fail: "Block validation and re-resolve the retained native producer label; never infer it from the payload."
   - name: historical_dispatch_binding

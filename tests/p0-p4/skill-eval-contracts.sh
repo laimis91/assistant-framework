@@ -2807,6 +2807,34 @@ for replacement_reason in $assistant_review_round_reasons not_a_reason; do
     [[ "$(assistant_review_replacement_verdict post-fix-review-uses-fresh-snapshot-batch "$assistant_review_replacement_root/reason.json")" == "$replacement_expected" ]] \
         || assistant_review_replacement_failures+=("round 3 $replacement_reason expected $replacement_expected")
 done
+# The reason stays untrue in round 3 too: after a complete round 2, after a round 2 fix, or after a fix whose round is unknown.
+jq '.final_summary.batch_summaries[1] |= (.batch_status = "complete" | .terminal_response_count = .expected_response_count | .aggregate_rubric_recomputed = true)
+    | .final_summary.coverage_ledger |= map(if .batch_id == "batch-outside" then
+        .terminal_state = "completed" | .coverage_status = "complete" | .coverage_disposition = "inspected_no_risk" | del(.coverage_gap_id) else . end)' \
+    "$assistant_review_replacement_root/round3.json" >"$assistant_review_replacement_root/round3-complete.json"
+jq '.final_summary.additional_round_reasons[1].reason = "unresolved_finding"' "$assistant_review_replacement_root/round3-complete.json" >"$assistant_review_replacement_root/round3-complete-control.json"
+jq '.final_summary.fixed_items[0].fixed_in_round = 2' "$assistant_review_replacement_root/round3.json" >"$assistant_review_replacement_root/round3-fixed.json"
+jq 'del(.final_summary.fixed_items[0].fixed_in_round)' "$assistant_review_replacement_root/round3.json" >"$assistant_review_replacement_root/round3-fix-round-missing.json"
+for replacement_label in round3-complete:reject round3-complete-control:accept round3-fixed:reject round3-fix-round-missing:reject; do
+    [[ "$(assistant_review_replacement_verdict post-fix-review-uses-fresh-snapshot-batch "$assistant_review_replacement_root/${replacement_label%%:*}.json")" == "${replacement_label##*:}" ]] \
+        || assistant_review_replacement_failures+=("$replacement_label expected")
+done
+# An audit finishes with its first batch, so it never has a replacement round.
+jq '.final_summary.batch_summaries[0] as $current
+    | .final_summary.rounds = 2
+    | .final_summary.batch_summaries = [
+        ($current | .started_batch_ordinal = 1 | .batch_id = "batch-0" | .review_snapshot_id = "snapshot-0" | .snapshot_identity.value = "digest-0"
+            | .batch_status = "invalidated" | .terminal_response_count = 0 | .aggregate_rubric_recomputed = false),
+        ($current | .started_batch_ordinal = 2)
+      ]
+    | .audit_report.batch_summaries = .final_summary.batch_summaries
+    | .final_summary.coverage_ledger = ([.final_summary.coverage_ledger[]
+        | .batch_id = "batch-0" | .review_snapshot_id = "snapshot-0" | .terminal_state = "invalidated" | .coverage_status = "invalidated" | .coverage_disposition = "incomplete"
+        | del(.finding_ids) | .coverage_gap_id = ("coverage-gap:batch-0:" + .review_pass_id + ":" + .applicable_concern) | .evidence = "The source changed outside this review."] + .final_summary.coverage_ledger)
+    | .final_summary.additional_round_reasons = [{round: 2, reason: "incomplete_coverage", evidence_ref: "batch-0", detail: "The first audit batch was invalidated."}]' \
+    "$passing_response_dir/assistant-review/audit-batch-waits-for-all-pass-results.txt" >"$assistant_review_replacement_root/audit.json"
+[[ "$(assistant_review_replacement_verdict audit-batch-waits-for-all-pass-results "$assistant_review_replacement_root/audit.json")" == reject ]] \
+    || assistant_review_replacement_failures+=("audit replacement expected reject")
 if [[ "${#assistant_review_replacement_failures[@]}" -eq 0 ]]; then
     pass
 else
