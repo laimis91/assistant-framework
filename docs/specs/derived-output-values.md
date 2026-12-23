@@ -112,6 +112,7 @@ know which text was used; both gradings agreed.
 - The section does not say how to rate a guarantee that is only unproven. Claude made it a should-fix finding in 3 of 3
   runs. A review that also fixes makes no edit for a finding it cannot confirm and passes it to the user.
 - The text case for two separate findings relies on the answer's own statement that no line holds two problems. A merged
-  answer that denies it passes.
+  answer that denies it passes. The case for the unproven key also passes on a line about another gap that uses one of its
+  phrases, such as "other volumes".
 
 Return to the [specifications index](README.md).
