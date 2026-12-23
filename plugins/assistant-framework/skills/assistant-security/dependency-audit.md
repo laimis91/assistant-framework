@@ -29,9 +29,11 @@ npm outdated
 
 **Python:**
 ```bash
-pip audit
+pip-audit -r requirements.txt
 pip list --outdated
 ```
+
+`pip-audit` is a separate tool, not a pip command. Without `-r` or a project path it audits the active environment, not the project. It queries a vulnerability service, and resolving a requirements file is like installing it, so run it only within network authorization and only on requirements you would install.
 
 ### Step 2: Analyze each vulnerability
 
@@ -54,7 +56,13 @@ For dependencies whose supply chain exposure matters to this scope:
 
 ### Step 4: Check lock files
 - Is the lock file committed? (package-lock.json, packages.lock.json, etc.)
-- Does `install --frozen-lockfile` succeed?
+- Does the lock file match the manifest? With authorization, run the package manager's own check, preferably in a disposable copy, because each one downloads packages and may run install scripts or package build logic:
+  - npm: `npm ci` (deletes an existing `node_modules` first)
+  - pnpm: `pnpm install --frozen-lockfile`
+  - Yarn 2 and later: `yarn install --immutable`; Yarn 1: `yarn install --frozen-lockfile`
+  - .NET with `packages.lock.json`: `dotnet restore --locked-mode`
+
+  Without that authorization, compare the manifest and the lock file by reading them, and report the check as not run.
 - Any unexpected changes in the lock file?
 
 ## Output format

@@ -1,6 +1,6 @@
 # Threat Model Prompt
 
-Load this during Phase 2 (Plan) when the Security section flags any of: auth changes, PII handling, payment processing, or external input surfaces. Use relevant sections to produce the requested threat summary.
+Load this for a detailed threat model, on its own or for a plan's Security section. Use relevant sections to produce the requested threat summary.
 
 ## When to use
 
@@ -58,7 +58,7 @@ For each: what happens if validation fails? (reject with error, sanitize, log an
   - Name and version
   - What it's used for
   - Maintainer activity (last publish date, open issues)
-  - Known vulnerabilities (`dotnet list package --vulnerable` / `npm audit`)
+  - Known vulnerabilities, checked as `dependency-audit.md` says, within authorization, or reported as not checked
   - Trust level: official SDK, well-known OSS, or lesser-known?
 - Any new native/system dependencies?
 - Supply chain: are lock files updated and committed?
@@ -78,13 +78,13 @@ Quickly assess these against the change (check or N/A):
 
 ## Output format
 
-Produce a threat summary block that drops into the plan's Security section:
+Produce a threat summary block that stands alone or goes into a plan's Security section:
 
 ```markdown
 ### Threat Summary
 
 **Scope:** [one-line description of what's being secured]
-**Risk level:** [low / medium / high] — [one sentence justification]
+**Risk level:** [critical / high / medium / low / none] — [one sentence justification]
 
 **Data flow:**
 - [summary of data in/out and classification]
