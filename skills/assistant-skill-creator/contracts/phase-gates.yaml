@@ -51,8 +51,8 @@ gates:
         check: "Every required input field has an on_missing action"
         on_fail: "Add an actionable recovery action to each required field"
       - id: SD3
-        check: "Every required output artifact has an on_fail action"
-        on_fail: "Add an actionable recovery action to each required artifact"
+        check: "Every required output artifact declares validation or an actionable on_fail"
+        on_fail: "Add validation or an actionable on_fail to each required artifact"
       - id: SD4
         check: "Structured gates protect the transitions that their actual consumer needs"
         condition: "a transition consumer or explicit user request requires a gate schema"

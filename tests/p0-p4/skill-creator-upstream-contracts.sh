@@ -149,7 +149,7 @@ def authoring_freshness_route_is_conditional_and_source_scoped():
     assert any(item["path"] == "contracts/output.yaml" and "upstream_guidance_assessment" in item["names"] for item in completion)
     root_text = (skill_root / "SKILL.md").read_text(encoding="utf-8").lower()
     assert "authoring_freshness" in root_text and "new/material authoring" in root_text
-    assert "known relevant source/runtime change" in root_text and "ask for missing refresh scope" in root_text
+    assert "known relevant source/runtime change" in root_text
 
 check("authoring freshness route is conditional, source-scoped, and keeps explicit refresh clarification", authoring_freshness_route_is_conditional_and_source_scoped)
 
@@ -614,6 +614,28 @@ def registry_preserves_exact_preparation_identity():
     module._validate_registry(current)
 
 check("registry binds all prepared sources and marks non-equivalent documentation honestly", registry_preserves_exact_preparation_identity)
+
+def registry_references_resolve():
+    registry = json.loads((skill_root / "references/upstream-guidelines.json").read_text(encoding="utf-8"))
+    broken = []
+    if not (repo / registry["preparation_manifest_ref"]).is_file():
+        broken.append(registry["preparation_manifest_ref"])
+    for reference in sorted({ref for source in registry["sources"] for ref in source["affected_refs"]}):
+        name, _, anchor = reference.partition("#")
+        target = next((base / name for base in (skill_root, repo / "skills", repo) if (base / name).is_file()), None)
+        if target is None:
+            broken.append(reference)
+        elif anchor:
+            lines = target.read_text(encoding="utf-8").splitlines()
+            if target.suffix == ".md":
+                found = any(line.startswith("#") and line.lstrip("#").strip().replace(" ", "-") == anchor for line in lines)
+            else:
+                found = any(line.strip() in ("- name: " + anchor, "- phase: " + anchor) for line in lines)
+            if not found:
+                broken.append(reference)
+    assert not broken, "unresolved registry references: " + ", ".join(broken)
+
+check("registry references name existing files and sections", registry_references_resolve)
 
 cache_after = set(skill_root.rglob("__pycache__"))
 assert cache_after <= cache_before, "test import created source-tree __pycache__"

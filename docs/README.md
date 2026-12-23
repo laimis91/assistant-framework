@@ -30,7 +30,7 @@ Skill-local contracts own exact serialized rules. Link to them rather than copyi
 3. Check changed claims against source and relevant verification. Update links/anchors when moving content. Add each new durable document to the owning index, with status and when to read/update it.
 4. Before completion, report the documentation paths updated or the reason an update was unnecessary. Keep current guidance in its owning document; avoid a separate report for every fix.
 
-Development plans, implementation sequences, journals and per-run evidence belong in local ignored task state, normally `.codex/`. The legacy `docs/plans/` directory is ignored for existing local work. Commit durable specifications under `docs/specs/`, together with selected provenance needed to understand them. Never promote a plan to a specification merely by renaming it. Reusable plan templates and synthetic test fixtures remain maintained framework source, rather than development plans for this repository.
+Development plans and implementation sequences belong in `docs/plans/<topic>/`. Journals and per-run evidence belong in local task state, normally `.codex/`. Git ignores both folders. Commit durable specifications under `docs/specs/`, together with selected provenance needed to understand them. Never promote a plan to a specification merely by renaming it. Reusable plan templates and synthetic test fixtures remain maintained framework source, rather than development plans for this repository.
 
 ## Research notes
 
