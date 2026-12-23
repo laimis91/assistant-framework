@@ -110,16 +110,16 @@ Change-impact projection cannot replace snapshot/coverage closure.
 
 ## QA and stopping
 
-Audit stops after its first started batch, without fixes. When a report-only
-review of code is asked to be exhaustive, to give all findings at once, or to
-repeat until nothing new is found, load
-[exhaustive-review.md](references/exhaustive-review.md) before the first batch: it
-repeats whole, separate audits ("sweeps") of one commit, each ending after its own
+Audit stops after its first started batch, without fixes. Review-fix runs round 1,
+authorized fixes and validation, then fresh round 2. Round 3+ requires changed files,
+unresolved findings, validation failure, regression/drift, or changed hypothesis;
+score alone is insufficient. When a report-only review of code is asked to be
+exhaustive, to give all findings at once, or to repeat until nothing new is found,
+load [exhaustive-review.md](references/exhaustive-review.md) before the first batch:
+it repeats whole, separate audits ("sweeps") of one commit, each ending after its own
 batch, and then gives one merged report. Asking for care or for every finding is
 not such a request. If one is asked for where it does not apply, say that the review
-was not exhaustive. Review-fix runs round 1, authorized fixes and validation, then
-fresh round 2. Round 3+ requires changed files, unresolved findings, validation
-failure, regression/drift, or changed hypothesis; score alone is insufficient.
+was not exhaustive.
 
 QA stays separate from code review and runs after Build and Code Reviewer evidence
 only when explicit QA/acceptance, accepted Done Contract, harness acceptance,

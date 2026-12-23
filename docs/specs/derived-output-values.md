@@ -11,8 +11,8 @@ alone. Both choices can be undone later.
 
 | Decision | State |
 |---|---|
-| **D-DO-1. Test first.** The rule is added only if v0.2.36 misses one of the two bugs. What counts as "missed" and as "better" was written before the runs | Made by the user, 2026-12-23 |
-| **D-DO-2. A recorded result for each guarantee,** as the issue also asks. It would change the review contracts, so it was left out of this version. The guidance alone makes Claude name missing evidence (3 of 3), but not DeepSeek Flash (0 of 2 for the ownership key). Options: **1. leave it out (recommended)**, because Claude meets the criterion and the field would make every review longer (Codex was not tested); 2. add a field to the reviewer's return and its consumers, and test it | **Owed by the user** |
+| **D-DO-1. Test first.** The rule is added only if v0.2.36 misses one of the two bugs. What counts as "missed" was written before the first run, and what counts as "better" before the first run with the new text | Made by the user, 2026-12-23 |
+| **D-DO-2. A recorded result for each guarantee,** as the issue also asks. It would change the review contracts, so it was left out of this version. The guidance alone makes Claude name missing evidence (3 of 3), but not DeepSeek Flash (0 of 2 for the ownership key, one of them a review that started no reviewer). Options: **1. leave it out (recommended)**, because Claude meets the criterion, nothing tested shows that a field would change the DeepSeek result, and the field changes a contract that other parts read (Codex was not tested); 2. add a field to the reviewer's return and its consumers, and test it | **Owed by the user** |
 
 **How sure:** high that the order bug is no longer kept as a remark by the tested model that did so (DeepSeek Flash) in an
 ordinary review of a small Python change; medium for other models, languages and sizes. No Codex run was made. A Codex
@@ -27,9 +27,10 @@ Two failures are easy to pass over, because each line of the change looks right:
 - **Ownership.** An update finds its target by a key that another entry can carry too, so it changes the wrong entry,
   above all when the intended one is absent.
 
-They are independent: a valid order says nothing about the right entry, and the other way round. In the test, reviewers
-usually saw the first failure and then kept it as a remark, because the change's own specification prescribes the
-calculation or no sample reaches the case. The user of such a review gets an output that its reader rejects.
+They are independent: a valid order says nothing about the right entry, and the other way round. In the test, DeepSeek Flash
+usually saw the first failure and kept it as a remark, because the change's own specification prescribes the calculation or
+no sample reaches the case. Claude Opus 5.6 reported both. The user of a review that keeps such a failure as a remark gets
+an output that its reader rejects.
 
 ## Requirements
 
@@ -62,10 +63,10 @@ No contract file changed.
 
 ## Evidence
 
-Checked 2026-12-23 in headless Claude Code, report only, with fresh reviewers in each run. The old text is v0.2.36. The sample
-is a small Python tool (14 changed files, one commit) in variants with both bugs, either one, none, or no way to tell. Every
-variant also has two ordinary bugs as a control. Reports were graded twice, the second time by an agent that did not know
-which text was used; both gradings agreed.
+Checked 2026-12-23 in headless Claude Code, report only. The old text is v0.2.36. The sample is a small Python tool (14
+changed files, one commit) in variants with both bugs, either one, none, or no way to tell. Every variant also has two
+ordinary bugs as a control. Reports were graded twice, the second time by an agent that did not know which text was used;
+both gradings agreed.
 
 | Check | Old text | New text |
 |---|---|---|
@@ -73,10 +74,12 @@ which text was used; both gradings agreed.
 | DeepSeek Flash: ownership bug | 5 of 5 | 5 of 5 |
 | DeepSeek Flash: each control bug | 12 of 12 | 12 of 12 |
 | DeepSeek Flash: says that nothing shows the key is unique | 0 of 2 | 0 of 2 |
+| DeepSeek Flash: says that nothing shows the worked-out time is in order | 0 of 2 | 1 of 2 |
 | Claude Opus 5.6: order bug | 6 of 6 | 4 of 4 |
 | Claude Opus 5.6: ownership bug | 6 of 6 | 3 of 3 |
 | Claude Opus 5.6: each control bug | 14 of 14 | 10 of 10 |
 | **Claude Opus 5.6: says that nothing shows the key is unique** | **0 of 3** | **3 of 3** |
+| Claude Opus 5.6: says that nothing shows the worked-out time is in order | 3 of 3 | 3 of 3 |
 | Both models, correct variant: reviews that wrongly claim either bug | 0 of 4 | 0 of 4 |
 | Both models, both bugs present: two separate findings | 3 of 6 | 5 of 5 |
 
@@ -84,19 +87,30 @@ which text was used; both gradings agreed.
   the order bug went from 0 of 3 to 3 of 3; the ownership bug and both control bugs stayed at 3 of 3.
 - **Light path,** one reviewer, new text only: the dispatch named the rule and the reviewer opened it in 4 of 4 runs. Claude
   found every bug in 2 of 2, DeepSeek Flash in 1 of 2. The other DeepSeek run did not mention the order bug.
-- **Other findings** per report did not grow on DeepSeek Flash (1.8 before, 1.7 after). Its reviews cost about 45% more
-  tokens' worth of money ($0.07 instead of $0.05); Claude's cost the same.
-- **Text cases.** Claude Opus 5.6 and DeepSeek Flash pass them with the old text too, because a short change in one message
-  hides nothing. They guard the behaviour and do not show the gain. In each of the four, an answer made wrong on
-  purpose fails.
+- **Other must-fix and should-fix findings** on DeepSeek Flash: 17 in 12 reports before (1.4 each), 20 in 12 after (1.7
+  each). On the correct variant they rose from 1 to 6 in two reports each. Those were checked against the code and are true,
+  such as two runs in the same minute, a public function that now needs a list, and a correction that is cut short without
+  a message.
+- **Cost.** A DeepSeek Flash review of the first sample went from $0.050 to $0.075, half as much again. Claude's cost stayed
+  the same.
+- **Text cases.** Claude Opus 5.6 answered all four once with each text and passes them with both, so they guard the
+  behaviour and do not show the gain: the change is short and in one message, and the prompt asks for a closing line for
+  each open point. DeepSeek Flash answered two of them with each text in an earlier wording and reported the seeded bugs.
+  Answers made wrong on purpose fail: the bug rated a nit, named only as a missing test or an open point, or another gap
+  named instead.
 
 ## Limits
 
-- The gain is about severity more than about tracing: in the old runs a reviewer usually saw the order bug, and the
-  coordinating agent or the reviewer kept it as a remark.
-- The text was written after seeing the first sample fail. Only the second sample is independent of it, with one variant and
-  three runs for each text.
-- One run with the new text reviewed without any independent reviewer, which the skill does not allow. That happened on the
-  variant without evidence and is not caused by this rule.
+- The gain is one of severity more than of tracing: in the old DeepSeek runs a reviewer usually saw the order bug, and the
+  reviewer or the coordinating agent kept it as a remark.
+- The text was written after the first sample failed, and the same session wrote the samples, the text and the first
+  grades. Only the second sample was made after the text, with one variant and three runs for each text.
+- Two of the 12 new DeepSeek reviews used fewer independent reviewers than the skill asks for (none in one, one in the
+  other); no old one did. The test's own rules say to repeat such a run. That was not done, to stay within the approved
+  cost. Neither run belongs to the order-bug row. Whether the text has a part in it is not known.
+- The section does not say how to rate a guarantee that is only unproven. Claude made it a should-fix finding in 3 of 3
+  runs. A review that also fixes makes no edit for a finding it cannot confirm and passes it to the user.
+- The text case for two separate findings relies on the answer's own statement that no line holds two problems. A merged
+  answer that denies it passes.
 
 Return to the [specifications index](README.md).
