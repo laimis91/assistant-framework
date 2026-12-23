@@ -101,48 +101,48 @@ frontmatter_description_codepoint_is_unicode_whitespace() {
         || codepoint == 8239 || codepoint == 8287 || codepoint == 12288 ))
 }
 
-frontmatter_description_utf8_byte_value() {
-    local LC_ALL=C
-    local byte
-
-    printf -v byte '%d' "'$1"
-    if (( byte < 0 )); then
-        byte=$(( byte + 256 ))
-    fi
-    printf '%s\n' "$byte"
-}
-
+# Prints whether the text has a non-whitespace character. Returns 1 when the text is not
+# printable UTF-8 and 2 when its bytes could not be read.
 frontmatter_description_raw_utf8_is_printable() {
-    local LC_ALL=C
     local value="$1"
-    local byte second third fourth codepoint consume
+    local byte_dump
+    local -a bytes
+    local index=0
+    local remaining byte second third fourth codepoint consume
     local has_non_whitespace=false
 
-    while [[ -n "$value" ]]; do
-        byte="$(frontmatter_description_utf8_byte_value "${value:0:1}")"
+    # Read the bytes with od, which ignores the locale. Do not set LC_ALL in this function:
+    # it runs inside $(...), and restoring the locale there sometimes crashes Homebrew bash 5
+    # on macOS.
+    byte_dump="$(printf '%s' "$value" | od -An -v -tu1)" || return 2
+    bytes=($byte_dump)
+
+    while (( index < ${#bytes[@]} )); do
+        remaining=$(( ${#bytes[@]} - index ))
+        byte=${bytes[index]}
         if (( byte == 28 )); then
-            value="${value:1}"
+            index=$(( index + 1 ))
             continue
         elif (( byte < 128 )); then
             codepoint=$byte
             consume=1
-        elif (( byte >= 194 && byte <= 223 && ${#value} >= 2 )); then
-            second="$(frontmatter_description_utf8_byte_value "${value:1:1}")"
+        elif (( byte >= 194 && byte <= 223 && remaining >= 2 )); then
+            second=${bytes[index + 1]}
             (( (second & 0xC0) == 0x80 )) || return 1
             codepoint=$(( ((byte & 0x1F) << 6) | (second & 0x3F) ))
             consume=2
-        elif (( byte >= 224 && byte <= 239 && ${#value} >= 3 )); then
-            second="$(frontmatter_description_utf8_byte_value "${value:1:1}")"
-            third="$(frontmatter_description_utf8_byte_value "${value:2:1}")"
+        elif (( byte >= 224 && byte <= 239 && remaining >= 3 )); then
+            second=${bytes[index + 1]}
+            third=${bytes[index + 2]}
             (( (second & 0xC0) == 0x80 && (third & 0xC0) == 0x80 )) || return 1
             (( byte != 224 || second >= 160 )) || return 1
             (( byte != 237 || second <= 159 )) || return 1
             codepoint=$(( ((byte & 0x0F) << 12) | ((second & 0x3F) << 6) | (third & 0x3F) ))
             consume=3
-        elif (( byte >= 240 && byte <= 244 && ${#value} >= 4 )); then
-            second="$(frontmatter_description_utf8_byte_value "${value:1:1}")"
-            third="$(frontmatter_description_utf8_byte_value "${value:2:1}")"
-            fourth="$(frontmatter_description_utf8_byte_value "${value:3:1}")"
+        elif (( byte >= 240 && byte <= 244 && remaining >= 4 )); then
+            second=${bytes[index + 1]}
+            third=${bytes[index + 2]}
+            fourth=${bytes[index + 3]}
             (( (second & 0xC0) == 0x80 && (third & 0xC0) == 0x80 && (fourth & 0xC0) == 0x80 )) || return 1
             (( byte != 240 || second >= 144 )) || return 1
             (( byte != 244 || second <= 143 )) || return 1
@@ -155,19 +155,22 @@ frontmatter_description_raw_utf8_is_printable() {
         if ! frontmatter_description_codepoint_is_unicode_whitespace "$codepoint"; then
             has_non_whitespace=true
         fi
-        value="${value:consume}"
+        index=$(( index + consume ))
     done
     printf '%s\n' "$has_non_whitespace"
 }
 
+# Prints nothing and returns 0 for an invalid description; a non-zero return means a helper failed.
 frontmatter_description_value() {
     local file="$1"
     local parsed_description
+    local parse_status=0
     local description
     local escaped_codepoints
     local codepoint
     local has_non_whitespace=false
     local raw_has_non_whitespace
+    local raw_status=0
 
     parsed_description="$(frontmatter_scalar_value "$file" "description" | awk '
         function trim(value) {
@@ -285,7 +288,13 @@ frontmatter_description_value() {
             if (value != "") print value "\t" escaped_codepoints
             exit
         }
-    ')"
+    ')" || parse_status=$?
+
+    # Only a killed awk is a helper failure. Some awk versions exit non-zero on invalid UTF-8,
+    # which is an invalid description.
+    if (( parse_status > 128 )); then
+        return "$parse_status"
+    fi
 
     if [[ -z "$parsed_description" ]]; then
         return 0
@@ -306,8 +315,11 @@ frontmatter_description_value() {
             break
         fi
     done
-    if ! raw_has_non_whitespace="$(frontmatter_description_raw_utf8_is_printable "$description")"; then
+    raw_has_non_whitespace="$(frontmatter_description_raw_utf8_is_printable "$description")" || raw_status=$?
+    if (( raw_status == 1 )); then
         return 0
+    elif (( raw_status != 0 )); then
+        return "$raw_status"
     fi
     if [[ "$raw_has_non_whitespace" == true ]]; then
         has_non_whitespace=true
@@ -520,8 +532,9 @@ validate_frontmatter() {
         esac
     done <<< "$standard_metadata_errors"
 
-    description="$(frontmatter_description_value "$skill_file")"
-    if [[ -z "$description" ]]; then
+    if ! description="$(frontmatter_description_value "$skill_file")"; then
+        record_error "FRONTMATTER_DESCRIPTION" "$skill_file" "cannot check the frontmatter description; a validator helper failed"
+    elif [[ -z "$description" ]]; then
         record_error "FRONTMATTER_DESCRIPTION" "$skill_file" "frontmatter description must be a nonblank single-line string; quote unsupported plain forms"
     fi
 
