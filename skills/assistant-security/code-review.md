@@ -46,9 +46,8 @@ Identify what to review:
 - Are redirects validated against an allow-list (no open redirects)?
 
 **Dependencies**
-- Run `dotnet list package --vulnerable` or `npm audit`
+- Any packages with known vulnerabilities? Run an available repo-native check only when its network access stays within authorization: `npm audit` sends the dependency tree to the registry, and `dotnet list package --vulnerable` contacts the configured audit or package sources and may restore packages. Otherwise use evidence already at hand, such as CI audit output, and report the check as not run. See `dependency-audit.md`.
 - Are lock files committed?
-- Any packages with known CVEs?
 
 **Cryptography**
 - No custom crypto (use established libraries)?
@@ -57,7 +56,7 @@ Identify what to review:
 
 ### Step 3: Report evidence-backed findings
 
-Use the root finding requirements: redacted evidence, reachable attack path, impact, severity, remediation, and verification. The table below is a presentation aid; include only assessed categories and material findings.
+Use the root finding requirements: redacted evidence, reachable attack path, impact, severity, remediation, and verification. Use the severity scale in `SKILL.md`. Only confirmed items go in FINDINGS; an item blocked on a named fact goes under NEEDS VALIDATION with no severity, and hardening advice with no attack path is not a finding. The template below is a presentation aid; include only assessed categories and material findings, and omit empty sections.
 
 ## Output format
 
@@ -70,15 +69,14 @@ FINDINGS
 | 1 | HIGH     | Injection | src/api.cs:42 | Raw SQL concatenation | Use parameterized query |
 | 2 | MEDIUM   | Auth     | ... | ... | ... |
 
+NEEDS VALIDATION
+- Hypothesis: [specific boundary that may be crossed, with its source location]
+  Blocking fact: [runtime, deployment, provider or host fact not visible here]
+  Safe check: [what an owner can run or read]
+
 CLEAN AREAS
 - [category]: No issues found in [scope]
 
 RECOMMENDATION
 - [ ] [action items, ordered by severity]
 ```
-
-## Severity guide
-- **CRITICAL**: Exploitable now, data loss or unauthorized access likely
-- **HIGH**: Exploitable with moderate effort, significant impact
-- **MEDIUM**: Requires specific conditions, limited impact
-- **LOW**: Defense-in-depth improvement, no direct exploit path
