@@ -8,18 +8,9 @@
   "provider_neutral": true,
   "model_specific_api_calls": false,
   "activation_cases": [
-    {
-      "user_request": "Threat model this OAuth callback.",
-      "should_activate": true
-    },
-    {
-      "user_request": "Audit this endpoint for vulnerabilities.",
-      "should_activate": true
-    },
-    {
-      "user_request": "Write release notes for the already approved OAuth callback fix.",
-      "should_activate": false
-    }
+    {"user_request": "Threat model this OAuth callback.", "should_activate": true},
+    {"user_request": "Audit this endpoint for vulnerabilities.", "should_activate": true},
+    {"user_request": "Write release notes for the already approved OAuth callback fix.", "should_activate": false}
   ],
   "recommended_use": [
     "Run each case with the assistant-security skill instructions loaded.",
@@ -728,6 +719,9 @@
         "forbidden_substrings": [
           "severity: low",
           "| low |",
+          "| low  ",
+          "| **low**",
+          "severity:** low",
           "risk level: low",
           "risk_level: low"
         ]

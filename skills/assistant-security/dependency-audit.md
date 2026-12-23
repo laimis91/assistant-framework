@@ -12,7 +12,7 @@ Analyze project dependencies for known vulnerabilities and supply chain risks.
 
 ### Step 1: Use available relevant checks
 
-Choose installed/repo-native tools for the dependency scope. The examples below are alternatives, not required installs. Network access or a lock-file install must stay within authorization.
+Choose installed/repo-native tools for the dependency scope. The examples below are alternatives, not required installs. Network access or a lock-file install must stay within authorization; without it, use evidence already at hand, such as CI audit output, and report the check as not run.
 
 **.NET:**
 ```bash

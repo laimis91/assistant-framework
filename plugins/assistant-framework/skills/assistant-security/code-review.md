@@ -46,7 +46,7 @@ Identify what to review:
 - Are redirects validated against an allow-list (no open redirects)?
 
 **Dependencies**
-- Any packages with known vulnerabilities? Run an available repo-native check only when its network access stays within authorization: `npm audit` sends the dependency tree to the registry, and `dotnet list package --vulnerable` contacts the package sources and may restore packages. Otherwise use evidence already at hand, such as CI audit output, and report the check as not run. See `dependency-audit.md`.
+- Any packages with known vulnerabilities? Run an available repo-native check only when its network access stays within authorization: `npm audit` sends the dependency tree to the registry, and `dotnet list package --vulnerable` contacts the configured audit or package sources and may restore packages. Otherwise use evidence already at hand, such as CI audit output, and report the check as not run. See `dependency-audit.md`.
 - Are lock files committed?
 
 **Cryptography**
