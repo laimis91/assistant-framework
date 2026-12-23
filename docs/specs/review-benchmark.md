@@ -4,8 +4,6 @@ Status: **built; DeepSeek rehearsal and Claude pilot run and passed; steps 3 and
 
 ## Decision summary
 
-**Ask:** confirmation of three choices, each recommended as built: D-RB-4 (TC2 kept as a healthy case; already applied to the rehearsal and pilot scores, and reversible in the measured results by leaving the case out of the report), D-RB-5 (the $1.00 DeepSeek stop; already applied to the finished rehearsal, and a change affects only later DeepSeek runs) and D-RB-8 (the 1.15 rule read as gating steps 3 and 4 only; the pilot is already scored, so the reading cannot be undone for it). Also asked: whether to run the two-reviewer arm (51 runs, about $160 at a price halfway between the two measured ones, plus about $10 for scoring, list-price equivalent). Recommended: no, because repeats of one setup differ by more than the gap it would look for. Nothing here changes the number of reviewers in the skill.
-
 **Decisions**
 
 | # | Decision | Made |
@@ -13,12 +11,13 @@ Status: **built; DeepSeek rehearsal and Claude pilot run and passed; steps 3 and
 | D-RB-1 | Build the benchmark, rehearse it on DeepSeek Flash (cap $20, billed; raised to $40 by D-RB-6) and run a 7-run Claude pilot (cap $35, list-price equivalent), then stop and show the measured results | Owner, 2026-12-21 |
 | D-RB-2 | Review mode: exhaustive review limited to one sweep, report only | Owner, 2026-12-21 |
 | D-RB-3 | Held-out answers stay in a local folder; only their SHA-256 is committed | Owner, 2026-12-21 |
-| D-RB-4 | Healthy change TC2 stays a healthy case although it has one known defect; that defect is counted apart from noise (R-RB-14) | Coordinating session, 2026-12-21; owner confirmation owed |
-| D-RB-5 | DeepSeek runs stop at a $1.00 running cost instead of 10M tokens (R-RB-17) | Coordinating session, 2026-12-21; owner confirmation owed |
+| D-RB-4 | Healthy change TC2 stays a healthy case although it has one known defect; that defect is counted apart from noise (R-RB-14) | Coordinating session, 2026-12-21; confirmed by the owner, 2026-12-23 |
+| D-RB-5 | DeepSeek runs stop at a $1.00 running cost instead of 10M tokens (R-RB-17) | Coordinating session, 2026-12-21; confirmed by the owner, 2026-12-23 |
 | D-RB-6 | The rehearsal cap rises from $20 to $40, and the rehearsal runs as many whole repeats, with their judging and noise sorting, as fit under it, up to the planned 5; the pilot keeps its $35 cap, so the rehearsal and the pilot together are capped at $75 | Owner, 2026-12-21 |
-| D-RB-7 | Steps 3 and 4 run with 3 repeats per defect case and 2 per healthy change (102 Claude runs), under one cap for runs and scoring: $355, priced at the pilot's measured costs, raised to $410 after step 3 (D-RB-9). Not chosen: 2 repeats (64 runs), 5 repeats (154 runs), or stopping. The two-reviewer arm needs a separate approval | Owner, 2026-12-22 |
-| D-RB-8 | The 1.15 cost rule that fired after the pilot gates steps 3 and 4 only; the pilot was scored within its own $35 cap | Builder, 2026-12-21; owner confirmation owed |
+| D-RB-7 | Steps 3 and 4 run with 3 repeats per defect case and 2 per healthy change (102 Claude runs), under one cap for runs and scoring: $355, priced at the pilot's measured costs, raised to $410 after step 3 (D-RB-9). Not chosen: 2 repeats (64 runs), 5 repeats (154 runs), or stopping. The two-reviewer arm needed a separate approval, which was not given (D-RB-10) | Owner, 2026-12-22 |
+| D-RB-8 | The 1.15 cost rule that fired after the pilot gates steps 3 and 4 only; the pilot was scored within its own $35 cap | Builder, 2026-12-21; confirmed by the owner, 2026-12-23 |
 | D-RB-9 | In steps 3 and 4 the 1.15 rule compares with the prices of the latest approval, not with the plan's first assumption, which the pilot had already passed. It stopped step 3 at $1.99 a one-reviewer run against $1.68. The owner then chose to go on with all 3 repeats, a cap of $410 and new prices: one reviewer $1.99 (stop above $2.29), three $4.70 (stop above $5.41). Not chosen: 2 repeats under $355, or stopping | Owner, 2026-12-22 |
+| D-RB-10 | The two-reviewer arm is not run: repeats of one setup differ by more than the gap it would look for. Not chosen: running it (51 runs, about $160 at a price halfway between the two measured ones, plus about $10 for scoring, list-price equivalent). The number of reviewers in the skill does not change | Owner, 2026-12-23 |
 
 **How sure**
 - Sure: what the runs cost.
@@ -129,4 +128,4 @@ Changes to `assistant-review` were judged by reading them. Nothing measured whet
 
   Without the two soft keys, shown is 0.75 with one reviewer and 0.83 with three. **Three against one: +11.5 points, p = 0.188, not shown** (the claim needs 15 points and p ≤ 0.05). A first estimate for two of the three reviewers is 0.77 at the raised stage. For 5 of 13 defects, some run had only one of its three reviewers raise the defect, so fewer reviewers could lose finds. This is not evidence that the set is large enough.
 - Baseline for later versions (R-RB-23): the 50 counted three-reviewer runs. They stay in the local answers folder.
-- Not run: the two-reviewer arm.
+- Not run: the two-reviewer arm (D-RB-10).
