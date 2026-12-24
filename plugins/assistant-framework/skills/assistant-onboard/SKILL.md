@@ -12,7 +12,7 @@ Load [the common outcome guidance and shared stagnation policy](references/opera
 
 Build a useful, scoped orientation from inspected source. Infer the project and focus from context; ask only when a missing choice materially changes the inspection. Keep onboarding read-only for production code.
 
-Before anything in a repository from outside the user's own account or organisation is installed, built, started or opened in another tool, load assistant-security and do its workspace trust check.
+Before anything in a repository from outside the user's own account or organisation, or of unknown origin, is installed, built, started or opened in another tool, load assistant-security and do its workspace trust check, also when the session was started in that repository.
 
 - Read project instructions, README/docs, build manifests, and relevant CI configuration. Identify purpose, stack, structure, and source-backed build, test, and run commands. Batch independent reads when supported.
 - Load [inventory.md](inventory.md) only when the user asks for size or language counts, or the repository is unfamiliar and large.
