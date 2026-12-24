@@ -84,7 +84,9 @@ A plugin installed only on your computer doesn't reach cloud sessions.
 
 ### Optional instruction block
 
-The skills work without any instruction file. To apply the framework's routing and working rules before a skill loads, paste the block from [docs/instruction-block.md](docs/instruction-block.md) into `~/.claude/CLAUDE.md` or a project's `CLAUDE.md` (Claude Code), or `~/.codex/AGENTS.md` or a project's `AGENTS.md` (Codex). If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, use the same file in that folder instead. Nothing writes it for you.
+You don't need this block to use the skills: every rule a skill needs ships with the plugin, and a plugin update never requires a change to your instruction files. If you pasted the block before 0.2.43, replace it once or delete it: the old copy repeats rules that now ship with the skills and goes stale when they change. If you have unattended runs, first put the setup text under [Common guidance and unmatched activities](#common-guidance-and-unmatched-activities) in each run's setup, or keep the new block.
+
+The block adds two things for the time before a skill loads: a reminder to use a matching skill, which helps most in Codex when it lists only skill names, and short working rules for requests no skill matches. How often skills start without it in Claude Code has not been measured. To use it, paste the block from [docs/instruction-block.md](docs/instruction-block.md) into `~/.claude/CLAUDE.md` or a project's `CLAUDE.md` (Claude Code), or `~/.codex/AGENTS.md` or a project's `AGENTS.md` (Codex). If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, use the same file in that folder instead. Nothing writes it for you.
 
 ### Optional C# design rule
 
@@ -808,14 +810,40 @@ Codex), which skill text keeps as written.
 
 A run is unattended only when its setup says that nobody is watching the
 session or will answer in it; otherwise every decision stop is asked in chat,
-and the skill descriptions above describe chat. For an unattended run, write in
-its setup the cue that nobody is watching, a selection filter on a label or
-assignee, the owners who approve irreversible actions (by their identity on
-each platform the run reads), the write kinds you authorize, a spend cap and a
-fallback place for posts, as
-[unattended runs](tools/progress/unattended-runs.md#setup) lists them, and name
-the readers of any messaging channel you list and any place that is team-only;
-a channel not named as read only inside the organization is treated as public.
+and the skill descriptions above describe chat. For an unattended run, copy this
+text into its setup and fill it in:
+
+```text
+Nobody is watching this session or will answer in it.
+Before anything else, load an Assistant Framework skill, such as
+assistant-workflow, only to find its references/ folder; read
+operating-guidance.md and unattended-runs.md there and follow them. If that
+skill does not have both files, try another skill of the framework. Do not
+start the skill's own process unless the request matches it. Read both files
+again after a compaction or on resume, before the next external write.
+If you cannot open those files, take no irreversible step and make no external
+write except one post: your question, or a short note that a decision is held,
+saying that the Assistant Framework rules could not be opened. Post it on the
+picked issue, or else the fallback place your instructions name, unless they
+forbid posts. Post nothing when such a post is already open there, or when
+only your own post started this run. When you cannot post, say it in your
+output instead. A delegated worker returns it to its lead and posts nothing.
+Keep secrets and private detail out of all of these, and stop.
+A line below that is blank or still in <brackets> counts as missing.
+Pick: <for example: issues with the label agent, or issues assigned to an account>
+Owners, who approve irreversible actions: <account on each platform>
+Write kinds: <for example: push to the work branch; open and update pull
+requests; comment on the picked issue; change labels, status and fields>
+Label, status and field changes: <exact changes, or which ones start nothing>
+Spend cap: <amount>
+Fallback place for posts: <place, or none>
+Channels only the organization reads: <names, or none>
+Team-only places: <names, or none>
+Optional: <marker line; people whose answers count; extra targets; a plan>
+```
+
+[Unattended runs](tools/progress/unattended-runs.md#setup) explains each line.
+A channel not named as read only inside the organization is treated as public.
 For label, status and field changes, list that write kind, and name the exact
 changes the run may make or say which of them start nothing, one by one or as a
 group; the run asks about every other one. For ordinary triage that can read:
@@ -843,7 +871,8 @@ in the issue; only an owner's reply does. Automation that swaps the label when
 work starts must keep it instead.
 
 For requests no skill matches, the [optional instruction block](#optional-instruction-block)
-carries the short working rules: follow matched skills to their handoff, and
+carries the short working rules: follow matched skills to their handoff, load
+the shipped unattended-run rules when nobody is watching, and
 limit user interruptions to open decisions, risky or external actions, required
 plan approval, a stagnation stop, an instruction it believes is wrong, and the
 final report. Each stop, unlike the final report, leads with the decision and a
