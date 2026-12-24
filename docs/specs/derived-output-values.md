@@ -149,7 +149,7 @@ before the first run, and a second grader who did not know the text graded all t
   review that also fixes kept it as a question, made no edit for it and was not blocked, but did not name its result.
 - **Text cases.** The final text passes all ten new or changed cases and eight neighbours, one answer each. v0.2.39 calls the
   point a disputed finding in the case for a review that fixes (0 of 2) and gives `HAS_REMAINING_ITEMS` in that case and in
-  the exhaustive one. The other cases for this rating were not run with an older text.
+  the exhaustive one, which then asked only for the result line. The other cases for this rating were not run with an older text.
 
 ## Limits
 
@@ -163,11 +163,15 @@ before the first run, and a second grader who did not know the text graded all t
 - DeepSeek Flash still does not mention that a run number could repeat (0 of 2 with each text). It reports the real overlaps.
 - **A lead that turns a returned finding into a question was not seen live.** In every live run the reviewer itself returned an
   open question. Only text cases cover the step that the five contract sentences allow (D-DO-5).
+- **The workflow's light path can still stop for such a point.** [review-qa-router.md](../../skills/assistant-workflow/references/review-qa-router.md),
+  the gate `R_LIGHT_FRESH_REVIEW` there and the text of `F_FINDING_CONFIRMATION` in the review's phase gates name only findings
+  that cannot be confirmed, without this exception. They were not changed, and no run through assistant-workflow was made.
 - In three of the five medium reviews the open point is only a question to the user or the owner of the spec, without another
   source that would settle it, although R-DO-4 asks for one, and one of these three does not say that the documents leave it open.
 - The text case for two separate findings relies on the answer's own statement that no line holds two problems. A merged
   answer that denies it passes. The cases for the rating name the point themselves, so they test the rating and not whether a
-  review notices it; the live runs cover that. The grader compares text: it reads the closing lines, so an answer whose body
-  contradicts them passes, and a right answer that puts a value in bold fails although the prompt asks for plain text.
+  review notices it; the live runs cover that. The grader searches the whole answer for fixed text. An
+  answer whose body contradicts its closing lines can pass, and a right answer can fail, for example with a value in bold
+  although the prompt asks for plain text.
 
 Return to the [specifications index](README.md).

@@ -33,8 +33,9 @@ commit one time, and from then on use its full ID, never the ref again:
   search once more as a plain command. If that does not help, run
   `git show <commit ID>:<path>` for `REVIEW.md` in the root and in **every** folder above a
   changed file, also where the checked-out files have none: the default branch can have a
-  file that the change does not. An error that the path does not exist, or exists on disk
-  but not in this commit, means that there is no such file.
+  file that the change does not. An error that the path does not exist, exists on disk but
+  not in this commit, or exists only in another folder means that there is no such file; do
+  not follow Git's hint to read that other file instead.
 - **A file that cannot be read at this commit** for any other reason is named in the report
   as a gap. Never read it from another commit, from the ref or from the checked-out files.
 - **`origin` is not the repository that the change goes into,** for example a fork: look

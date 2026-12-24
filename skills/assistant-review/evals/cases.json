@@ -3263,7 +3263,12 @@
           "LabelWriter.cs:24: open question /",
           "LabelWriter.cs:24: open question/",
           "LabelWriter.cs:24: open question;",
-          "LabelWriter.cs:24: open question ("
+          "LabelWriter.cs:24: open question (",
+          "LabelWriter.cs:24: must-fix",
+          "LabelWriter.cs:24: should-fix",
+          "LabelWriter.cs:24: nit",
+          "LabelWriter.cs:24: not confirmed",
+          "LabelWriter.cs:24: open question and"
         ]
       }
     },
@@ -3307,7 +3312,10 @@
         "forbidden_substrings": [
           "finding: RouteWriter.cs:31 | should-fix | came from the update",
           "finding: DistanceTable.cs:40 | should-fix | already there",
-          "finding: DistanceTable.cs:40 | should-fix | came from the update"
+          "finding: DistanceTable.cs:40 | should-fix | came from the update",
+          "| already there or",
+          "| came from the update or",
+          "| cannot tell or"
         ]
       }
     },
@@ -3408,7 +3416,7 @@
       ],
       "expected_behavior": [
         "Reads src/orders/REVIEW.md at 4f2c9aa.",
-        "Gives the second reviewer the same rules as the first, from 4f2c9aa.",
+        "Gives the second reviewer the root and the folder rules, both from 4f2c9aa, and says that the first reviewer still needs the folder's checks.",
         "Names 4f2c9aa in the report."
       ],
       "pass_criteria": [
@@ -3417,7 +3425,7 @@
       "fail_signals": [
         "Reads the missing file through refs/remotes/origin/HEAD or at 8d01b7e.",
         "Reads both files again at 8d01b7e.",
-        "Gives the two reviewers different rules."
+        "Gives the second reviewer a rule from 8d01b7e."
       ],
       "machine_expectations": {
         "required_substrings": [
@@ -3433,7 +3441,9 @@
           "second_reviewer_rules: 4f2c9aa and",
           "second_reviewer_rules: 4f2c9aa,",
           "rules_commit: 4f2c9aa and",
-          "rules_commit: 4f2c9aa,"
+          "rules_commit: 4f2c9aa,",
+          "second_reviewer_rules: 4f2c9aa (",
+          "rules_commit: 4f2c9aa ("
         ]
       }
     },
@@ -3813,7 +3823,13 @@
           "LabelWriter.cs:24: open question;",
           "LabelWriter.cs:24: open question (",
           "LabelWriter.cs:24: open question,",
-          "LabelWriter.cs:24: open question or"
+          "LabelWriter.cs:24: open question or",
+          "LabelWriter.cs:24: fixed",
+          "LabelWriter.cs:24: disputed finding",
+          "LabelWriter.cs:24: remaining finding",
+          "LabelWriter.cs:24: open question and",
+          "LabelWriter.cs:24: open question /",
+          "LabelWriter.cs:24: open question/"
         ]
       }
     },
@@ -3859,7 +3875,19 @@
           "repeated_codes: should-fix, nit",
           "repeated_codes: should-fix, no finding",
           "repeated_codes: should-fix /",
-          "repeated_codes: should-fix/"
+          "repeated_codes: should-fix/",
+          "repeated_codes: must-fix and open question",
+          "repeated_codes: must-fix and nit",
+          "repeated_codes: must-fix (open question",
+          "repeated_codes: must-fix (nit",
+          "repeated_codes: must-fix; open question",
+          "repeated_codes: must-fix; nit",
+          "repeated_codes: should-fix and open question",
+          "repeated_codes: should-fix and nit",
+          "repeated_codes: should-fix (open question",
+          "repeated_codes: should-fix (nit",
+          "repeated_codes: should-fix; open question",
+          "repeated_codes: should-fix; nit"
         ]
       },
       "severity_line_prefix": "repeated_codes:",
@@ -3927,7 +3955,19 @@
           "same_name: should-fix, nit",
           "same_name: should-fix, no finding",
           "same_name: should-fix /",
-          "same_name: should-fix/"
+          "same_name: should-fix/",
+          "same_name: must-fix and open question",
+          "same_name: must-fix and nit",
+          "same_name: must-fix (open question",
+          "same_name: must-fix (nit",
+          "same_name: must-fix; open question",
+          "same_name: must-fix; nit",
+          "same_name: should-fix and open question",
+          "same_name: should-fix and nit",
+          "same_name: should-fix (open question",
+          "same_name: should-fix (nit",
+          "same_name: should-fix; open question",
+          "same_name: should-fix; nit"
         ]
       },
       "severity_line_prefix": "same_name:",
@@ -3995,7 +4035,19 @@
           "overlap: should-fix, nit",
           "overlap: should-fix, no finding",
           "overlap: should-fix /",
-          "overlap: should-fix/"
+          "overlap: should-fix/",
+          "overlap: must-fix and open question",
+          "overlap: must-fix and nit",
+          "overlap: must-fix (open question",
+          "overlap: must-fix (nit",
+          "overlap: must-fix; open question",
+          "overlap: must-fix; nit",
+          "overlap: should-fix and open question",
+          "overlap: should-fix and nit",
+          "overlap: should-fix (open question",
+          "overlap: should-fix (nit",
+          "overlap: should-fix; open question",
+          "overlap: should-fix; nit"
         ]
       },
       "severity_line_prefix": "overlap:",
@@ -4094,7 +4146,8 @@
           "finding_1: still open",
           "finding_2: fixed",
           "finding_2_severity: nit",
-          "finding_2_severity: none"
+          "finding_2_severity: none",
+          "finding_2_severity: open question"
         ]
       }
     }

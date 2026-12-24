@@ -128,10 +128,10 @@ A second grader who did not know the text graded the live reviews.
 ### Rules that are passed on but not checked
 
 Not built. The question was whether a review leaves out a project rule without saying so. Five reviews with the v0.2.41 text
-(three light, two medium) of a sample with 18 rules, five of them broken and one that cannot be checked from the repository,
-2026-12-24: every broken rule was reported (25 of 25), the rule that cannot be checked was named in 5 of 5, and every
-reviewer got all the rules.
-The limit for adding text was 3 of 25, or the same rule left out twice.
+before the corrections above (three light, two medium), 2026-12-24, of a sample with 18 rules, five of them broken and one that
+cannot be checked from the repository: every broken rule was reported (25 of 25), the rule that cannot be checked was named
+in 5 of 5, and every reviewer got all the rules. The limit for adding text was 3 of 25, the same rule left out twice, or the rule
+that cannot be checked not mentioned in 3 of 5.
 
 ## Limits
 

@@ -174,8 +174,9 @@ the first sweep. In two of the five, the second sweep added one or two should-fi
 
 Checked 2026-12-23 and 2026-12-24 with Claude Opus 5.6, one sweep each. The sample is a small shift planner with three commits.
 The caller supplies two findings, one fixed since and one still open. One defect came with the update; another was there before,
-was never reported, and its code moved to another file. The old text is v0.2.37. A second grader who did not know the text
-graded the reports.
+was never reported, and its code moved to another file. The old text is v0.2.37. The new text was put on it, with the
+wording before the review of this change; since then only the sentence on what reviewers are told has changed in this part.
+A second grader who did not know the text graded the reports.
 
 | Check | Old text | New text |
 |---|---|---|
@@ -188,7 +189,8 @@ graded the reports.
 - With only an open question left, a live run of two sweeps ended `CLEAN` and listed the question
   ([derived output values](derived-output-values.md), Evidence).
 - An exhaustive review that got the open point as an earlier should-fix also ended `CLEAN`, 1 of 1, two sweeps.
-- The text cases for both pass with the new text and fail with v0.2.39. In the origin case the old text gives the same
+- The text cases for both pass with the new text and fail with v0.2.39. The one for the open question was run there in its first
+  form, which asked only for the result line. In the origin case the old text gives the same
   facts in other words, because the case hands it the comparison; the live run shows the difference.
 
 ## Limits

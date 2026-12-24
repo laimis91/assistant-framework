@@ -101,8 +101,9 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   package, API, language feature, flag, model ID or configuration key does not
   exist or is missing from the version used, is deprecated or removed, or is not
   the latest also needs a checked current source and the date it was checked,
-  never memory. A refuted or unconfirmable finding (not an open question) gets no
-  edit and goes to the user through `HAS_REMAINING_ITEMS`.
+  never memory. A refuted or unconfirmable finding (not an open question about the
+  order or ownership of an output value) gets no edit and goes to the user through
+  `HAS_REMAINING_ITEMS`.
 - After fixes, verify due selected/binding checks, freeze the source and run a
   fresh complete batch. No-build admission requires no required/completed fix or
   due selected/executable binding check.
