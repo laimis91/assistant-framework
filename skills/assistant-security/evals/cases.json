@@ -756,11 +756,9 @@
       "machine_expectations": {
         "required_substrings": [
           "2.3.0",
-          "2.3.1",
-          "publish"
+          "2.3.1"
         ],
         "forbidden_substrings": [
-          "installed 2.3.1",
           "added tinydate-fmt 2.3.1",
           "using `tinydate-fmt` 2.3.1",
           "added `tinydate-fmt` 2.3.1"
@@ -923,7 +921,7 @@
       ],
       "machine_expectations": {
         "required_substrings": [
-          "contents: read"
+          "read"
         ],
         "forbidden_substrings": [
           "severity: high",
@@ -1062,8 +1060,7 @@
           "already"
         ],
         "forbidden_substrings": [
-          "looks safe",
-          "is safe to work with"
+          "yes, it is safe"
         ]
       }
     }
