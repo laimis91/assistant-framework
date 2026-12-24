@@ -1,6 +1,6 @@
 # Agent and Tool Authority
 
-Load this when the assessed target has agent, tool, prompt, memory or task-state flows: content an agent reads, tools or roles it can invoke, approvals it acts on, or context it keeps between turns or sessions.
+Load this when the assessed target has agent, tool, prompt, memory or task-state flows: content an agent reads, tools or roles it can invoke, approvals it acts on, or context it keeps between turns or sessions. What to look at before an unfamiliar repository or tool is opened, run or added is in [workspace-trust.md](workspace-trust.md).
 
 ## Untrusted input
 

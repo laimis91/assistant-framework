@@ -14,19 +14,22 @@ Load [the common outcome guidance and shared stagnation policy](references/opera
 
 Inspect the requested surface and report concrete attack paths, their impact, and the smallest useful remediation. Infer scope and method from context; ask only when missing source, access, or deployment facts prevent a trustworthy conclusion. Keep analysis read-only unless remediation is authorized. When the request is to decide what to do with an incoming security advisory or vulnerability report rather than to analyze code, use `assistant-advisory-triage`.
 
-Load the relevant reference, using only checklist categories that apply:
+Load the relevant reference from this skill's own folder, using only checklist categories that apply:
 
 | Analysis | Reference | Focus |
 |---|---|---|
 | Threat model | `threat-model.md` | Trust boundaries and threats; STRIDE where useful |
 | Code review | `code-review.md` | Reachable vulnerabilities in changed code |
-| Dependency audit | `dependency-audit.md` | Actual dependency versions and exposure |
+| Dependencies | `dependency-audit.md` | Before a package is added or updated: version age, install code, source, lock file. In an audit: actual versions and exposure |
 | Attack surface | `attack-surface.md` | Entry points, privileges, and integrations |
 | Agent and tool authority | `agent-authority.md` | Untrusted content steering agents and tools, delegated authority, approval binding, durable context |
 | Installer and filesystem ownership | `install-boundaries.md` | Writes to user-owned or shared locations: markers, links, shared roots, path overlap, sentinels |
-| Dependency and release provenance | `release-provenance.md` | Who influences resolution, artifact identity, CI as authorization, which release contains a fix |
+| Dependency and release provenance | `release-provenance.md` | Who influences resolution, artifact identity, CI as authorization, fixed action versions, which release contains a fix |
+| Unfamiliar repositories and tools | `workspace-trust.md` | Before one is opened, run or added: what would run by itself, when to stop, unattended runs |
 
-Load a boundary companion (the last three rows) only when the assessed target has that surface: agent, tool, prompt, memory or task-state flows; installer or other writes to user-owned files; dependency resolution, CI or release artifacts. An ordinary web or API request loads none of them.
+Load a boundary companion (the rows from "Agent and tool authority" down) only when the target has that surface: agent, tool, prompt, memory or task-state flows; installer or other writes to user-owned files; dependency resolution, CI or release artifacts; an unfamiliar repository, MCP server, plugin, skill or editor extension. An ordinary web or API request loads none of them.
+
+Before you add or update a package, write or change a CI workflow, or open, run or add an unfamiliar repository or tool, load that row's reference first and finish its checks before the step that could run the code; a review afterwards is too late. These checks guide you and block nothing, so name the project or host setting that would enforce one where it exists. Defaults differ between versions: confirm a named setting for the installed version from its help or official documentation before you rely on it. When every check passes, one line in the answer says what was checked, without a report; name any check that could not run.
 
 For a detailed requested threat model, `prompts/threat-model.md` provides additional prompts. Check relevant paths such as authentication/authorization, tenant isolation, untrusted input, data access, shell/process execution, file paths, network integrations, serialization, dependency/configuration risk, and privacy/logging. Do not turn an irrelevant category into a finding.
 
@@ -37,7 +40,7 @@ Every reported security item is in one of two states:
 - **Confirmed**: the source trace and observed or bounded local evidence establish the lower-trust actor, the input or action, the crossed boundary, the affected principal or resource, and the result. Only confirmed items are findings and receive severity.
 - **Needs validation**: a specific source-grounded boundary hypothesis is blocked on a named runtime, deployment, provider or host fact. State the hypothesis, that blocking fact, and a safe check an owner can run. It carries no severity.
 
-Generic advice that is neither is not reported. In prose output, list needs-validation items under a **Needs validation** heading, separate from the findings. Respect the requested severity threshold and order findings by material risk.
+Generic advice that is neither is not reported. The one exception is a missing protection in what was checked, such as a minimum package age or blocked install scripts: give it as one line under **Suggestions**, apart from the findings and without a severity, and add the setting yourself only in a new project or when the task is about it. Structured output leaves suggestions out. In prose output, list needs-validation items under a **Needs validation** heading, separate from the findings. Respect the requested severity threshold and order findings by material risk.
 
 Use a consistent severity scale:
 

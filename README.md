@@ -14,7 +14,7 @@ Start with the [documentation map](docs/README.md) for task-specific guides, [du
 4. **Debugging** — Evidence-first root-cause workflow: reproduce, hypothesize, isolate, fix, verify
 5. **Thinking Tools** — On-demand structured reasoning (first principles, multi-perspective debate, stress testing, etc.) and option generation: quick improvement scans and explicit brainstorms with qualitative ranking
 6. **Research Tools** — Source-backed research with verified links, claim-specific evidence quality, and explicit conflicts and gaps
-7. **Security Analysis** — STRIDE threat modeling, OWASP code review, CVE dependency audit, attack surface mapping, agent/installer/release boundary companions, and advisory triage with a shipped-release close bar
+7. **Security Analysis** — STRIDE threat modeling, OWASP code review, CVE dependency audit, attack surface mapping, checks before a package is added or an unfamiliar repository is run, agent/installer/release boundary companions, and advisory triage with a shipped-release close bar
 8. **Documentation** — Creates or updates API docs, architecture docs, README, changelogs, migration guides and code explanations written into docs or comments, from source truth
 9. **Onboarding** — Systematic codebase learning: maps structure, identifies patterns, and reports actionable project orientation
 10. **Review Automation** — Evidence-bounded review/fix/re-review with fresh independent passes; further rounds need new evidence, with no cumulative round ceiling
@@ -293,7 +293,7 @@ Source-backed research with verified links, claim-specific evidence quality, and
 Triggers on: research, topic investigation, current evidence, source-backed comparisons
 
 ### assistant-security
-STRIDE threat model, OWASP code review, CVE dependency audit, attack surface mapping. Three companions load only when the target has that surface: agent and tool authority, installer and filesystem ownership, and dependency and release provenance. Each reported item is either confirmed (with severity) or listed under Needs validation with its blocking fact and a safe owner check, and a full audit states assessed, blocked and excluded surfaces.
+STRIDE threat model, OWASP code review, CVE dependency audit, attack surface mapping. Before a package is added or updated, it checks the version's age (three days unless the project sets another), code that runs at install, the source and the lock file. Four companions load only when the target has that surface: agent and tool authority, installer and filesystem ownership, dependency and release provenance, and unfamiliar repositories and tools, which are read before anything in them runs. These checks guide the agent; they do not block an install. Each reported item is either confirmed (with severity) or listed under Needs validation with its blocking fact and a safe owner check, and a full audit states assessed, blocked and excluded surfaces.
 
 Triggers on: security, threat model, audit, vulnerability, OWASP
 
@@ -620,11 +620,12 @@ skills/
     SKILL.md                       <- Tool descriptions and severity scale
     threat-model.md                <- STRIDE analysis
     code-review.md                 <- OWASP Top 10 review
-    dependency-audit.md            <- CVE dependency checking
+    dependency-audit.md            <- Checks before a package is added; CVE dependency checking
     attack-surface.md              <- Attack surface mapping
     agent-authority.md             <- Agent/tool authority and durable context
     install-boundaries.md          <- Installer and filesystem ownership boundaries
     release-provenance.md          <- Dependency and release provenance
+    workspace-trust.md             <- Unfamiliar repositories and tools, before anything runs
     prompts/threat-model.md        <- Deep analysis prompt pack
 
   assistant-advisory-triage/
