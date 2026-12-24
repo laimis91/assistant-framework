@@ -1,6 +1,6 @@
 # Dependency and Release Provenance
 
-Load this when the assessed target involves dependency resolution, CI configuration, build or release artifacts, or the question of which shipped version contains a change. Scanner-based CVE checks stay in [dependency-audit.md](dependency-audit.md).
+Load this when the assessed target involves dependency resolution, CI configuration, build or release artifacts, or the question of which shipped version contains a change. Scanner-based CVE checks and the checks before a package is added stay in [dependency-audit.md](dependency-audit.md).
 
 ## Directions
 

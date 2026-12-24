@@ -1,14 +1,33 @@
 # Dependency Audit
 
-Analyze project dependencies for known vulnerabilities and supply chain risks.
+Check a package before it is added or updated, and analyze project dependencies for known vulnerabilities and supply chain risks.
 
-## When to use
+## Before a package is added or updated
+
+A new release that was hijacked has no CVE yet, so a clean scan does not clear it. Do these steps in this order, before any package code runs. The setting names were checked on 2026-12-24 for the versions given; confirm them for the installed version.
+
+1. **Read the version's age.** Get the publish date of the version that would be installed, for example with `npm view <package> time --json`. The waiting time is the one in the project's configuration, otherwise three days; a tool's built-in default is not a project setting.
+   - Below the waiting time, take the newest older version that fits, and tell the user both versions and the date. Comparing the new code with the previous release does not replace the wait.
+   - A version that fixes a vulnerability affecting this project may skip the wait. The answer then says that the version is new and that the wait was skipped because of that fix.
+2. **Resolve without running package code.**
+   - npm: `npm install --package-lock-only`, or `--ignore-scripts`.
+   - Python: allow wheels only, as with pip's `--only-binary :all:` or uv's `--no-build`. Without that, even `pip download` can run the build code of a source distribution. For a package that has no wheel, fetch the archive with a plain download and read its build files (`pyproject.toml`, `setup.py`, an in-tree build backend) first.
+   - Without a lock file, compare the resolved list before and after, and say that nothing fixes the versions.
+3. **Check every new entry, the transitive ones included.**
+   - **Age:** the same waiting time applies. Where an entry is too new, pin an older version if the tool allows it (npm and pnpm `overrides`, a pip or uv constraint). An age setting for the command can cover all entries at once: npm 11.14 `min-release-age` (days), pnpm `minimumReleaseAge` (minutes), pip `--uploaded-prior-to`, uv `exclude-newer`. NuGet's `minPublishAgeHours` does not cover a restore, so check transitive packages there yourself. Name what was not checked.
+   - **Code that runs at install or build:** npm lifecycle scripts (`hasInstallScript` in the lock file), a Python source distribution, `.props` and `.targets` files in a NuGet package. Read it, then allow it for that package only: in npm 11, install with `--ignore-scripts` and then run `npm rebuild <package>`; in npm 12, `npm approve-scripts <package>`; in pnpm, `allowBuilds`. In npm 11 a plain `npm install` or `npm ci` runs the scripts of every package, also when it is only a check afterwards.
+   - **Source:** a dependency from Git, a URL or an unexpected registry skips the project's registry and its checks. Tell the user that this source is unusual and why it is acceptable, or ask, and fix it to a full commit or a checksum. A private package name must not be resolvable from a public registry.
+   - **Lock file:** the difference contains only what this change explains.
+4. **Install, and check how CI installs.** CI should use the mode that fails when the lock file and the manifest disagree (listed under "Check lock files" below). If a workflow runs `npm install` instead of `npm ci`, or the equivalent, tell the user.
+5. **Report briefly.** Name the version, its date, any code that ran at install, and anything unusual. When every check passed, that is one line in the answer, with no audit report.
+
+## When to audit
 - Before a release
 - After adding new packages
 - Periodically (monthly recommended)
 - When a major CVE is announced in your ecosystem
 
-## Process
+## Audit process
 
 ### Step 1: Use available relevant checks
 

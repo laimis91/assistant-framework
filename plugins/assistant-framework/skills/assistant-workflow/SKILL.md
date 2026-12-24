@@ -27,7 +27,9 @@ Use the reuse-first ordering in the Build reference before creating code or help
 ## Load first
 
 - Load assistant-security for auth, external input, secrets, persistence,
-  network/shell calls, dependency/config changes, or external integrations.
+  network/shell calls, dependency/config changes, or external integrations; also
+  before writing a CI workflow file, adding an MCP server, plugin or skill from
+  someone else, or running anything in a newly fetched repository.
 - Load [AI usage policy](references/ai-usage-policy.md) for external services,
   installs, commits, or sensitive data; external calls/writes, installs, destructive
   actions, and proprietary sharing retain explicit authorization boundaries.
