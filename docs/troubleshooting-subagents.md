@@ -102,8 +102,10 @@ The source inventory is eleven normal roles plus standalone deprecated
 `intelligent-writer` (gpt-6.1-sol/high) by default or `mechanical-writer`
 (gpt-6-luna/high) with all four current eligibility evidence references. The
 legacy definition is explicit intelligent compatibility, not a native alias.
-A missing new configured name is a deployment mismatch; stop and report it.
-Do not silently choose a generic worker. Explicit legacy or authorized bootstrap
+With framework definitions installed, a missing new configured name is a
+deployment mismatch; stop and report it, and do not silently choose a generic
+worker. With none installed, the normal case for a plugin install, the main agent
+builds hands-on; see [agents not installed](../skills/assistant-workflow/references/subagent-roles.md#fallback-agents-not-installed). Explicit legacy or authorized bootstrap
 execution records its actual runtime identity without claiming native activation.
 
 `tools/smoke-test-codex-agents.sh --check-only` validates twelve source definitions.

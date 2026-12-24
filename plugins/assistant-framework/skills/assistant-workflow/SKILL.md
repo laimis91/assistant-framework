@@ -56,14 +56,14 @@ Use the reuse-first ordering in the Build reference before creating code or help
    release hotfix lane chose and handed over, or is a report issue triage
    screened as not hurting users now.
 2. **Select verification and plan.** Load assistant-verification now, before
-   the plan and before the first edit, unless the work is trivial (below).
+   the plan and the first edit, unless the work is trivial (below).
    Before a Plan fixes verification obligations
    or Build begins for non-trivial work, use assistant-verification to select or
    refresh the canonical decision for material claims, credible failures, and
    binding project requirements. Preserve its CheckSpecs and TddChoice. Only
-   trivial safe local work, such as a one-word typo, may skip loading
+   trivial safe local work, such as a one-word typo, may skip
    assistant-verification and go to Build without a plan, carrying its known and
-   binding checks. Any other change loads assistant-verification before its first
+   binding checks. Any other change loads it before its first
    edit, even a small review-comment fix, CI fix, cleanup or deletion; bounded
    small work can then use a short inline plan without waiting. Medium+, risky,
    destructive, public-contract/data/security, or material scope changes, and
@@ -86,9 +86,10 @@ Use the reuse-first ordering in the Build reference before creating code or help
    plan that this step requires to be approved waits for approval, unless it is the
    person's own and meets [every condition](references/phases.md#a-provided-plan). In an
    unattended run ([the plan](references/unattended-runs.md#the-plan)), follow a
-   provided plan or continue on your own reviewed plan without waiting; the
-   plan, its identity and its review result go in the pull request
-   description, or in the run report when there is none, as the plan of record.
+   provided plan or your own reviewed one without waiting, unless a
+   sentinel check blocks; the plan, its identity and its review result go in the
+   pull request description, or in the run report when there is none, as the plan
+   of record.
 3. **Implement.** For selected checks with active TDD, obtain meaningful
    authorizing RED before the first production edit; assistant-tdd owns the
    RED/GREEN/REFACTOR cycle. Before writing or changing code, load

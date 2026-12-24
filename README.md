@@ -20,7 +20,7 @@ Start with the [documentation map](docs/README.md) for task-specific guides, [du
 10. **Review Automation** — Evidence-bounded review/fix/re-review with fresh independent passes; further rounds need new evidence, with no cumulative round ceiling
 11. **Skill Creation** — Creates focused instructions, with schemas when a real consumer needs them
 12. **Verification** — Selects proportionate checks and techniques, applies TDD only when appropriate, and assesses whether evidence supports the claim.
-13. **Feasibility Spike** — Answers one feasibility question with a small disposable experiment and a control, returning validated, partial or invalidated without authorizing production changes
+13. **Feasibility Spike** — Answers one feasibility question with a small disposable experiment and a control, returning validated, partial or invalidated, or inconclusive when the test itself failed, without authorizing production changes
 14. **Exploratory UI QA** — Explores a running UI through the available browser tools and reports reproducible issues with severity and tested, not tested and blocked coverage; acceptance stays with the QA Evaluator
 
 ## Install from the marketplace
@@ -281,7 +281,7 @@ Decides what to measure and when to wake someone, for services and for products 
 Triggers on: add monitoring, what should we alert on, too many alerts, we found out from a customer, crash reporting, performance budget, check-up
 
 ### assistant-spike
-Answers one observable feasibility question with the smallest disposable probe outside tracked files. It checks source and docs first, asks once for a probe plan that binds a fresh directory and exact commands (installs, network calls, credentials and real data still ask separately), runs the decisive case plus a control, and returns validated, partial or invalidated with evidence, limits and the consequence for a real build. Its handoff to Workflow authorizes no production change.
+Answers one observable feasibility question with the smallest disposable probe outside tracked files. It checks source and docs first, asks once for a probe plan that binds a fresh directory and exact commands (installs, network calls, credentials and real data still ask separately), runs the decisive case plus a control, and returns validated, partial or invalidated with evidence, limits and the consequence for a real build. A run whose harness or control failed is inconclusive and gets no verdict. Its handoff to Workflow authorizes no production change.
 
 Triggers on: spike, try out, prove whether an approach can work, feasibility experiments that only execution can settle
 
@@ -828,7 +828,7 @@ final report. Each stop, unlike the final report, leads with the decision and a
 recommendation, or says there is none.
 
 Workflow v16 validates/migrates original v14/v15 authority, retaining original and
-normalized digests, execution, actors, selected TDD and results. Review v10 and
+normalized digests, execution, actors, selected TDD and results. Review v11 and
 five-lens research v5 use the same
 [common task-level stagnation guard](tools/progress/operating-guidance.md).
 Research v5 needs five separate lens agents and a newly created peer reviewer;

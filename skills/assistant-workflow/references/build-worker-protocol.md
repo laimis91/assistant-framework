@@ -65,7 +65,8 @@ After Build, Review separately adds `Code Reviewer dispatch/result` (or legacy
 Reviewer compatibility), `review_result`, and QA Evaluator evidence when QA is
 required. Direct main execution follows the same phase gates without child dispatch records. Review evidence cannot
 be used to satisfy a Build exit. `subagent_execution_mode=not_applicable` is invalid for
-standard/strict source-changing Build. Silent fallback is invalid; Silent
+a standard/strict source-changing Build in the `bounded_executor` or
+`separated_workers` lane; `direct_main` records it at every size. Silent fallback is invalid; Silent
 fallback cannot complete.
 
 For medium+ delegated work, record per-slice dispatch evidence before a slice is
