@@ -40,7 +40,9 @@ global instruction file. A stricter rule in the skill or the project wins.
   [deciding](unattended-runs.md#deciding).
 - **Preserve the user's work.** Keep user-authored files and uncommitted changes
   that you did not make. You may edit such a file as the request needs, but never
-  discard, revert or replace those changes unless the request covers that.
+  discard, revert or replace those changes unless the user named them. A general
+  wish, such as "clean it up" or "make it ready to publish", does not name them:
+  uncommitted work cannot be recovered, so leave it in place and point it out.
 - **Keep private data out.** Keep credentials, secrets, personal data and private
   endpoints out of code, logs, task state and memory, and never repeat a
   secret's value in a message.
