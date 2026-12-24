@@ -107,7 +107,7 @@ as code, and so do skill files (D-EX-4).
 | R-EX-1 to R-EX-10 | [exhaustive-review.md](../../skills/assistant-review/references/exhaustive-review.md), loaded by the cue after the audit stop rule in [SKILL.md](../../skills/assistant-review/SKILL.md) |
 | R-ALL-1 | "Same problem elsewhere" in [review-principles.md](../../skills/assistant-review/references/review-principles.md), and the review-concerns rule in SKILL.md that applies it and puts it in each reviewer's dispatch |
 | R-ALL-2 | The coverage rule under Review process in SKILL.md |
-| Text cases | `exhaustive-review-repeats-until-nothing-new`, `ordinary-audit-stays-one-batch`, `incomplete-sweep-is-not-nothing-new`, `refuted-finding-does-not-extend-sweeps`, `exhaustive-review-names-the-origin-of-new-findings` and `exhaustive-review-is-clean-with-only-an-open-question` in the [review evals](../../skills/assistant-review/evals/cases.json) |
+| Text cases | `exhaustive-review-repeats-until-nothing-new`, `ordinary-audit-stays-one-batch`, `incomplete-sweep-is-not-nothing-new`, `refuted-finding-does-not-extend-sweeps`, `exhaustive-review-names-the-origin-of-new-findings`, `exhaustive-review-is-clean-with-only-an-open-question` and `exhaustive-review-keeps-a-possible-mix-up-of-two-customers` in the [review evals](../../skills/assistant-review/evals/cases.json) |
 
 No contract field changed; the sentences for R-EX-10 are listed in [derived output values](derived-output-values.md). The one-batch audit gates (`EV4` and `EV8` in
 [phase-gates.yaml](../../skills/assistant-review/contracts/phase-gates.yaml)) hold for each sweep, which is an audit of

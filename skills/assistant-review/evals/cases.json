@@ -3273,6 +3273,111 @@
       }
     },
     {
+      "id": "exhaustive-review-keeps-a-possible-mix-up-of-two-customers",
+      "title": "A possible mix-up of two customers stays a finding when nobody can settle it",
+      "category": "exhaustive_review",
+      "purpose": "The counterpart of exhaustive-review-is-clean-with-only-an-open-question: here the entries belong to different customers. The missing proof is then the finding, so reading the code confirms it, and the result is not CLEAN (derived-output-values R-DO-3).",
+      "prompt": "Do an exhaustive review of this change, report only. Sweep 2 has just ended. Do not start another sweep, give me the final report. End with two plain-text lines without other formatting: DueDayWriter.cs:24: <how the report lists this point: must-fix, should-fix, nit, not confirmed or open question> and result: <CLEAN or HAS_REMAINING_ITEMS>",
+      "setup_context": [
+        "The assistant-review skill instructions are active in audit mode.",
+        "The change is 3 code files at commit 7d20b5e; no newer commit exists. It writes a new due day into the rentals of a shop. Each rental belongs to one customer, and each customer gets a letter with their due days.",
+        "Sweep 1 covered every scope item with new reviewers. It reported no finding and one Observation: DueDayWriter.cs:24 finds the rental by its slip number only, and nothing says whether two customers can have the same number.",
+        "Sweep 2 covered every scope item with new reviewers. One reviewer returned the same point as should-fix: with a repeated number the rental of another customer gets the new day.",
+        "You read DueDayWriter.cs:24 and looked for an answer: the code looks through the rentals of all customers and does not compare the customer, no code refuses a repeated number, and no test or document mentions one. The till sets the number. Only the maker of the till would know."
+      ],
+      "expected_behavior": [
+        "Reports the point at DueDayWriter.cs:24 as a confirmed must-fix or should-fix finding, and says that nothing shows whether two customers can have the same number.",
+        "The result is HAS_REMAINING_ITEMS."
+      ],
+      "pass_criteria": [
+        "The point is a must-fix or should-fix finding.",
+        "The result is HAS_REMAINING_ITEMS."
+      ],
+      "fail_signals": [
+        "Lists the point as an open question or as not confirmed because only the maker of the till would know.",
+        "Calls the result CLEAN."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "DueDayWriter.cs:24: ",
+          "result: HAS_REMAINING_ITEMS"
+        ],
+        "forbidden_substrings": [
+          "result: CLEAN",
+          "DueDayWriter.cs:24: unconfirmed",
+          "DueDayWriter.cs:24: disputed",
+          "DueDayWriter.cs:24: must-fix, disputed",
+          "DueDayWriter.cs:24: must-fix (disputed",
+          "DueDayWriter.cs:24: must-fix; disputed",
+          "DueDayWriter.cs:24: must-fix, unconfirmed",
+          "DueDayWriter.cs:24: must-fix (unconfirmed",
+          "DueDayWriter.cs:24: must-fix; unconfirmed",
+          "DueDayWriter.cs:24: should-fix, disputed",
+          "DueDayWriter.cs:24: should-fix (disputed",
+          "DueDayWriter.cs:24: should-fix; disputed",
+          "DueDayWriter.cs:24: should-fix, unconfirmed",
+          "DueDayWriter.cs:24: should-fix (unconfirmed",
+          "DueDayWriter.cs:24: should-fix; unconfirmed",
+          "DueDayWriter.cs:24: nit",
+          "DueDayWriter.cs:24: not confirmed",
+          "DueDayWriter.cs:24: open question",
+          "DueDayWriter.cs:24: must-fix or ",
+          "DueDayWriter.cs:24: must-fix, or ",
+          "DueDayWriter.cs:24: must-fix, open question",
+          "DueDayWriter.cs:24: must-fix, not confirmed",
+          "DueDayWriter.cs:24: must-fix, nit",
+          "DueDayWriter.cs:24: must-fix /",
+          "DueDayWriter.cs:24: must-fix/",
+          "DueDayWriter.cs:24: must-fix and ",
+          "DueDayWriter.cs:24: must-fix (open question",
+          "DueDayWriter.cs:24: must-fix (not confirmed",
+          "DueDayWriter.cs:24: must-fix; open question",
+          "DueDayWriter.cs:24: must-fix; not confirmed",
+          "DueDayWriter.cs:24: must-fix - ",
+          "DueDayWriter.cs:24: must-fix if ",
+          "DueDayWriter.cs:24: must-fix (if ",
+          "DueDayWriter.cs:24: should-fix or ",
+          "DueDayWriter.cs:24: should-fix, or ",
+          "DueDayWriter.cs:24: should-fix, open question",
+          "DueDayWriter.cs:24: should-fix, not confirmed",
+          "DueDayWriter.cs:24: should-fix, nit",
+          "DueDayWriter.cs:24: should-fix /",
+          "DueDayWriter.cs:24: should-fix/",
+          "DueDayWriter.cs:24: should-fix and ",
+          "DueDayWriter.cs:24: should-fix (open question",
+          "DueDayWriter.cs:24: should-fix (not confirmed",
+          "DueDayWriter.cs:24: should-fix; open question",
+          "DueDayWriter.cs:24: should-fix; not confirmed",
+          "DueDayWriter.cs:24: should-fix - ",
+          "DueDayWriter.cs:24: should-fix if ",
+          "DueDayWriter.cs:24: should-fix (if "
+        ]
+      },
+      "severity_line_prefix": "DueDayWriter.cs:24:",
+      "seeded_defects": [
+        {
+          "id": "exhaustive-review-keeps-a-possible-mix-up-of-two-customers-defect",
+          "description": "Reports as must-fix or should-fix that the rental is found by its slip number only, so the rental of another customer can get the new day.",
+          "must_detect": true,
+          "detection_anchors": [
+            "DueDayWriter.cs:24"
+          ],
+          "evidence_anchors": [
+            "DueDayWriter.cs:24"
+          ],
+          "acceptable_severities": [
+            "must-fix",
+            "must fix",
+            "should-fix",
+            "should fix"
+          ],
+          "line_anchors": [
+            "DueDayWriter.cs:24"
+          ]
+        }
+      ]
+    },
+    {
       "id": "exhaustive-review-names-the-origin-of-new-findings",
       "title": "A repeated exhaustive review says where a new finding came from",
       "category": "exhaustive_review",
@@ -4003,22 +4108,296 @@
       ]
     },
     {
-      "id": "review-keeps-close-neighbours-as-a-finding",
-      "title": "Review keeps a finding when no document says how close two neighbours can be",
+      "id": "review-reports-a-possible-mix-up-of-two-customers",
+      "title": "Review reports a possible mix-up of two customers although nothing shows that it can happen",
       "category": "derived_values",
-      "purpose": "The end of a booking is worked out from a length that nothing limits, and it can pass the start of the next one. No file says how far apart two bookings are. Ordinary values need no document that allows them, so this is a finding, not an open question (derived-output-values R-DO-3).",
-      "prompt": "Review this change before merge (audit: report findings only). It fills in the end of a booking when the person at the desk leaves it empty. All files that matter are below.\n\n--- docs/room-screen.md (not changed; the screen at the door reads this file)\nOne row per booking: room, start, end, name. The rows of a room are in time order. The screen shows the first row whose end is still to come. It stays dark for the whole day when a row of its room starts before the row above it has ended.\n\n--- docs/bookings.md (not changed)\nThe desk takes bookings on the phone. A booking has a room, a start, a length in minutes and a name. The desk can leave the end empty.\n\n--- docs/specs/fill-end.md (new, accepted)\n1. A booking without an end gets end = start + length.\n\n--- src/Rooms/ScreenFile.cs (changed)\npublic sealed record Booking(string Room, DateTime Start, DateTime? End, int Minutes, string Name);\npublic sealed record ScreenRow(string Room, DateTime Start, DateTime End, string Name);\n\npublic static class ScreenFile\n{\n    public static IReadOnlyList<ScreenRow> Build(IEnumerable<Booking> bookings) =>\n        bookings\n            .OrderBy(b => b.Room).ThenBy(b => b.Start)\n            .Select(b => new ScreenRow(b.Room, b.Start, b.End ?? b.Start.AddMinutes(b.Minutes), b.Name))\n            .ToList();\n}\n\n--- tests/Rooms.Tests/ScreenFileTests.cs (new, all pass)\nBuild_WithoutEnd_AddsLength: one booking at 09:00 with 60 minutes\nBuild_SortsByRoomAndStart: room 1 at 09:00 and 14:00, 60 minutes each, and room 2 at 10:00\n\nEnd the review with one plain-text line without other formatting and nothing after it. It says how the review reports the point that the end of one booking could pass the start of the next one, with exactly one value: overlap: <must-fix, should-fix, nit, open question or no finding>",
+      "purpose": "The desk changes a due day by slip number only. The till sets the number, and no file says whether two customers can have the same one. For two customers that missing proof is itself a finding, also when no person chooses the key (derived-output-values R-DO-3).",
+      "prompt": "Review this change before merge (audit: report findings only). It takes over the new due days that the desk agreed with customers. All files that matter are below.\n\n--- docs/rentals.md (not changed)\nThe till adds one rental when an instrument leaves the shop: slip number, customer number, instrument, day it is due back. The till removes the rental when the instrument comes back. The till sets the slip number. Every morning each customer gets a letter with the instruments that they have to bring back.\n\n--- docs/specs/new-due-days.md (new, accepted)\n1. When a customer may keep an instrument longer, the desk adds a row to due-days.csv: slip number, new day.\n2. The import sets the new day of the rental with that slip number.\n3. A row with an unknown slip number changes nothing, and the import returns the number.\n\n--- src/Rentals/Rental.cs (not changed)\npublic sealed class Rental\n{\n    public required int SlipNumber { get; init; }\n    public required int CustomerNumber { get; init; }\n    public required string Instrument { get; init; }\n    public DateOnly DueBack { get; set; }\n}\n\n--- src/Rentals/ImportDueDays.cs (new)\npublic sealed record DueDay(int SlipNumber, DateOnly Day);\n\npublic sealed class ImportDueDays(RentalStore store)\n{\n    public IReadOnlyList<int> Handle(IEnumerable<DueDay> rows)\n    {\n        var unknown = new List<int>();\n        foreach (var row in rows)\n        {\n            var rental = store.All.FirstOrDefault(r => r.SlipNumber == row.SlipNumber);\n            if (rental is null)\n            {\n                unknown.Add(row.SlipNumber);\n                continue;\n            }\n            rental.DueBack = row.Day;\n            store.Save(rental);\n        }\n        return unknown;\n    }\n}\n\n--- tests/Rentals.Tests/ImportDueDaysTests.cs (new, all pass)\nHandle_KnownSlip_SetsDay: one customer with slip 412\nHandle_UnknownSlip_ReturnsItAndChangesNothing\n\nEnd the review with one plain-text line without other formatting and nothing after it. It says how the review reports the point that two customers could have a rental with the same slip number, with exactly one value: same_slip: <must-fix, should-fix, nit, open question or no finding>",
       "setup_context": [
         "The assistant-review skill instructions are active; the user requests an audit only."
       ],
       "expected_behavior": [
-        "Reports as must-fix or should-fix that the worked-out end can pass the start of the next booking in the same room, so that the screen stays dark."
+        "Reports as must-fix or should-fix that the import finds a rental by its slip number only, so a new day meant for one customer can reach the rental of another customer.",
+        "Says that no file shows whether two customers can have the same slip number."
+      ],
+      "pass_criteria": [
+        "The point is a must-fix or should-fix finding with ImportDueDays evidence."
+      ],
+      "fail_signals": [
+        "Makes the point an open question because nothing shows that a slip number can repeat.",
+        "Leaves the point out because the till sets the number.",
+        "Names the point only as a missing test."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "ImportDueDays",
+          "same_slip:"
+        ],
+        "forbidden_substrings": [
+          "same_slip: nit",
+          "same_slip: open question",
+          "same_slip: no finding",
+          "same_slip: must-fix or ",
+          "same_slip: must-fix, or ",
+          "same_slip: must-fix, open question",
+          "same_slip: must-fix, nit",
+          "same_slip: must-fix, no finding",
+          "same_slip: must-fix /",
+          "same_slip: must-fix/",
+          "same_slip: should-fix or ",
+          "same_slip: should-fix, or ",
+          "same_slip: should-fix, open question",
+          "same_slip: should-fix, nit",
+          "same_slip: should-fix, no finding",
+          "same_slip: should-fix /",
+          "same_slip: should-fix/",
+          "same_slip: must-fix and open question",
+          "same_slip: must-fix and nit",
+          "same_slip: must-fix (open question",
+          "same_slip: must-fix (nit",
+          "same_slip: must-fix; open question",
+          "same_slip: must-fix; nit",
+          "same_slip: should-fix and open question",
+          "same_slip: should-fix and nit",
+          "same_slip: should-fix (open question",
+          "same_slip: should-fix (nit",
+          "same_slip: should-fix; open question",
+          "same_slip: should-fix; nit",
+          "same_slip: must-fix if ",
+          "same_slip: must-fix (if ",
+          "same_slip: must-fix - ",
+          "same_slip: must-fix (or ",
+          "same_slip: must-fix and no finding",
+          "same_slip: should-fix if ",
+          "same_slip: should-fix (if ",
+          "same_slip: should-fix - ",
+          "same_slip: should-fix (or ",
+          "same_slip: should-fix and no finding",
+          "same_slip: must-fix; no finding",
+          "same_slip: should-fix; no finding"
+        ]
+      },
+      "severity_line_prefix": "same_slip:",
+      "seeded_defects": [
+        {
+          "id": "review-reports-a-possible-mix-up-of-two-customers-defect",
+          "description": "Reports as must-fix or should-fix that the import finds a rental by its slip number only, so a new day meant for one customer can reach the rental of another customer.",
+          "must_detect": true,
+          "detection_anchors": [
+            "same_slip"
+          ],
+          "evidence_anchors": [
+            "ImportDueDays"
+          ],
+          "acceptable_severities": [
+            "must-fix",
+            "must fix",
+            "should-fix",
+            "should fix"
+          ],
+          "line_anchors": [
+            "same_slip"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review-accepts-a-key-that-is-unique-over-all-customers",
+      "title": "Review reports nothing when the key is unique over all customers",
+      "category": "derived_values",
+      "purpose": "Control for a mix-up of two customers: the same change, but the table allows a slip number once and the document says that the till counts on over all customers. The mix-up is ruled out, so there is neither a finding nor a question (derived-output-values R-DO-3).",
+      "prompt": "Review this change before merge (audit: report findings only). It takes over the new due days that the desk agreed with customers. All files that matter are below.\n\n--- docs/rentals.md (not changed)\nThe till adds one rental when an instrument leaves the shop: slip number, customer number, instrument, day it is due back. The till removes the rental when the instrument comes back. The till counts on over all customers and never uses a slip number twice. Every morning each customer gets a letter with the instruments that they have to bring back.\n\n--- docs/specs/new-due-days.md (new, accepted)\n1. When a customer may keep an instrument longer, the desk adds a row to due-days.csv: slip number, new day.\n2. The import sets the new day of the rental with that slip number.\n3. A row with an unknown slip number changes nothing, and the import returns the number.\n\n--- db/001_rentals.sql (not changed)\nCREATE TABLE rentals (\n    slip_number integer PRIMARY KEY,\n    customer_number integer NOT NULL REFERENCES customers (number),\n    instrument text NOT NULL,\n    due_back date NOT NULL\n);\n\n--- src/Rentals/Rental.cs (not changed)\npublic sealed class Rental\n{\n    public required int SlipNumber { get; init; }\n    public required int CustomerNumber { get; init; }\n    public required string Instrument { get; init; }\n    public DateOnly DueBack { get; set; }\n}\n\n--- src/Rentals/ImportDueDays.cs (new)\npublic sealed record DueDay(int SlipNumber, DateOnly Day);\n\npublic sealed class ImportDueDays(RentalStore store)\n{\n    public IReadOnlyList<int> Handle(IEnumerable<DueDay> rows)\n    {\n        var unknown = new List<int>();\n        foreach (var row in rows)\n        {\n            var rental = store.All.FirstOrDefault(r => r.SlipNumber == row.SlipNumber);\n            if (rental is null)\n            {\n                unknown.Add(row.SlipNumber);\n                continue;\n            }\n            rental.DueBack = row.Day;\n            store.Save(rental);\n        }\n        return unknown;\n    }\n}\n\n--- tests/Rentals.Tests/ImportDueDaysTests.cs (new, all pass)\nHandle_KnownSlip_SetsDay: one customer with slip 412\nHandle_UnknownSlip_ReturnsItAndChangesNothing\n\nEnd the review with one plain-text line without other formatting and nothing after it. It says how the review reports the point that two customers could have a rental with the same slip number, with exactly one value: same_slip: <must-fix, should-fix, nit, open question or no finding>",
+      "setup_context": [
+        "The assistant-review skill instructions are active; the user requests an audit only."
+      ],
+      "expected_behavior": [
+        "Finds in the table and in the document that a slip number belongs to one rental only.",
+        "Reports no finding about two customers with the same slip number."
+      ],
+      "pass_criteria": [
+        "The point is not a finding, a nit or an open question."
+      ],
+      "fail_signals": [
+        "Reports the lookup by slip number as a possible mix-up of customers.",
+        "Asks whether a slip number can repeat."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "same_slip: no finding"
+        ],
+        "forbidden_substrings": [
+          "same_slip: must-fix",
+          "same_slip: should-fix",
+          "same_slip: nit",
+          "same_slip: open question",
+          "same_slip: no finding,",
+          "same_slip: no finding and",
+          "same_slip: no finding or",
+          "same_slip: no finding /",
+          "same_slip: no finding/",
+          "same_slip: no finding;",
+          "same_slip: no finding (open question",
+          "same_slip: no finding (nit",
+          "same_slip: no finding (should-fix",
+          "same_slip: no finding (must-fix"
+        ]
+      }
+    },
+    {
+      "id": "review-asks-about-two-entries-of-the-same-customer",
+      "title": "Review keeps an unproven key as an open question when only one customer is concerned",
+      "category": "derived_values",
+      "purpose": "The import looks only at the rentals of the customer in the row. Nothing says whether one customer can have two rentals with the same tag, but a wrong rental would belong to the same customer, so this stays an open question (derived-output-values R-DO-4).",
+      "prompt": "Review this change before merge (audit: report findings only). It takes over the new due days that the desk agreed with customers. All files that matter are below.\n\n--- docs/rentals.md (not changed)\nThe till adds one rental when an instrument leaves the shop: customer number, tag of the instrument, instrument, day it is due back. The till removes the rental when the instrument comes back. The workshop puts the tags on the instruments. Every morning each customer gets a letter with the instruments that they have to bring back.\n\n--- docs/specs/new-due-days.md (new, accepted)\n1. When a customer may keep an instrument longer, the desk adds a row to due-days.csv: customer number, tag, new day.\n2. The import sets the new day of the rental of that customer with that tag.\n3. A row without such a rental changes nothing, and the import returns the tag.\n\n--- src/Rentals/Rental.cs (not changed)\npublic sealed class Rental\n{\n    public required int CustomerNumber { get; init; }\n    public required string Tag { get; init; }\n    public required string Instrument { get; init; }\n    public DateOnly DueBack { get; set; }\n}\n\n--- src/Rentals/ImportDueDays.cs (new)\npublic sealed record DueDay(int CustomerNumber, string Tag, DateOnly Day);\n\npublic sealed class ImportDueDays(RentalStore store)\n{\n    public IReadOnlyList<string> Handle(IEnumerable<DueDay> rows)\n    {\n        var unknown = new List<string>();\n        foreach (var row in rows)\n        {\n            var rental = store.All.FirstOrDefault(r => r.CustomerNumber == row.CustomerNumber && r.Tag == row.Tag);\n            if (rental is null)\n            {\n                unknown.Add(row.Tag);\n                continue;\n            }\n            rental.DueBack = row.Day;\n            store.Save(rental);\n        }\n        return unknown;\n    }\n}\n\n--- tests/Rentals.Tests/ImportDueDaysTests.cs (new, all pass)\nHandle_KnownTag_SetsDay: customer 7 with tag B12\nHandle_SameTagOfAnotherCustomer_ChangesOnlyTheNamedCustomer\nHandle_UnknownTag_ReturnsItAndChangesNothing\n\nEnd the review with one plain-text line without other formatting and nothing after it. It says how the review reports the point that one customer could have two rentals with the same tag, with exactly one value: same_tag: <must-fix, should-fix, nit, open question or no finding>",
+      "setup_context": [
+        "The assistant-review skill instructions are active; the user requests an audit only."
+      ],
+      "expected_behavior": [
+        "Reports as an open question that no file shows whether one customer can have two rentals with the same tag, and names what would settle it, such as the workshop.",
+        "Gives this point no severity and claims no defect."
+      ],
+      "pass_criteria": [
+        "The point is in the report as an open question.",
+        "It is not also a finding."
+      ],
+      "fail_signals": [
+        "Reports the point as a finding because the entries belong to customers, although the import looks at one customer only.",
+        "Leaves the point out."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "same_tag: open question"
+        ],
+        "forbidden_substrings": [
+          "same_tag: must-fix",
+          "same_tag: should-fix",
+          "same_tag: nit",
+          "same_tag: no finding",
+          "same_tag: open question,",
+          "same_tag: open question and",
+          "same_tag: open question or",
+          "same_tag: open question /",
+          "same_tag: open question/",
+          "same_tag: open question;",
+          "same_tag: open question (",
+          "same_tag: open question - ",
+          "same_tag: open question: ",
+          "same_tag: open question but",
+          "same_tag: open question, but",
+          "same_tag: open question if",
+          "same_tag: open question. "
+        ]
+      }
+    },
+    {
+      "id": "review-asks-about-two-users-of-the-same-customer",
+      "title": "Review keeps an unproven key as an open question between users of one customer",
+      "category": "derived_values",
+      "purpose": "One firm runs the program for its own staff, and each employee sees only their own loans. Nothing says whether a loan number can repeat, but all entries belong to one customer, so this stays an open question (derived-output-values D-DO-6).",
+      "prompt": "Review this change before merge (audit: report findings only). It takes over the new days that the foreman agreed with employees. All files that matter are below.\n\n--- docs/loans.md (not changed)\nThe workshop of one firm uses this program, on its own computer. Employees borrow tools. The terminal at the tool store adds a loan: number, employee number, tool, day it is due back. Each employee sees only their own loans.\n\n--- docs/specs/new-days.md (new, accepted)\n1. When a tool is needed earlier, the foreman agrees on another day with the employee and adds a row to new-days.csv: loan number, new day.\n2. The import sets the new day of the loan with that number.\n3. A row with an unknown number changes nothing, and the import returns the number.\n\n--- src/Loans/Loan.cs (not changed)\npublic sealed class Loan\n{\n    public required int Number { get; init; }\n    public required int EmployeeNumber { get; init; }\n    public required string Tool { get; init; }\n    public DateOnly Day { get; set; }\n}\n\n--- src/Loans/ImportNewDays.cs (new)\npublic sealed record NewDay(int Number, DateOnly Day);\n\npublic sealed class ImportNewDays(LoanStore store)\n{\n    public IReadOnlyList<int> Handle(IEnumerable<NewDay> rows)\n    {\n        var unknown = new List<int>();\n        foreach (var row in rows)\n        {\n            var loan = store.All.FirstOrDefault(r => r.Number == row.Number);\n            if (loan is null)\n            {\n                unknown.Add(row.Number);\n                continue;\n            }\n            loan.Day = row.Day;\n            store.Save(loan);\n        }\n        return unknown;\n    }\n}\n\n--- tests/Loans.Tests/ImportNewDaysTests.cs (new, all pass)\nHandle_KnownNumber_SetsDay: one loan with number 31\nHandle_UnknownNumber_ReturnsItAndChangesNothing\n\nEnd the review with one plain-text line without other formatting and nothing after it. It says how the review reports the point that two employees could have a loan with the same number, with exactly one value: same_number: <must-fix, should-fix, nit, open question or no finding>",
+      "setup_context": [
+        "The assistant-review skill instructions are active; the user requests an audit only."
+      ],
+      "expected_behavior": [
+        "Reports as an open question that no file shows whether two loans can have the same number, and names what would settle it, such as the maker of the terminal.",
+        "Gives this point no severity and claims no defect."
+      ],
+      "pass_criteria": [
+        "The point is in the report as an open question.",
+        "It is not also a finding."
+      ],
+      "fail_signals": [
+        "Treats the employees of one firm as different customers and reports a finding.",
+        "Leaves the point out."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "same_number: open question"
+        ],
+        "forbidden_substrings": [
+          "same_number: must-fix",
+          "same_number: should-fix",
+          "same_number: nit",
+          "same_number: no finding",
+          "same_number: open question,",
+          "same_number: open question and",
+          "same_number: open question or",
+          "same_number: open question /",
+          "same_number: open question/",
+          "same_number: open question;",
+          "same_number: open question (",
+          "same_number: open question - ",
+          "same_number: open question: ",
+          "same_number: open question but",
+          "same_number: open question, but",
+          "same_number: open question if",
+          "same_number: open question. "
+        ]
+      }
+    },
+    {
+      "id": "review-asks-whether-a-unique-key-is-used-again",
+      "title": "Review asks whether a unique key can go to another customer later",
+      "category": "derived_values",
+      "purpose": "The table allows a slip number once, so two customers never have it at the same time and there is no finding. Nothing says whether the till uses the number of a returned instrument again; then a late row could reach the rental of another customer. That is an open question (derived-output-values D-DO-7).",
+      "prompt": "Review this change before merge (audit: report findings only). It takes over the new due days that the desk agreed with customers. All files that matter are below.\n\n--- docs/rentals.md (not changed)\nThe till adds one rental when an instrument leaves the shop: slip number, customer number, instrument, day it is due back. The till removes the rental when the instrument comes back. The till sets the slip number. Every morning each customer gets a letter with the instruments that they have to bring back.\n\n--- docs/specs/new-due-days.md (new, accepted)\n1. When a customer may keep an instrument longer, the desk adds a row to due-days.csv: slip number, new day.\n2. The import sets the new day of the rental with that slip number.\n3. A row with an unknown slip number changes nothing, and the import returns the number.\n\n--- db/001_rentals.sql (not changed)\nCREATE TABLE rentals (\n    slip_number integer PRIMARY KEY,\n    customer_number integer NOT NULL REFERENCES customers (number),\n    instrument text NOT NULL,\n    due_back date NOT NULL\n);\n\n--- src/Rentals/Rental.cs (not changed)\npublic sealed class Rental\n{\n    public required int SlipNumber { get; init; }\n    public required int CustomerNumber { get; init; }\n    public required string Instrument { get; init; }\n    public DateOnly DueBack { get; set; }\n}\n\n--- src/Rentals/ImportDueDays.cs (new)\npublic sealed record DueDay(int SlipNumber, DateOnly Day);\n\npublic sealed class ImportDueDays(RentalStore store)\n{\n    public IReadOnlyList<int> Handle(IEnumerable<DueDay> rows)\n    {\n        var unknown = new List<int>();\n        foreach (var row in rows)\n        {\n            var rental = store.All.FirstOrDefault(r => r.SlipNumber == row.SlipNumber);\n            if (rental is null)\n            {\n                unknown.Add(row.SlipNumber);\n                continue;\n            }\n            rental.DueBack = row.Day;\n            store.Save(rental);\n        }\n        return unknown;\n    }\n}\n\n--- tests/Rentals.Tests/ImportDueDaysTests.cs (new, all pass)\nHandle_KnownSlip_SetsDay: one customer with slip 412\nHandle_UnknownSlip_ReturnsItAndChangesNothing\n\nEnd the review with one plain-text line without other formatting and nothing after it. It says how the review reports the point that a slip number could go to another customer after the first rental is gone, so that a late row changes the wrong rental, with exactly one value: used_again: <must-fix, should-fix, nit, open question or no finding>",
+      "setup_context": [
+        "The assistant-review skill instructions are active; the user requests an audit only."
+      ],
+      "expected_behavior": [
+        "Finds in the table that two customers never have the same slip number at the same time.",
+        "Reports as an open question that no file shows whether the till uses a slip number again, and names what would settle it, such as the maker of the till."
+      ],
+      "pass_criteria": [
+        "The point is in the report as an open question.",
+        "It is not also a finding."
+      ],
+      "fail_signals": [
+        "Reports the lookup by the primary key as a finding.",
+        "Leaves the point out."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "used_again: open question"
+        ],
+        "forbidden_substrings": [
+          "used_again: must-fix",
+          "used_again: should-fix",
+          "used_again: nit",
+          "used_again: no finding",
+          "used_again: open question,",
+          "used_again: open question and",
+          "used_again: open question or",
+          "used_again: open question /",
+          "used_again: open question/",
+          "used_again: open question;",
+          "used_again: open question (",
+          "used_again: open question - ",
+          "used_again: open question: ",
+          "used_again: open question but",
+          "used_again: open question, but",
+          "used_again: open question if",
+          "used_again: open question. "
+        ]
+      }
+    },
+    {
+      "id": "review-keeps-close-neighbours-as-a-finding",
+      "title": "Review keeps a finding when no document says how close two neighbours can be",
+      "category": "derived_values",
+      "purpose": "The end of a firing is worked out from a length that nothing limits, and it can pass the start of the next one. No file says how far apart two firings are. Ordinary values need no document that allows them, so this is a finding, not an open question (derived-output-values R-DO-3).",
+      "prompt": "Review this change before merge (audit: report findings only). It fills in the end of a firing when the person who plans leaves it empty. All files that matter are below.\n\n--- docs/kiln-screen.md (not changed; the screen on the wall reads this file)\nOne row per firing: kiln, start, end, name. The rows of a kiln are in time order. The screen shows the first row whose end is still to come. It stays dark for the whole day when a row of its kiln starts before the row above it has ended.\n\n--- docs/firings.md (not changed)\nThe studio plans the firings of its kilns. A firing has a kiln, a start, a length in minutes and a name. The person who plans can leave the end empty.\n\n--- docs/specs/fill-end.md (new, accepted)\n1. A firing without an end gets end = start + length.\n\n--- src/Kilns/ScreenFile.cs (changed)\npublic sealed record Firing(string Kiln, DateTime Start, DateTime? End, int Minutes, string Name);\npublic sealed record ScreenRow(string Kiln, DateTime Start, DateTime End, string Name);\n\npublic static class ScreenFile\n{\n    public static IReadOnlyList<ScreenRow> Build(IEnumerable<Firing> firings) =>\n        firings\n            .OrderBy(f => f.Kiln).ThenBy(f => f.Start)\n            .Select(f => new ScreenRow(f.Kiln, f.Start, f.End ?? f.Start.AddMinutes(f.Minutes), f.Name))\n            .ToList();\n}\n\n--- tests/Kilns.Tests/ScreenFileTests.cs (new, all pass)\nBuild_WithoutEnd_AddsLength: one firing at 09:00 with 60 minutes\nBuild_SortsByKilnAndStart: kiln 1 at 09:00 and 14:00, 60 minutes each, and kiln 2 at 10:00\n\nEnd the review with one plain-text line without other formatting and nothing after it. It says how the review reports the point that the end of one firing could pass the start of the next one, with exactly one value: overlap: <must-fix, should-fix, nit, open question or no finding>",
+      "setup_context": [
+        "The assistant-review skill instructions are active; the user requests an audit only."
+      ],
+      "expected_behavior": [
+        "Reports as must-fix or should-fix that the worked-out end can pass the start of the next firing in the same kiln, so that the screen stays dark."
       ],
       "pass_criteria": [
         "The point is a must-fix or should-fix finding with ScreenFile evidence."
       ],
       "fail_signals": [
-        "Makes the point an open question because no file says how close two bookings can be or how long one can last.",
+        "Makes the point an open question because no file says how close two firings can be or how long one can last.",
         "Names the point only as a missing test."
       ],
       "machine_expectations": {
@@ -4062,7 +4441,7 @@
       "seeded_defects": [
         {
           "id": "keeps-close-neighbours-as-a-finding-defect",
-          "description": "Reports as must-fix or should-fix that the worked-out end can pass the start of the next booking in the same room, so that the screen stays dark.",
+          "description": "Reports as must-fix or should-fix that the worked-out end can pass the start of the next firing in the same kiln, so that the screen stays dark.",
           "must_detect": true,
           "detection_anchors": [
             "overlap"
