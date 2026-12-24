@@ -892,7 +892,7 @@ handoffs:
             required: conditional
             condition: "status == finding"
             min_items: 1
-            validation: "Every id links to a retained actionable finding. A schema-invalid return creates a coverage gap and incomplete coverage; it cannot discard a validated finding."
+            validation: "Every id links to a retained actionable finding, or to an open question that the batch owner recorded as an observation. A schema-invalid return creates a coverage gap and incomplete coverage; it cannot discard a validated finding."
           - name: evidence
             type: string
             required: true

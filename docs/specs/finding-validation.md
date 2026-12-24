@@ -14,7 +14,7 @@ Judgment roles mostly held. On the OrdersDesk fixture, the reviewers did not rai
 
 ## Decisions
 
-- **D-FV-1. Stop and report.** A finding that the fixer refutes or cannot confirm against the code gets no edit. The fixer records the dispute. The orchestrator records `pivot_restart_decision` with trigger `pivot`, `selected_action` `block_for_user` and `reapproval_required` true. Confirmed findings are still fixed, validated and closure-checked. The review then ends `HAS_REMAINING_ITEMS` with the disputed finding in `remaining_items`. No field or enum changes. The decision covers only the disputed findings, and the loop exits through `ESCALATE_PIVOT_RESTART`. Cost: after the user dismisses a disputed finding, the result stays `HAS_REMAINING_ITEMS`; `reason_unresolved` records the dismissal. If the user decides the finding is right, fixing it takes a new review-fix run.
+- **D-FV-1. Stop and report.** A finding that the fixer refutes or cannot confirm against the code gets no edit. The fixer records the dispute. The orchestrator records `pivot_restart_decision` with trigger `pivot`, `selected_action` `block_for_user` and `reapproval_required` true. Confirmed findings are still fixed, validated and closure-checked. The review then ends `HAS_REMAINING_ITEMS` with the disputed finding in `remaining_items`. No field or enum changes. The decision covers only the disputed findings, and the loop exits through `ESCALATE_PIVOT_RESTART`. Cost: after the user dismisses a disputed finding, the result stays `HAS_REMAINING_ITEMS`; `reason_unresolved` records the dismissal. If the user decides the finding is right, fixing it takes a new review-fix run. Since v0.2.41 an open question about the order or ownership of an output value is not such a finding, also when a reviewer returned it as one: it gets no edit, no dispute and no block (R-DO-4 in [derived output values](derived-output-values.md)). The workflow's light path does not name this exception, and none of the 15 test runs with this version stopped for such a point (Evidence there).
 - **D-FV-2. Live evaluation.** The change is measured with subagent runs on the OrdersDesk fixture, comparing main and the branch. The cost is reported with the change.
 
 ## Requirements
@@ -25,7 +25,7 @@ Judgment roles mostly held. On the OrdersDesk fixture, the reviewers did not rai
   - who owns its release: the creating code, or the container or scope for a service the container creates.
 
   A finding whose mechanism holds is confirmed even when its suggested fix or the object it names is wrong. The fix then targets the confirmed mechanism, and the record names the refuted part.
-- **R-FV-2. Disputes stop and go to the user.** A finding that the fixer refutes or cannot confirm is not edited and is never handed to a writer as an exact edit. A dispatched fixer returns the dispute to the orchestrator, which records the decision in D-FV-1. In a round with both kinds of finding, the order is:
+- **R-FV-2. Disputes stop and go to the user.** A finding that the fixer refutes or cannot confirm, other than an open question as D-FV-1 describes it, is not edited and is never handed to a writer as an exact edit. A dispatched fixer returns the dispute to the orchestrator, which records the decision in D-FV-1. In a round with both kinds of finding, the order is:
   1. Fix the confirmed findings.
   2. Validate them.
   3. Run the round-2 closure check.

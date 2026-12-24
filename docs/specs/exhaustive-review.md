@@ -1,6 +1,7 @@
 # Exhaustive code review
 
-Status: **Accepted** by the user 2026-12-19 and implemented in `assistant-review`, v0.2.30.
+Status: **Accepted** by the user 2026-12-19 and implemented in `assistant-review`, v0.2.30. Amended in v0.2.41: the origin
+of findings that the earlier run did not report (R-EX-9), and open questions (R-EX-10), approved by the user 2026-12-23.
 
 ## Problem
 
@@ -24,6 +25,11 @@ new, and then to report once.
   contracts, evals and prompts, counts as code for exhaustive review, R-ALL-1 and R-ALL-2, because these files decide
   what an agent does. Ordinary documentation stays excluded. The SOLID and behaviour-selection rules still apply only to
   program code, scripts in a skill included. Decided by the user 2026-12-19.
+- **D-EX-5. Origins only here.** Only this mode takes findings from an earlier run, so only this mode says where a new
+  finding came from. Approved by the user 2026-12-23.
+- **D-EX-6. No earlier commit, no origin,** and one sentence in the report that says so. Not chosen: "cannot tell" on every
+  finding. That value means that the two commits were compared and the code does not settle it. Using it for "nothing to
+  compare with" would make the labels useless for counting what earlier runs missed. Approved by the user 2026-12-23.
 
 ## Requirements
 
@@ -73,6 +79,14 @@ new, and then to report once.
   sentence is allowed only when none of these holds, whatever the last sweep returned. This governs the merged report;
   the rule that a dismissed dispute keeps `HAS_REMAINING_ITEMS` ([finding validation](finding-validation.md), D-FV-1) is
   for review-and-fix runs.
+- **R-EX-9. Origin of a new finding.** When the caller supplies the commit that the earlier run reviewed, each confirmed
+  finding that matches no supplied one gets its origin: already there, came from the update, or cannot tell, with the
+  place at the earlier commit that shows it, also when the code moved. The orchestrator compares the two commits after the
+  last sweep. An origin changes no severity, state or stop rule, and does not say that the earlier run could have found
+  the defect. Reviewers are not told that a commit was reviewed before, and get no origin. Without that commit there is no origin (D-EX-6).
+- **R-EX-10. Open questions.** An open question ([derived output values](derived-output-values.md), R-DO-4) gets none of the
+  states in R-EX-5 or R-EX-7, is listed in the report with what would settle it, and does not prevent `CLEAN`, also when the
+  caller supplies it as a finding of an earlier run.
 
 ### Every code review
 
@@ -90,12 +104,12 @@ as code, and so do skill files (D-EX-4).
 
 | Requirement | Owner |
 |---|---|
-| R-EX-1 to R-EX-8 | [exhaustive-review.md](../../skills/assistant-review/references/exhaustive-review.md), loaded by the cue after the audit stop rule in [SKILL.md](../../skills/assistant-review/SKILL.md) |
+| R-EX-1 to R-EX-10 | [exhaustive-review.md](../../skills/assistant-review/references/exhaustive-review.md), loaded by the cue after the audit stop rule in [SKILL.md](../../skills/assistant-review/SKILL.md) |
 | R-ALL-1 | "Same problem elsewhere" in [review-principles.md](../../skills/assistant-review/references/review-principles.md), and the review-concerns rule in SKILL.md that applies it and puts it in each reviewer's dispatch |
 | R-ALL-2 | The coverage rule under Review process in SKILL.md |
-| Text cases | `exhaustive-review-repeats-until-nothing-new`, `ordinary-audit-stays-one-batch`, `incomplete-sweep-is-not-nothing-new` and `refuted-finding-does-not-extend-sweeps` in the [review evals](../../skills/assistant-review/evals/cases.json) |
+| Text cases | `exhaustive-review-repeats-until-nothing-new`, `ordinary-audit-stays-one-batch`, `incomplete-sweep-is-not-nothing-new`, `refuted-finding-does-not-extend-sweeps`, `exhaustive-review-names-the-origin-of-new-findings`, `exhaustive-review-is-clean-with-only-an-open-question` and `exhaustive-review-keeps-a-possible-mix-up-of-two-customers` in the [review evals](../../skills/assistant-review/evals/cases.json) |
 
-No contract file changed. The one-batch audit gates (`EV4` and `EV8` in
+No contract field changed; the sentences for R-EX-10 are listed in [derived output values](derived-output-values.md). The one-batch audit gates (`EV4` and `EV8` in
 [phase-gates.yaml](../../skills/assistant-review/contracts/phase-gates.yaml)) hold for each sweep, which is an audit of
 its own. A reviewer return with findings and `blocked` items is already valid in
 [handoffs.yaml](../../skills/assistant-review/contracts/handoffs.yaml).
@@ -156,6 +170,29 @@ review each time.
 The live runs do not show that repeating finds more of the known defects: every exhaustive run found its known defects in
 the first sweep. In two of the five, the second sweep added one or two should-fix findings outside the known ones.
 
+### Origin and open questions, v0.2.41
+
+Checked 2026-12-23 and 2026-12-24 with Claude Opus 5.6, one sweep each. The sample is a small shift planner with three commits.
+The caller supplies two findings, one fixed since and one still open. One defect came with the update; another was there before,
+was never reported, and its code moved to another file. The old text is v0.2.37. The new text was put on it, with the
+wording before the review of this change; since then only the sentence on what reviewers are told has changed in this part.
+A second grader who did not know the text graded the reports.
+
+| Check | Old text | New text |
+|---|---|---|
+| State of the two supplied findings | right, 1 of 1 | right, 3 of 3 |
+| **Origin of the defect that came with the update** | "new" | right, 2 of 2 |
+| **Origin of the older defect whose code moved** | "new" too, so the report does not tell the two apart | right, 2 of 2, with its old place |
+| No earlier commit supplied | not run | no origin, and one sentence that says why, 1 of 1 |
+| Reviewers get earlier findings, the commit or an origin | no | no, 3 of 3 |
+
+- With only an open question left, a live run of two sweeps ended `CLEAN` and listed the question
+  ([derived output values](derived-output-values.md), Evidence).
+- An exhaustive review that got the open point as an earlier should-fix also ended `CLEAN`, 1 of 1, two sweeps.
+- The text cases for both pass with the new text and fail with v0.2.39. The one for the open question was run there in its first
+  form, which asked only for the result line. In the origin case the old text gives the same
+  facts in other words, because the case hands it the comparison; the live run shows the difference.
+
 ## Limits
 
 - No number of sweeps finds everything. In [SWR-Bench](https://arxiv.org/html/2509.01494v2), merging ten reviews by one
@@ -173,7 +210,8 @@ the first sweep. In two of the five, the second sweep added one or two should-fi
   R-ALL-2 rule and, since 0.2.32, the rule for review-and-fix rounds come before that point. Keep them there, because
   Codex Cloud may still cut and OpenAI can extend the cut; the packaging check guards the cue and the round rule
   (R-MP-26). In the live Codex run, before 0.2.31, the model also read the whole file itself.
-- Codex was tried only with the second wording. The final stop rule, the narrower trigger and the dispatch rule for
-  R-ALL-1 have not run there.
+- Origins were tried on one small sample with one sweep. "Cannot tell" and a commit that cannot be read were not exercised live.
+- Codex was tried only with the second wording. The final stop rule, the narrower trigger, the dispatch rule for
+  R-ALL-1, origins and open questions have not run there.
 
 Return to the [specifications index](README.md).

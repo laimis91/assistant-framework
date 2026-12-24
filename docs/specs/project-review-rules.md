@@ -1,6 +1,7 @@
 # Project review rules
 
-Status: **Accepted** by the user 2026-12-20 and implemented in `assistant-review`, v0.2.34.
+Status: **Accepted** by the user 2026-12-20 and implemented in `assistant-review`, v0.2.34. Amended in v0.2.41: one review
+reads the rules from one commit (R-PR-10), approved by the user 2026-12-23.
 
 ## Decision summary
 
@@ -47,6 +48,13 @@ which can be older than the rules that apply now.
 - **R-PR-9. The report** names the branch and commit of the rules, the project rule that a finding breaks, what was left out
   because of the file, what in the file was not followed, and a file that could not be read. When the project has no such file, the report does not mention
   project rules.
+- **R-PR-10. One commit.** The review looks up the commit of the default branch once and uses its full ID for finding,
+  reading, passing on and reporting the rules, in every pass, round and sweep. A fetch that moves the branch during the
+  review changes nothing. Whether the default branch already contains the change (R-PR-2) is checked against that ID; if it
+  does, the ID is replaced once. A file that cannot be read at that commit is a gap in the report, never read from
+  another commit, the ref or the checked-out files. Where the search itself fails or is refused, as in a partial clone or
+  when nobody can approve a command, each place where a file can count is read by its path, also when the change has no file
+  there.
 
 Not covered: `REVIEW.md` on a release branch or another target branch, reviews of documents, specs, plans and tickets, and
 review rules in files with another name. `CLAUDE.md` and `AGENTS.md` already reach the agent through the host.
@@ -55,11 +63,11 @@ review rules in files with another name. `CLAUDE.md` and `AGENTS.md` already rea
 
 | Requirement | Owner |
 |---|---|
-| R-PR-1 to R-PR-6, R-PR-8, R-PR-9 | [project-review-rules.md](../../skills/assistant-review/references/project-review-rules.md), for the coordinating agent. The bullet under Review process in [SKILL.md](../../skills/assistant-review/SKILL.md) finds the file and loads the reference when there is something to follow. It also holds "the report does not mention it", because the reference is not loaded then |
+| R-PR-1 to R-PR-6, R-PR-8 to R-PR-10 | [project-review-rules.md](../../skills/assistant-review/references/project-review-rules.md), for the coordinating agent. The bullet under Review process in [SKILL.md](../../skills/assistant-review/SKILL.md) looks up the commit, finds the file and loads the reference when there is something to follow. It also holds "the report does not mention it", because the reference is not loaded then |
 | R-PR-5 to R-PR-7 | "Project review rules" in [review-principles.md](../../skills/assistant-review/references/review-principles.md), which every reviewer loads |
 | R-PR-8 | The description of `review_focus` in [handoffs.yaml](../../skills/assistant-review/contracts/handoffs.yaml). No field, value or version changed |
 | Position | The loading bullet comes before byte 8,000 of SKILL.md, guarded by the check that R-MP-26 in [plugin marketplace packaging](plugin-marketplace-packaging.md) describes |
-| Text cases | `project-review-rules-come-from-the-default-branch` and the control `no-project-review-rules-adds-nothing` in the [review evals](../../skills/assistant-review/evals/cases.json). Run once with each text, see [Evidence](#evidence) |
+| Text cases | `project-review-rules-come-from-the-default-branch`, `project-review-rules-stay-on-one-commit` and the control `no-project-review-rules-adds-nothing` in the [review evals](../../skills/assistant-review/evals/cases.json), see [Evidence](#evidence) |
 
 ## Evidence
 
@@ -84,9 +92,46 @@ know which text was used scored those reports. The text cases are the two in the
 - **The command for finding the file is worded on purpose.** A first wording asked the agent to notice when the branch
   could not be read. It then asked for the exit code, which Claude Code refuses when nobody can approve a command, and two
   reviews stopped. With the final text, two reviews of four still did that once, then ran the command alone and went on.
-- **Not tried:** a review that passes the rules in `review_focus` instead of plain text, a `REVIEW.md` in a folder, a fork,
-  a change that the default branch already contains, an unknown default branch, a large pull request, and Codex. The Git
-  commands were tried in throwaway repositories for a subfolder, a fork, a CI clone and a repository without a remote.
+- **Not tried:** a review that passes the rules in `review_focus` instead of plain text, a fork, a change that the default
+  branch already contains, an unknown default branch, a large pull request, and Codex. The Git commands were tried in
+  throwaway repositories for a subfolder, a fork, a CI clone and a repository without a remote.
+
+### One commit, v0.2.41
+
+Checked 2026-12-23 and 2026-12-24. A script ran the documented commands in a throwaway repository and moved the default
+branch between them; a hook did the same during live, light reviews by Claude Opus 5.6 that had no permission for other shell
+commands. The sample has a file in the root and one in a folder, and both change in the later commit. The old text is v0.2.37.
+A second grader who did not know the text graded the live reviews.
+
+| Check | Old text | New text |
+|---|---|---|
+| Commands only: the branch moves between two reads | rules from two commits | one commit |
+| Commands only: it moves between the search and the first read | searched at one commit, read at another | one commit |
+| Commands only: it takes in the change after that was checked | rules from the merge that holds the change | one commit |
+| **Live: the branch moves during the review; the reviewer's rules and the commit in the report are from the first commit** | **0 of 2** | **4 of 4** |
+
+- With the old text both live reviews reported the change for breaking a rule that did not exist when the review began. One of
+  them mixed the two commits: it asked for the older form of one rule and the newer form of another, and named only the newer
+  commit as its source.
+- In 6 of the first 7 light reviews with the new text (3 of these 4, and 3 for the question below) the agent put a change of
+  folder in front of the search, which Claude Code refuses when nobody can approve a command. One ran it again alone, one read
+  each folder, and four read only the two files they already knew from the change's branch. Nothing was lost, because the
+  sample has no others. The text now says to put nothing in front, to repeat a refused search, and to try every folder.
+- With a file that only the default branch has, the corrected text found it and passed it on in 3 of 3 light reviews. The
+  wording before the correction did so in 2 of 2, so the runs show that the text works, not that it was needed.
+- In a partial clone `git show` tells a missing file from one that cannot be read, so the fallback uses it. `git ls-tree`
+  could do the same, but Claude Code refuses it when nobody can approve a command.
+- The text case, in its first form without a line for the second reviewer's rules, passes with v0.2.39 too. It guards the
+  behaviour and does not show the gain.
+- Codex was not run.
+
+### Rules that are passed on but not checked
+
+Not built. The question was whether a review leaves out a project rule without saying so. Five reviews with the v0.2.41 text
+before the corrections above (three light, two medium), 2026-12-24, of a sample with 18 rules, five of them broken and one that
+cannot be checked from the repository: every broken rule was reported (25 of 25), the rule that cannot be checked was named
+in 5 of 5, and every reviewer got all the rules. The limit for adding text was 3 of 25, the same rule left out twice, or the rule
+that cannot be checked not mentioned in 3 of 5.
 
 ## Limits
 

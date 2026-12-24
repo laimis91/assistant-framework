@@ -39,7 +39,8 @@ Sweeps are not rounds. Each sweep:
 ## Before the first sweep
 
 1. **Fix the commit.** Record the head commit (and the base) and review that commit
-   in every sweep. New commits during the run do not invalidate it: keep reading the
+   in every sweep. Record the commit that the project's review rules are read from too, and
+   use it in every sweep. New commits during the run do not invalidate either: keep reading the
    recorded commit, and say in the report that newer commits exist. When the change
    is not committed, the frozen content takes the commit's place; if it changes during
    the run, stop and report the search as not exhausted.
@@ -48,7 +49,9 @@ Sweeps are not rounds. Each sweep:
    item never covers the whole change unless the change is that small. Each item then
    needs its own coverage status in every sweep.
 3. **Check earlier findings,** when the caller supplies any, as described
-   [below](#findings-from-an-earlier-run).
+   [below](#findings-from-an-earlier-run). Keep the commit that the earlier run reviewed,
+   when the caller supplies it, for the [origin](#origin-of-findings-the-earlier-run-did-not-report)
+   of new findings.
 
 ## Each sweep
 
@@ -74,6 +77,11 @@ anything. Record each finding as:
 - **confirmed:** the failure happens as described;
 - **refuted:** with the code that shows it does not;
 - **not confirmed:** with the fact that is missing.
+
+An **open question**, as "Derived and overwritten output values" in
+[review-principles.md](review-principles.md) defines it, is not a finding and gets none of
+these states, also when a reviewer returned it as one. Every other finding keeps the three
+states, also when it is unclear whether its input can occur.
 
 Only confirmed findings count when you decide whether to stop. A finding is **new**
 when no finding confirmed before this sweep has the same place and the same failure.
@@ -109,9 +117,31 @@ not confirmed, or not a defect.
   neither its code nor the code its failure depends on has changed since the commit it
   was dismissed at, which the caller supplies. If that code changed, or you cannot
   tell, check the finding like any other.
+- A supplied finding that is an **open question**, as described [above](#each-sweep), gets
+  none of these states. List it with the open questions and say that the earlier run
+  reported it as a finding. It does not prevent `CLEAN`.
 
 Reviewers never see this list. It is a status check, not a closure review: do not put
 it in `previously_fixed`.
+
+## Origin of findings the earlier run did not report
+
+When the caller supplies the commit that the earlier run reviewed, give every confirmed
+finding that matches none of the supplied findings its origin. Do it yourself after the last
+sweep, by comparing that commit with the recorded one. Look for the same behaviour and the
+same cause, also when the code moved or was renamed:
+
+- **already there:** the same failure happens at the earlier commit;
+- **came from the update:** the earlier commit handles the case correctly, or does not have
+  this behaviour yet;
+- **cannot tell:** you compared them, and the code does not settle it. Say what is missing.
+
+Name the place at the earlier commit that shows it. An origin changes no severity, no state
+and no stop rule, and does not say that the earlier run could have found the defect. Do not tell
+reviewers that a commit was reviewed before, and give them no origin.
+
+When the caller supplies findings without that commit, or it cannot be read, give no origin
+and say once in the report why.
 
 ## One report
 
@@ -120,10 +150,12 @@ Sweep results stay internal. After the last sweep, give the user one merged repo
 1. the result by name (`CLEAN` or `HAS_REMAINING_ITEMS`), whether the search was
    exhausted, the number of sweeps and the reviewed commit, and that newer commits
    exist when they do;
-2. confirmed findings by severity, with the places of the same problem together;
+2. confirmed findings by severity, with the places of the same problem together, and the
+   origin of those the earlier run did not report;
 3. the state of every earlier finding;
 4. findings refuted or not confirmed, each with its reason;
-5. changed files that were not reviewed, if there are any.
+5. open questions, each with what would settle it;
+6. changed files that were not reviewed, if there are any.
 
 The result is `CLEAN` only when none of these is true, and `HAS_REMAINING_ITEMS`
 otherwise:
@@ -132,6 +164,8 @@ otherwise:
 - a must-fix or should-fix finding was refuted, or an earlier one was judged not a
   defect, and the user has not settled it yet;
 - the search is not exhausted.
+
+An open question alone does not prevent `CLEAN`.
 
 Use "No material findings within the reviewed scope and available evidence" only when
 none of them is true, whatever the last sweep returned. This decides the result of the
