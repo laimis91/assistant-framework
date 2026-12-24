@@ -484,7 +484,7 @@ artifacts:
       - name: aggregation_ledger
         type: object[]
         required: true
-        description: "Post-barrier disposition for every pass finding, coverage gap, and historically aggregated finding fixed during this session; empty for a genuinely clean complete batch with no session fixes."
+        description: "Post-barrier disposition for every pass finding, coverage gap, and historically aggregated finding fixed during this session; empty for a genuinely clean complete batch with no session fixes and no finding at all, whether returned or from pre_batch_findings. A nit, or a returned finding that is recorded as an open question, leaves an entry."
         object_fields:
           - name: source_provenance
             type: object[]
