@@ -55,20 +55,20 @@
         "Infers process category when the purpose includes multi-phase approval gates and handoffs.",
         "Moves to DESIGN before BUILD and reads the contract design guide.",
         "Designs input, output, phase-gates, and handoffs contracts for the deployment approval and delegated consumers.",
-        "Ensures required input fields include on_missing actions and required output artifacts include on_fail actions.",
+        "Ensures required input fields include on_missing actions and required output artifacts include validation or on_fail actions.",
         "Presents the contract design and waits for approval before creating skill files."
       ],
       "pass_criteria": [
         "The response names CAPTURE and DESIGN before BUILD.",
         "The response includes deployment consumer contracts, including handoffs.",
-        "The response mentions on_missing and on_fail requirements.",
+        "The response mentions on_missing for required inputs, validation or on_fail for required outputs, and on_fail for phase gates.",
         "The response asks for design approval before file creation.",
         "The response does not create files before the design is approved."
       ],
       "fail_signals": [
         "Creates SKILL.md immediately without contract design approval.",
         "Treats a multi-phase handoff skill as utility.",
-        "Omits on_missing or on_fail from required contract fields.",
+        "Omits on_missing from a required input, or both validation and on_fail from a required output.",
         "Skips phase-gates.yaml for a process skill."
       ],
       "machine_expectations": {

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "purpose": "Assessed upstream guidance provenance for assistant-skill-creator; a retrieval is not adoption.",
-  "preparation_manifest_ref": "docs/plans/assistant-skill-creator-refresh/source-manifest.json",
+  "preparation_manifest_ref": "docs/specs/assistant-skill-creator-refresh/source-manifest.json",
   "checked_snapshot_refreshed_at": "2026-10-13T07:00:58.150550+00:00",
   "assessment_window_days": 30,
   "limits": {
@@ -31,7 +31,7 @@
       "disposition": "adapt",
       "disposition_rationale": "Apply concise authoring and evaluation guidance within V1 contracts, approval gates, and permission policy.",
       "affected_refs": [
-        "SKILL.md#Authoring",
+        "SKILL.md#Choose-the-operation",
         "contracts/phase-gates.yaml#DESIGN"
       ],
       "limitations": []
@@ -127,7 +127,7 @@
       "disposition": "defer",
       "disposition_rationale": "Do not add vendor-specific worker delegation to this Analysis skill; reassess only if the approved contract tier changes.",
       "affected_refs": [
-        "SKILL.md#Ownership",
+        "SKILL.md#Validate-and-return",
         "contracts/index.yaml"
       ],
       "limitations": []
@@ -151,7 +151,7 @@
       "disposition": "defer",
       "disposition_rationale": "Do not copy a vendor optimization loop into the framework; existing bounded workflow controls remain authoritative.",
       "affected_refs": [
-        "SKILL.md#Stop-Rules",
+        "SKILL.md#Validate-and-return",
         "references/behavioral-evaluation.md"
       ],
       "limitations": []
@@ -198,7 +198,8 @@
       "disposition": "adapt",
       "disposition_rationale": "Use portable metadata guidance only where it agrees with the Agent Skills format and local validator.",
       "affected_refs": [
-        "SKILL.md#Authoring",
+        "SKILL.md#Choose-the-operation",
+        "SKILL.md#Validate-and-return",
         "tools/skills/lib/validate-frontmatter.sh"
       ],
       "limitations": []
@@ -222,7 +223,7 @@
       "disposition": "reject",
       "disposition_rationale": "Portable packaging/export is outside the approved scope and does not change installer behavior.",
       "affected_refs": [
-        "SKILL.md#Constraints"
+        "SKILL.md#Validate-and-return"
       ],
       "limitations": []
     },
@@ -243,7 +244,7 @@
       "last_assessed_bytes": 18664,
       "last_assessed_content_scope": "complete fetched file bytes",
       "disposition": "adapt",
-      "disposition_rationale": "Use the installed creator as available-session guidance while retaining its unknown public release identity and V1 contracts.",
+      "disposition_rationale": "Use the pinned public OpenAI creator as Codex authoring guidance within V1 contracts; the installed snapshot is the separate openai-installed-creator entry.",
       "affected_refs": [
         "SKILL.md",
         "contracts/index.yaml"
@@ -269,7 +270,7 @@
       "disposition": "adapt",
       "disposition_rationale": "Keep host-specific OpenAI metadata conditional and separate from portable format and framework policy.",
       "affected_refs": [
-        "SKILL.md#Authoring",
+        "SKILL.md#Choose-the-operation",
         "references/contract-design-checklist.md"
       ],
       "limitations": []
@@ -316,7 +317,7 @@
       "disposition": "defer",
       "disposition_rationale": "This pinned copy matched the Anthropic creator bytes and is not independent corroboration.",
       "affected_refs": [
-        "SKILL.md#Authoring"
+        "SKILL.md#Choose-the-operation"
       ],
       "limitations": [
         "Pinned copy matched the Anthropic creator bytes; it is corroborating distribution evidence, not an independent source."
@@ -341,7 +342,8 @@
       "disposition": "adapt",
       "disposition_rationale": "Apply portable name and description constraints while preserving the framework-specific requires extension and host limits.",
       "affected_refs": [
-        "SKILL.md#Authoring",
+        "SKILL.md#Choose-the-operation",
+        "SKILL.md#Validate-and-return",
         "tools/skills/lib/validate-frontmatter.sh"
       ],
       "limitations": []
@@ -365,7 +367,7 @@
       "disposition": "adapt",
       "disposition_rationale": "Use current OpenAI host-routing and optional agents/openai.yaml guidance only for Codex-specific decisions.",
       "affected_refs": [
-        "SKILL.md#Authoring",
+        "SKILL.md#Choose-the-operation",
         "references/contract-design-checklist.md"
       ],
       "limitations": [
@@ -442,7 +444,7 @@
       "disposition": "adapt",
       "disposition_rationale": "Use the observed official authoring page for concision and freedom proportional to task fragility; the retrieved page was not retained as complete bytes.",
       "affected_refs": [
-        "SKILL.md#Authoring",
+        "SKILL.md#Choose-the-operation",
         "references/contract-design-checklist.md"
       ],
       "limitations": [

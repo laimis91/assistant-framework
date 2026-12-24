@@ -11,7 +11,7 @@ Source: user request of 2026-12-09. AI handoffs carry so much text that the deci
   - D-DH-3, behavioural evaluation: a paired live pilot of 12 calls, authorized by the user and run on 2026-12-09 ($1.74 by Claude Code's cost count; results under Verification).
   - D-DH-4, card pointers: each claim in a decision stop carries a pointer, and longer evidence is folded below (made by the user, 2026-12-09).
   - D-DH-5, each fact once: the card says each fact once, in the part that owns it (made by the user, 2026-12-10, after the spend rerun).
-- **Needs you:** after merge, paste the new instruction block into your global CLAUDE.md, update the plugin, and re-upload the chat skill ZIPs.
+- **Needs you:** after merge, paste the new instruction block into your global CLAUDE.md and update the plugin.
 - **How sure:** the format rests on indirect evidence, a dry run on Claude and a one-sample live pilot on DeepSeek Flash. In the pilot and a rerun of the spend case, the ask moved to the top only where the subject read the new guidance, and those replies were 24–109% longer. With the each-fact-once rule (R-DH-16), the two replies whose subjects read the guidance were 9% and 31% shorter than their pilot replies. A larger run showing dropped must-keep facts, or no earlier ask where the guidance is read, would change it.
 
 ## Problem
@@ -163,7 +163,7 @@ No study tests handoff formats from an AI agent to an engineer, so the format re
 
   This is checked offline: a fresh agent writes each response from the case's prompt and setup and the new guidance only, and the grader scores it (Verification). No live calls.
 - **R-DH-14. Review checklist.** Review's document checklist checks that a requirements or design specification, or a Medium or Large execution plan, created or materially changed under the decision-summary rule opens with a decision summary, after the checks and status block when a plan has one, that matches its body and status. Existing documents are not backfilled; closed-world formats and readiness plans are exempt.
-- **R-DH-15. Packaging.** Bump `version.txt` and the version in `CLAUDE.md`, regenerate the plugin, add this specification to the [index](README.md). The chat skill ZIPs are rebuilt for upload.
+- **R-DH-15. Packaging.** Bump `version.txt` and the version in `CLAUDE.md`, regenerate the plugin, add this specification to the [index](README.md). The chat skill ZIPs were rebuilt for upload; superseded 2026-12-14 by D-MP-12 in [plugin marketplace packaging](plugin-marketplace-packaging.md): chat gets the skills from the marketplace, and no ZIPs are built.
 - **R-DH-16. Each fact once.** The card says each fact once, in the part that owns it. The Ask names the recommended option in a few words and leaves its details to Options. A condition that several options share, such as what happens when a run hits its cap, is stated once, in Options, for all of them. How sure does not repeat Options or the Bottom line. This removes restatements, never a required item: whether a choice can be undone stays in the Ask and in every option, and the counter-argument for an irreversible choice stays in the Ask, where the recommended option's row points to it instead of restating it. Added 2026-12-10, after the spend-case rerun stated the cap rule three times and grew 109%.
 
 ## Implementation
@@ -178,7 +178,7 @@ No study tests handoff formats from an AI agent to an engineer, so the format re
 | R-DH-12 | [Workflow evals](../../skills/assistant-workflow/evals/cases.json) (a)–(d), [framework instruction cases](../evals/framework-instruction-cases.json) (e) with its substring baseline `tests/p0-p4/fixtures/framework-instruction-substrings.json`, [Review evals](../../skills/assistant-review/evals/cases.json) (f) |
 | R-DH-13 | No source change; checked offline (Verification) |
 | R-DH-14 | Document Review Checklist in [review-checklists.md](../../skills/assistant-review/references/review-checklists.md) |
-| R-DH-15 | `version.txt`, `CLAUDE.md`, `plugins/assistant-framework/`, `dist/chat-skills/`, this index |
+| R-DH-15 | `version.txt`, `CLAUDE.md`, `plugins/assistant-framework/`, `dist/chat-skills/` (removed 2026-12-14, D-MP-12), this index |
 | R-DH-16 | "Decision stops" in [tools/progress/operating-guidance.md](../../tools/progress/operating-guidance.md) (synced), Workflow SKILL.md step 6 and [instruction-block.md](../instruction-block.md) |
 
 ## Verification

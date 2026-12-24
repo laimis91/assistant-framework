@@ -78,9 +78,10 @@ fixtures still consume the existing evidence envelope.
 
 Inspect relevant registry dates. For new/material authoring with expired relevant
 sources or any known relevant source/runtime change, load `authoring_freshness`
-and `references/upstream-guidance.md`. Ask for missing refresh scope; stop only
-when an unavailable source fact affects correctness, otherwise continue offline
-with the limitation. Do not silently adopt guidance.
+and `references/upstream-guidance.md`. Take source IDs from `affected_refs`; ask
+for a scope only when `refresh_guidance` names none. Stop only when an
+unavailable source fact affects correctness, otherwise continue offline with the
+limitation. Do not silently adopt guidance.
 
 For new or materially changed capability guidance whose quality depends on
 expert judgment, load `expert_method_design` and

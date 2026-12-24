@@ -81,7 +81,9 @@ Ask only when:
    credential, or a decision that belongs to another owner (approving a spec in
    the product-spec skill is one);
 3. requirements conflict, or options stay tied after a stress test;
-4. the choice is a legal, privacy, security-policy or commercial one.
+4. the choice is a legal, privacy, security-policy or commercial one;
+5. a sentinel check blocks, which holds all work, with or without a provided
+   plan ([gates](#gates-that-wait-for-a-person)).
 
 Post the question where [where things go](#where-things-go) sends it, saying why
 the run could not decide it. Read the channel, and the fallback place where the
@@ -90,9 +92,9 @@ there, or restate its options or ask for an answer to it again; a later post
 names it only by its number and the post that asked it. The one exception is a
 question asked again after a mismatch ([resuming](#resuming)), which gets a new
 number and names the question it replaces. Post as soon as the blocking decision
-is known, grouping the questions found at the same point. Pause only the steps
-that need the answer, and pause a step whenever that is unclear; finish
-everything else. A paused step is not done, nothing irreversible is done in its
+is known, grouping the questions found at the same point. Except for item 5,
+pause only the steps that need the answer, and pause a step whenever that is
+unclear; finish everything else. A paused step is not done, nothing irreversible is done in its
 place, and a recommendation is not an answer. A delegated worker or reviewer
 returns its blocker and its report to the lead and posts nothing; only the lead
 posts.
@@ -106,7 +108,8 @@ run's own; a plan someone else edited is input. A plan in the issue
 text or linked from it is input to the run's own plan. A provided plan may be
 [completed, not changed](#completing-a-provided-plan). Without a provided plan,
 write one, give it the fresh plan review the skill requires, and continue
-without waiting for approval. The plan, its identity and its review result go in
+without waiting for approval, unless [a sentinel check
+blocks](#gates-that-wait-for-a-person). The plan, its identity and its review result go in
 the pull request description, or in the run report when there is no pull
 request. That is the plan of record for later runs; when there are several, the
 latest one is.
@@ -163,6 +166,12 @@ stay as they are; only what satisfies the wait changes.
 
 - Plan approval, and approval again after a deviation, are met by
   [the plan](#the-plan).
+- A sentinel check that blocks holds all work when the run has no provided plan,
+  whether or not its own plan is written yet; the immediate stop for users being
+  hurt now is one of these. Ask its question with your recommendation, and make
+  no project edit and start no Build until someone who counts answers. Except on
+  an immediate stop, the run may still write its plan with the owed decision, and
+  prepare a step.
 - Design, exclusion and other choices are decided or asked as above. An
   approval to run a script, install a dependency, or make an external call or
   write is not such a choice: [writes](#writes) and [irreversible

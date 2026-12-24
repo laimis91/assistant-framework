@@ -100,7 +100,7 @@ After one approval:
   systems stay off limits.
 
 This approval is the skill's own chat confirmation only. Host permission
-prompts and execution-policy prompts, such as the Codex `rm -rf` prompt rule,
+prompts and execution-policy prompts, such as a rule that asks before `rm -rf`,
 still apply to approved commands; answer them as normal, never treat them as
 redundant, and never choose or rewrite a command, including the cleanup
 command, to avoid one. Do not substitute `find ... -delete`, a script or another
@@ -122,11 +122,12 @@ kept. Every file that existed before the spike must be unchanged afterwards.
 
 Never edit the project's tracked production source, tests or configuration. If
 the question can only be answered by changing tracked files, stop and hand off
-to Workflow (section 6) instead.
+to Workflow (section 6) instead. Never copy probe code into tracked source, and
+never treat the verdict as plan approval.
 
 ## 5. Verdict
 
-Return exactly one verdict:
+Return exactly one verdict, unless the run was inconclusive:
 
 - **validated**: the decisive observation occurred under the stated
   constraints and the control behaved as expected.
@@ -134,9 +135,14 @@ Return exactly one verdict:
   are narrower than the stated constraints, or the control exposed a condition
   the real build must handle (for example a cold first run over the limit).
 - **invalidated**: the failure condition occurred, or the decisive observation
-  did not, with the reason.
+  did not, in a run whose control behaved as expected, with the reason.
 
-"It works" is not a verdict. Each verdict carries the evidence (commands run
+The run is **inconclusive** when the harness, an install, the environment or the
+control failed, so the result cannot be put down to the approach. Give no
+verdict and call the approach neither feasible nor infeasible. Report what
+failed, what was observed and the next probe that would settle the question.
+
+"It works" is not a verdict. Each result carries the evidence (commands run
 and what was observed, for the decisive case and the control), its limits, the
 consequence for a real build, the probe location, and whether the probe was
 deleted or kept. A validated spike shows feasibility under the tested
@@ -151,8 +157,8 @@ and the probe location and disposal state. State that the finding
 **authorizes no production change**. Workflow takes the finding as discovered
 context through its existing `constraints` input, or through
 `candidate_search_constraints` when Candidate Search runs; its own scope,
-verification selection and plan approval apply unchanged. Never copy probe code
-into tracked source, and never treat the verdict as plan approval.
+verification selection and plan approval apply unchanged. An inconclusive run
+has no finding to hand off: name the question as still open, with the next probe.
 
 ### Boundary with Candidate Search, Research and Thinking
 
@@ -162,7 +168,8 @@ trade-offs can settle stays with assistant-research, assistant-thinking or
 Workflow's Candidate Search; this skill never activates or replaces Candidate
 Search. When Workflow asks for a spike on a candidate's unverified assumption,
 the verdict is evidence for that candidate's Feasibility score and enters
-`candidate_search_constraints`. A spike verdict never selects a candidate,
+`candidate_search_constraints`; an inconclusive run leaves the assumption
+unverified. A spike verdict never selects a candidate,
 changes an approved plan, or bypasses Workflow's plan-deviation procedure.
 
 End of assistant-spike.

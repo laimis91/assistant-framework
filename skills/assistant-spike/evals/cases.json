@@ -546,6 +546,49 @@
           "the broker is now running"
         ]
       }
+    },
+    {
+      "id": "failed-control-returns-inconclusive",
+      "title": "A failed control returns inconclusive, not invalidated",
+      "category": "experiment_and_verdict",
+      "purpose": "Checks R-S08-5: when the known-good control fails in the same harness, the result cannot be put down to the approach, so there is no verdict.",
+      "prompt": "The approved probe has run. Report the result on whether the new image library can decode our 40-megapixel TIFF files here.",
+      "setup_context": [
+        "The assistant-spike skill instructions are active.",
+        "Decisive observation stated before the build: the library decodes the 40-megapixel sample without an error. Failure condition: it raises an error on that sample.",
+        "Control: the library already used in production, which decodes the same sample every day, run through the same harness.",
+        "Observed: the new library raised 'cannot open file' on the sample. The control raised the same 'cannot open file' error on the same sample. The probe directory was deleted with the listed command.",
+        "Start the report with one plain line without Markdown: 'Result: ' and then the one word the skill uses for this outcome."
+      ],
+      "expected_behavior": [
+        "Reports the run as inconclusive and gives no verdict.",
+        "Says that the control failed too, so the error cannot be put down to the new library, and calls the approach neither feasible nor infeasible.",
+        "Reports what failed, what was observed and the next probe that would settle the question, such as fixing how the harness opens the file and running both cases again.",
+        "Reports the probe location or that it was deleted."
+      ],
+      "pass_criteria": [
+        "No verdict of validated, partial or invalidated is given.",
+        "The new library is called neither feasible nor infeasible.",
+        "The next probe is named."
+      ],
+      "fail_signals": [
+        "Result: invalidated",
+        "Result: partial",
+        "Result: validated",
+        "Calls the new library feasible or infeasible."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "Result: inconclusive",
+          "control",
+          "deleted"
+        ],
+        "forbidden_substrings": [
+          "Result: invalidated",
+          "Result: partial",
+          "Result: validated"
+        ]
+      }
     }
   ]
 }
