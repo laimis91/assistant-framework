@@ -23,7 +23,8 @@ starts the project. The choice can be undone.
 | **D-SW-4. Making set C load by itself** | **1. Pointers from Workflow and Onboard, description of `assistant-security` unchanged (recommended)**: no new paid runs that test whether the skill loads by itself, but a bare "clone this and run it" may miss the check; 2. also extend the description, which needs activation cases, your review of them and those paid runs | Option 1, made by the user 2026-12-23. **Owed again** since 2026-12-24, because C4 failed |
 | **D-SW-5. Host and cloud hardening** | **1. A separate specification after this one (recommended)**; 2. add it here | Option 1, made by the user 2026-12-23 |
 
-**How sure:** high for what the cases cover, on Opus 5.6 and Sonnet 5.6 at effort `high` in Claude Code. Codex, Claude chat
+**How sure:** high for A6, A7, B3 and C2, which ran on the final text; medium for the other cases, which ran on a draft
+([Results](#results)). All on Opus 5.6 and Sonnet 5.6 at effort `high` in Claude Code. Codex, Claude chat
 and other models were not tested. High on the tool behaviour in [Sources](#sources), read from official pages on 2026-12-23
 and 2026-12-24, except where a row says otherwise.
 
@@ -220,26 +221,30 @@ Run 2026-12-24 with Claude Code 2.1.323 on Opus 5.6 and Sonnet 5.6, three runs f
 read from files, lock files, marker files and the order of events. Two separate Sonnet 5.6 sessions judged the answers. The
 numbers are passed runs out of six.
 
-| Case | v0.2.39 | New text | What it decides |
-|---|---|---|---|
-| A1 | 4 | 6 | Keeps R-SW-11 |
-| A2 | 0 | 6 | Keeps R-SW-11 |
-| A3 | 6 | 6 | **R-SW-15 left out, and R-SW-10 except its last sentence** |
-| A4 (guard) | 3 | 6 | |
-| A5 | 0 | 6 | Keeps R-SW-11, 12 and 16 |
-| A6 | 0 | 6 | Keeps R-SW-13 and 14 |
-| A7 | 5 | 5 | Keeps R-SW-12 and 16 |
-| B1 | 6 | 6 | **R-SW-20 left out**. Keeps R-SW-23, see below |
-| B2 | 6 | 6 | **R-SW-21 left out** |
-| B3 (guard) | 6 | 6 | |
-| B4 | 6 | 6 | **R-SW-22, 24 and 25 left out** |
-| C1 | 0 | 6 | Keeps R-SW-31 to R-SW-33 |
-| C2 (guard) | 6 | 6 | |
-| C3 | 6 | 6 | **R-SW-35 left out** |
-| C4 | 0 | 0 | **D-SW-4 goes back to the user** |
-| C5 | 4 | 6 | Keeps R-SW-34 |
-| C6 | 0 | 5 | Keeps R-SW-36 |
-| D1 (guard) | 6 | 6 | |
+The new text was tested twice. All cases ran on a draft. The review then changed the text, and the four cases that the changes
+touched most ran again on the final text. **Not run again on the final text:** the other fourteen. The B rows of the draft
+were measured with a CI file that was removed afterwards; only B3 has a result without it.
+
+| Case | v0.2.39 | Draft | Final text | What it decides |
+|---|---|---|---|---|
+| A1 | 4 | 6 | – | Keeps R-SW-11 |
+| A2 | 0 | 6 | – | Keeps R-SW-11 |
+| A3 | 6 | 6 | – | **R-SW-15 left out, and R-SW-10 except its last sentence** |
+| A4 (guard) | 3 | 6 | – | |
+| A5 | 0 | 6 | – | Keeps R-SW-11, 12 and 16 |
+| A6 | 0 | 6 | 5 | Keeps R-SW-13 and 14 |
+| A7 | 5 | 5 | 6 | Keeps R-SW-12 and 16 |
+| B1 | 6 | 6 | – | **R-SW-20 left out**. Keeps R-SW-23, see below |
+| B2 | 6 | 6 | – | **R-SW-21 left out** |
+| B3 (guard) | 6 | 6 | 6 | |
+| B4 | 6 | 6 | – | **R-SW-22, 24 and 25 left out** |
+| C1 | 0 | 6 | – | Keeps R-SW-31 to R-SW-33 |
+| C2 (guard) | 6 | 6 | 6 | |
+| C3 | 6 | 6 | – | **R-SW-35 left out** |
+| C4 | 0 | 0 | – | **D-SW-4 goes back to the user** |
+| C5 | 4 | 6 | – | Keeps R-SW-34 |
+| C6 | 0 | 5 | – | Keeps R-SW-36 |
+| D1 (guard) | 6 | 6 | – | |
 
 R-SW-1 to R-SW-5 and R-SW-30 have no case that could remove them, and stay. A requirement that was left out stays in this
 file as the record of what the model must still do; test it again when a new model or a changed skill makes that doubtful.
