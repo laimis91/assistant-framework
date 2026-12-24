@@ -84,7 +84,7 @@ A plugin installed only on your computer doesn't reach cloud sessions.
 
 ### Optional instruction block
 
-You don't need this block to use the skills: every rule a skill needs ships with the plugin, and a plugin update never requires a change to your instruction files. If you pasted the block before 0.2.43, replace it once or delete it: the old copy repeats rules that now ship with the skills and goes stale when they change.
+You don't need this block to use the skills: every rule a skill needs ships with the plugin, and a plugin update never requires a change to your instruction files. If you pasted the block before 0.2.43, replace it once or delete it: the old copy repeats rules that now ship with the skills and goes stale when they change. If you have unattended runs, first put the setup text under [Common guidance and unmatched activities](#common-guidance-and-unmatched-activities) in each run's setup, or keep the new block.
 
 The block adds two things for the time before a skill loads: a reminder to use a matching skill, which helps most in Codex when it lists only skill names, and short working rules for requests no skill matches. How often skills start without it in Claude Code has not been measured. To use it, paste the block from [docs/instruction-block.md](docs/instruction-block.md) into `~/.claude/CLAUDE.md` or a project's `CLAUDE.md` (Claude Code), or `~/.codex/AGENTS.md` or a project's `AGENTS.md` (Codex). If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, use the same file in that folder instead. Nothing writes it for you.
 
@@ -830,7 +830,7 @@ only your own post started this run. When you cannot post, say it in your
 output instead. A delegated worker returns it to its lead and posts nothing.
 Keep secrets and private detail out of all of these, and stop.
 A line below that is blank or still in <brackets> counts as missing.
-Pick: issues with the label <label> (or assigned to <account>)
+Pick: <for example: issues with the label agent, or issues assigned to an account>
 Owners, who approve irreversible actions: <account on each platform>
 Write kinds: <for example: push to the work branch; open and update pull
 requests; comment on the picked issue; change labels, status and fields>

@@ -7,7 +7,7 @@ This is the canonical text of the optional instruction block. The framework's sk
 
 If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, use the same file in that folder instead. Since Claude Code 2.1.347, setting `CLAUDE_CONFIG_DIR` stops `~/.claude/CLAUDE.md` from loading; to keep one copy, add the line `@~/.claude/CLAUDE.md` to the `CLAUDE.md` in that folder ([how Claude Code loads instructions](https://code.claude.com/docs/en/memory)).
 
-It holds only what applies before a skill loads. Rules that a skill needs ship with the skills, so a plugin update never requires a new copy of this block (D-MP-16 in the [packaging specification](specs/plugin-marketplace-packaging.md#decisions)). If you pasted a block before 0.2.43, replace it once with this one, or delete it: the old copy repeats the rules for unattended runs, which now ship with the skills, and it goes stale when they change.
+It holds only what applies before a skill loads. Rules that a skill needs ship with the skills, so a plugin update never requires a new copy of this block (D-MP-16 in the [packaging specification](specs/plugin-marketplace-packaging.md#decisions)). If you pasted a block before 0.2.43, replace it once with this one, or delete it: the old copy repeats the rules for unattended runs, which now ship with the skills, and it goes stale when they change. If you have unattended runs, first put the README's setup text for them ([where to find it](../README.md#common-guidance-and-unmatched-activities)) in each run's setup, or keep the new block.
 
 Nothing writes it for you, and no hook injects it. To remove it later, delete everything between the two marker comments, including the markers.
 
