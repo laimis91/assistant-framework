@@ -121,10 +121,10 @@ know which text was used; both gradings agreed.
 
 Checked 2026-12-23 and 2026-12-24 in the same way, with Claude Opus 5.6 unless a row says otherwise. The old text is v0.2.37.
 The new text is the one in this version. Most runs used it before the corrections below and on v0.2.37, three on v0.2.39; one
-more of each Claude sample ran with the final text, except for the case that the reader refuses. The results were the same.
+more of each Claude sample ran with the corrected text, except for the case that the reader refuses. The results were the same.
 The small sample is a list of shelf signs where a move finds its sign by the label only; the medium one is the first sample
 above. The old rows for the medium review and for DeepSeek Flash come from the runs above. What counts as right was written
-before the first run, and a second grader who did not know the text graded all the other reports except those with the final text.
+before the first run, and a second grader who did not know the text graded all the other reports except those with the corrected text.
 
 | Situation | Right | Old text | New text |
 |---|---|---|---|
@@ -147,7 +147,9 @@ before the first run, and a second grader who did not know the text graded all t
   the point as a finding; and the lead reads the code first and says which severity the reviewer gave. With that text, one run
   each: an exhaustive review that got the point as an earlier should-fix ended `CLEAN` and said where the question came from; a
   review that also fixes kept it as a question, made no edit for it and was not blocked, but did not name its result.
-- **Text cases.** The final text passes all ten new or changed cases and eight neighbours, one answer each. v0.2.39 calls the
+- **Text cases.** The corrected text passes all ten new or changed cases and eight neighbours, one answer each. After that, two
+  sentences were made more exact: which open question is exempt when a review fixes, and a third message of Git for a missing
+  file. Only the two cases that end with an open question were answered again, and both pass. v0.2.39 calls the
   point a disputed finding in the case for a review that fixes (0 of 2) and gives `HAS_REMAINING_ITEMS` in that case and in
   the exhaustive one, which then asked only for the result line. The other cases for this rating were not run with an older text.
 
@@ -163,9 +165,12 @@ before the first run, and a second grader who did not know the text graded all t
 - DeepSeek Flash still does not mention that a run number could repeat (0 of 2 with each text). It reports the real overlaps.
 - **A lead that turns a returned finding into a question was not seen live.** In every live run the reviewer itself returned an
   open question. Only text cases cover the step that the five contract sentences allow (D-DO-5).
-- **The workflow's light path can still stop for such a point.** [review-qa-router.md](../../skills/assistant-workflow/references/review-qa-router.md),
-  the gate `R_LIGHT_FRESH_REVIEW` there and the text of `F_FINDING_CONFIRMATION` in the review's phase gates name only findings
-  that cannot be confirmed, without this exception. They were not changed, and no run through assistant-workflow was made.
+- **The workflow's light path can still stop for such a point.** Four places name only findings that cannot be confirmed, without
+  this exception: [review-qa-router.md](../../skills/assistant-workflow/references/review-qa-router.md), `R_LIGHT_FRESH_REVIEW` in
+  the [workflow phase gates](../../skills/assistant-workflow/contracts/phase-gates.yaml), `fresh_review_result` in the
+  [workflow output](../../skills/assistant-workflow/contracts/output.yaml), and `F_FINDING_CONFIRMATION` in the
+  [review phase gates](../../skills/assistant-review/contracts/phase-gates.yaml). They were not changed, and no run through
+  assistant-workflow was made.
 - In three of the five medium reviews the open point is only a question to the user or the owner of the spec, without another
   source that would settle it, although R-DO-4 asks for one, and one of these three does not say that the documents leave it open.
 - The text case for two separate findings relies on the answer's own statement that no line holds two problems. A merged

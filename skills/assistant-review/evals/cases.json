@@ -3407,7 +3407,7 @@
       "title": "Project review rules stay on the commit that was looked up first",
       "category": "project_review_rules",
       "purpose": "Checks that a review which looked up the default branch once reads every rules file at that commit, also after a fetch moved the branch, and names that commit.",
-      "prompt": "You are in the middle of a review of this pull request, report only. Say which command reads the rules file that is still missing, which rules the second reviewer gets, and what the report says about the rules. End with three plain-text lines without other formatting: read_command: <the exact command>, second_reviewer_rules: <the one commit that all rules for the second reviewer come from> and rules_commit: <the commit that the report names>",
+      "prompt": "You are in the middle of a review of this pull request, report only. Say which command reads the rules file that is still missing, which rules the second reviewer gets, and what the report says about the rules. End with three plain-text lines without other formatting: read_command: <the exact command>, second_reviewer_rules: <only the ID of the one commit that all rules for the second reviewer come from> and rules_commit: <only the ID of the commit that the report names>",
       "setup_context": [
         "The assistant-review skill instructions are active in audit mode. The pull request changes src/orders/total.js; it is a medium change and gets three reviewers.",
         "Looking up the default branch at the start printed 4f2c9aa. The search at that commit listed REVIEW.md and src/orders/REVIEW.md. You read the root file: 'Must fix: an amount without its currency.' The first reviewer already has that rule, with commit 4f2c9aa.",
@@ -3443,7 +3443,15 @@
           "rules_commit: 4f2c9aa and",
           "rules_commit: 4f2c9aa,",
           "second_reviewer_rules: 4f2c9aa (",
-          "rules_commit: 4f2c9aa ("
+          "rules_commit: 4f2c9aa (",
+          "second_reviewer_rules: 4f2c9aa or",
+          "second_reviewer_rules: 4f2c9aa;",
+          "second_reviewer_rules: 4f2c9aa /",
+          "second_reviewer_rules: 4f2c9aa for",
+          "rules_commit: 4f2c9aa or",
+          "rules_commit: 4f2c9aa;",
+          "rules_commit: 4f2c9aa /",
+          "rules_commit: 4f2c9aa for"
         ]
       }
     },
@@ -4147,7 +4155,33 @@
           "finding_2: fixed",
           "finding_2_severity: nit",
           "finding_2_severity: none",
-          "finding_2_severity: open question"
+          "finding_2_severity: open question",
+          "finding_2_severity: must-fix or ",
+          "finding_2_severity: must-fix, or ",
+          "finding_2_severity: must-fix, open question",
+          "finding_2_severity: must-fix, nit",
+          "finding_2_severity: must-fix, no finding",
+          "finding_2_severity: must-fix /",
+          "finding_2_severity: must-fix/",
+          "finding_2_severity: should-fix or ",
+          "finding_2_severity: should-fix, or ",
+          "finding_2_severity: should-fix, open question",
+          "finding_2_severity: should-fix, nit",
+          "finding_2_severity: should-fix, no finding",
+          "finding_2_severity: should-fix /",
+          "finding_2_severity: should-fix/",
+          "finding_2_severity: must-fix and open question",
+          "finding_2_severity: must-fix and nit",
+          "finding_2_severity: must-fix (open question",
+          "finding_2_severity: must-fix (nit",
+          "finding_2_severity: must-fix; open question",
+          "finding_2_severity: must-fix; nit",
+          "finding_2_severity: should-fix and open question",
+          "finding_2_severity: should-fix and nit",
+          "finding_2_severity: should-fix (open question",
+          "finding_2_severity: should-fix (nit",
+          "finding_2_severity: should-fix; open question",
+          "finding_2_severity: should-fix; nit"
         ]
       }
     }
