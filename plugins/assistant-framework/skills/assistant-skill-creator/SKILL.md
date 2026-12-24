@@ -58,6 +58,10 @@ put the main approval, safety, privacy and reference-loading rules before byte
 8,000, frontmatter included, and name the file's last line under the title (the
 guide's "Critical rules first").
 
+Every rule a skill needs ships in the skill or its synced shared guidance. A
+skill change never asks the user to edit a global or project instruction file
+(the guide's "Rules ship with the skill").
+
 ## Load only the needed detail
 
 The local guide is generated from docs/skill-contract-design-guide.md. Edit that

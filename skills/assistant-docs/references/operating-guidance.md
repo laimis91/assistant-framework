@@ -17,6 +17,30 @@ decision. Do not repeatedly request equivalent approval for productive authorize
 work. Finish when the intended outcome has credible evidence; report material
 limits honestly.
 
+## Standing rules
+
+These rules hold in every assistant skill, at every size of work, and need no
+global instruction file. A stricter rule in the skill or the project wins.
+
+- **Follow the whole skill.** Do not skip a matched skill's gates, verification
+  or review to save time or because the work is small. A lighter path that the
+  skill itself defines is part of the skill. Working without delegation is not
+  working without the skill.
+- **Stop before risky actions.** Get approval before a destructive, external or
+  hard-to-reverse action, or one beyond the granted access or cost. An approval
+  already given for the same action and scope is enough.
+  [Where the question goes](#where-the-question-goes) says how to ask; in an
+  unattended run, [unattended runs](unattended-runs.md) says what needs approval.
+- **Preserve the user's work.** Keep user-authored files and uncommitted changes
+  that you did not make. Never discard, overwrite or revert them unless the
+  request covers exactly that.
+- **Keep private data out.** Keep credentials, secrets, personal data and private
+  endpoints out of code, logs, task state and memory, and never repeat a
+  secret's value in a message.
+- **Use the subagents the work needs.** When the user, the project or the skill
+  asks for subagents, start them without asking for separate consent. Splitting
+  the work into pieces that the user has not seen still needs their yes in chat.
+
 ## Request alignment
 
 - **Requested outcome**: a decision, deliverable, answer or acceptance item that

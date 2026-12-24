@@ -84,7 +84,9 @@ A plugin installed only on your computer doesn't reach cloud sessions.
 
 ### Optional instruction block
 
-The skills work without any instruction file. To apply the framework's routing and working rules before a skill loads, paste the block from [docs/instruction-block.md](docs/instruction-block.md) into `~/.claude/CLAUDE.md` or a project's `CLAUDE.md` (Claude Code), or `~/.codex/AGENTS.md` or a project's `AGENTS.md` (Codex). If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, use the same file in that folder instead. Nothing writes it for you.
+You don't need this block to use the skills: every rule a skill needs ships with the plugin, and a plugin update never requires a change to your instruction files.
+
+The block adds two things for the time before a skill loads: a reminder to use a matching skill, which helps most in Codex when it lists only skill names, and short working rules for requests no skill matches. How often skills start without it in Claude Code has not been measured. To use it, paste the block from [docs/instruction-block.md](docs/instruction-block.md) into `~/.claude/CLAUDE.md` or a project's `CLAUDE.md` (Claude Code), or `~/.codex/AGENTS.md` or a project's `AGENTS.md` (Codex). If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, use the same file in that folder instead. Nothing writes it for you.
 
 ### Optional C# design rule
 
@@ -808,14 +810,29 @@ Codex), which skill text keeps as written.
 
 A run is unattended only when its setup says that nobody is watching the
 session or will answer in it; otherwise every decision stop is asked in chat,
-and the skill descriptions above describe chat. For an unattended run, write in
-its setup the cue that nobody is watching, a selection filter on a label or
-assignee, the owners who approve irreversible actions (by their identity on
-each platform the run reads), the write kinds you authorize, a spend cap and a
-fallback place for posts, as
-[unattended runs](tools/progress/unattended-runs.md#setup) lists them, and name
-the readers of any messaging channel you list and any place that is team-only;
-a channel not named as read only inside the organization is treated as public.
+and the skill descriptions above describe chat. For an unattended run, copy this
+text into its setup and fill it in:
+
+```text
+Nobody is watching this session or will answer in it.
+Before anything else, load any installed assistant skill, only to find its
+references/ folder; read operating-guidance.md and unattended-runs.md there and
+follow them. Do not start that skill's own process unless the task matches it.
+If you cannot open those files, take no irreversible step, make no external
+write except your question or a short note that a decision is held, and stop.
+Pick: issues with the label <label> (or assigned to <account>)
+Owners, who approve irreversible actions: <account on each platform>
+Write kinds: <for example: push to the work branch; open and update pull
+requests; comment on the picked issue>
+Label, status and field changes: <exact changes, or which ones start nothing>
+Spend cap: <amount>
+Fallback place for posts: <place, or none>
+Channels only the organization reads: <names, or none>
+Team-only places: <names, or none>
+```
+
+[Unattended runs](tools/progress/unattended-runs.md#setup) explains each line.
+A channel not named as read only inside the organization is treated as public.
 For label, status and field changes, list that write kind, and name the exact
 changes the run may make or say which of them start nothing, one by one or as a
 group; the run asks about every other one. For ordinary triage that can read:
@@ -843,7 +860,8 @@ in the issue; only an owner's reply does. Automation that swaps the label when
 work starts must keep it instead.
 
 For requests no skill matches, the [optional instruction block](#optional-instruction-block)
-carries the short working rules: follow matched skills to their handoff, and
+carries the short working rules: follow matched skills to their handoff, load
+the shipped unattended-run rules when nobody is watching, and
 limit user interruptions to open decisions, risky or external actions, required
 plan approval, a stagnation stop, an instruction it believes is wrong, and the
 final report. Each stop, unlike the final report, leads with the decision and a

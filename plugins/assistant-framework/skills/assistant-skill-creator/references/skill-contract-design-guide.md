@@ -56,6 +56,16 @@ compacts a conversation, keeps only the first 5,000 tokens of each skill. For
 the sources and this repository's choices, read D-MP-14 and D-MP-15 in
 `docs/specs/plugin-marketplace-packaging.md`.
 
+## Rules ship with the skill
+
+Put every rule a skill needs in the skill or in the shared guidance that is
+synced into it. A skill change never asks the user to edit an instruction file
+such as `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`: plugin users don't have
+the rule there, and a pasted copy goes stale. A rule for several skills goes in
+the shared guidance once. In this repository that is `tools/progress/`, and the
+optional `docs/instruction-block.md` holds only what applies before a skill
+loads; do not repeat a skill's rule there (R-MP-17, D-MP-16).
+
 ## Routing and metadata
 
 Required discovery fields are `name` and a non-empty `description`. Names use
