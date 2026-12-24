@@ -404,7 +404,7 @@ validate_contract_index() {
         load_set_words+=("$base_words")
     done
 
-    for row in "${authoritative_rows[@]}"; do
+    for row in ${authoritative_rows[@]+"${authoritative_rows[@]}"}; do
         IFS='|' read -r path declared_type <<< "$row"
         if resolved="$(contract_index_resolve_path "$skill_dir" "$path")"; then
             header_info="$(awk '
@@ -446,7 +446,7 @@ validate_contract_index() {
         fi
     done
 
-    for row in "${selector_rows[@]}"; do
+    for row in ${selector_rows[@]+"${selector_rows[@]}"}; do
         IFS='|' read -r load_set selector_id path section key mode name_from names <<< "$row"
         load_index=-1
         for ((i = 0; i < ${#load_set_names[@]}; i++)); do

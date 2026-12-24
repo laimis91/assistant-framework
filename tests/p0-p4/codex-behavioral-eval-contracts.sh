@@ -2226,6 +2226,25 @@ else
     fail "duplicate case rejection was late or unactionable"
 fi
 
+test_start "an empty or multi-line case selection fails instead of planning zero cases"
+empty_cases_output="$fixture_root/empty-cases-output"
+empty_cases_error="$fixture_root/empty-cases-error.txt"
+empty_cases_failures=()
+for empty_cases_value in "" $'\nsmall-fix-stays-lightweight'; do
+    if /bin/bash "$runner" --baseline-variant "$baseline" --candidate-variant "$candidate" \
+        --cases "$empty_cases_value" --repeats 1 --output "$empty_cases_output" >/dev/null 2>"$empty_cases_error"; then
+        empty_cases_failures+=("$(printf '%q' "$empty_cases_value") exited 0")
+    elif ! grep -Fq -- '--cases must name at least one case ID' "$empty_cases_error" \
+        || [[ -e "$empty_cases_output/run-plan.json" ]]; then
+        empty_cases_failures+=("$(printf '%q' "$empty_cases_value") was rejected late or without an actionable error")
+    fi
+done
+if [[ "${#empty_cases_failures[@]}" -eq 0 ]]; then
+    pass
+else
+    fail "empty case selection: ${empty_cases_failures[*]}"
+fi
+
 test_start "frozen historical manifest is rejected against fresh fixture measurements"
 historical_manifest_candidate="$fixture_root/historical-manifest-candidate"
 historical_manifest_output="$fixture_root/historical-manifest-output"

@@ -1092,6 +1092,8 @@ selected_case_ids() {
         return
     fi
 
+    # read takes only the first line, so a newline would drop or empty the selection.
+    [[ -n "$CASES" && "$CASES" != *$'\n'* ]] || die "--cases must name at least one case ID, or all, on one line."
     local raw_id case_id seen_ids=","
     IFS=',' read -r -a requested_cases <<<"$CASES"
     for raw_id in "${requested_cases[@]}"; do

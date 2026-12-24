@@ -1297,7 +1297,7 @@ WORKFLOW_ROWS
 if [[ "$canonical_review_schema_version" == "$(ruby -ryaml -e 'puts YAML.load_file(ARGV.fetch(0)).fetch("schema_version")' "$assistant_review_output")" && ${#workflow_row_failures[@]} -eq 0 ]]; then
     pass
 else
-    fail "terminal review consumer endpoint gaps: canonical=$canonical_review_schema_version ${workflow_row_failures[*]}"
+    fail "terminal review consumer endpoint gaps: canonical=$canonical_review_schema_version ${workflow_row_failures[*]:-}"
 fi
 
 test_start "Workflow 16 compact fresh_review_result evals require reviewer_identity"
@@ -1496,7 +1496,7 @@ incomplete-review-blocks-clean-final-handoff	FAIL	del(.canonical_final_summary.a
 incomplete-review-blocks-clean-final-handoff	FAIL	del(.canonical_final_summary.artifact.coverage_gaps, .canonical_final_summary.artifact.remaining_items)
 blocked-qa-blocks-clean-final-handoff	FAIL	del(.canonical_qa_result.artifact.open_questions)
 WORKFLOW_ROWS
-producer_envelope_failures+=("${workflow_row_failures[@]}")
+producer_envelope_failures+=(${workflow_row_failures[@]+"${workflow_row_failures[@]}"})
 if [[ ${#producer_envelope_failures[@]} -eq 0 ]]; then
     pass
 else
@@ -1674,7 +1674,7 @@ small-strict-blocked-qa-requires-terminal-projection	FAIL	del(.subagent_evidence
 small-strict-blocked-qa-requires-terminal-projection	FAIL	del(.subagent_evidence.delegated_dispatch_results)
 small-required-rejected-qa-requires-terminal-projection	FAIL	del(.final_handoff)
 WORKFLOW_ROWS
-small_elevated_fixture_failures+=("${workflow_row_failures[@]}")
+small_elevated_fixture_failures+=(${workflow_row_failures[@]+"${workflow_row_failures[@]}"})
 if [[ ${#small_elevated_fixture_failures[@]} -eq 0 ]]; then
     pass
 else

@@ -870,7 +870,7 @@ if [[ "${#eval_enforcement_missing[@]}" -ne 0 ]] \
     || ! grep -Fq "Summary: total=$eval_enforcement_case_count passed=$eval_enforcement_expected_pass_count failed=2" "$eval_enforcement_output" \
     || ! grep -Fq "missing_required_substrings=5" "$eval_enforcement_output" \
     || grep -Fq "forbidden substring hit" "$eval_enforcement_output"; then
-    readiness_missing+=("real eval enforcement must reject only the missing route-clear consumer target and readiness lifecycle invariants: ${eval_enforcement_missing[*]}")
+    readiness_missing+=("real eval enforcement must reject only the missing route-clear consumer target and readiness lifecycle invariants: ${eval_enforcement_missing[*]:-}")
 fi
 
 if [[ "${#readiness_missing[@]}" -eq 0 ]]; then
