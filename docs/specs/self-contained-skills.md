@@ -20,7 +20,7 @@ Intended outcome: every skill folder is self-contained. A skill works when only 
 - an opt-in setup step that writes the block only with the user's consent;
 - a documented copy-paste snippet for global or project instruction files.
 
-Skills must keep working without the block, and no `SessionStart` hook is used to inject it.
+Skills must keep working without the block, which since 2026-12-24 holds only what applies before a skill loads (D-MP-16 in [plugin marketplace packaging](plugin-marketplace-packaging.md#decisions)), and no `SessionStart` hook is used to inject it.
 
 ## Principle
 

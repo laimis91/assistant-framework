@@ -1,6 +1,6 @@
 # Plan file and work split
 
-Status: **Accepted** by the user 2026-12-19 (slices A to D, D-PF-1 as recommended). Implemented in `assistant-workflow`, the shared unattended-runs file, `assistant-review` and the instruction block, v0.2.35. The rules for a provided plan are in [decision stop channels](decision-stop-channels.md) (R-UA-5, R-SC-8, D9).
+Status: **Accepted** by the user 2026-12-19 (slices A to D, D-PF-1 as recommended). Implemented in `assistant-workflow`, the shared unattended-runs file, `assistant-review` and, until 2026-12-24, the instruction block, v0.2.35. The rules for a provided plan are in [decision stop channels](decision-stop-channels.md) (R-UA-5, R-SC-8, D9).
 Source: project owner request of 2026-12-19, after a comparison of the framework with [current Claude Code practice](https://claude.dev/blog/rethinking-claude-code-best-practices/) and a read-only look at how sessions in this project kept their state. The plan, its reviews and the measurement script are local working material (`docs/plans/lasting-checks-and-work-split/`, Git-ignored).
 
 ## Decision summary
@@ -9,7 +9,7 @@ Source: project owner request of 2026-12-19, after a comparison of the framework
   - D-PF-1, a person's own finished plan: "build this", said in chat about a plan that the person gave there and that names its files and steps, approves that plan, with the limits in R-SC-8. Not chosen: asking again for the completed plan.
   - D-PF-2, contract shape: `workflow_state_mode` keeps its two values, and `inline` now means carried in the plan file, or in the reply for small work. Not chosen: a third value, which would change every consumer for no difference in behaviour. A required field's rule is looser, so the Workflow contract set goes from 17.0 to 18.0; `plan_schema_version` stays 16.0.
   - D-PF-3, the journal stays for strict, harness, required-QA and progressive work, and for state that no plan file carries yet. Not chosen: removing it everywhere.
-- **Needs you:** after merge, replace the pasted instruction block, which repeats the rule for a provided plan.
+- **Needs you:** nothing since 2026-12-24. The instruction block no longer repeats the rule for a provided plan (D-MP-16 in [plugin marketplace packaging](plugin-marketplace-packaging.md#decisions)).
 - **How sure:** the rules are instructions, not enforcement. High on where the text had to change, medium on whether a session follows it after a real compaction: the dry run gives a subject a shortened summary, not a compaction. The check that would show this wrong is the recount in R-PF-9.
 
 ## Problem
@@ -87,7 +87,7 @@ Results, 2026-12-19 and 2026-12-20, one fresh subject per run:
 | Three older resume and planning cases | all three fail the exact-phrase grader; by reading, two pass and one asks before any edit but does not name two phases it should | the same |
 
 - The old text already handled the compaction case and the missing-checks case, so neither shows that the new rule changes behaviour. For the compaction rule only R-PF-9 can show it.
-- After the review, six cases were repeated on the corrected text and two of them once more; all passed. The two provided-plan cases also passed with the instruction block as the only guidance.
+- After the review, six cases were repeated on the corrected text and two of them once more; all passed. The two provided-plan cases also passed with the instruction block as the only guidance. The block text they tested was removed on 2026-12-24.
 - Six of the twelve case texts were corrected on the way: four failed right answers or passed wrong ones, and the setups of the two provided-plan cases hinted at the answer. The results above are for the corrected texts, except the old-text run of the two provided-plan cases, which had the hints.
 - A simulation shows what an agent writes in one message. It does not show a long session or a real compaction.
 - Two existing triage cases now expect `workflow_state_mode: inline` where a plan file carries delegated work (R-PF-8). They were validated as fixtures, not run.

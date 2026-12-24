@@ -11,7 +11,7 @@ Source: user request of 2026-12-09. AI handoffs carry so much text that the deci
   - D-DH-3, behavioural evaluation: a paired live pilot of 12 calls, authorized by the user and run on 2026-12-09 ($1.74 by Claude Code's cost count; results under Verification).
   - D-DH-4, card pointers: each claim in a decision stop carries a pointer, and longer evidence is folded below (made by the user, 2026-12-09).
   - D-DH-5, each fact once: the card says each fact once, in the part that owns it (made by the user, 2026-12-10, after the spend rerun).
-- **Needs you:** after merge, paste the new instruction block into your global CLAUDE.md and update the plugin.
+- **Needs you:** after merge, update the plugin. Pasting the instruction block is optional since 2026-12-24 (D-MP-16 in [plugin marketplace packaging](plugin-marketplace-packaging.md#decisions)).
 - **How sure:** the format rests on indirect evidence, a dry run on Claude and a one-sample live pilot on DeepSeek Flash. In the pilot and a rerun of the spend case, the ask moved to the top only where the subject read the new guidance, and those replies were 24–109% longer. With the each-fact-once rule (R-DH-16), the two replies whose subjects read the guidance were 9% and 31% shorter than their pilot replies. A larger run showing dropped must-keep facts, or no earlier ask where the guidance is read, would change it.
 
 ## Problem

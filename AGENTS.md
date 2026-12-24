@@ -21,6 +21,7 @@ Root `skills/assistant-*` directories are the editable source of truth. See `REA
 
 - Keep behavior-driving skill prose, contracts, evals, tests, and documentation aligned.
 - Before changing skills, read `docs/skill-contract-design-guide.md`, which holds detailed contract rules.
+- Every rule a skill needs ships in the skill or in `tools/progress/`. A skill change never requires the user to edit an instruction file; `docs/instruction-block.md` holds only what applies before a skill loads (R-MP-17).
 - Run focused checks first, then the aggregate verification appropriate to the changed surface.
 - When proposing verification, identify the remaining acceptance claims, reusable evidence, and smallest checks needed.
 - Read `tools/progress/operating-guidance.md` for every activity, including when no skill matches.

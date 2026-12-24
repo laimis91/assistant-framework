@@ -27,6 +27,9 @@ tells the agent to load is a referenced dependency: report it missing.
   lists) come before byte 8,000, frontmatter included? Does a line under the
   title name the last line the file ends with and say to read the rest when it
   is missing? Length alone is not a defect.
+- Does every rule the skill needs ship in the skill or its shared guidance, so
+  that it works for a user with no global instructions? Does the change ask
+  anyone to edit an instruction file, or repeat a skill rule in one?
 - Is persisted/shared state bound to current source identity, with pre-build and
   completion evidence where required? Are missing loaded runtimes still blockers?
 - Are actual checks, evidence gaps, and exclusions reported without treating
