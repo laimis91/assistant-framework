@@ -87,7 +87,7 @@ Results, 2026-12-19 and 2026-12-20, one fresh subject per run:
 | Three older resume and planning cases | all three fail the exact-phrase grader; by reading, two pass and one asks before any edit but does not name two phases it should | the same |
 
 - The old text already handled the compaction case and the missing-checks case, so neither shows that the new rule changes behaviour. For the compaction rule only R-PF-9 can show it.
-- After the review, six cases were repeated on the corrected text and two of them once more; all passed. The two provided-plan cases also passed with the instruction block as the only guidance.
+- After the review, six cases were repeated on the corrected text and two of them once more; all passed. The two provided-plan cases also passed with the instruction block as the only guidance. The block text they tested was removed on 2026-12-24.
 - Six of the twelve case texts were corrected on the way: four failed right answers or passed wrong ones, and the setups of the two provided-plan cases hinted at the answer. The results above are for the corrected texts, except the old-text run of the two provided-plan cases, which had the hints.
 - A simulation shows what an agent writes in one message. It does not show a long session or a real compaction.
 - Two existing triage cases now expect `workflow_state_mode: inline` where a plan file carries delegated work (R-PF-8). They were validated as fixtures, not run.

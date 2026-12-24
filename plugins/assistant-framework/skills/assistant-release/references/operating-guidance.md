@@ -27,19 +27,25 @@ global instruction file. A stricter rule in the skill or the project wins.
   skill itself defines is part of the skill. Working without delegation is not
   working without the skill.
 - **Stop before risky actions.** Get approval before a destructive, external or
-  hard-to-reverse action, or one beyond the granted access or cost. An approval
-  already given for the same action and scope is enough.
+  hard-to-reverse action, or one beyond the granted access or cost. A request
+  that names the action and its target, or an approval already given for the
+  same action and scope, is enough, unless you found a consequence the user may
+  not know, such as deleting the only copy. Reading through access you already
+  have needs no approval.
   [Where the question goes](#where-the-question-goes) says how to ask; in an
   unattended run, [unattended runs](unattended-runs.md) says what needs approval.
+- **Say when an instruction looks wrong.** In chat, tell the user before you act
+  on it or against it. An unattended run follows
+  [deciding](unattended-runs.md#deciding).
 - **Preserve the user's work.** Keep user-authored files and uncommitted changes
-  that you did not make. Never discard, overwrite or revert them unless the
-  request covers exactly that.
+  that you did not make. You may edit such a file as the request needs, but never
+  discard, revert or replace those changes unless the request covers that.
 - **Keep private data out.** Keep credentials, secrets, personal data and private
   endpoints out of code, logs, task state and memory, and never repeat a
   secret's value in a message.
 - **Use the subagents the work needs.** When the user, the project or the skill
-  asks for subagents, start them without asking for separate consent. Splitting
-  the work into pieces that the user has not seen still needs their yes in chat.
+  asks for subagents, start them without asking for separate consent. In chat,
+  splitting the work into pieces that the user has not seen still needs their yes.
 
 ## Request alignment
 

@@ -148,6 +148,7 @@ These ran on the first version, before the unattended amendment, and are kept as
 
 ## Limits
 
+- Results before 2026-12-24 with the instruction block as the only guidance tested its condensed unattended rules, which were removed that day (D-MP-16). They say nothing about the pointer that replaced them.
 - Instructed, not enforced: the model decides the mode, a reply's author, an approval's scope, which steps depend on a question and whether another run is active.
 - A run cut off before it posts never asks; on a host that relays only the final output, that is any run cut off before its end.
 - A question that can use neither the channel nor the fallback place reaches the channel only as a minimal note that a decision is held; its detail stays in the run's output, which nobody may read. Unpublished vulnerability detail is never posted, even in a private channel, and advisory triage keeps it in drafts; incident detail reaches only channels the setup names as team-only.

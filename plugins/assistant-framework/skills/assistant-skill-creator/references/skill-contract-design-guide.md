@@ -62,9 +62,10 @@ Put every rule a skill needs in the skill or in the shared guidance that is
 synced into it. A skill change never asks the user to edit an instruction file
 such as `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`: plugin users don't have
 the rule there, and a pasted copy goes stale. A rule for several skills goes in
-the shared guidance once. In this repository that is `tools/progress/`, and the
-optional `docs/instruction-block.md` holds only what applies before a skill
-loads; do not repeat a skill's rule there (R-MP-17, D-MP-16).
+the shared guidance once; without synced shared guidance, put it in each skill
+that needs it. In this repository the shared guidance is `tools/progress/`, and
+the optional instruction block under `docs/` holds only what applies before a
+skill loads (R-MP-17, D-MP-16).
 
 ## Routing and metadata
 
