@@ -29,6 +29,7 @@ P0P4_HARNESS_LOADED=1
 P0P4_HARNESS_STARTED_AT_SECONDS=$SECONDS
 PASS=0
 FAIL=0
+P0P4_FINISHED=0
 P0P4_CLEANUP_PATHS=()
 P0P4_CODEX_SEMANTIC_FIXTURE_PATH=""
 P0P4_CODEX_SEMANTIC_FIXTURE_ORIGINAL_PATH=""
@@ -96,7 +97,20 @@ p0p4_cleanup() {
     return "$cleanup_failed"
 }
 
-trap p0p4_cleanup EXIT
+# macOS Bash 3.2 reports status 0 to the EXIT trap after an unbound-variable or eval
+# syntax abort, so the exit status alone cannot show that a run is complete. Only
+# finish() marks it complete; every other exit is nonzero.
+p0p4_on_exit() {
+    local status=$?
+    p0p4_cleanup || status=1
+    if [[ "$P0P4_FINISHED" -ne 1 ]]; then
+        echo "P0-P4 run aborted before its summary (passed so far: $PASS, failed so far: $FAIL)" >&2
+        [[ "$status" -ne 0 ]] || status=1
+    fi
+    exit "$status"
+}
+
+trap p0p4_on_exit EXIT
 
 # Copies the plugin's assistant-workflow skill into a Codex skills folder, resolving
 # the Codex home as Codex does: CODEX_HOME when set and nonempty, otherwise
@@ -134,6 +148,7 @@ finish() {
     echo "  Passed: $PASS"
     echo "  Failed: $FAIL"
     echo "  Elapsed: $((SECONDS - P0P4_HARNESS_STARTED_AT_SECONDS))s"
+    P0P4_FINISHED=1
     if [[ "$FAIL" -gt 0 ]]; then
         exit 1
     fi

@@ -48,7 +48,7 @@ if [[ -f "$activation_schema" && -f "$activation_fixture" ]] \
     ' "$activation_fixture" >/dev/null; then
     pass
 else
-    fail "native activation evidence contract or non-promoting fixture is missing: ${missing_activation_terms[*]}"
+    fail "native activation evidence contract or non-promoting fixture is missing: ${missing_activation_terms[*]:-}"
 fi
 
 test_start "trusted workspace verifier checks bounded review evidence and ephemeral event order"
@@ -151,7 +151,7 @@ if [[ "${#fake_failures[@]}" -eq 0 ]] \
     && grep -Fq 'medium-final-handoff-is-reconstructable' "$behavioral_contracts"; then
     pass
 else
-    fail "fake-adapter coverage is missing positive or negative ordered-workflow evidence: ${fake_failures[*]}"
+    fail "fake-adapter coverage is missing positive or negative ordered-workflow evidence: ${fake_failures[*]:-}"
 fi
 
 test_start "trivial pilot case records plan_mode none as verified behavior"

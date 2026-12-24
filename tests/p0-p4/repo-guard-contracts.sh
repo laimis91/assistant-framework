@@ -323,6 +323,7 @@ if [[ -n "${CODEX_HOME+x}" ]]; then printf "set:%s\\n" "$CODEX_HOME" >"$state_di
 export CODEX_HOME="$7"
 p0p4_cleanup
 if [[ -n "${CODEX_HOME+x}" ]]; then printf "set:%s\\n" "$CODEX_HOME" >"$state_dir/cleanup-state"; else printf "unset\\n" >"$state_dir/cleanup-state"; fi
+finish >/dev/null
 CHILD
 chmod +x "$ambient_codex_child"
 
@@ -352,7 +353,7 @@ for ambient_codex_mode in nonempty empty unset; do
         || [[ "$(cat "$ambient_codex_state/after-ordinary-state")" != "unset" ]] \
         || [[ "$(cat "$ambient_codex_state/explicit-state")" != "set:$ambient_codex_explicit_home" ]] \
         || [[ "$(cat "$ambient_codex_state/after-explicit-state")" != "unset" ]] \
-        || ! grep -Fq 'p0p4_cleanup' "$ambient_codex_state/cleanup-trap" \
+        || ! grep -Fq 'p0p4_on_exit' "$ambient_codex_state/cleanup-trap" \
         || [[ "$(cat "$ambient_codex_state/cleanup-state")" != "$expected_cleanup_state" ]] \
         || [[ ! -d "$ambient_codex_install_home/.codex/skills/assistant-workflow" ]] \
         || ! cmp -s "$ambient_codex_state/external.paths.before" "$ambient_codex_state/external.paths.after" \
@@ -419,7 +420,7 @@ source "$harness"
 export CODEX_HOME="$override_home"
 p0p4_register_cleanup "$cleanup_path"
 rm() { return 1; }
-:
+finish >/dev/null
 CHILD
 chmod +x "$cleanup_failure_exit_child"
 
@@ -438,6 +439,62 @@ elif [[ "$(cat "$cleanup_failure_root/rm.expected")" != "$(cat "$cleanup_failure
     fail "cleanup target attempts differ: expected $(paste -sd ',' "$cleanup_failure_root/rm.expected"), actual $(paste -sd ',' "$cleanup_failure_root/rm.log")"
 else
     pass
+fi
+
+test_start "a P0-P4 run that stops before its summary exits nonzero after cleanup"
+abort_exit_root="$(mktemp -d "${TMPDIR:-/tmp}/p0p4-abort-exit.XXXXXX")"
+abort_exit_child="$abort_exit_root/abort-exit-child.sh"
+p0p4_register_cleanup "$abort_exit_root"
+cat >"$abort_exit_child" <<'CHILD'
+#!/usr/bin/env bash
+set -euo pipefail
+
+mode="$1"
+harness="$2"
+state_file="$3"
+cleanup_path="$4"
+
+export CODEX_HOME="original-codex-home"
+source "$harness"
+export CODEX_HOME="override-codex-home"
+p0p4_register_cleanup "$cleanup_path"
+# Record what the exit handler leaves behind, just before the shell exits.
+exit() {
+    printf '%s\n' "${CODEX_HOME-unset}" >"$state_file"
+    builtin exit "$@"
+}
+case "$mode" in
+    # Bash 3.2 reports status 0 to the EXIT trap for this one; later versions report 1.
+    unbound-variable) : "$p0p4_never_set" ;;
+    early-exit-zero) builtin exit 0 ;;
+    early-exit-status) builtin exit 3 ;;
+    complete) finish ;;
+esac
+CHILD
+abort_exit_failures=()
+for abort_exit_case in unbound-variable:nonzero early-exit-zero:nonzero early-exit-status:3 complete:0; do
+    abort_exit_mode="${abort_exit_case%%:*}"
+    abort_exit_expected="${abort_exit_case#*:}"
+    abort_exit_target="$abort_exit_root/$abort_exit_mode-target"
+    abort_exit_state="$abort_exit_root/$abort_exit_mode-state"
+    abort_exit_output="$abort_exit_root/$abort_exit_mode-output"
+    mkdir "$abort_exit_target"
+    abort_exit_status=0
+    /bin/bash "$abort_exit_child" "$abort_exit_mode" "$P0P4_HARNESS_DIR/p0p4-harness.sh" "$abort_exit_state" "$abort_exit_target" \
+        >"$abort_exit_output" 2>&1 || abort_exit_status=$?
+    if [[ "$abort_exit_expected" == nonzero ]]; then
+        [[ "$abort_exit_status" -ne 0 ]] || abort_exit_failures+=("$abort_exit_mode exited 0")
+    elif [[ "$abort_exit_status" -ne "$abort_exit_expected" ]]; then
+        abort_exit_failures+=("$abort_exit_mode exited $abort_exit_status instead of $abort_exit_expected")
+    fi
+    [[ ! -e "$abort_exit_target" ]] || abort_exit_failures+=("$abort_exit_mode skipped cleanup")
+    [[ "$(cat "$abort_exit_state" 2>/dev/null || true)" == original-codex-home ]] \
+        || abort_exit_failures+=("$abort_exit_mode did not restore CODEX_HOME")
+done
+if [[ "${#abort_exit_failures[@]}" -eq 0 ]]; then
+    pass
+else
+    fail "aborted-run exit contract failures: ${abort_exit_failures[*]}"
 fi
 
 test_start "top-level P0-P4 suites retain standalone bootstrap contracts"
