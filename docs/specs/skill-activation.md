@@ -125,6 +125,7 @@ This table is the expected behavior the evals grade. "Required" means activated 
 | Documentation work | `assistant-docs` | `assistant-workflow` | |
 | Diagram of existing code | `assistant-docs` | | |
 | Unfamiliar codebase | `assistant-onboard` | | |
+| Running, opening or adding a repository, tool, plugin or skill from outside the user's organisation or of unclear origin | `assistant-security` | `assistant-onboard`, `assistant-workflow`, `assistant-verification` | |
 | Narrow question, or running an existing test command | None | | Every skill |
 | One-word typo | See [OD-1](#accepted-defaults) | | |
 
@@ -540,6 +541,25 @@ Status: the authorized runs are complete. The user approved the four core batche
     - The only extra activations are `assistant-skill-creator` on the two skill-file typo cases, as before this change.
   - **Activation cases, vw-v4.** 29 of 29 conclusive trials pass, with one truncated `a-workflow-02` trial inconclusive. `a-verification-03` passes 3/3 with `assistant-tdd`, and verification never activated first. The other cases have no baseline on this host, so the comparison with earlier hosts is diagnostic.
   - **Limits.** Three repeats per case cannot separate small differences from chance. vw-v5, the held-out batch, did not run, so there is no held-out evidence for this wording. All trials ran on `deepseek-flash`.
+
+## Unfamiliar repositories and tools, 2026-12-25
+
+`assistant-security` is also meant to load before somebody else's repository, tool, plugin or skill is run, opened or added. The
+reason, the wording's test on Claude and its results are in
+[the workspace security specification](supply-chain-and-workspace-security.md#loading-by-itself).
+
+- **Change.** One description, 246 to 682 characters. Its earlier trigger sentence is unchanged. All descriptions together go
+  from 7,070 to 7,506 characters.
+- **Cases.** New routing row for this route, and `assistant-onboard` now directs to `assistant-security` in `body_directs`.
+  Development: `d-trust-clone`, `d-trust-mcp`, `d-trust-own-server`. Held-out: `h-trust-archive`, `h-trust-plugin`,
+  `h-trust-own-docs`; the held-out set was refrozen. Three `activation_cases` in the skill. The user reviewed all of them
+  (R-EVAL-3). They are validated, and **no activation trial has run on them**.
+- **Departures, accepted by the user.** No comparison with two baselines (R-GATE-1) and no regression run (R-DESC-6,
+  R-RUN-10), so a changed choice between other skills was not measured. The wording existed before the new held-out cases
+  were frozen (R-EVAL-4). A fresh actor wrote it without reading any held-out case, because the session that planned the
+  change had seen part of the held-out file by accident.
+- **R-DESC-7.** Checked with no model call on host 2.1.323, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and `claude-fable-5-2`: all 21
+  descriptions are listed word for word, alone and beside 40 other skills.
 
 ## Known limits
 
