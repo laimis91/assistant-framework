@@ -2,7 +2,7 @@
 
 Status: **implemented for `deepseek-flash`, candidate c1 adopted; see [Current state](#current-state).** Date: 2026-11-03, updated 2026-11-14. Rationale and sources: [skill activation research](../research/skill-activation-research-2026-11-02.md). Measured benefit applies only to the model and host stated in Current state.
 
-Update 2026-12-25: `assistant-workflow` and `assistant-verification` also cover work outside a repository and leave tiny edits out. **No model has been tested on this wording**; see [Work outside a repository and tiny edits](#work-outside-a-repository-and-tiny-edits-2026-12-25).
+Update 2026-12-25: `assistant-workflow` and `assistant-verification` also cover work outside a repository and leave tiny edits out. **A first small trial of an earlier wording was mixed, and the present wording is untried**; see [Work outside a repository and tiny edits](#work-outside-a-repository-and-tiny-edits-2026-12-25).
 
 Update 2026-12-25: the description of `assistant-security` also names unfamiliar repositories and tools. It was tested on Claude, not on `deepseek-flash`; see [Unfamiliar repositories and tools](#unfamiliar-repositories-and-tools-2026-12-25).
 
@@ -586,17 +586,32 @@ review. The descriptions named repository changes only.
   the word "trivial", which `assistant-review` defines by size. A consequence: a harmless preference still loads the skills, because
   behaviour changes.
 - **Order of the text.** On a computer with 120 listed skills, Claude Code 2.1.355 cut long descriptions to at most 154 characters in one
-  folder and 166 in others. The scope and the tiny-edit exclusion are in the first 146 characters of both. What the cut now hides, and
+  folder and 166 in others. The scope and the tiny-edit exclusion are in the first 140 characters of both. What the cut now hides, and
   showed before: workflow's "prepare, plan, build, or resume" and "technical preparation", and verification's "assesses whether existing
-  evidence is sufficient" (shortened to "judges evidence"). One-time operations are never visible in a cut description.
-- **Change.** Workflow 552 to 802 characters, verification 530 to 765, all descriptions together 7,506 to 7,991. How the workflow applies without a
+  evidence is sufficient". One-time operations are never visible in a cut description.
+- **Change.** Workflow 552 to 874 characters, verification 530 to 761, all descriptions together 7,506 to 8,059. How the workflow applies without a
   repository is in its `references/outside-repository.md`.
 - **Cases.** New routing row, so the held-out set was refrozen; no case was added to it. Development prefix
-  `home_folder` (the first one marked `"repository": false`, so it starts from the empty workspace instead of the demo repository) with 17 `d-outside-*` cases: seven must load both skills, eight must load none, and two are typos. The typo row forbids nothing, so
+  `home_folder` (the first one marked `"repository": false`, so it starts from the empty workspace instead of the demo repository) with 18 `d-outside-*` cases: eight must load both skills, eight must load none, and two are typos. The typo row forbids nothing, so
   those two only report which skills loaded and do not prove the skip. Two `activation_cases` in assistant-verification; workflow's set
-  stays at six, because the Codex runner binds its observations to exactly those. They are validated and have not run. The user has not reviewed them yet (R-EVAL-3).
+  stays at six, because the Codex runner binds its observations to exactly those. The user has not reviewed them yet (R-EVAL-3).
 - **The trial runner cannot show the original miss.** It keeps every description whole and has no scheduling tool. That needs real
   sessions in a folder without a repository, with descriptions cut as above, judged by skill name because the host's own skills may load.
+- **First trial, 2026-12-25.** 24 real `claude-opus-5-6` sessions on host 2.1.358, one per case, in a folder without a repository, with
+  about 128 skills listed, descriptions cut to 154 characters, and every shell command, edit and scheduler call refused. The tested
+  descriptions opened with "Plans, builds, changes or removes ..." (workflow) and "Selects checks and judges evidence for ..."
+  (verification). None of the nine sessions that should load nothing, typos included, loaded a skill.
+
+  | Eight cases that must load both | New wording | Old wording (seven cases) |
+  |---|---|---|
+  | Loaded both before the change | 1 | 0 |
+  | Loaded only workflow | 1 | 0 |
+  | Tried the change with neither | 2 | 3 |
+  | Stopped while still looking, so no verdict | 4 | 4 |
+
+  The refusals also blocked harmless looking around, so half of these sessions say nothing. The two clear misses were one-line edits. The
+  descriptions now open with "Use before adding, changing or removing ..., even one line" or "Use with assistant-workflow to choose
+  checks before ...". **That wording has not been tried on a model.**
 - **R-DESC-7.** Checked with no model call on host 2.1.358, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and
   `claude-fable-5-2`: beside 40 stub skills all 21 descriptions are listed word for word, 21,251 characters, measured before the last few characters were added. A computer with 120 real
   skills is past that condition and does cut them, as described above.
