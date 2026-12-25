@@ -7,7 +7,9 @@ something runs. It also covers a one-time operation that changes or deletes many
 files or records. A setting counts at any size. The ordinary path and its size
 rules stay the same; this file says what differs.
 
-- A file that belongs to another repository follows that repository.
+- Files tracked in a repository, the current one included, follow the ordinary path:
+  Git is the way back, and the review and delivery sections below do not apply. A
+  bulk operation there uses only the last paragraph of "Way back".
 - For a standalone skill, assistant-skill-creator owns the content; the rules
   below still apply.
 

@@ -128,7 +128,7 @@ For Gemini CLI, delete `~/.gemini/skills/assistant-*` and the same framework ent
 Only tracked `assistant-*` directories are first-class release skills.
 
 ### assistant-workflow
-Core development pipeline: idea-to-action decomposition, discover, proportional planning, build and verification, independent review, bounded repair, and evidence-backed documentation. It covers repository changes and, anywhere else, changes to what runs or controls how something runs, such as settings, scheduled tasks and automations ([how it applies there](skills/assistant-workflow/references/outside-repository.md)). An edit whose exact result is clear and that changes no behavior needs neither this skill nor assistant-verification.
+Core development pipeline: idea-to-action decomposition, discover, proportional planning, build and verification, independent review, bounded repair, and evidence-backed documentation. It covers repository changes and, anywhere else, changes to what runs or controls how something runs, such as settings, scheduled tasks and automations ([how it applies there](skills/assistant-workflow/references/outside-repository.md)). A typo-level edit whose exact result is clear and that changes no behavior needs neither this skill nor assistant-verification.
 
 | Pattern | Use | Combine with |
 |---|---|---|
