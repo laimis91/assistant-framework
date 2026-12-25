@@ -2,7 +2,7 @@
 
 Status: **implemented for `deepseek-flash`, candidate c1 adopted; see [Current state](#current-state).** Date: 2026-11-03, updated 2026-11-14. Rationale and sources: [skill activation research](../research/skill-activation-research-2026-11-02.md). Measured benefit applies only to the model and host stated in Current state.
 
-Update 2026-12-25: `assistant-workflow` and `assistant-verification` also cover work outside a repository and leave tiny edits out. **In a small trial, 4 of 16 sessions that should load both did, and small direct changes mostly loaded neither**; see [Work outside a repository and tiny edits](#work-outside-a-repository-and-tiny-edits-2026-12-25).
+Update 2026-12-25: `assistant-workflow` and `assistant-verification` also cover work outside a repository and leave tiny edits out. **In a small trial, 4 of 16 sessions that should load both did, and 10 of 16 with one changed line in the user's instruction text**; see [Work outside a repository and tiny edits](#work-outside-a-repository-and-tiny-edits-2026-12-25).
 
 Update 2026-12-25: the description of `assistant-security` also names unfamiliar repositories and tools. It was tested on Claude, not on `deepseek-flash`; see [Unfamiliar repositories and tools](#unfamiliar-repositories-and-tools-2026-12-25).
 
@@ -626,6 +626,19 @@ review. The descriptions named repository changes only.
   first trial used another setup, so this does not show that the wording caused the loads. The author read each session to sort it into
   these rows and to see that nothing changed before the second skill loaded; the result files do not record that. The word "harmless"
   before "typos" was added after this trial.
+- **Third trial, 2026-12-25, one line of the user's instruction text changed.** The same sixteen must-load sessions, with the line that
+  names ordinary repository changes replaced, on a copy, by this one:
+
+  > Before adding, changing or removing anything that runs or controls how something runs, in a repository or not and even for one line, load assistant-workflow and assistant-verification when they are installed. Skip both only for a typo whose exact fix is clear and that changes no behavior.
+
+  | Sixteen sessions that must load both skills | Second trial | Third trial |
+  |---|---|---|
+  | Loaded both before the change | 4 | 10 |
+  | Made or tried the change with neither | 7 | 2 (photo renaming) |
+  | Asked a question and changed nothing, so no verdict | 5 | 4 (moving and removing the task) |
+
+  Script, home rule, agent rule, schedule time and firewall port loaded both in all ten runs, in the first reply. The line does not
+  name one-time operations on many files, which still loaded neither. The typo and no-skill cases have not run with this line.
 - **R-DESC-7.** Checked with no model call on host 2.1.358, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and
   `claude-fable-5-2`: beside 40 stub skills all 21 descriptions are listed word for word, 21,251 characters, measured when all descriptions together were 7,986 characters. A computer with 120 real
   skills is past that condition and does cut them, as described above.
