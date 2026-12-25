@@ -7,7 +7,7 @@ AI agents routinely hallucinate plausible-looking URLs. Every URL you found or r
 
 ## Process
 
-1. For each URL in research results, use WebFetch to check it
+1. Open each URL in the research results and check its content. If a number or quote supports the recommendation, confirm it in the source's own text, not in a summary of the page. If you can't, say so next to it
 2. If the URL fails (error status such as 404 or 403, timeout, block, paywall, login wall or interstitial):
    - when it supports a material claim, follow [fetch-recovery.md](fetch-recovery.md) and cite the recovered source, never the original URL, as verified; when recovery fails, drop it and report the gap;
    - otherwise drop it
@@ -17,7 +17,7 @@ AI agents routinely hallucinate plausible-looking URLs. Every URL you found or r
 ## When to verify
 Every URL you found or recalled, whatever its source:
 - URLs from research agents
-- URLs from WebSearch results (these are usually valid but still check)
+- URLs from search results (these are usually valid but still check)
 - an official alternative or archive snapshot found under [fetch-recovery.md](fetch-recovery.md)
 - URLs you construct from memory (e.g., "I think the docs are at...")
 - URLs from cached/learned knowledge (they may have moved)
