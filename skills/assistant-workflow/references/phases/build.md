@@ -64,7 +64,7 @@ execution delegation for concrete benefit. Required/requested plans receive fres
 independent review before approval and implementation: one fresh
 `plan_coverage_and_feasibility` pass. Fix material plan findings and obtain one
 fresh re-review; already-running approved plans keep their authority on
-upgrade. Trivial work does not create a plan solely to review planning.
+upgrade. A tiny edit does not create a plan solely to review planning.
 At the final acceptance review (`review_subject=acceptance`) reconcile original
 request/approved plan and task-wide completion allocation against actual
 evidence; missing work prevents a completed verdict.

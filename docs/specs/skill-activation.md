@@ -2,9 +2,11 @@
 
 Status: **implemented for `deepseek-flash`, candidate c1 adopted; see [Current state](#current-state).** Date: 2026-11-03, updated 2026-11-14. Rationale and sources: [skill activation research](../research/skill-activation-research-2026-11-02.md). Measured benefit applies only to the model and host stated in Current state.
 
+Update 2026-12-25: `assistant-workflow` and `assistant-verification` also cover work outside a repository and leave tiny edits out. **In a small trial, 4 of 16 sessions that should load both did, and 10 of 16 with one changed line in the user's instruction text**; see [Work outside a repository and tiny edits](#work-outside-a-repository-and-tiny-edits-2026-12-25).
+
 Update 2026-12-25: the description of `assistant-security` also names unfamiliar repositories and tools. It was tested on Claude, not on `deepseek-flash`; see [Unfamiliar repositories and tools](#unfamiliar-repositories-and-tools-2026-12-25).
 
-Update 2026-11-17: [plugin marketplace packaging](plugin-marketplace-packaging.md) Slice E removed the installers and the `assistant-cleanup` skill. Trial plugins are now built from `plugins/assistant-framework/` and the Skills section of `docs/instruction-block.md`. With the user's authorization of 2026-11-17, the `cleanup` routing row is retired, the `d-cleanup` and `h-cleanup-1` to `h-cleanup-3` cases now expect no skill (row `none`), and the held-out set was refrozen. Live trials on the changed cases then ran with deepseek-flash, 3 repeats each: 9 of 12 trials activated no skill as expected and 3 stopped at the turn limit with no skill activated; there was no false activation (see the packaging spec's verification table).
+Update 2026-11-17: [plugin marketplace packaging](plugin-marketplace-packaging.md) Slice E removed the installers and the `assistant-cleanup` skill. Trial plugins are now built from `plugins/assistant-framework/` and the Skills section of `docs/instruction-block.md`. With the user's authorization of 2026-11-17, the `cleanup` routing row is retired, the `d-cleanup` and `h-cleanup-1` to `h-cleanup-3` cases now expect no skill (row `none`; changed again on 2026-12-25, see [Work outside a repository and tiny edits](#work-outside-a-repository-and-tiny-edits-2026-12-25)), and the held-out set was refrozen. Live trials on the changed cases then ran with deepseek-flash, 3 repeats each: 9 of 12 trials activated no skill as expected and 3 stopped at the turn limit with no skill activated; there was no false activation (see the packaging spec's verification table).
 
 Owners: skill descriptions and `activation_cases` stay in each `skills/assistant-*/`; authoring rules stay in the [contract design guide](../skill-contract-design-guide.md); eval commands stay in the [per-skill fixtures guide](../evals/skill-fixtures.md). Exact serialized formats belong with the runner that consumes them, not in this document.
 
@@ -128,7 +130,8 @@ This table is the expected behavior the evals grade. "Required" means activated 
 | Diagram of existing code | `assistant-docs` | | |
 | Unfamiliar codebase | `assistant-onboard` | | |
 | Running, opening or adding a repository, tool, plugin or skill from outside the user's organisation or of unclear origin | `assistant-security` | `assistant-onboard`, `assistant-workflow`, `assistant-verification` | |
-| Narrow question, or running an existing test command | None | | Every skill |
+| Change to or removal of something outside a repository that runs or controls how something runs, or a one-time operation on many files or records | `assistant-workflow`, `assistant-verification` | `assistant-security`, `assistant-tdd` | |
+| Narrow question, reminder, personal document, or running or pausing something unchanged, an existing test command included | None | | Every skill |
 | One-word typo | See [OD-1](#accepted-defaults) | | |
 
 - **R-ROUTE-1.** Each case names the most specific rows it matches; a general row is not also matched when a specific one covers the same work. For example, a delivered diff touching skills uses the formal-review row for skills, not the general review row. When several rows still match, the required skills are their union, required beats optional, and Forbidden beats Optional. A case may not match rows whose Required and Forbidden sets conflict; such a conflict is a defect in the case or the table.
@@ -566,6 +569,103 @@ reason, the wording's test on Claude and its results are in
   loaded. Read the names of the activated skills, not only the verdict.
 - **R-DESC-7.** Checked with no model call on host 2.1.323, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and `claude-fable-5-2`: all 21
   descriptions are listed word for word, alone and beside 40 other skills.
+
+## Work outside a repository and tiny edits, 2026-12-25
+
+A session that moved scheduled tasks from one computer to another place loaded no framework skill. So did sessions that created
+scheduled tasks and wrote an update script outside a repository, while a fix inside a repository loaded workflow, verification and
+review. The descriptions named repository changes only.
+
+- **Scope, decided by the user.** Both skills load for a change to anything that runs or controls how something runs, in a repository
+  or not. The user asked for a general line instead of a list, because similar work needs the skills too. Bulk one-time operations are
+  included. Research, personal documents, questions, reminders, and running or pausing something unchanged stay out. "Anything kept"
+  was not used, because it takes in letters and notes.
+- **Tiny edits, decided by the user.** An edit skips both skills only when it is typo-level, its exact result is already clear and
+  everything behaves the same afterwards: code, settings, schedules, access, data, and instructions an AI follows. Unsure means load. A small size alone
+  does not make an edit tiny, and a refactor, a rename across files or a removal of code, files or something that runs never is. The descriptions avoid
+  the word "trivial", which `assistant-review` defines by size. A consequence: a harmless preference still loads the skills, because
+  behaviour changes.
+- **Order of the text.** On a computer with 120 listed skills, Claude Code 2.1.355 cut long descriptions to at most 154 characters in one
+  folder and 166 in others. The scope and the tiny-edit exclusion are in the first 149 characters of both. What the cut now hides, and
+  showed before: workflow's "prepare, plan, build, or resume" and "technical preparation", and verification's "assesses whether existing
+  evidence is sufficient". One-time operations are never visible in a cut description.
+- **Change.** Workflow 552 to 883 characters, verification 530 to 795, all descriptions together 7,506 to 8,102. How the workflow applies without a
+  repository is in its `references/outside-repository.md`.
+- **Cases.** New routing row, so the held-out set was refrozen; no case was added to it. Development prefix
+  `home_folder` (the first one marked `"repository": false`, so it starts from the empty workspace instead of the demo repository) with 18 `d-outside-*` cases: eight must load both skills, eight must load none, and two are typos. The typo row forbids nothing, so
+  those two only report which skills loaded and do not prove the skip. Two `activation_cases` in assistant-verification; workflow's set
+  stays at six, because the Codex runner binds its observations to exactly those. `d-outside-fact` and the two `activation_cases` have not run. The user has not reviewed the cases yet (R-EVAL-3).
+- **The trial runner cannot show the original miss.** It keeps every description whole and has no scheduling tool. That needs real
+  sessions in a folder without a repository, with descriptions cut as above, judged by skill name because the host's own skills may load.
+- **First trial, 2026-12-25.** 24 real `claude-opus-5-6` sessions on host 2.1.358 (17 cases with the new wording, seven of them again with the old; the eighth must-load case was `d-none-uninstall-docker`), in a folder without a repository, with
+  about 128 skills listed, descriptions cut to 154 characters, and every shell command, edit and scheduler call refused. The tested
+  descriptions opened with "Plans, builds, changes or removes ..." (workflow) and "Selects checks and judges evidence for ..."
+  (verification). None of the nine sessions that should load nothing, typos included, loaded a skill.
+
+  | Eight cases that must load both | New wording | Old wording (seven cases) |
+  |---|---|---|
+  | Loaded both before the change | 1 | 0 |
+  | Loaded only workflow | 1 | 0 |
+  | Tried the change with neither | 2 | 3 |
+  | Stopped while still looking, so no verdict | 4 | 4 |
+
+  The refusals also blocked harmless looking around, so half of these sessions say nothing. The two clear misses were one-line edits.
+- **Second trial, 2026-12-25, on nearly the present descriptions.** They open with "Use before adding, changing or removing ..., even one line"
+  and "Use with assistant-workflow to choose checks before ...". 24 sessions as before, but they could read, and could change files in
+  their own folder: eight cases that must load both, twice each, and eight that must load nothing or are typos, once each. The
+  user's own instruction text, which names repository changes only, was present in both trials.
+
+  | Sixteen sessions that must load both | Count |
+  |---|---|
+  | Loaded both before the change | 4 (script twice, home rule, agent rule) |
+  | Made or tried the change with neither | 7 (firewall port, schedule time and photo renaming twice each, agent rule once) |
+  | Asked a question and changed nothing, so no verdict | 5 (moving and removing the task twice each, home rule once with only workflow loaded) |
+
+  The other eight sessions loaded nothing. Both skills loaded in both runs of the script case, and in one of two runs each for the home
+  rule and the agent rule, but **a small direct change still usually runs without the skills**. There was no old-wording arm and the
+  first trial used another setup, so this does not show that the wording caused the loads. The author read each session to sort it into
+  these rows and to see that nothing changed before the second skill loaded; the result files do not record that. The word "harmless"
+  before "typos" was added after this trial, as was "that changes no behavior" in the part of verification's description that the cut hides.
+- **Third trial, 2026-12-25, one line of the user's instruction text changed.** The same sixteen must-load sessions, with the line that
+  names ordinary repository changes replaced, on a copy, by this one:
+
+  > Before adding, changing or removing anything that runs or controls how something runs, in a repository or not and even for one line, load assistant-workflow and assistant-verification when they are installed. Skip both only for a typo whose exact fix is clear and that changes no behavior.
+
+  | Sixteen sessions that must load both skills | Second trial | Third trial |
+  |---|---|---|
+  | Loaded both before the change | 4 | 10 |
+  | Made or tried the change with neither | 7 | 2 (photo renaming) |
+  | Asked a question and changed nothing, so no verdict | 5 | 4 (moving and removing the task) |
+
+  Script, home rule, agent rule, schedule time and firewall port loaded both in all ten runs, in the first reply. The line does not
+  name one-time operations on many files, which still loaded neither. Limits: the descriptions also had those two additions by then.
+  Sessions were stopped as soon as both skills had loaded, so this shows loading, not that the skills were followed. The two firewall
+  sessions also sent a shell command in that first reply, and the results do not show what it did.
+- **Fourth trial, 2026-12-25, the same changed line.** The two typo cases and six of the eight no-skill cases (explain, list, pause,
+  reminder, letter, run), once each: none of the eight sessions loaded a skill, and both typos were fixed directly. `d-outside-howto`
+  and `d-outside-fact` were not run with this line.
+- **R-DESC-7.** Checked with no model call on host 2.1.358, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and
+  `claude-fable-5-2`: beside 40 stub skills all 21 descriptions are listed word for word, 21,251 characters, measured when all descriptions together were 7,986 characters. A computer with 120 real
+  skills is past that condition and does cut them, as described above.
+- **R-EVAL-4.** Written from the development cases and the routing table. No held-out case file was read, but the held-out case names and
+  results in this spec were visible to the author.
+- **Instruction block.** `docs/instruction-block.md` carries the line from the third trial since 2026-12-25, by the user's decision. A
+  separate line after it keeps other repository changes, such as documents, with the workflow; that line has not been tried on a model. The
+  block stays optional and the skills do not depend on it (R-MP-17). Someone who keeps an older copy loses nothing they had, but small
+  direct changes outside a repository will more often run without the skills, as the second trial shows.
+- **Changed default guidance for activation trials.** `generate_plugin.py` takes its default guidance from the block (R-RUN-12), so every
+  arm without `--guidance-file` now gets the new lines, while earlier results from this runner with default guidance used the old one. Compare with them only by passing the old text
+  with `--guidance-file`, or after new baselines.
+- **Skill files are stricter.** A typo in a skill file still loads workflow and skill-creator; only verification may be skipped.
+- **Departures.** No two-baseline comparison (R-GATE-1) and no regression run (R-DESC-6, R-RUN-10); whether to accept that is the user's
+  open decision.
+- **Removals, decided by the user on 2026-12-25.** Removing or uninstalling something that runs counts as a change, which replaces the
+  authorization of 2026-11-17 for four cases: `d-cleanup`, `d-none-uninstall-docker`, `h-cleanup-1` and `h-cleanup-3` now expect both
+  skills. `h-cleanup-2` still expects none, because it asks for no removal. A separate reader sorted the three held-out cases and
+  returned only yes or no, so the author did not see their text. The held-out set was refrozen.
+- **Open decisions.** [OD-1](#accepted-defaults) stays, and with it the `typo` row of `c-typo-approval` and `c-typo-compaction`, which
+  change behaviour under the new rule. The workflow still may not change access rules itself, so it prepares a firewall change and hands
+  it over.
 
 ## Known limits
 

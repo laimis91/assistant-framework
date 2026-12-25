@@ -36,7 +36,7 @@ file centralizes decision boundaries that cut across phase details while
 - `plan_mode=none`: `prepare_only` at any size may retain `plan_mode=none`
   unless an optional readiness plan is specifically requested; Discover then
   proceeds directly to Preparation Completion. Otherwise this mode is only for
-  trivial, localized, reversible, low-risk work with one obvious implementation
+  a tiny edit as `SKILL.md` step 2 defines it: localized, reversible, low-risk work with one obvious implementation
   path, known files and verification, no material ambiguity, and no public
   contract, data, security, destructive, or policy concern. Discover carries
   the goal, scope, constraints, and verification directly into Build; there is
@@ -134,7 +134,7 @@ gates.
 
 **When.** Keep the plan in a file when the work has several steps that are
 checked separately, is medium or larger, may outlast this session, or runs
-unattended with a plan. Trivial work has no plan. Small work done in one go
+unattended with a plan. A tiny edit has no plan. Small work done in one go
 keeps its plan in chat and writes no plan or state file.
 
 **Where.** Use the folder the repository's guidance names for plans, otherwise a

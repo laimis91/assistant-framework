@@ -99,6 +99,8 @@ BEFORE_CUT = {
         "references/task-state-reconciliation.md",
         "references/workflow-controller.md#plan-file",
         "an approved plan before implementation",
+        "references/outside-repository.md",
+        "Save and check a way back first",
         "references/operating-guidance.md#decision-stops",
     ],
 }

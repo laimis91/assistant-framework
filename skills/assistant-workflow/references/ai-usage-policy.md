@@ -98,6 +98,10 @@ When AI has tool access (Claude Code, Codex CLI, MCP servers):
 - Modifying access controls or permissions
 - Sending emails, messages, or notifications on behalf of the user
 
+Creating, changing or switching on the user's own task, setting or automation that
+they asked for is the requested change, not a deployment; the confirmation items
+above still apply. It is a deployment when it reaches production or other people.
+
 In an unattended run ([unattended runs](unattended-runs.md#writes)), the write
 kinds the setup lists need no confirmation, and the run's questions, run reports
 and minimal note are its own authorized posts, not messages on the user's

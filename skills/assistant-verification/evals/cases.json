@@ -22,6 +22,14 @@
       "should_activate": true
     },
     {
+      "user_request": "Which checks should I do before I switch on this new cleanup job on my computer?",
+      "should_activate": true
+    },
+    {
+      "user_request": "Correct the misspelled heading in my reading notes.",
+      "should_activate": false
+    },
+    {
       "user_request": "Run the existing route test command and report its exit status.",
       "should_activate": false
     },

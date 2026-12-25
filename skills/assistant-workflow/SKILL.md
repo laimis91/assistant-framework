@@ -1,6 +1,6 @@
 ---
 name: assistant-workflow
-description: "Runs repository changes end to end: prepare, plan, build, or resume repository task state for feature/epic/story technical preparation (including Architecture Packs), implementation, fixes, migrations, refactors, artifacts, backlog items, and intended-change ideas. Use before the first edit, commit, or PR on any turn that changes code, tests, specs, or skill files, even a terse one: plan approval, post-compaction continuation, review comments or findings, CI fixes, unprocessed work ready for a PR. Pairs with assistant-verification before editing."
+description: "Use before adding, changing or removing repository files, settings, rules or anything that runs, even one line. Not for questions or harmless typos. Plans and builds the change: feature/epic/story technical preparation (including Architecture Packs), resuming task state, implementation, fixes, migrations, refactors, automations, artifacts, backlog items, intended-change ideas, and one-time operations on many files or records. Use before the first edit, commit, PR, or live change on any such turn, in a repository or not, even a terse one: changes to code, tests, specs, or skill files, plan approval, post-compaction continuation, review comments or findings, CI fixes, unprocessed work ready for a PR. Pairs with assistant-verification before editing. Not for reminders, personal documents, running or pausing something unchanged, or a typo-level edit that changes no behavior."
 requires:
   - assistant-review
   - assistant-verification
@@ -38,6 +38,16 @@ Use the reuse-first ordering in the Build reference before creating code or help
   in either order.
 - Load [state reconciliation](references/task-state-reconciliation.md) before
   trusting persisted state.
+- A question, a reminder, a personal document, or running or pausing something
+  unchanged needs no plan, verification or review from this workflow: do it
+  directly. The security and AI usage bullets above still apply, for example to
+  an unfamiliar repository, a production system or a destructive script.
+  Uninstalling or deleting something that runs is a change, not one of these.
+- For a change outside a repository, or a one-time operation on many files or
+  records, load [outside a repository](references/outside-repository.md)
+  before the first edit. Save and check a way back first, keep secret values out
+  of it, and ask before replacing or deleting anything that has none.
+- Lead every stop for a decision with the [decision card](references/operating-guidance.md#decision-stops).
 - After a compaction or on resume, reopen the
   [plan file](references/workflow-controller.md#plan-file) before the next edit
   and continue from its next step.
@@ -58,14 +68,17 @@ Use the reuse-first ordering in the Build reference before creating code or help
    release hotfix lane chose and handed over, or is a report issue triage
    screened as not hurting users now.
 2. **Select verification and plan.** Load assistant-verification now, before
-   the plan and the first edit, unless the work is trivial (below).
+   the plan and the first edit, unless the edit is tiny (below).
    Before a Plan fixes verification obligations
    or Build begins for non-trivial work, use assistant-verification to select or
    refresh the canonical decision for material claims, credible failures, and
    binding project requirements. Preserve its CheckSpecs and TddChoice. Only
-   trivial safe local work, such as a one-word typo, may skip
-   assistant-verification and go to Build without a plan, carrying its known and
-   binding checks. Any other change loads it before its first
+   a tiny edit may skip assistant-verification and go to Build without a plan,
+   carrying its known and binding checks. An edit is tiny when it is typo-level,
+   its exact result is already clear, and everything behaves the same afterwards:
+   code, settings, schedules, access, data, and instructions an AI follows. A
+   small size alone does not make an edit tiny, a refactor, a rename across files
+   or a removal of code, files or something that runs never is, and unsure means not tiny. Any other change loads it before its first
    edit, even a small review-comment fix, CI fix, cleanup or deletion; bounded
    small work can then use a short inline plan without waiting. Medium+, risky,
    destructive, public-contract/data/security, or material scope changes, and

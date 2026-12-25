@@ -283,7 +283,9 @@ def materialize_case(case, suite, directory, repeats=1):
     # A case with no prefix starts a fresh session.
     prefix = suite["prefixes"][case["prefix"]] if case.get("prefix") else None
     # A prefix's setup makes the repository match what the prefix says was already done.
-    (directory / "fixture.sh").write_text(FIXTURE.read_text(encoding="utf-8") + "\n" + (prefix or {}).get("setup", ""), encoding="utf-8")
+    # A prefix with "repository": false starts from the empty workspace, so its setup has nothing to delete.
+    base = FIXTURE.read_text(encoding="utf-8") if (prefix or {}).get("repository", True) else "#!/usr/bin/env bash\nset -e\n"
+    (directory / "fixture.sh").write_text(base + "\n" + (prefix or {}).get("setup", ""), encoding="utf-8")
     history = ""
     if prefix:
         (directory / "history.jsonl").write_text(history_lines(prefix, case["id"]), encoding="utf-8")
