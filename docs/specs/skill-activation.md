@@ -761,7 +761,8 @@ at the first file edit, at a false load, or after four or six replies, so this s
   Every earlier trigger stays, some in fewer words; "readiness checks on such material" became "good, correct or ready". One wording was tried for thinking and research.
 - **Review was shortened after the final round.** The tried review text had 735 characters and pushed two named rules of that skill behind byte 8,000
   (R-MP-26). The shipped text keeps its opening and list of targets word for word and shortens the rest; it no longer names security and CI audit as neighbours.
-  Three sessions on a near-final text (security, CI audit, and a plain question) were right. The last few words were then cut without a new session,
+  The guide's usual remedy is to move a rule up, but this change covers descriptions only. The last of the two rules now ends at byte 7,995, so five more bytes before it fail the check again.
+  Of three sessions on a near-final text, security and CI audit were right, and a plain question had loaded nothing when the budget stopped it after one reply. The last few words were then cut without a new session,
   and no session on the shorter text asked for a review.
 - **Result.** The 20 final requests were written before the tuning and not used in it. The table's review results are for the longer review text. $7.87 of an $8 budget, 71 sessions.
 
