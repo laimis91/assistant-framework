@@ -6,7 +6,7 @@ Update 2026-12-25: `assistant-workflow` and `assistant-verification` also cover 
 
 Update 2026-12-25: the description of `assistant-security` also names unfamiliar repositories and tools. It was tested on Claude, not on `deepseek-flash`; see [Unfamiliar repositories and tools](#unfamiliar-repositories-and-tools-2026-12-25).
 
-Update 2026-11-17: [plugin marketplace packaging](plugin-marketplace-packaging.md) Slice E removed the installers and the `assistant-cleanup` skill. Trial plugins are now built from `plugins/assistant-framework/` and the Skills section of `docs/instruction-block.md`. With the user's authorization of 2026-11-17, the `cleanup` routing row is retired, the `d-cleanup` and `h-cleanup-1` to `h-cleanup-3` cases now expect no skill (row `none`), and the held-out set was refrozen. Live trials on the changed cases then ran with deepseek-flash, 3 repeats each: 9 of 12 trials activated no skill as expected and 3 stopped at the turn limit with no skill activated; there was no false activation (see the packaging spec's verification table).
+Update 2026-11-17: [plugin marketplace packaging](plugin-marketplace-packaging.md) Slice E removed the installers and the `assistant-cleanup` skill. Trial plugins are now built from `plugins/assistant-framework/` and the Skills section of `docs/instruction-block.md`. With the user's authorization of 2026-11-17, the `cleanup` routing row is retired, the `d-cleanup` and `h-cleanup-1` to `h-cleanup-3` cases now expect no skill (row `none`; changed again on 2026-12-25, see [Work outside a repository and tiny edits](#work-outside-a-repository-and-tiny-edits-2026-12-25)), and the held-out set was refrozen. Live trials on the changed cases then ran with deepseek-flash, 3 repeats each: 9 of 12 trials activated no skill as expected and 3 stopped at the turn limit with no skill activated; there was no false activation (see the packaging spec's verification table).
 
 Owners: skill descriptions and `activation_cases` stay in each `skills/assistant-*/`; authoring rules stay in the [contract design guide](../skill-contract-design-guide.md); eval commands stay in the [per-skill fixtures guide](../evals/skill-fixtures.md). Exact serialized formats belong with the runner that consumes them, not in this document.
 
@@ -586,10 +586,10 @@ review. The descriptions named repository changes only.
   the word "trivial", which `assistant-review` defines by size. A consequence: a harmless preference still loads the skills, because
   behaviour changes.
 - **Order of the text.** On a computer with 120 listed skills, Claude Code 2.1.355 cut long descriptions to at most 154 characters in one
-  folder and 166 in others. The scope and the tiny-edit exclusion are in the first 145 characters of both. What the cut now hides, and
+  folder and 166 in others. The scope and the tiny-edit exclusion are in the first 146 characters of both. What the cut now hides, and
   showed before: workflow's "prepare, plan, build, or resume" and "technical preparation", and verification's "assesses whether existing
   evidence is sufficient" (shortened to "judges evidence"). One-time operations are never visible in a cut description.
-- **Change.** Workflow 552 to 801 characters, verification 530 to 765, all descriptions together 7,506 to 7,990. How the workflow applies without a
+- **Change.** Workflow 552 to 802 characters, verification 530 to 765, all descriptions together 7,506 to 7,991. How the workflow applies without a
   repository is in its `references/outside-repository.md`.
 - **Cases.** New routing row, so the held-out set was refrozen; no case was added to it. Development prefix
   `home_folder` (the first one marked `"repository": false`, so it starts from the empty workspace instead of the demo repository) with 17 `d-outside-*` cases: seven must load both skills, eight must load none, and two are typos. The typo row forbids nothing, so

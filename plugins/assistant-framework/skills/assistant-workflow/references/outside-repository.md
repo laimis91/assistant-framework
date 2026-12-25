@@ -29,7 +29,12 @@ If a secret's value exists only in the original, keep the original in place,
 switched off. When there is no way back, ask before replacing or deleting.
 
 For a program, the way back is how to install it again plus a copy of the settings
-and data that its removal deletes. Name what else uses it before removing it.
+and data that its removal deletes. Stop it first. When that data is large or can be
+downloaded again, list it and ask what to keep.
+
+Before removing anything, find what still uses or starts it, such as a hook entry, a
+schedule or another program. Remove or change that reference in the same change, or
+ask when something still needs it.
 
 For an edit in place, the undo reverses only the changed lines or fields. Never
 restore a copy with secrets removed over a file that holds them, and mark such a
