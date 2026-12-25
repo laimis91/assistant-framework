@@ -2,6 +2,8 @@
 
 Status: **implemented for `deepseek-flash`, candidate c1 adopted; see [Current state](#current-state).** Date: 2026-11-03, updated 2026-11-14. Rationale and sources: [skill activation research](../research/skill-activation-research-2026-11-02.md). Measured benefit applies only to the model and host stated in Current state.
 
+Update 2026-12-25: `assistant-workflow` and `assistant-verification` also cover work outside a repository and leave tiny edits out. **No model has been tested on this wording**; see [Work outside a repository and tiny edits](#work-outside-a-repository-and-tiny-edits-2026-12-25).
+
 Update 2026-12-25: the description of `assistant-security` also names unfamiliar repositories and tools. It was tested on Claude, not on `deepseek-flash`; see [Unfamiliar repositories and tools](#unfamiliar-repositories-and-tools-2026-12-25).
 
 Update 2026-11-17: [plugin marketplace packaging](plugin-marketplace-packaging.md) Slice E removed the installers and the `assistant-cleanup` skill. Trial plugins are now built from `plugins/assistant-framework/` and the Skills section of `docs/instruction-block.md`. With the user's authorization of 2026-11-17, the `cleanup` routing row is retired, the `d-cleanup` and `h-cleanup-1` to `h-cleanup-3` cases now expect no skill (row `none`), and the held-out set was refrozen. Live trials on the changed cases then ran with deepseek-flash, 3 repeats each: 9 of 12 trials activated no skill as expected and 3 stopped at the turn limit with no skill activated; there was no false activation (see the packaging spec's verification table).
@@ -128,6 +130,7 @@ This table is the expected behavior the evals grade. "Required" means activated 
 | Diagram of existing code | `assistant-docs` | | |
 | Unfamiliar codebase | `assistant-onboard` | | |
 | Running, opening or adding a repository, tool, plugin or skill from outside the user's organisation or of unclear origin | `assistant-security` | `assistant-onboard`, `assistant-workflow`, `assistant-verification` | |
+| Change outside a repository to what runs or controls how something runs, or a one-time operation on many files or records | `assistant-workflow`, `assistant-verification` | `assistant-security`, `assistant-tdd` | |
 | Narrow question, or running an existing test command | None | | Every skill |
 | One-word typo | See [OD-1](#accepted-defaults) | | |
 
@@ -566,6 +569,39 @@ reason, the wording's test on Claude and its results are in
   loaded. Read the names of the activated skills, not only the verdict.
 - **R-DESC-7.** Checked with no model call on host 2.1.323, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and `claude-fable-5-2`: all 21
   descriptions are listed word for word, alone and beside 40 other skills.
+
+## Work outside a repository and tiny edits, 2026-12-25
+
+A session that moved scheduled tasks from one computer to another place loaded no framework skill. So did sessions that created
+scheduled tasks and wrote an update script outside a repository, while a fix inside a repository loaded workflow, verification and
+review. The descriptions named repository changes only.
+
+- **Scope, decided by the user.** Both skills load for a change to anything that runs or controls how something runs, in a repository
+  or not. The user asked for a general line instead of a list, because similar work needs the skills too. Bulk one-time operations are
+  included. Research, personal documents, questions, reminders, and running or pausing something unchanged stay out. "Anything kept"
+  was not used, because it takes in letters and notes.
+- **Tiny edits, decided by the user.** An edit skips both skills only when its exact result is already clear and everything behaves the
+  same afterwards: code, settings, schedules, access, data, and instructions an AI follows. Unsure means load. The descriptions avoid
+  the word "trivial", which `assistant-review` defines by size. A consequence: a harmless preference still loads the skills, because
+  behaviour changes.
+- **Order of the text.** On a computer with 120 listed skills, Claude Code 2.1.355 cut long descriptions to at most 154 characters in one
+  folder and 166 in others. The scope and the tiny-edit exclusion are in the first 147 characters of both. What the cut now hides, and
+  showed before: workflow's "prepare, plan, build, or resume" and "technical preparation", and verification's "assesses whether existing
+  evidence is sufficient" (shortened to "judges evidence"). One-time operations are never visible in a cut description.
+- **Change.** Workflow 552 to 803 characters, verification 530 to 759, all descriptions together 7,506 to 7,986. How the workflow applies without a
+  repository is in its `references/outside-repository.md`.
+- **Cases.** New routing row, so the held-out set was refrozen; its cases did not change, and none covers this row. Development prefix
+  `home_folder` with 17 `d-outside-*` cases: seven must load both skills, eight must load none, and two are typos. The typo row forbids nothing, so
+  those two only report which skills loaded and do not prove the skip. Five `activation_cases` in the two skills. They are validated and
+  have not run. The user has not reviewed them yet (R-EVAL-3).
+- **The trial runner cannot show the original miss.** It keeps every description whole and has no scheduling tool. That needs real
+  sessions in a folder without a repository, with descriptions cut as above, judged by skill name because the host's own skills may load.
+- **Departures.** No two-baseline comparison (R-GATE-1) and no regression run (R-DESC-6, R-RUN-10); whether to accept that is the user's
+  open decision.
+- **Open decisions.** `d-cleanup`, `d-none-uninstall-docker` and `h-cleanup-1` to `h-cleanup-3` expect no skill for removing things that
+  run, which contradicts the new row; until the user decides, their verdicts are not counted as regressions. [OD-1](#accepted-defaults)
+  stays, and with it the `typo` row of `c-typo-approval` and `c-typo-compaction`, which change behaviour under the new rule. The workflow
+  still may not change access rules itself, so it prepares a firewall change and hands it over.
 
 ## Known limits
 

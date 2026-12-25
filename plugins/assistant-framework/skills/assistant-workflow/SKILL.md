@@ -1,6 +1,6 @@
 ---
 name: assistant-workflow
-description: "Runs repository changes end to end: prepare, plan, build, or resume repository task state for feature/epic/story technical preparation (including Architecture Packs), implementation, fixes, migrations, refactors, artifacts, backlog items, and intended-change ideas. Use before the first edit, commit, or PR on any turn that changes code, tests, specs, or skill files, even a terse one: plan approval, post-compaction continuation, review comments or findings, CI fixes, unprocessed work ready for a PR. Pairs with assistant-verification before editing."
+description: "Plans and builds changes to repositories, settings, automations or anything that runs. Skip questions and typo-level edits that change no behavior. Covers feature/epic/story technical preparation (including Architecture Packs), resuming task state, implementation, fixes, migrations, refactors, artifacts, backlog items, intended-change ideas, and one-time operations on many files or records. Use before the first edit, commit, PR, or live change on any such turn, in a repository or not, even a terse one: changes to code, tests, specs, or skill files, plan approval, post-compaction continuation, review comments or findings, CI fixes, unprocessed work ready for a PR. Pairs with assistant-verification before editing. Not for reminders, personal documents, or running or pausing something unchanged."
 requires:
   - assistant-review
   - assistant-verification
@@ -38,6 +38,12 @@ Use the reuse-first ordering in the Build reference before creating code or help
   in either order.
 - Load [state reconciliation](references/task-state-reconciliation.md) before
   trusting persisted state.
+- A question, a reminder, a personal document, or running or pausing something
+  unchanged needs none of this: do it directly.
+- For a change outside a repository, load [outside a repository](references/outside-repository.md)
+  before the first edit. Save and check a way back first, keep secret values out
+  of it, and ask before replacing or deleting anything that has none.
+- Lead every stop for a decision with the [decision card](references/operating-guidance.md#decision-stops).
 - After a compaction or on resume, reopen the
   [plan file](references/workflow-controller.md#plan-file) before the next edit
   and continue from its next step.
@@ -58,14 +64,16 @@ Use the reuse-first ordering in the Build reference before creating code or help
    release hotfix lane chose and handed over, or is a report issue triage
    screened as not hurting users now.
 2. **Select verification and plan.** Load assistant-verification now, before
-   the plan and the first edit, unless the work is trivial (below).
+   the plan and the first edit, unless the edit is tiny (below).
    Before a Plan fixes verification obligations
    or Build begins for non-trivial work, use assistant-verification to select or
    refresh the canonical decision for material claims, credible failures, and
    binding project requirements. Preserve its CheckSpecs and TddChoice. Only
-   trivial safe local work, such as a one-word typo, may skip
-   assistant-verification and go to Build without a plan, carrying its known and
-   binding checks. Any other change loads it before its first
+   a tiny edit may skip assistant-verification and go to Build without a plan,
+   carrying its known and binding checks. An edit is tiny when its exact result
+   is already clear and everything behaves the same afterwards: code, settings,
+   schedules, access, data, and instructions an AI follows. Size does not decide,
+   and unsure means not tiny. Any other change loads it before its first
    edit, even a small review-comment fix, CI fix, cleanup or deletion; bounded
    small work can then use a short inline plan without waiting. Medium+, risky,
    destructive, public-contract/data/security, or material scope changes, and

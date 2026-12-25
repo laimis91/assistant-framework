@@ -6,8 +6,9 @@ Resolve discoverable answers first. State harmless assumptions; ask only about
 remaining consequential choices requiring the user's judgment or authority.
 Preserve unresolved consequential intent. Use applicable skills and general
 reasoning for unfamiliar or mixed activities. Development phases apply to
-authorized repository implementation; ordinary research, writing and other work
-do not acquire a Build lane, harness, schema, test suite or score threshold.
+authorized repository implementation, and to authorized changes elsewhere to what
+runs or controls how something runs, one-time operations on many files or records
+included; ordinary research, writing and other work do not acquire a Build lane, harness, schema, test suite or score threshold.
 
 Complete routine in-scope corrections while they produce meaningful progress.
 Analysis agreement never authorizes implementation. Existing permission,

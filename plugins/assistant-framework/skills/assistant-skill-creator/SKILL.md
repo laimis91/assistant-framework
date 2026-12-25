@@ -22,7 +22,7 @@ and safety requirements unless explicitly changed.
 
 When a skill change is delivered in a repository, load assistant-workflow and
 assistant-verification now, before continuing with this skill or editing
-anything (Workflow step 2 lets trivial work, such as a typo, skip Verification).
+anything (Workflow step 2 lets a tiny edit skip Verification).
 Workflow owns the plan, approvals, verification, review and handoff; this skill
 does not replace those gates.
 

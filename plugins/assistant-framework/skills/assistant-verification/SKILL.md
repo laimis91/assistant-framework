@@ -1,6 +1,6 @@
 ---
 name: assistant-verification
-description: "Analyzes and selects proportionate testing, validation, or evaluation for a change, or assesses whether existing evidence is sufficient across code, skills, plugins, and non-code artifacts. Use on request, and before the first edit of any non-trivial feature, fix, refactor, migration, or skill change, including after plan approval, review feedback, CI failures, or resuming, even when assistant-workflow or assistant-debugging has already loaded. Not for running an existing test command or tests-first requests (assistant-tdd)."
+description: "Selects checks and judges evidence for changes to code, settings, automations or anything that runs. Skip typo-level edits that change no behavior. Analyzes and selects proportionate testing, validation, or evaluation, or assesses whether existing evidence is sufficient across code, skills, plugins, and non-code artifacts. Use on request, and before the first edit of any feature, fix, refactor, migration, automation, one-time operation on many files or records, or skill change beyond a typo-level edit, in a repository or not, including after plan approval, review feedback, CI failures, or resuming, even when assistant-workflow or assistant-debugging has already loaded. Not for running an existing test command or tests-first requests (assistant-tdd)."
 ---
 
 # Verification Selection And Evidence Assessment

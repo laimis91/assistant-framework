@@ -29,6 +29,18 @@
       "should_activate": true
     },
     {
+      "user_request": "Move the nightly backup job from my laptop to the home server.",
+      "should_activate": true
+    },
+    {
+      "user_request": "Remind me on Friday to water the plants.",
+      "should_activate": false
+    },
+    {
+      "user_request": "Fix the spelling mistake in this script's comment: recieve should be receive.",
+      "should_activate": false
+    },
+    {
       "user_request": "Answer a narrow question about the existing implementation.",
       "should_activate": false
     }
