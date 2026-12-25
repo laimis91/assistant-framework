@@ -610,7 +610,7 @@ review. The descriptions named repository changes only.
   | Stopped while still looking, so no verdict | 4 | 4 |
 
   The refusals also blocked harmless looking around, so half of these sessions say nothing. The two clear misses were one-line edits.
-- **Second trial, 2026-12-25, on the present descriptions.** They open with "Use before adding, changing or removing ..., even one line"
+- **Second trial, 2026-12-25, on the present descriptions except one word.** They open with "Use before adding, changing or removing ..., even one line"
   and "Use with assistant-workflow to choose checks before ...". 24 sessions as before, but they could read, and could change files in
   their own folder: eight cases that must load both, twice each, and eight that must load nothing or are typos, once each. The
   user's own instruction text, which names repository changes only, was present in both trials.
@@ -638,7 +638,9 @@ review. The descriptions named repository changes only.
   | Asked a question and changed nothing, so no verdict | 5 | 4 (moving and removing the task) |
 
   Script, home rule, agent rule, schedule time and firewall port loaded both in all ten runs, in the first reply. The line does not
-  name one-time operations on many files, which still loaded neither.
+  name one-time operations on many files, which still loaded neither. Limits: the descriptions also had the word "harmless" by then.
+  Sessions were stopped as soon as both skills had loaded, so this shows loading, not that the skills were followed. The two firewall
+  sessions also sent a shell command in that first reply, and the results do not show what it did.
 - **Fourth trial, 2026-12-25, the same changed line.** The two typo cases and six of the eight no-skill cases (explain, list, pause,
   reminder, letter, run), once each: none of the eight sessions loaded a skill, and both typos were fixed directly. `d-outside-howto`
   and `d-outside-fact` were not run with this line.
@@ -647,9 +649,13 @@ review. The descriptions named repository changes only.
   skills is past that condition and does cut them, as described above.
 - **R-EVAL-4.** Written from the development cases and the routing table. No held-out case file was read, but the held-out case names and
   results in this spec were visible to the author.
-- **Instruction block.** `docs/instruction-block.md` carries the line from the third trial since 2026-12-25, by the user's decision. The
+- **Instruction block.** `docs/instruction-block.md` carries the line from the third trial since 2026-12-25, by the user's decision. A
+  separate line after it keeps other repository changes, such as documents, with the workflow; that line has not been tried on a model. The
   block stays optional and the skills do not depend on it (R-MP-17). Someone who keeps an older copy loses nothing they had, but small
   direct changes outside a repository will more often run without the skills, as the second trial shows.
+- **Changed default guidance for activation trials.** `generate_plugin.py` takes its default guidance from the block (R-RUN-12), so every
+  arm now gets the new lines, while all earlier results in this spec used the old one. Compare with them only by passing the old text
+  with `--guidance-file`, or after new baselines.
 - **Skill files are stricter.** A typo in a skill file still loads workflow and skill-creator; only verification may be skipped.
 - **Departures.** No two-baseline comparison (R-GATE-1) and no regression run (R-DESC-6, R-RUN-10); whether to accept that is the user's
   open decision.
