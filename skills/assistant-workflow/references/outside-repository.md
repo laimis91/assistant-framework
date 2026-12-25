@@ -8,8 +8,9 @@ files or records. A setting counts at any size. The ordinary path and its size
 rules stay the same; this file says what differs.
 
 - Files tracked in a repository, the current one included, follow the ordinary path:
-  Git is the way back, and the review and delivery sections below do not apply. A
-  bulk operation there uses only the last paragraph of "Way back".
+  Git is the way back for committed content (save uncommitted changes first), and
+  the review and delivery sections below do not apply. A bulk operation there uses
+  only the last paragraph of "Way back".
 - For a standalone skill, assistant-skill-creator owns the content; the rules
   below still apply.
 
