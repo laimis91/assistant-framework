@@ -1,6 +1,6 @@
 ---
 name: assistant-workflow
-description: "Plans and builds changes to repositories, settings, automations or anything that runs. Skip questions and typo-level edits that change no behavior. Covers feature/epic/story technical preparation (including Architecture Packs), resuming task state, implementation, fixes, migrations, refactors, artifacts, backlog items, intended-change ideas, and one-time operations on many files or records. Use before the first edit, commit, PR, or live change on any such turn, in a repository or not, even a terse one: changes to code, tests, specs, or skill files, plan approval, post-compaction continuation, review comments or findings, CI fixes, unprocessed work ready for a PR. Pairs with assistant-verification before editing. Not for reminders, personal documents, or running or pausing something unchanged."
+description: "Plans, builds, changes or removes code, settings, automations or anything that runs. Skip questions and typo-level edits that change no behavior. Covers feature/epic/story technical preparation (including Architecture Packs), resuming task state, implementation, fixes, migrations, refactors, artifacts, backlog items, intended-change ideas, and one-time operations on many files or records. Use before the first edit, commit, PR, or live change on any such turn, in a repository or not, even a terse one: changes to code, tests, specs, or skill files, plan approval, post-compaction continuation, review comments or findings, CI fixes, unprocessed work ready for a PR. Pairs with assistant-verification before editing. Not for reminders, personal documents, or running or pausing something unchanged."
 requires:
   - assistant-review
   - assistant-verification
@@ -42,6 +42,7 @@ Use the reuse-first ordering in the Build reference before creating code or help
   unchanged needs no plan, verification or review from this workflow: do it
   directly. The security and AI usage bullets above still apply, for example to
   an unfamiliar repository, a production system or a destructive script.
+  Uninstalling or deleting something that runs is a change, not one of these.
 - For a change outside a repository, or a one-time operation on many files or
   records, load [outside a repository](references/outside-repository.md)
   before the first edit. Save and check a way back first, keep secret values out
@@ -77,7 +78,7 @@ Use the reuse-first ordering in the Build reference before creating code or help
    its exact result is already clear, and everything behaves the same afterwards:
    code, settings, schedules, access, data, and instructions an AI follows. A
    small size alone does not make an edit tiny, a refactor, a rename across files
-   or a removal of code or files never is, and unsure means not tiny. Any other change loads it before its first
+   or a removal of code, files or something that runs never is, and unsure means not tiny. Any other change loads it before its first
    edit, even a small review-comment fix, CI fix, cleanup or deletion; bounded
    small work can then use a short inline plan without waiting. Medium+, risky,
    destructive, public-contract/data/security, or material scope changes, and

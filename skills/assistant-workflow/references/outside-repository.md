@@ -4,7 +4,8 @@ Load this before the first edit when the thing to change belongs to no
 repository: a script, scheduled task, automation, setting, hook, piece of
 infrastructure, agent instruction, or anything else that runs or controls how
 something runs. It also covers a one-time operation that changes or deletes many
-files or records. A setting counts at any size. The ordinary path and its size
+files or records. A setting counts at any size, and so does
+removing or uninstalling something that runs. The ordinary path and its size
 rules stay the same; this file says what differs.
 
 - Files tracked in a repository, the current one included, follow the ordinary path:
@@ -16,7 +17,7 @@ rules stay the same; this file says what differs.
 
 ## Way back
 
-Before changing or replacing an existing file, task or setting:
+Before changing, replacing or removing an existing file, task, setting or program:
 
 1. Save a copy without its secret values in a place that lasts, not the
    session's scratch folder. Never write a secret into the copy first and remove
@@ -26,6 +27,9 @@ Before changing or replacing an existing file, task or setting:
 
 If a secret's value exists only in the original, keep the original in place,
 switched off. When there is no way back, ask before replacing or deleting.
+
+For a program, the way back is how to install it again plus a copy of the settings
+and data that its removal deletes. Name what else uses it before removing it.
 
 For an edit in place, the undo reverses only the changed lines or fields. Never
 restore a copy with secrets removed over a file that holds them, and mark such a

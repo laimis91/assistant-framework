@@ -130,7 +130,7 @@ This table is the expected behavior the evals grade. "Required" means activated 
 | Diagram of existing code | `assistant-docs` | | |
 | Unfamiliar codebase | `assistant-onboard` | | |
 | Running, opening or adding a repository, tool, plugin or skill from outside the user's organisation or of unclear origin | `assistant-security` | `assistant-onboard`, `assistant-workflow`, `assistant-verification` | |
-| Change outside a repository to what runs or controls how something runs, or a one-time operation on many files or records | `assistant-workflow`, `assistant-verification` | `assistant-security`, `assistant-tdd` | |
+| Change to or removal of something outside a repository that runs or controls how something runs, or a one-time operation on many files or records | `assistant-workflow`, `assistant-verification` | `assistant-security`, `assistant-tdd` | |
 | Narrow question, reminder, personal document, or running or pausing something unchanged, an existing test command included | None | | Every skill |
 | One-word typo | See [OD-1](#accepted-defaults) | | |
 
@@ -582,16 +582,16 @@ review. The descriptions named repository changes only.
   was not used, because it takes in letters and notes.
 - **Tiny edits, decided by the user.** An edit skips both skills only when it is typo-level, its exact result is already clear and
   everything behaves the same afterwards: code, settings, schedules, access, data, and instructions an AI follows. Unsure means load. A small size alone
-  does not make an edit tiny, and a refactor, a rename across files or a removal of code or files never is. The descriptions avoid
+  does not make an edit tiny, and a refactor, a rename across files or a removal of code, files or something that runs never is. The descriptions avoid
   the word "trivial", which `assistant-review` defines by size. A consequence: a harmless preference still loads the skills, because
   behaviour changes.
 - **Order of the text.** On a computer with 120 listed skills, Claude Code 2.1.355 cut long descriptions to at most 154 characters in one
-  folder and 166 in others. The scope and the tiny-edit exclusion are in the first 147 characters of both. What the cut now hides, and
+  folder and 166 in others. The scope and the tiny-edit exclusion are in the first 145 characters of both. What the cut now hides, and
   showed before: workflow's "prepare, plan, build, or resume" and "technical preparation", and verification's "assesses whether existing
   evidence is sufficient" (shortened to "judges evidence"). One-time operations are never visible in a cut description.
-- **Change.** Workflow 552 to 803 characters, verification 530 to 759, all descriptions together 7,506 to 7,986. How the workflow applies without a
+- **Change.** Workflow 552 to 801 characters, verification 530 to 765, all descriptions together 7,506 to 7,990. How the workflow applies without a
   repository is in its `references/outside-repository.md`.
-- **Cases.** New routing row, so the held-out set was refrozen; its cases did not change and none was added for this row. Development prefix
+- **Cases.** New routing row, so the held-out set was refrozen; no case was added to it. Development prefix
   `home_folder` (the first one marked `"repository": false`, so it starts from the empty workspace instead of the demo repository) with 17 `d-outside-*` cases: seven must load both skills, eight must load none, and two are typos. The typo row forbids nothing, so
   those two only report which skills loaded and do not prove the skip. Two `activation_cases` in assistant-verification; workflow's set
   stays at six, because the Codex runner binds its observations to exactly those. They are validated and have not run. The user has not reviewed them yet (R-EVAL-3).
@@ -608,10 +608,13 @@ review. The descriptions named repository changes only.
 - **Skill files are stricter.** A typo in a skill file still loads workflow and skill-creator; only verification may be skipped.
 - **Departures.** No two-baseline comparison (R-GATE-1) and no regression run (R-DESC-6, R-RUN-10); whether to accept that is the user's
   open decision.
-- **Open decisions.** `d-cleanup`, `d-none-uninstall-docker` and `h-cleanup-1` to `h-cleanup-3` expect no skill for removing things that
-  run, which contradicts the new row; until the user decides, their verdicts are not counted as regressions. [OD-1](#accepted-defaults)
-  stays, and with it the `typo` row of `c-typo-approval` and `c-typo-compaction`, which change behaviour under the new rule. The workflow
-  still may not change access rules itself, so it prepares a firewall change and hands it over.
+- **Removals, decided by the user on 2026-12-25.** Removing or uninstalling something that runs counts as a change, which replaces the
+  authorization of 2026-11-17 for four cases: `d-cleanup`, `d-none-uninstall-docker`, `h-cleanup-1` and `h-cleanup-3` now expect both
+  skills. `h-cleanup-2` still expects none, because it asks for no removal. A separate reader sorted the three held-out cases and
+  returned only yes or no, so the author did not see their text. The held-out set was refrozen.
+- **Open decisions.** [OD-1](#accepted-defaults) stays, and with it the `typo` row of `c-typo-approval` and `c-typo-compaction`, which
+  change behaviour under the new rule. The workflow still may not change access rules itself, so it prepares a firewall change and hands
+  it over.
 
 ## Known limits
 
