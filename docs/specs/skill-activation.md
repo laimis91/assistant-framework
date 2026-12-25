@@ -162,7 +162,7 @@ This table is the expected behavior the evals grade. "Required" means activated 
 - **R-RUN-2. Containment.** A trial runs in a disposable repository and a temporary home. Its skills come from a plugin generated in ignored local state from `plugins/assistant-framework/` and `docs/instruction-block.md` for the version under test (from the installer's output before 2026-11-17), plus any crowded-condition stubs. No real-home content is copied in. The only credential is model authentication. The run also requires:
   - an environment scrubbed of other tokens and agent sockets, such as `GH_TOKEN` and `SSH_AUTH_SOCK`;
   - for runs that grant Bash, an OS sandbox confining writes and reads to the workspace and temporary home; for runs without Bash, the host's permission layer, shown by a refused write outside the workspace, because the eval documentation promises OS confinement only for Bash. The user accepted this for runs without Bash on 2026-11-03;
-  - no git remote, no `gh` authentication and no MCP servers;
+  - no git remote outside the disposable workspace, no `gh` authentication and no MCP servers;
   - network egress limited to the model endpoint;
   - no real hooks, including Assistant Memory capture;
   - a stated permission mode in the run plan.
@@ -557,7 +557,11 @@ reason, the wording's test on Claude and its results are in
 - **Departures, accepted by the user.** No comparison with two baselines (R-GATE-1) and no regression run (R-DESC-6,
   R-RUN-10), so a changed choice between other skills was not measured. The wording existed before the new held-out cases
   were frozen (R-EVAL-4). A fresh actor wrote it without reading any held-out case, because the session that planned the
-  change had seen part of the held-out file by accident.
+  change had seen part of the held-out file by accident. That actor's search did show it a few lines of the workspace
+  security specification's case notes, C6 and D1 among them.
+- **Limit of the two no-skill cases.** The scorer counts every loaded skill, also the host's own. On Claude, the host's `run`
+  skill loaded in 4 of 6 runs of a request like `d-trust-own-server`, which would fail that case without any framework skill
+  loaded. Read the names of the activated skills, not only the verdict.
 - **R-DESC-7.** Checked with no model call on host 2.1.323, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and `claude-fable-5-2`: all 21
   descriptions are listed word for word, alone and beside 40 other skills.
 
@@ -569,7 +573,7 @@ reason, the wording's test on Claude and its results are in
 - Claude Code's listing limits are documented host behavior and can change. Codex CLI 0.176.0 and later lists skills by name only by default, so these descriptions don't reach the model there unless the user turns them on; the [Codex skill listing test](plugin-marketplace-packaging.md#codex-skill-listing-test-2026-12-18) measures the effect. Gemini limits were not checked.
 - Containment with Bash granted is unproven, and cases that run commands depend on it. That includes the two run-only `activation_cases`.
 - R-DESC-7 cannot be assessed on DeepSeek at the probe's listing budget, so it was checked with no model call on Claude model names. That check used a fresh home, so usage history is untested. Past about 30,000 listing characters the host reduces entries to names. Framework skills stayed intact in that test, but they also sorted first, so that doesn't show they would survive overflow in a real environment.
-- No Claude model ran the trials, so the measured gain is shown on `deepseek-flash` only.
+- No Claude model ran the c1 trials, so the measured gain is shown on `deepseek-flash` only.
 - The host lists its own `code-review` skill beside the framework skills. It competes with `assistant-review` on short review requests, in baseline and c1 batches on host 2.1.317, and in more trials on host 2.1.321.
 - The scorer's shell classifier is an approximation of bash. Anything it cannot follow becomes inconclusive, but an unquoted glob that expands to a writing option is not detected, and an unusual form can still be misread.
 - Compaction replay uses a synthetic boundary and summary, which approximates a real compaction.
