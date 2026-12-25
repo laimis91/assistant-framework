@@ -1,6 +1,6 @@
 ---
 name: assistant-security
-description: "Analyzes threats, vulnerabilities, dependencies, and attack surfaces. Use for security work, and before changing auth, external input, secrets, sensitive data, persistence, network or shell calls, dependencies or config, or external integrations."
+description: "Analyzes threats, vulnerabilities, dependencies, and attack surfaces, and checks outside code and tools before they run. Use for security work, and before changing auth, external input, secrets, sensitive data, persistence, network or shell calls, dependencies or config, or external integrations. Also use before the first command, clone included, to run, open or add an outside repository, archive, template, MCP server, plugin, skill, hook or editor extension, or let an agent run unattended in one. Outside means of unclear origin or not owned by the user or their organisation; the session's current repository counts only if the user calls it unfamiliar or asks for the check."
 requires:
   - assistant-review
 ---

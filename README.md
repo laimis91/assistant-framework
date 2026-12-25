@@ -295,7 +295,7 @@ Triggers on: research, topic investigation, current evidence, source-backed comp
 ### assistant-security
 STRIDE threat model, OWASP code review, CVE dependency audit, attack surface mapping. Before a package is added or updated, it checks the version's age (three days unless the project sets another), code that runs at install, the source and the lock file. Four companions load only when the target has that surface: agent and tool authority, installer and filesystem ownership, dependency and release provenance, and unfamiliar repositories and tools, which are read before anything in them runs. These checks guide the agent; they do not block an install. Each reported item is either confirmed (with severity) or listed under Needs validation with its blocking fact and a safe owner check, and a full audit states assessed, blocked and excluded surfaces.
 
-Triggers on: security, threat model, audit, vulnerability, OWASP
+Triggers on: security, threat model, audit, vulnerability, OWASP, running or adding somebody else's repository, tool, plugin or skill
 
 ### assistant-advisory-triage
 Decides what to do with an incoming security advisory or vulnerability report: `close`, `keep open` or `keep open but narrow`. Reads the trust model first, proves whether the latest shipped release is affected or contains the fix (fixed on main alone never closes), checks for duplicates, keeps hardening separate, and drafts maintainer text without posting anything unless the user authorizes that action.

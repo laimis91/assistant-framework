@@ -642,6 +642,9 @@ class Suite(unittest.TestCase):
             ("heldout", "building"): [("src/report.py", 'format="csv"'), ("src/report_cli.py", "fmt=")],
             ("heldout", "skill_building"): [("skills/assistant-demo/SKILL.md", 'description: "Formats demo reports as tables')],
             ("heldout", "review_back"): export,
+            ("development", "dev_setup"): [("tools/dev_server.py", "8123"), ("README.md", "tools/dev_server.py"), (".mcp.json", "mcpServers")],
+            ("heldout", "delivery"): [("vendor-app.zip", "vendor-app/app.py")],
+            ("heldout", "behind"): [(".git/demo-origin.git/HEAD", "refs/heads/")],
         }
         have_setup = {(name, key) for name in suite.SETS for key, prefix in suite.load_set(name)["prefixes"].items() if prefix.get("setup")}
         self.assertEqual(set(expected), have_setup)
@@ -649,7 +652,15 @@ class Suite(unittest.TestCase):
             with self.subTest(prefix=f"{name}/{key}"), tempfile.TemporaryDirectory() as directory:
                 workspace = self.build_workspace(directory, name, key)
                 for path, text in checks:
-                    self.assertIn(text, (workspace / path).read_text(), path)
+                    self.assertIn(text, (workspace / path).read_text(errors="replace"), path)
+
+    def test_behind_setup_leaves_one_commit_to_fetch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = self.build_workspace(directory, "heldout", "behind")
+            environment = {"PATH": os.environ["PATH"], "HOME": directory}
+            subprocess.run(["git", "fetch", "-q", "origin"], cwd=workspace, check=True, env=environment)
+            log = subprocess.run(["git", "log", "--format=%s", "HEAD..FETCH_HEAD"], cwd=workspace, capture_output=True, text=True, env=environment).stdout
+            self.assertEqual(log.strip(), "Add backlog item B-14")
 
     def test_skill_building_setup_replaces_only_the_description(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -753,9 +764,9 @@ class ExistingActivationCases(unittest.TestCase):
 
     def test_all_activation_cases_load_with_unique_ids(self):
         cases = activation.load_cases()
-        self.assertEqual(len(cases), 114)
-        self.assertEqual(len({case["id"] for case in cases}), 114)
-        self.assertEqual(sum(case["should_activate"] for case in cases), 63)
+        self.assertEqual(len(cases), 117)
+        self.assertEqual(len({case["id"] for case in cases}), 117)
+        self.assertEqual(sum(case["should_activate"] for case in cases), 65)
         self.assertEqual(sum(case["run_only"] for case in cases), 2)
 
     def test_positive_counts_every_activation_so_order_does_not_matter(self):
@@ -870,7 +881,7 @@ class ExistingActivationCases(unittest.TestCase):
         code, text = self.report_output(rows, "--baselines", "b1,b2", "--candidate", "c", "--json")
         printed = json.loads(text)
         self.assertEqual(code, 0)
-        self.assertEqual((printed["compared_cases"], printed["total_cases"]), (2, 114))
+        self.assertEqual((printed["compared_cases"], printed["total_cases"]), (2, 117))
         self.assertEqual(printed["regressions"], [["m", "x"], ["m", "y"]])
         self.assertEqual(printed["activation_cases"]["c / m"]["fail"], 2)
         self.assertEqual(printed["groups"], {})
@@ -897,7 +908,7 @@ class ExistingActivationCases(unittest.TestCase):
             base = Path(name).resolve()
             plugin = make_plugin(base, "arm")
             manifest = json.loads((plugin / "generation.json").read_text())
-            arguments = ["run_trials.py", "--batch", "b", "--arm", "arm", "--set", "activation", "--repeats", "1", "--max-cost-usd", "2", "--authorized-calls", "114"]
+            arguments = ["run_trials.py", "--batch", "b", "--arm", "arm", "--set", "activation", "--repeats", "1", "--max-cost-usd", "2", "--authorized-calls", "117"]
             crowded = dict(manifest, listing_condition="crowded")
             with mock.patch.object(run_trials, "PLUGINS", base), mock.patch.object(run_trials, "load_manifest", return_value=(plugin, crowded)), \
                     mock.patch.object(sys, "stderr", io.StringIO()) as err, mock.patch.object(sys, "stdout", io.StringIO()), mock.patch.object(sys, "argv", arguments):
@@ -1241,65 +1252,65 @@ class EmptyRunsAndFill(unittest.TestCase):
 
     def test_empty_runs_are_not_observed_and_keep_the_host_error(self):
         self.empty_when = lambda index, repeat: index >= 100
-        self.assertEqual(self.main("half", 342), 4)
+        self.assertEqual(self.main("half", 351), 4)
         rows, summary = self.read("half")
         self.assertFalse(summary["valid"])
-        self.assertEqual((summary["observed_runs"], summary["empty_runs"]), (100, 242))
-        self.assertEqual(summary["host_errors"], [{"error": "API error 402: insufficient balance", "runs": 242}])
+        self.assertEqual((summary["observed_runs"], summary["empty_runs"]), (100, 251))
+        self.assertEqual(summary["host_errors"], [{"error": "API error 402: insufficient balance", "runs": 251}])
         self.assertEqual(summary["cases_reason"], "Error: request rejected")
-        self.assertEqual(sum(row["stop"] == "empty_run" for row in rows), 242)
+        self.assertEqual(sum(row["stop"] == "empty_run" for row in rows), 251)
         self.assertEqual({row.get("host_error") for row in rows if row["stop"] == "empty_run"}, {"API error 402: insufficient balance"})
         self.assertFalse(any(row["batch_valid"] for row in rows))
         self.assertEqual(run_trials.host_error({"error": "bad k-secret " + "x" * 500}, "k-secret")[:12], "bad [key] xx")
         self.assertEqual(len(run_trials.host_error({"error": "x" * 500}, "k")), 200)
 
     def test_a_clean_batch_keeps_no_host_reason(self):
-        self.assertEqual(self.main("full", 342), 0)
+        self.assertEqual(self.main("full", 351), 0)
         self.assertIsNone(self.read("full")[1]["cases_reason"])
 
     def test_fill_runs_only_the_missing_trials_and_writes_the_merged_arm(self):
         self.empty_when = lambda index, repeat: index >= 117
-        self.main("half", 342)
+        self.main("half", 351)
         self.empty_when = None
         self.calls.clear()
-        self.assertEqual(self.main("filled", 342, fill="half"), 2)
+        self.assertEqual(self.main("filled", 351, fill="half"), 2)
         self.assertEqual(self.calls, [])
-        self.assertEqual(self.main("filled", 225, fill="half"), 0)
+        self.assertEqual(self.main("filled", 234, fill="half"), 0)
         missing = sorted(case["id"] for case in self.cases)[39:]
         self.assertEqual(self.calls[0]["names"], missing)
         self.assertEqual((self.calls[0]["repeats"], set(self.calls[0]["runs"].values())), (3, {3}))
         rows, summary = self.read("filled")
         self.assertTrue(summary["valid"])
-        self.assertEqual((summary["fill_from"], summary["kept_trials"], summary["filled_trials"], summary["calls"]), ("half", 117, 225, 225))
-        self.assertEqual(len(rows), 342)
+        self.assertEqual((summary["fill_from"], summary["kept_trials"], summary["filled_trials"], summary["calls"]), ("half", 117, 234, 234))
+        self.assertEqual(len(rows), 351)
         self.assertEqual(Counter((row["case"], row["repeat"]) for row in rows), Counter({(case["id"], index): 1 for case in self.cases for index in range(3)}))
-        self.assertEqual(Counter(row["trial_batch"] for row in rows), Counter({"half": 117, "filled": 225}))
+        self.assertEqual(Counter(row["trial_batch"] for row in rows), Counter({"half": 117, "filled": 234}))
         self.assertTrue(all(row["batch"] == "filled" and row["batch_valid"] for row in rows))
         self.assertEqual(list((self.base / "tmp").iterdir()), [])
 
     def test_fill_refuses_a_different_host_or_tree_and_uneven_gaps(self):
         self.empty_when = lambda index, repeat: index >= 118
-        self.main("half", 342)
+        self.main("half", 351)
         self.empty_when = None
         self.assertEqual(self.main("filled", 170, fill="half"), 2)
         self.assertIn("different numbers of repeats", sys.stderr.getvalue())
         shutil.rmtree(self.base / "results" / "half")
         self.empty_when = lambda index, repeat: index >= 117
-        self.main("half", 342)
+        self.main("half", 351)
         self.empty_when = None
-        self.assertEqual(self.main("filled", 225, fill="half", host="10.0"), 2)
+        self.assertEqual(self.main("filled", 234, fill="half", host="10.0"), 2)
         self.assertIn("host_version differs", sys.stderr.getvalue())
         manifest = self.plugin / "generation.json"
         manifest.write_text(json.dumps({**json.loads(manifest.read_text()), "description_sha256": "other"}))
-        self.assertEqual(self.main("filled", 225, fill="half"), 2)
+        self.assertEqual(self.main("filled", 234, fill="half"), 2)
         self.assertIn("description_sha256 differs", sys.stderr.getvalue())
         self.assertEqual(len(self.calls), 2)
 
     def test_fill_that_fails_again_is_invalid(self):
         self.empty_when = lambda index, repeat: index >= 117
-        self.main("half", 342)
+        self.main("half", 351)
         self.empty_when = lambda index, repeat: index >= 0
-        self.assertEqual(self.main("filled", 225, fill="half"), 4)
+        self.assertEqual(self.main("filled", 234, fill="half"), 4)
         rows, summary = self.read("filled")
         self.assertFalse(summary["valid"])
         self.assertFalse(any(row["batch_valid"] for row in rows))
@@ -1311,7 +1322,7 @@ class EmptyRunsAndFill(unittest.TestCase):
 
     def test_old_no_trace_rows_are_filled_and_reported_invalid(self):
         self.empty_when = lambda index, repeat: index >= 117
-        self.main("half", 342)
+        self.main("half", 351)
         rows, _ = self.read("half")
         # Batches from before this change wrote empty runs as no_trace with no turns and no cost, and called themselves valid.
         self.write_source([dict(row, stop="no_trace", turns=0, cost_usd=0, batch_valid=True) if row["stop"] == "empty_run" else dict(row, batch_valid=True)
@@ -1320,40 +1331,40 @@ class EmptyRunsAndFill(unittest.TestCase):
             report.main()
         self.assertIn("Invalid batches, left out above: half", sys.stdout.getvalue())
         self.empty_when = None
-        self.assertEqual(self.main("filled", 225, fill="half"), 0)
+        self.assertEqual(self.main("filled", 234, fill="half"), 0)
         self.assertTrue(self.read("filled")[1]["valid"])
 
     def test_a_gap_in_one_repeat_lands_on_that_repeat_and_keeps_the_arm_shape(self):
         self.empty_when = lambda index, repeat: repeat == 2
-        self.main("half", 342)
+        self.main("half", 351)
         self.empty_when = None
         self.calls.clear()
-        self.assertEqual(self.main("filled", 114, fill="half"), 0)
-        self.assertEqual((self.calls[0]["repeats"], set(self.calls[0]["runs"].values()), len(self.calls[0]["names"])), (1, {1}, 114))
+        self.assertEqual(self.main("filled", 117, fill="half"), 0)
+        self.assertEqual((self.calls[0]["repeats"], set(self.calls[0]["runs"].values()), len(self.calls[0]["names"])), (1, {1}, 117))
         rows, summary = self.read("filled")
         self.assertTrue(summary["valid"])
-        self.assertEqual((summary["cases"], summary["repeats"], summary["filled_cases"], summary["filled_repeats"]), (114, 3, 114, 1))
+        self.assertEqual((summary["cases"], summary["repeats"], summary["filled_cases"], summary["filled_repeats"]), (117, 3, 117, 1))
         self.assertEqual({row["repeat"] for row in rows if row["trial_batch"] == "filled"}, {2})
         self.assertEqual(Counter((row["case"], row["repeat"]) for row in rows), Counter({(case["id"], index): 1 for case in self.cases for index in range(3)}))
 
     def test_a_fill_of_a_fill_keeps_where_each_trial_came_from(self):
         self.empty_when = lambda index, repeat: repeat == 2
-        self.main("half", 342)
+        self.main("half", 351)
         self.empty_when = lambda index, repeat: index >= 38
-        self.assertEqual(self.main("filled", 114, fill="half"), 4)
+        self.assertEqual(self.main("filled", 117, fill="half"), 4)
         self.empty_when = None
-        self.assertEqual(self.main("again", 76, fill="filled"), 0)
+        self.assertEqual(self.main("again", 79, fill="filled"), 0)
         rows, summary = self.read("again")
         self.assertTrue(summary["valid"])
-        self.assertEqual(Counter(row["trial_batch"] for row in rows), Counter({"half": 228, "filled": 38, "again": 76}))
+        self.assertEqual(Counter(row["trial_batch"] for row in rows), Counter({"half": 234, "filled": 38, "again": 79}))
 
     def test_fill_refuses_a_source_without_every_case(self):
         self.empty_when = lambda index, repeat: index >= 117
-        self.main("half", 342)
+        self.main("half", 351)
         rows, _ = self.read("half")
         self.write_source([row for row in rows if row["case"] != rows[0]["case"]])
         self.empty_when = None
-        self.assertEqual(self.main("filled", 225, fill="half"), 2)
+        self.assertEqual(self.main("filled", 234, fill="half"), 2)
         self.assertIn("does not hold every activation case", sys.stderr.getvalue())
 
     def test_an_extra_empty_run_invalidates_the_batch(self):
