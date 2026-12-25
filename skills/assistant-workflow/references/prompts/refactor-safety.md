@@ -46,7 +46,7 @@ dotnet test --logger "trx" --results-directory ./refactor-baseline/
 
 For areas not covered by tests, capture current behaviour manually:
 
-- API responses: `curl` key endpoints and save responses
+- API responses: save the responses of key endpoints
 - UI states: screenshot critical screens
 - CLI output: run key commands and save output
 - Database state: note current schema version and row counts for affected tables

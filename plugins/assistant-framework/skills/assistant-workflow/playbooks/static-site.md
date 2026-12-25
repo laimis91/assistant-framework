@@ -61,5 +61,5 @@ Phase 4 (Design) is **mandatory** for this project type.
 npm run build
 npm run preview
 
-# Lighthouse audit for performance, accessibility, SEO
+# Check performance, accessibility and SEO
 ```

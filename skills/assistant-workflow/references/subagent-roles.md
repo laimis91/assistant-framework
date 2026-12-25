@@ -63,7 +63,7 @@ no implementation approval.
 
 **Round 1:**
 ```
-Use the code-reviewer agent to review all code changes. Find real issues, not nitpicks.
+Newly created agent in the Code Reviewer role: review all code changes. Find real issues, not nitpicks.
 Review for: bugs, logic errors, edge cases, security vulnerabilities, architecture violations,
 code quality, test coverage, and structural organization.
 Report at 80%+ confidence only.
@@ -71,7 +71,7 @@ Report at 80%+ confidence only.
 
 **Round N > 1:**
 ```
-Use the code-reviewer agent. This is review round {N}.
+Newly created agent in the Code Reviewer role. This is review round {N}.
 Discovery passes receive the current snapshot and assigned scope with no prior findings.
 Only the designated closure_verification pass, or the single fresh re-review of
 light work or of a plan, receives the fixed findings and verifies each one against
@@ -94,7 +94,7 @@ Use QA Evaluator only after build/test evidence and Code Reviewer or Reviewer co
 
 **QA Round 1:**
 ```
-Use the qa-evaluator agent to evaluate acceptance for {task}.
+Newly created agent in the QA Evaluator role: evaluate acceptance for {task}.
 Review: Done Contract, acceptance criteria, verification evidence, code review result,
 domain_context/rubric_refs when applicable, and final result requirements.
 Load assistant-review references/domain-rubrics.md only when the acceptance
@@ -106,7 +106,7 @@ Do not replace Code Reviewer. Report only acceptance findings backed by evidence
 
 **QA Round N > 1:**
 ```
-Use the qa-evaluator agent. This is QA round {N}.
+Newly created agent in the QA Evaluator role. This is QA round {N}.
 Previously failed acceptance items:
 {previously_failed_acceptance_items}
 Do not re-report resolved items. Keep the same acceptance and confidence

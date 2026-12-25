@@ -57,7 +57,7 @@ Rules for safe and effective AI-assisted development. These apply throughout all
 
 ### Plans and architecture
 - AI recommendations must be justified with reasoning, not just stated
-- Verify AI's claims about existing codebase against actual code (rg, git log)
+- Verify AI's claims about existing codebase against the actual code and its history
 - If the AI says "this pattern is already used in the project," confirm it
 
 ## Uncertainty and hallucination handling
@@ -79,7 +79,7 @@ Rules for safe and effective AI-assisted development. These apply throughout all
 When AI has tool access (Claude Code, Codex CLI, MCP servers):
 
 **Allowed without asking:**
-- Read files, search code (rg, grep), browse directories
+- Read files, search code, browse directories
 - Run build commands (dotnet build, npm run build, pio run)
 - Run test commands (dotnet test, npm test, pio test)
 - Git status, log, diff, blame (read-only git operations)

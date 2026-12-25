@@ -67,6 +67,27 @@ that needs it. In this repository the shared guidance is `tools/progress/`, and
 the optional instruction block under `docs/` holds only what applies before a
 skill loads (R-MP-17, D-MP-16).
 
+## Say what must be true, not which tool to use
+
+Write the result the agent must reach or check, not the tool that gets there:
+"open each page and check its content", not "use WebFetch". Hosts have different
+tools, and their names change. Leave out how to make tool calls, such as
+batching reads, and do not name an agent that may not be installed; name the
+role.
+
+Keep an exact command, setting or option when its exact form is the requirement:
+
+- a host setting that a rule depends on, labelled with its host, such as Codex
+  `fork_turns=none` for a fresh reviewer;
+- a command that protects files or picks the right version, such as
+  `git check-ignore` before a private file is written;
+- a command whose options decide what is safe, such as an install that must not
+  run package code;
+- the build, test and package commands of the project's own stack, and scripts
+  that ship with the skill or the repository.
+
+Tool lists in agent definition files are access settings, not instructions.
+
 ## Routing and metadata
 
 Required discovery fields are `name` and a non-empty `description`. Names use
