@@ -2,7 +2,7 @@
 
 Status: **implemented for `deepseek-flash`, candidate c1 adopted; see [Current state](#current-state).** Date: 2026-11-03, updated 2026-11-14. Rationale and sources: [skill activation research](../research/skill-activation-research-2026-11-02.md). Measured benefit applies only to the model and host stated in Current state.
 
-Update 2026-12-25: `assistant-workflow` and `assistant-verification` also cover work outside a repository and leave tiny edits out. **Since 0.2.48, 12 of 16 small trial sessions that should load both did, with the plugin alone, no instruction text and descriptions listed whole**; with many skills installed the descriptions are cut and the present wording is untried; see [Work outside a repository and tiny edits](#work-outside-a-repository-and-tiny-edits-2026-12-25).
+Update 2026-12-25: `assistant-workflow` and `assistant-verification` also cover work outside a repository and leave tiny edits out. **Since 0.2.48, 12 of 16 small trial sessions that should load both did, with the plugin alone, no instruction text and descriptions listed whole**; in 0.2.49, with many skills installed and so cut descriptions, workflow loaded in 16 of 16 and both skills in only 4 of 16, and a fix for the second is untried; see [Work outside a repository and tiny edits](#work-outside-a-repository-and-tiny-edits-2026-12-25).
 
 Update 2026-12-25: the description of `assistant-security` also names unfamiliar repositories and tools. It was tested on Claude, not on `deepseek-flash`; see [Unfamiliar repositories and tools](#unfamiliar-repositories-and-tools-2026-12-25).
 
@@ -589,7 +589,7 @@ review. The descriptions named repository changes only.
   folder and 166 in others. The scope and the tiny-edit exclusion are in the first 148 characters of both. What the cut now hides, and
   showed before: workflow's "prepare, plan, build, or resume" and "technical preparation", and verification's "assesses whether existing
   evidence is sufficient". One-time operations are never visible in a cut description.
-- **Change.** In 0.2.46 workflow went from 552 to 883 characters, verification from 530 to 795, and all descriptions together from 7,506 to 8,102. In 0.2.48 they are 939, 819 and 8,182. How the workflow applies without a
+- **Change.** In 0.2.46 workflow went from 552 to 883 characters, verification from 530 to 795, and all descriptions together from 7,506 to 8,102. In 0.2.48 they are 939, 819 and 8,182, in 0.2.49 945, 808 and 8,177. How the workflow applies without a
   repository is in its `references/outside-repository.md`.
 - **Cases.** New routing row, so the held-out set was refrozen; no case was added to it. Development prefix
   `home_folder` (the first one marked `"repository": false`, so it starts from the empty workspace instead of the demo repository) with 18 `d-outside-*` cases: eight must load both skills, eight must load none, and two are typos. The typo row forbids nothing, so
@@ -649,11 +649,11 @@ review. The descriptions named repository changes only.
   changed line gave the same counts as the third trial and was not adopted.
 - **Fifth and sixth trial, 2026-12-25, as a new marketplace user.** Same model and host, only this plugin beside the host's own skills, no
   instruction text from the user, no hook, and about 36 skills listed, so every description was whole. The same 24 sessions each time: the
-  eight must-load cases twice and the eight others once. The fifth used the 0.2.46 descriptions. The sixth used the present ones, which open with
+  eight must-load cases twice and the eight others once. The fifth used the 0.2.46 descriptions. The sixth used the 0.2.48 ones, which open with
   "Load first when asked to add, change, move, rename or delete files, settings, rules or anything that runs" (workflow) and "Load with
   assistant-workflow when asked to ..." (verification).
 
-  | | 0.2.46 descriptions | Present descriptions |
+  | | 0.2.46 descriptions | 0.2.48 descriptions |
   |---|---|---|
   | Must load both: loaded both before the change | 9 of 16 | 12 of 16 |
   | Loaded only workflow, then made the change | 1 (photo renaming) | 0 |
@@ -664,10 +664,26 @@ review. The descriptions named repository changes only.
   **Deleting a scheduled task still loads neither skill**: the session looks for the task and then deletes it. In both moving sessions the
   host's own `schedule` skill loaded instead. Limits: two runs per case; the wording was improved on the same cases it was then tried
   on, so new requests may do worse; sessions stopped once both skills had loaded, so this shows loading only; no request inside a
-  repository and no request for a neighbouring skill was run with the present wording; and it has not been tried on another model or with cut
+  repository and no request for a neighbouring skill was run with the 0.2.48 wording; and it was not tried on another model or with cut
   descriptions, where "Not for reminders, personal documents" is hidden, so a letter saved as a file may load the skills there. The author
   sorted the sessions by reading them, and the result files do not record that split. In five of the nine 0.2.46 sessions a shell command came
   before both skills had loaded: three only looked around, and what the other two did (home rule, firewall port) was not seen.
+- **Seventh trial, 2026-12-25, cut descriptions, the third trial's line left out, no hook.** Workflow now opens with "Load before any tool or skill to add, change, move, rename or delete files, settings, tasks or anything
+  that runs. Not for harmless typos." and verification with "Load with assistant-workflow to add, change, ...". On the user's computer the cut
+  differs by folder: recently at most 143 characters in this repository, where these two skills were listed whole, and 164 to 166 in other folders, where they were cut
+  too. The trial cut every long description to 143, with 127 skills listed. The rest of the user's instruction text stayed, without that line.
+
+  | Sixteen sessions that must load both skills | Third trial (line present, 0.2.46 descriptions) | Seventh trial (no line, new openings) |
+  |---|---|---|
+  | Loaded workflow before the change | 10 | 16 |
+  | Loaded both before the change | 10 | 4 (script once, schedule time twice, home rule once) |
+  | Loaded neither | 6 | 0 |
+
+  **Deleting and moving the task now load workflow in all four sessions, but verification loads in none of them.** Without verification, both deletions still saved a copy first.
+  Workflow asks for verification only in its step 2, and the cut hides "Pairs with assistant-verification"; that this explains the misses is a
+  guess. Since then workflow's "Load first" list opens with that step, which **no model has tried**. The run stopped at its $6 cap after 20 of 26 sessions ($5.97): both typos, explain and list
+  loaded nothing; pause, reminder, letter, run and two new delete and move requests did not run. So false loads are open for the
+  letter and the reminder, where a cut description hides the exclusion.
 - **R-DESC-7.** Checked with no model call on host 2.1.358, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and
   `claude-fable-5-2`: beside 40 stub skills all 21 descriptions of 0.2.48 are listed word for word, 8,182 characters together, in a listing of about 20,900 characters or less. A computer with 120 real
   skills is past that condition and does cut them, as described above.

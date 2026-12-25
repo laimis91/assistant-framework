@@ -1,6 +1,6 @@
 ---
 name: assistant-workflow
-description: "Load first when asked to add, change, move, rename or delete files, settings, rules or anything that runs. Not for questions or harmless typos. Plans and builds the change: feature/epic/story technical preparation (including Architecture Packs), resuming task state, implementation, fixes, migrations, refactors, automations, artifacts, backlog items, intended-change ideas, and one-time operations on many files or records. Use before the first edit, commit, PR, or live change on any such turn, in a repository or not, even for one line or a terse request, and before searching for what to change: changes to code, tests, specs, or skill files, plan approval, post-compaction continuation, review comments or findings, CI fixes, unprocessed work ready for a PR. Pairs with assistant-verification before editing. Not for reminders, personal documents, running or pausing something unchanged, or a typo-level edit that changes no behavior."
+description: "Load before any tool or skill to add, change, move, rename or delete files, settings, tasks or anything that runs. Not for harmless typos. Plans and builds the change: feature/epic/story technical preparation (including Architecture Packs), resuming task state, implementation, fixes, migrations, refactors, automations, artifacts, backlog items, intended-change ideas, and one-time operations on many files or records. Use before the first edit, commit, PR, or live change on any such turn, in a repository or not, even for one line or a terse request, and before searching for what to change: changes to code, tests, specs, or skill files, plan approval, post-compaction continuation, review comments or findings, CI fixes, unprocessed work ready for a PR. Pairs with assistant-verification before editing. Not for questions, reminders, personal documents, running or pausing something unchanged, or a typo-level edit that changes no behavior."
 requires:
   - assistant-review
   - assistant-verification
@@ -26,6 +26,8 @@ Use the reuse-first ordering in the Build reference before creating code or help
 
 ## Load first
 
+- For any change beyond a tiny edit (step 2), load assistant-verification next,
+  before you look further or edit.
 - Load assistant-security for auth, external input, secrets, persistence,
   network/shell calls, dependency/config changes, external integrations, CI
   workflows, MCP servers, plugins or skills from others, and before running an
