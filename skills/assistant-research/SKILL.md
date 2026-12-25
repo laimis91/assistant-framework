@@ -1,6 +1,6 @@
 ---
 name: assistant-research
-description: "Gathers and synthesizes source-backed information. Use for research, topic investigation, current evidence, or requests to compare options."
+description: "Load first, before searching, when the answer depends on current or outside information or the user wants sources or real examples. Not for one well-known fact or for what this project's own files say. Gathers and synthesizes source-backed information: research, topic investigation, current evidence, or requests to compare options. Not for a question only an experiment can settle (assistant-spike)."
 ---
 
 # Research
