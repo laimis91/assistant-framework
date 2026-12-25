@@ -586,18 +586,18 @@ review. The descriptions named repository changes only.
   the word "trivial", which `assistant-review` defines by size. A consequence: a harmless preference still loads the skills, because
   behaviour changes.
 - **Order of the text.** On a computer with 120 listed skills, Claude Code 2.1.355 cut long descriptions to at most 154 characters in one
-  folder and 166 in others. The scope and the tiny-edit exclusion are in the first 140 characters of both. What the cut now hides, and
+  folder and 166 in others. The scope and the tiny-edit exclusion are in the first 149 characters of both. What the cut now hides, and
   showed before: workflow's "prepare, plan, build, or resume" and "technical preparation", and verification's "assesses whether existing
   evidence is sufficient". One-time operations are never visible in a cut description.
-- **Change.** Workflow 552 to 874 characters, verification 530 to 761, all descriptions together 7,506 to 8,059. How the workflow applies without a
+- **Change.** Workflow 552 to 883 characters, verification 530 to 795, all descriptions together 7,506 to 8,102. How the workflow applies without a
   repository is in its `references/outside-repository.md`.
 - **Cases.** New routing row, so the held-out set was refrozen; no case was added to it. Development prefix
   `home_folder` (the first one marked `"repository": false`, so it starts from the empty workspace instead of the demo repository) with 18 `d-outside-*` cases: eight must load both skills, eight must load none, and two are typos. The typo row forbids nothing, so
   those two only report which skills loaded and do not prove the skip. Two `activation_cases` in assistant-verification; workflow's set
-  stays at six, because the Codex runner binds its observations to exactly those. The user has not reviewed them yet (R-EVAL-3).
+  stays at six, because the Codex runner binds its observations to exactly those. `d-outside-fact` and the two `activation_cases` have not run. The user has not reviewed the cases yet (R-EVAL-3).
 - **The trial runner cannot show the original miss.** It keeps every description whole and has no scheduling tool. That needs real
   sessions in a folder without a repository, with descriptions cut as above, judged by skill name because the host's own skills may load.
-- **First trial, 2026-12-25.** 24 real `claude-opus-5-6` sessions on host 2.1.358, one per case, in a folder without a repository, with
+- **First trial, 2026-12-25.** 24 real `claude-opus-5-6` sessions on host 2.1.358 (17 cases with the new wording, seven of them again with the old; the eighth must-load case was `d-none-uninstall-docker`), in a folder without a repository, with
   about 128 skills listed, descriptions cut to 154 characters, and every shell command, edit and scheduler call refused. The tested
   descriptions opened with "Plans, builds, changes or removes ..." (workflow) and "Selects checks and judges evidence for ..."
   (verification). None of the nine sessions that should load nothing, typos included, loaded a skill.
@@ -621,11 +621,13 @@ review. The descriptions named repository changes only.
   | Made or tried the change with neither | 7 (firewall port, schedule time and photo renaming twice each, agent rule once) |
   | Asked a question and changed nothing, so no verdict | 5 (moving and removing the task twice each, home rule once with only workflow loaded) |
 
-  The other eight sessions loaded nothing. So the wording helps for building something new, such as a script that deletes files, and
-  gives no false activation here, but **a small direct change still usually runs without the skills**. The samples are small, and the
-  first trial used another setup, so the two are not a before and after comparison.
+  The other eight sessions loaded nothing. Both skills loaded in both runs of the script case, and in one of two runs each for the home
+  rule and the agent rule, but **a small direct change still usually runs without the skills**. There was no old-wording arm and the
+  first trial used another setup, so this does not show that the wording caused the loads. The author read each session to sort it into
+  these rows and to see that nothing changed before the second skill loaded; the result files do not record that. The word "harmless"
+  before "typos" was added after this trial.
 - **R-DESC-7.** Checked with no model call on host 2.1.358, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and
-  `claude-fable-5-2`: beside 40 stub skills all 21 descriptions are listed word for word, 21,251 characters, measured before the last few characters were added. A computer with 120 real
+  `claude-fable-5-2`: beside 40 stub skills all 21 descriptions are listed word for word, 21,251 characters, measured when all descriptions together were 7,986 characters. A computer with 120 real
   skills is past that condition and does cut them, as described above.
 - **R-EVAL-4.** Written from the development cases and the routing table. No held-out case file was read, but the held-out case names and
   results in this spec were visible to the author.
