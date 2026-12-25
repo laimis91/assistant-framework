@@ -55,7 +55,7 @@ codex features disable omit_skill_descriptions
 
 It writes `omit_skill_descriptions = false` to the `[features]` section of your Codex `config.toml`.
 
-If you can't change that setting, the [optional instruction block](#optional-instruction-block) helps too. To start a skill yourself, type its full name with a `$`, for example `$assistant-framework:assistant-review`.
+If you can't change that setting, start a skill yourself: type its full name with a `$`, for example `$assistant-framework:assistant-review`.
 
 Codex Cloud doesn't use a plugin installed only on your computer; see [Cloud sessions](#cloud-sessions).
 
@@ -86,7 +86,17 @@ A plugin installed only on your computer doesn't reach cloud sessions.
 
 You don't need this block to use the skills: every rule a skill needs ships with the plugin, and a plugin update never requires a change to your instruction files. If you pasted the block before 0.2.43, replace it once or delete it: the old copy repeats rules that now ship with the skills and goes stale when they change. If you have unattended runs, first put the setup text under [Common guidance and unmatched activities](#common-guidance-and-unmatched-activities) in each run's setup, or keep the new block.
 
-The block adds two things for the time before a skill loads: a reminder to use a matching skill, which helps most in Codex when it lists only skill names, and short working rules for requests no skill matches. How often skills start without it in Claude Code has not been measured. To use it, paste the block from [docs/instruction-block.md](docs/instruction-block.md) into `~/.claude/CLAUDE.md` or a project's `CLAUDE.md` (Claude Code), or `~/.codex/AGENTS.md` or a project's `AGENTS.md` (Codex). If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, use the same file in that folder instead. Nothing writes it for you.
+The block adds two things for the time before a skill loads: a reminder to use a matching skill, and short working rules for requests no skill matches.
+
+In Claude Code the skills mostly start without it. Small trials of version 0.2.48, on one Claude model with only this plugin added and no block, gave:
+
+- Workflow and verification both loaded in 12 of 16 sessions: eight changes outside a repository, each tried twice. Deleting a scheduled task loaded neither ([details](docs/specs/skill-activation.md#work-outside-a-repository-and-tiny-edits-2026-12-25)).
+- The other 19 skills loaded in 32 of 38 sessions. Version 0.2.49 rewrote three of the four descriptions that missed ([details](docs/specs/skill-activation.md#review-thinking-and-research-descriptions-2026-12-25)).
+- Not tested: these descriptions cut short, which Claude Code can do when many skills are installed.
+
+In Codex with only skill names listed, the block helped in our test while it still named the workflow skill. Since 0.2.49 it doesn't, and that text has not been tested there; [the block's page](docs/instruction-block.md) has the line you can add.
+
+To use the block, paste it from [docs/instruction-block.md](docs/instruction-block.md) into `~/.claude/CLAUDE.md` or a project's `CLAUDE.md` (Claude Code), or `~/.codex/AGENTS.md` or a project's `AGENTS.md` (Codex). If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, use the same file in that folder instead. Nothing writes it for you.
 
 ### Optional C# design rule
 

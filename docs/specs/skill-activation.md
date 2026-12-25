@@ -727,13 +727,14 @@ review. The descriptions named repository changes only.
   skills is past that condition: it cuts the least-used descriptions first, so these can be cut or whole there, as described above.
 - **R-EVAL-4.** Written from the development cases and the routing table. No held-out case file was read, but the held-out case names and
   results in this spec were visible to the author.
-- **Instruction block.** `docs/instruction-block.md` carries the line from the third trial since 2026-12-25, by the user's decision. A
-  separate line after it keeps other repository changes, such as documents, with the workflow; that line has not been tried on a model. The
-  block stays optional and the skills do not depend on it (R-MP-17). Someone who keeps an older copy loses nothing they had, but small
-  direct changes outside a repository will more often run without the skills, as the second trial showed for the 0.2.46 descriptions.
+- **Instruction block.** `docs/instruction-block.md` carried the line from the third trial from 0.2.46, and a separate line that kept other
+  repository changes, such as documents, with the workflow; that second line was never tried on a model. **Both were taken out in 0.2.49**
+  (D-MP-17 in [plugin marketplace packaging](plugin-marketplace-packaging.md#decisions)), because the 0.2.48 descriptions ask for the same
+  and loaded both skills in 12 of 16 sessions without the block. The 0.2.48 descriptions have not been tried cut short without the line,
+  nor in Codex. The block stays optional and the skills do not depend on it (R-MP-17).
 - **Changed default guidance for activation trials.** `generate_plugin.py` takes its default guidance from the block (R-RUN-12), so every
-  arm without `--guidance-file` now gets the new lines, while earlier results from this runner with default guidance used the old one. Compare with them only by passing the old text
-  with `--guidance-file`, or after new baselines.
+  arm without `--guidance-file` gets the lines of the version it runs on: one older line before 0.2.46, both lines from 0.2.46 through 0.2.48, and neither since 0.2.49. Compare
+  across versions only by passing the same text with `--guidance-file`, or after new baselines.
 - **Skill files are stricter.** A typo in a skill file still loads workflow and skill-creator; only verification may be skipped.
 - **Departures.** No two-baseline comparison (R-GATE-1) and no regression run (R-DESC-6, R-RUN-10), for 0.2.46 and 0.2.48 alike. The user merged 0.2.46 with
   that stated; for 0.2.48 it is the user's open decision.
@@ -762,9 +763,12 @@ at the first file edit, at a false load, or after four or six replies, so this s
 - **Review was shortened after the final round.** The tried review text had 735 characters and pushed two named rules of that skill behind byte 8,000
   (R-MP-26). The shipped text keeps its opening and list of targets word for word and shortens the rest; it no longer names security and CI audit as neighbours.
   The guide's usual remedy is to move a rule up, but this change covers descriptions only. The last of the two rules now ends at byte 7,995, so five more bytes before it fail the check again.
-  Of three sessions on a near-final text, security and CI audit were right, and a plain question had loaded nothing when the budget stopped it after one reply. The last few words were then cut without a new session,
-  and no session on the shorter text asked for a review.
-- **Result.** The 20 final requests were written before the tuning and not used in it. The table's review results are for the longer review text. $7.87 of an $8 budget, 71 sessions.
+  Of three sessions on a near-final text, security and CI audit were right, and a plain question had loaded nothing when the budget stopped it after one reply. The last few words were then cut without a new session.
+- **The shipped review text was then tried on its own.** Six more sessions, $0.58 of an extra $1, on the plugin exactly as shipped. It loaded in all five review requests
+  the longer text had been tried on (uncommitted changes, a plan, a file, a branch and a ticket), and stayed out of one question about a function name,
+  which its first reply answered before the budget stopped the session.
+  These requests had been used before, so this shows the shortening lost nothing on them, not a new unseen result.
+- **Result.** The 20 final requests were written before the tuning and not used in it. The table's review results are for the longer review text; the six later sessions are not in it. $7.87 of an $8 budget, 71 sessions.
 
   | Sessions | 0.2.48 | 0.2.49 |
   |---|---|---|

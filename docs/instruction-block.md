@@ -9,7 +9,11 @@ If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, use the same file in that folder
 
 It holds only what applies before a skill loads. Rules that a skill needs ship with the skills, so a plugin update never requires a new copy of this block (D-MP-16 in the [packaging specification](specs/plugin-marketplace-packaging.md#decisions)). If you pasted a block before 0.2.43, replace it once with this one, or delete it: the old copy repeats the rules for unattended runs, which now ship with the skills, and it goes stale when they change. If you have unattended runs, first put the README's setup text for them ([where to find it](../README.md#common-guidance-and-unmatched-activities)) in each run's setup, or keep the new block.
 
-In 0.2.46 the routing lines under "Skills" changed: they now name both skills and work outside a repository. Copying them over is optional.
+In 0.2.49 the lines under "Skills" that told Claude or Codex to load assistant-workflow and assistant-verification were taken out, because the two skills' own descriptions now ask for that. Taking them out of your copy is optional.
+
+Codex shows only skill names by default, not descriptions ([how to change that](../README.md#install-from-the-marketplace)). If you leave it that way, keep those lines, or add this one under "Skills" in your copy. It is the line the block had when it [helped in our Codex test](specs/plugin-marketplace-packaging.md#codex-skill-listing-test-2026-12-18); the block without it has not been tested there:
+
+> - For ordinary repository changes, use assistant-workflow when that skill is installed.
 
 Nothing writes it for you, and no hook injects it. To remove it later, delete everything between the two marker comments, including the markers.
 
@@ -25,8 +29,7 @@ Each assistant skill loads its own `references/operating-guidance.md`. When no s
 ## Skills
 
 - When a skill's description matches the request, read its `SKILL.md` and follow it through to its handoff, loading only the references and contracts the current phase needs.
-- Before adding, changing or removing anything that runs or controls how something runs, in a repository or not and even for one line, load assistant-workflow and assistant-verification when they are installed. Skip both only for a typo whose exact fix is clear and that changes no behavior. Use assistant-clarify for unclear or tangled intent.
-- For any other repository change beyond such a typo, such as a document or a specification, use assistant-workflow when it is installed.
+- Use assistant-clarify for unclear or tangled intent.
 - Do not skip a matched skill's gates, verification, or review to save time or because work is small. Direct implementation means no delegation, not no skill.
 
 ## Involving the user
