@@ -2,7 +2,7 @@
 
 Status: **implemented for `deepseek-flash`, candidate c1 adopted; see [Current state](#current-state).** Date: 2026-11-03, updated 2026-11-14. Rationale and sources: [skill activation research](../research/skill-activation-research-2026-11-02.md). Measured benefit applies only to the model and host stated in Current state.
 
-Update 2026-12-25: `assistant-workflow` and `assistant-verification` also cover work outside a repository and leave tiny edits out. **A first small trial of an earlier wording was mixed, and the present wording is untried**; see [Work outside a repository and tiny edits](#work-outside-a-repository-and-tiny-edits-2026-12-25).
+Update 2026-12-25: `assistant-workflow` and `assistant-verification` also cover work outside a repository and leave tiny edits out. **In a small trial, 4 of 16 sessions that should load both did, and small direct changes mostly loaded neither**; see [Work outside a repository and tiny edits](#work-outside-a-repository-and-tiny-edits-2026-12-25).
 
 Update 2026-12-25: the description of `assistant-security` also names unfamiliar repositories and tools. It was tested on Claude, not on `deepseek-flash`; see [Unfamiliar repositories and tools](#unfamiliar-repositories-and-tools-2026-12-25).
 
@@ -609,9 +609,21 @@ review. The descriptions named repository changes only.
   | Tried the change with neither | 2 | 3 |
   | Stopped while still looking, so no verdict | 4 | 4 |
 
-  The refusals also blocked harmless looking around, so half of these sessions say nothing. The two clear misses were one-line edits. The
-  descriptions now open with "Use before adding, changing or removing ..., even one line" or "Use with assistant-workflow to choose
-  checks before ...". **That wording has not been tried on a model.**
+  The refusals also blocked harmless looking around, so half of these sessions say nothing. The two clear misses were one-line edits.
+- **Second trial, 2026-12-25, on the present descriptions.** They open with "Use before adding, changing or removing ..., even one line"
+  and "Use with assistant-workflow to choose checks before ...". 24 sessions as before, but they could read, and could change files in
+  their own folder: eight cases that must load both, twice each, and eight that must load nothing or are typos, once each. The
+  user's own instruction text, which names repository changes only, was present in both trials.
+
+  | Sixteen sessions that must load both | Count |
+  |---|---|
+  | Loaded both before the change | 4 (script twice, home rule, agent rule) |
+  | Made or tried the change with neither | 7 (firewall port, schedule time and photo renaming twice each, agent rule once) |
+  | Asked a question and changed nothing, so no verdict | 5 (moving and removing the task twice each, home rule once with only workflow loaded) |
+
+  The other eight sessions loaded nothing. So the wording helps for building something new, such as a script that deletes files, and
+  gives no false activation here, but **a small direct change still usually runs without the skills**. The samples are small, and the
+  first trial used another setup, so the two are not a before and after comparison.
 - **R-DESC-7.** Checked with no model call on host 2.1.358, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and
   `claude-fable-5-2`: beside 40 stub skills all 21 descriptions are listed word for word, 21,251 characters, measured before the last few characters were added. A computer with 120 real
   skills is past that condition and does cut them, as described above.
