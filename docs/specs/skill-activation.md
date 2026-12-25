@@ -598,7 +598,7 @@ review. The descriptions named repository changes only.
 - **The trial runner cannot show the original miss.** It keeps every description whole and has no scheduling tool. That needs real
   sessions in a folder without a repository, with descriptions cut as above, judged by skill name because the host's own skills may load.
 - **R-DESC-7.** Checked with no model call on host 2.1.358, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and
-  `claude-fable-5-2`: beside 40 stub skills all 21 descriptions are listed word for word, 21,251 characters. A computer with 120 real
+  `claude-fable-5-2`: beside 40 stub skills all 21 descriptions are listed word for word, 21,251 characters, measured before the last few characters were added. A computer with 120 real
   skills is past that condition and does cut them, as described above.
 - **R-EVAL-4.** Written from the development cases and the routing table. No held-out case file was read, but the held-out case names and
   results in this spec were visible to the author.
