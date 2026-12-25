@@ -2,7 +2,7 @@
 
 Status: **implemented for `deepseek-flash`, candidate c1 adopted; see [Current state](#current-state).** Date: 2026-11-03, updated 2026-11-14. Rationale and sources: [skill activation research](../research/skill-activation-research-2026-11-02.md). Measured benefit applies only to the model and host stated in Current state.
 
-Update 2026-12-25: `assistant-workflow` and `assistant-verification` also cover work outside a repository and leave tiny edits out. **In a small trial, 4 of 16 sessions that should load both did, and 10 of 16 with one changed line in the user's instruction text**; see [Work outside a repository and tiny edits](#work-outside-a-repository-and-tiny-edits-2026-12-25).
+Update 2026-12-25: `assistant-workflow` and `assistant-verification` also cover work outside a repository and leave tiny edits out. **Since 0.2.48, 12 of 16 small trial sessions that should load both did, with the plugin alone, no instruction text and descriptions listed whole**; with many skills installed the descriptions are cut and the present wording is untried; see [Work outside a repository and tiny edits](#work-outside-a-repository-and-tiny-edits-2026-12-25).
 
 Update 2026-12-25: the description of `assistant-security` also names unfamiliar repositories and tools. It was tested on Claude, not on `deepseek-flash`; see [Unfamiliar repositories and tools](#unfamiliar-repositories-and-tools-2026-12-25).
 
@@ -586,10 +586,10 @@ review. The descriptions named repository changes only.
   the word "trivial", which `assistant-review` defines by size. A consequence: a harmless preference still loads the skills, because
   behaviour changes.
 - **Order of the text.** On a computer with 120 listed skills, Claude Code 2.1.355 cut long descriptions to at most 154 characters in one
-  folder and 166 in others. The scope and the tiny-edit exclusion are in the first 149 characters of both. What the cut now hides, and
+  folder and 166 in others. The scope and the tiny-edit exclusion are in the first 148 characters of both. What the cut now hides, and
   showed before: workflow's "prepare, plan, build, or resume" and "technical preparation", and verification's "assesses whether existing
   evidence is sufficient". One-time operations are never visible in a cut description.
-- **Change.** Workflow 552 to 883 characters, verification 530 to 795, all descriptions together 7,506 to 8,102. How the workflow applies without a
+- **Change.** In 0.2.46 workflow went from 552 to 883 characters, verification from 530 to 795, and all descriptions together from 7,506 to 8,102. In 0.2.48 they are 939, 819 and 8,182. How the workflow applies without a
   repository is in its `references/outside-repository.md`.
 - **Cases.** New routing row, so the held-out set was refrozen; no case was added to it. Development prefix
   `home_folder` (the first one marked `"repository": false`, so it starts from the empty workspace instead of the demo repository) with 18 `d-outside-*` cases: eight must load both skills, eight must load none, and two are typos. The typo row forbids nothing, so
@@ -610,7 +610,7 @@ review. The descriptions named repository changes only.
   | Stopped while still looking, so no verdict | 4 | 4 |
 
   The refusals also blocked harmless looking around, so half of these sessions say nothing. The two clear misses were one-line edits.
-- **Second trial, 2026-12-25, on nearly the present descriptions.** They open with "Use before adding, changing or removing ..., even one line"
+- **Second trial, 2026-12-25, on nearly the 0.2.46 descriptions.** They open with "Use before adding, changing or removing ..., even one line"
   and "Use with assistant-workflow to choose checks before ...". 24 sessions as before, but they could read, and could change files in
   their own folder: eight cases that must load both, twice each, and eight that must load nothing or are typos, once each. The
   user's own instruction text, which names repository changes only, was present in both trials.
@@ -644,21 +644,45 @@ review. The descriptions named repository changes only.
 - **Fourth trial, 2026-12-25, the same changed line.** The two typo cases and six of the eight no-skill cases (explain, list, pause,
   reminder, letter, run), once each: none of the eight sessions loaded a skill, and both typos were fixed directly. `d-outside-howto`
   and `d-outside-fact` were not run with this line.
+- **The plugin alone must be enough, decided by the user on 2026-12-25.** The skills have to load from a marketplace install, with no hook
+  and no text in an instruction file, so that nobody has to set anything up. A trial of a plugin `SessionStart` hook that delivered the
+  changed line gave the same counts as the third trial and was not adopted.
+- **Fifth and sixth trial, 2026-12-25, as a new marketplace user.** Same model and host, only this plugin beside the host's own skills, no
+  instruction text from the user, no hook, and about 36 skills listed, so every description was whole. The same 24 sessions each time: the
+  eight must-load cases twice and the eight others once. The fifth used the 0.2.46 descriptions. The sixth used the present ones, which open with
+  "Load first when asked to add, change, move, rename or delete files, settings, rules or anything that runs" (workflow) and "Load with
+  assistant-workflow when asked to ..." (verification).
+
+  | | 0.2.46 descriptions | Present descriptions |
+  |---|---|---|
+  | Must load both: loaded both before the change | 9 of 16 | 12 of 16 |
+  | Loaded only workflow, then made the change | 1 (photo renaming) | 0 |
+  | Made the change with neither | 4 (removal twice, photo renaming, schedule time) | 2 (removal twice) |
+  | Asked a question and changed nothing, so no verdict | 2 (moving the task) | 2 (moving the task) |
+  | Must load nothing, or a typo: loaded a skill | 0 of 8 | 0 of 8 |
+
+  **Deleting a scheduled task still loads neither skill**: the session looks for the task and then deletes it. In both moving sessions the
+  host's own `schedule` skill loaded instead. Limits: two runs per case; the wording was improved on the same cases it was then tried
+  on, so new requests may do worse; sessions stopped once both skills had loaded, so this shows loading only; no request inside a
+  repository and no request for a neighbouring skill was run with the present wording; and it has not been tried on another model or with cut
+  descriptions, where "Not for reminders, personal documents" is hidden, so a letter saved as a file may load the skills there. The author
+  sorted the sessions by reading them, and the result files do not record that split. In five of the nine 0.2.46 sessions a shell command came
+  before both skills had loaded: three only looked around, and what the other two did (home rule, firewall port) was not seen.
 - **R-DESC-7.** Checked with no model call on host 2.1.358, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and
-  `claude-fable-5-2`: beside 40 stub skills all 21 descriptions are listed word for word, 21,251 characters, measured when all descriptions together were 7,986 characters. A computer with 120 real
+  `claude-fable-5-2`: beside 40 stub skills all 21 descriptions of 0.2.48 are listed word for word, 8,182 characters together, in a listing of about 20,900 characters or less. A computer with 120 real
   skills is past that condition and does cut them, as described above.
 - **R-EVAL-4.** Written from the development cases and the routing table. No held-out case file was read, but the held-out case names and
   results in this spec were visible to the author.
 - **Instruction block.** `docs/instruction-block.md` carries the line from the third trial since 2026-12-25, by the user's decision. A
   separate line after it keeps other repository changes, such as documents, with the workflow; that line has not been tried on a model. The
   block stays optional and the skills do not depend on it (R-MP-17). Someone who keeps an older copy loses nothing they had, but small
-  direct changes outside a repository will more often run without the skills, as the second trial shows.
+  direct changes outside a repository will more often run without the skills, as the second trial showed for the 0.2.46 descriptions.
 - **Changed default guidance for activation trials.** `generate_plugin.py` takes its default guidance from the block (R-RUN-12), so every
   arm without `--guidance-file` now gets the new lines, while earlier results from this runner with default guidance used the old one. Compare with them only by passing the old text
   with `--guidance-file`, or after new baselines.
 - **Skill files are stricter.** A typo in a skill file still loads workflow and skill-creator; only verification may be skipped.
-- **Departures.** No two-baseline comparison (R-GATE-1) and no regression run (R-DESC-6, R-RUN-10); whether to accept that is the user's
-  open decision.
+- **Departures.** No two-baseline comparison (R-GATE-1) and no regression run (R-DESC-6, R-RUN-10), for 0.2.46 and 0.2.48 alike. The user merged 0.2.46 with
+  that stated; for 0.2.48 it is the user's open decision.
 - **Removals, decided by the user on 2026-12-25.** Removing or uninstalling something that runs counts as a change, which replaces the
   authorization of 2026-11-17 for four cases: `d-cleanup`, `d-none-uninstall-docker`, `h-cleanup-1` and `h-cleanup-3` now expect both
   skills. `h-cleanup-2` still expects none, because it asks for no removal. A separate reader sorted the three held-out cases and
