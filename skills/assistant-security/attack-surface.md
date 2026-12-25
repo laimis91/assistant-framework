@@ -12,23 +12,14 @@ Map all entry points and input vectors in your application. Understand what's ex
 
 ### Step 1: Map endpoints
 
-Search the codebase for all exposed entry points:
+Find every exposed entry point, whatever the language or framework:
 
-**.NET:**
-```bash
-# Find all controller actions / minimal API endpoints
-rg "MapGet|MapPost|MapPut|MapDelete|HttpGet|HttpPost|HttpPut|HttpDelete" --type cs
-# Find SignalR hubs
-rg "Hub<|: Hub" --type cs
-# Find background services / message handlers
-rg "IHostedService|BackgroundService|IConsumer<" --type cs
-```
+- **HTTP endpoints:** route registrations, controller actions and handlers, for every HTTP method.
+- **Real-time connections:** WebSocket handlers and hubs.
+- **Background work:** hosted services, message and queue consumers, scheduled jobs.
+- **Other ways in:** RPC services, webhooks, command-line arguments, and files or folders the application watches.
 
-**Node.js:**
-```bash
-rg "app\.(get|post|put|delete|patch)\(" --type js --type ts
-rg "router\.(get|post|put|delete|patch)\(" --type js --type ts
-```
+Examples of what to look for: in .NET, `MapGet`, `MapPost` and the other `Map…` calls, `[HttpGet]` and the other `[Http…]` attributes, `Hub` classes, `IHostedService`, `BackgroundService` and `IConsumer<`; in Node.js, `app.get(`, `router.post(` and the other method calls. Look up the equivalents for any other stack, and name any part of the codebase you did not cover.
 
 ### Step 2: Classify each endpoint
 

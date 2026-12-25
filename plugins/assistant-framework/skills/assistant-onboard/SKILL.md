@@ -14,7 +14,7 @@ Build a useful, scoped orientation from inspected source. Infer the project and 
 
 Before anything in a repository from outside the user's own account or organisation, or of unknown origin, is installed, built, started or opened in another tool, load assistant-security and do its workspace trust check, also when the session was started in that repository.
 
-- Read project instructions, README/docs, build manifests, and relevant CI configuration. Identify purpose, stack, structure, and source-backed build, test, and run commands. Batch independent reads when supported.
+- Read project instructions, README/docs, build manifests, and relevant CI configuration. Identify purpose, stack, structure, and source-backed build, test, and run commands.
 - Load [inventory.md](inventory.md) only when the user asks for size or language counts, or the repository is unfamiliar and large.
 - Trace the entry points and representative paths relevant to the requested depth. Map module responsibilities, data flow, configuration, and external dependencies. Follow important ownership, lifecycle, cancellation, and failure boundaries where they affect understanding.
 - Sample enough representative source and tests to identify conventions with concrete file examples. Inspect existing helpers and patterns before suggesting future change points.
