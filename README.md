@@ -55,7 +55,7 @@ codex features disable omit_skill_descriptions
 
 It writes `omit_skill_descriptions = false` to the `[features]` section of your Codex `config.toml`.
 
-If you can't change that setting, the [optional instruction block](#optional-instruction-block) helps too. To start a skill yourself, type its full name with a `$`, for example `$assistant-framework:assistant-review`.
+If you can't change that setting, start a skill yourself: type its full name with a `$`, for example `$assistant-framework:assistant-review`.
 
 Codex Cloud doesn't use a plugin installed only on your computer; see [Cloud sessions](#cloud-sessions).
 
@@ -86,7 +86,17 @@ A plugin installed only on your computer doesn't reach cloud sessions.
 
 You don't need this block to use the skills: every rule a skill needs ships with the plugin, and a plugin update never requires a change to your instruction files. If you pasted the block before 0.2.43, replace it once or delete it: the old copy repeats rules that now ship with the skills and goes stale when they change. If you have unattended runs, first put the setup text under [Common guidance and unmatched activities](#common-guidance-and-unmatched-activities) in each run's setup, or keep the new block.
 
-The block adds two things for the time before a skill loads: a reminder to use a matching skill, which helps most in Codex when it lists only skill names, and short working rules for requests no skill matches. How often skills start without it in Claude Code has not been measured. To use it, paste the block from [docs/instruction-block.md](docs/instruction-block.md) into `~/.claude/CLAUDE.md` or a project's `CLAUDE.md` (Claude Code), or `~/.codex/AGENTS.md` or a project's `AGENTS.md` (Codex). If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, use the same file in that folder instead. Nothing writes it for you.
+The block adds two things for the time before a skill loads: a reminder to use a matching skill, and short working rules for requests no skill matches.
+
+In Claude Code the skills mostly start without it. Small trials of version 0.2.48, on one Claude model with only this plugin added and no block, gave:
+
+- Workflow and verification both loaded in 12 of 16 sessions: eight changes outside a repository, each tried twice. Deleting a scheduled task loaded neither ([details](docs/specs/skill-activation.md#work-outside-a-repository-and-tiny-edits-2026-12-25)).
+- The other 19 skills loaded in 32 of 38 sessions. Version 0.2.49 rewrote three of the four descriptions that missed ([details](docs/specs/skill-activation.md#review-thinking-and-research-descriptions-2026-12-25)).
+- Not tested: these descriptions cut short, which Claude Code can do when many skills are installed.
+
+In Codex with only skill names listed, the block helped in our test while it still named the workflow skill. Since 0.2.49 it doesn't, and that text has not been tested there; [the block's page](docs/instruction-block.md) has the line you can add.
+
+To use the block, paste it from [docs/instruction-block.md](docs/instruction-block.md) into `~/.claude/CLAUDE.md` or a project's `CLAUDE.md` (Claude Code), or `~/.codex/AGENTS.md` or a project's `AGENTS.md` (Codex). If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, use the same file in that folder instead. Nothing writes it for you.
 
 ### Optional C# design rule
 
@@ -255,7 +265,7 @@ Triggers on: debug, root cause, investigate failure, flaky test, failing test, p
 ### assistant-thinking
 Six structured reasoning tools: clarify, perspectives, stress-test, deep-think, hypothesize, creative. The creative method also generates and ranks options: a light mode compares a few useful alternatives quickly for an improvement scan, and a deep mode expands and refines alternatives when an explicit brainstorm or the decision needs it. It reads only the local context needed to shape useful options.
 
-Triggers on: architecture decisions, complex trade-offs, stress tests, debate, first principles, hypotheses, brainstorm, feature ideas, what if, how could we, alternatives, or what-else improvement scans
+Triggers on: weighing options, arguing for or against something, challenging a decision, architecture decisions, complex trade-offs, stress tests, debate, first principles, hypotheses, brainstorm, feature ideas, what if, how could we, alternatives, or what-else improvement scans
 
 ### assistant-product-spec
 Takes a person with no product background from an idea to a reviewable product spec. It finds the problem behind a solution-first idea, judges value, usability, feasibility and viability and proposes a cheaper or smaller route when one fits, asks plain grouped questions with recommended answers, and writes numbered requirements with pass/fail acceptance criteria, out of scope and open decisions. Every guess is marked `[Guess]` until confirmed. It covers software, UI, physical products and hardware, and hands an approved spec to Workflow's requirement acceptance map without authorizing implementation.
@@ -290,7 +300,7 @@ Triggers on: spike, try out, prove whether an approach can work, feasibility exp
 ### assistant-research
 Source-backed research with verified links, claim-specific evidence quality, and explicit conflicts and gaps. Answers about what is newest or best now are checked at release channels and dated. Selected five-lens decision briefings retain five independent lens handoffs and separate peer review.
 
-Triggers on: research, topic investigation, current evidence, source-backed comparisons
+Triggers on: answers that need current or outside information, sources or real examples, research, topic investigation, current evidence, source-backed comparisons
 
 ### assistant-security
 STRIDE threat model, OWASP code review, CVE dependency audit, attack surface mapping. Before a package is added or updated, it checks the version's age (three days unless the project sets another), code that runs at install, the source and the lock file. Four companions load only when the target has that surface: agent and tool authority, installer and filesystem ownership, dependency and release provenance, and unfamiliar repositories and tools, which are read before anything in them runs. These checks guide the agent; they do not block an install. Each reported item is either confirmed (with severity) or listed under Needs validation with its blocking fact and a safe owner check, and a full audit states assessed, blocked and excluded surfaces.
@@ -331,7 +341,7 @@ The ratings are must-fix, should-fix and nit. Only the file in the root may set 
 
 Ask for an exhaustive review, or for all findings at once, to repeat the whole report-only code review on the same commit until a review finds nothing new (at least 2 and at most 5 times, unless you set another limit). You get one merged report that says whether the search was exhausted. Give it the findings of an earlier run and it also reports the state of each one. Add the commit that the earlier run reviewed, and each new finding also says whether it was already there or came with the update. This costs about 2 to 5 ordinary reviews.
 
-Triggers on: review, fresh review, code review, review this, check the code
+Triggers on: is this good, correct or ready, look this over, review, fresh review, code review, review this, check the code
 
 ### assistant-docs
 Documentation generation and maintenance: API docs, architecture overview, README, changelog, migration guide, and code explanations written into docs or comments. A plain chat question such as "explain this function" is answered directly. Checks source accuracy within the requested scope. A request for a diagram of existing code also routes here: the diagram draws only source-backed current elements, labels proposed ones, and states what render check actually ran. Concept sketches with no source use the general model. Prose edits follow an editing checklist that preserves meaning, technical terms and the existing voice.

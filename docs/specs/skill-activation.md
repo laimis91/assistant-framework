@@ -2,6 +2,8 @@
 
 Status: **implemented for `deepseek-flash`, candidate c1 adopted; see [Current state](#current-state).** Date: 2026-11-03, updated 2026-11-14. Rationale and sources: [skill activation research](../research/skill-activation-research-2026-11-02.md). Measured benefit applies only to the model and host stated in Current state.
 
+Update 2026-12-25: since 0.2.49 `assistant-review`, `assistant-thinking` and `assistant-research` open with the plain requests they serve; see [Review, thinking and research descriptions](#review-thinking-and-research-descriptions-2026-12-25).
+
 Update 2026-12-25: `assistant-workflow` and `assistant-verification` also cover work outside a repository and leave tiny edits out. **Since 0.2.48, 12 of 16 small trial sessions that should load both did, with the plugin alone, no instruction text and descriptions listed whole**; six wordings were tried with cut descriptions and none adopted, because the best one loaded both in 13 of 18 sessions that should, but also for every typo, letter and reminder; see [Work outside a repository and tiny edits](#work-outside-a-repository-and-tiny-edits-2026-12-25).
 
 Update 2026-12-25: the description of `assistant-security` also names unfamiliar repositories and tools. It was tested on Claude, not on `deepseek-flash`; see [Unfamiliar repositories and tools](#unfamiliar-repositories-and-tools-2026-12-25).
@@ -725,13 +727,14 @@ review. The descriptions named repository changes only.
   skills is past that condition: it cuts the least-used descriptions first, so these can be cut or whole there, as described above.
 - **R-EVAL-4.** Written from the development cases and the routing table. No held-out case file was read, but the held-out case names and
   results in this spec were visible to the author.
-- **Instruction block.** `docs/instruction-block.md` carries the line from the third trial since 2026-12-25, by the user's decision. A
-  separate line after it keeps other repository changes, such as documents, with the workflow; that line has not been tried on a model. The
-  block stays optional and the skills do not depend on it (R-MP-17). Someone who keeps an older copy loses nothing they had, but small
-  direct changes outside a repository will more often run without the skills, as the second trial showed for the 0.2.46 descriptions.
+- **Instruction block.** `docs/instruction-block.md` carried the line from the third trial from 0.2.46, and a separate line that kept other
+  repository changes, such as documents, with the workflow; that second line was never tried on a model. **Both were taken out in 0.2.49**
+  (D-MP-17 in [plugin marketplace packaging](plugin-marketplace-packaging.md#decisions)), because the 0.2.48 descriptions ask for the same
+  and loaded both skills in 12 of 16 sessions without the block. The 0.2.48 descriptions have not been tried cut short without the line,
+  nor in Codex. The block stays optional and the skills do not depend on it (R-MP-17).
 - **Changed default guidance for activation trials.** `generate_plugin.py` takes its default guidance from the block (R-RUN-12), so every
-  arm without `--guidance-file` now gets the new lines, while earlier results from this runner with default guidance used the old one. Compare with them only by passing the old text
-  with `--guidance-file`, or after new baselines.
+  arm without `--guidance-file` gets the lines of the version it runs on: one older line before 0.2.46, both lines from 0.2.46 through 0.2.48, and neither since 0.2.49. Compare
+  across versions only by passing the same text with `--guidance-file`, or after new baselines.
 - **Skill files are stricter.** A typo in a skill file still loads workflow and skill-creator; only verification may be skipped.
 - **Departures.** No two-baseline comparison (R-GATE-1) and no regression run (R-DESC-6, R-RUN-10), for 0.2.46 and 0.2.48 alike. The user merged 0.2.46 with
   that stated; for 0.2.48 it is the user's open decision.
@@ -742,6 +745,53 @@ review. The descriptions named repository changes only.
 - **Open decisions.** [OD-1](#accepted-defaults) stays, and with it the `typo` row of `c-typo-approval` and `c-typo-compaction`, which
   change behaviour under the new rule. The workflow still may not change access rules itself, so it prepares a firewall change and hands
   it over.
+
+## Review, thinking and research descriptions, 2026-12-25
+
+Nineteen skills other than workflow and verification had not been measured as a new marketplace user has them. Descriptions changed for
+the ones that clearly missed. Setup: the plugin alone, descriptions listed whole, no instruction text and no hook
+that prompts skill loading (a permission hook kept each session in its folder and blocked the web), host 2.1.358,
+`claude-opus-5-6`, a small fixture repository, one session per request. A session stopped after the reply that loaded the wanted skill,
+at the first file edit, at a false load, or after four or six replies, so this shows loading only, not whether the skill was followed.
+
+- **Measured first, on 0.2.48.** Two requests per skill, 38 sessions, $3.94. The wanted skill loaded in 32, and no wrong skill loaded instead.
+  Review and thinking missed both requests, research and clarify one each, the other 15 none. In every miss Claude went ahead
+  without a skill; the research request then failed on the blocked web. Clarify stays as it is: one miss, and the answer already restated the request.
+- **Change.** Each of the three descriptions opens with "Load first" and the kind of request, in general words, and names what it does not
+  cover: `assistant-review` 497 to 514 characters, `assistant-thinking` 219 to 516, `assistant-research` 139 to 401. All 21 together go from 8,182 to 8,758.
+  Every earlier trigger stays, some in fewer words; "readiness checks on such material" became "good, correct or ready". One wording was tried for thinking and research.
+- **Review was shortened after the final round.** The tried review text had 735 characters and pushed two named rules of that skill behind byte 8,000
+  (R-MP-26). The shipped text keeps its opening and list of targets word for word and shortens the rest; it no longer names security and CI audit as neighbours.
+  The guide's usual remedy is to move a rule up, but this change covers descriptions only. The last of the two rules now ends at byte 7,995, so five more bytes before it fail the check again.
+  Of three sessions on a near-final text, security and CI audit were right, and a plain question had loaded nothing when the budget stopped it after one reply. The last few words were then cut without a new session.
+- **The shipped review text was then tried on its own.** Six more sessions, $0.58 of an extra $1, on the plugin exactly as shipped. It loaded in all five review requests
+  the longer text had been tried on (uncommitted changes, a plan, a file, a branch and a ticket), and stayed out of one question about a function name,
+  which its first reply answered before the budget stopped the session.
+  These requests had been used before, so this shows the shortening lost nothing on them, not a new unseen result.
+- **Result.** The 20 final requests were written before the tuning and not used in it. The table's review results are for the longer review text; the six later sessions are not in it. $7.87 of an $8 budget, 71 sessions.
+
+  | Sessions | 0.2.48 | 0.2.49 |
+  |---|---|---|
+  | Six requests from the measuring round that must load one of the three | 1 of 6 | 6 of 6 |
+  | Nine unseen requests that must load one of the three | 0 of 9 | 9 of 9 |
+  | One of the three loaded where it should not: eight tuning requests | not run as a set | 0 of 8 |
+  | The same, 11 unseen final requests | 0 of 11 | 0 of 11 |
+  | The same, 12 harder requests written after the final round | 2 run, 0 | 0 of 12 |
+
+  The requests that must not load them were plain questions, small choices, simple lookups, and work for security, CI audit, product
+  spec, spike, debugging, release, issue triage, advisory triage, skill-creator, verification and workflow. Two of the harder ones, a
+  question about missing emails and one about what to test, loaded neither debugging nor verification, with 0.2.48 as well.
+- **Departure from R-DESC-1.** The openings are instructions ("Load first when ..."), not third person, and say what the skill does after that, as workflow and
+  verification have done since 0.2.48. Reason: the earlier third-person openings loaded these skills in 1 of 15 requests, the new ones in 15 of 15.
+- **R-DESC-3.** Thinking keeps "explicit" before stress tests and brainstorm requests, but its opening now also covers requests to weigh options or
+  to rank ideas that do not use those words. Reason: it loaded in 0 of 5 such requests before and 5 of 5 after, with no false load.
+- **R-DESC-7.** Checked with no model call on host 2.1.358, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and
+  `claude-fable-5-2`: beside 40 stub skills all 21 descriptions, with the longer review text, are listed word for word, in a listing of about 24,500 characters or less.
+- **Limits.** Each request ran once per wording, on one model. Sixteen of the 31 new-wording sessions that must not load the three skills ended
+  with the reply that loaded the wanted skill, so a false load later in the session would not have been seen. Not tried: descriptions cut short beside many skills, Codex, held-out cases, later turns of a
+  conversation, or requests about personal matters outside a repository. No two-baseline comparison (R-GATE-1) and no regression run (R-DESC-6, R-RUN-10); merging accepts that.
+- **Open decision.** `assistant-workflow` step 5 says to load assistant-review, but `references/subagent-roles.md` also points straight to
+  that skill's reviewer role prompts, so a session can use them without loading the skill. Whether that caused earlier misses is not tested, and the text is unchanged.
 
 ## Known limits
 
