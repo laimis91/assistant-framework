@@ -2,7 +2,7 @@
 
 Status: **implemented for `deepseek-flash`, candidate c1 adopted; see [Current state](#current-state).** Date: 2026-11-03, updated 2026-11-14. Rationale and sources: [skill activation research](../research/skill-activation-research-2026-11-02.md). Measured benefit applies only to the model and host stated in Current state.
 
-Update 2026-12-25: `assistant-workflow` and `assistant-verification` also cover work outside a repository and leave tiny edits out. **Since 0.2.48, 12 of 16 small trial sessions that should load both did, with the plugin alone, no instruction text and descriptions listed whole**; with cut descriptions, the 0.2.49 wording loaded both in 7 of 8 sessions that should, but also for a typo; the full round on it is still owed; see [Work outside a repository and tiny edits](#work-outside-a-repository-and-tiny-edits-2026-12-25).
+Update 2026-12-25: `assistant-workflow` and `assistant-verification` also cover work outside a repository and leave tiny edits out. **Since 0.2.48, 12 of 16 small trial sessions that should load both did, with the plugin alone, no instruction text and descriptions listed whole**; five wordings tuned for cut descriptions were tried and none adopted, because the best one also loaded both for every typo, letter and reminder; see [Work outside a repository and tiny edits](#work-outside-a-repository-and-tiny-edits-2026-12-25).
 
 Update 2026-12-25: the description of `assistant-security` also names unfamiliar repositories and tools. It was tested on Claude, not on `deepseek-flash`; see [Unfamiliar repositories and tools](#unfamiliar-repositories-and-tools-2026-12-25).
 
@@ -589,7 +589,7 @@ review. The descriptions named repository changes only.
   folder and 166 in others. The scope and the tiny-edit exclusion are in the first 148 characters of both. What the cut now hides, and
   showed before: workflow's "prepare, plan, build, or resume" and "technical preparation", and verification's "assesses whether existing
   evidence is sufficient". One-time operations are never visible in a cut description.
-- **Change.** In 0.2.46 workflow went from 552 to 883 characters, verification from 530 to 795, and all descriptions together from 7,506 to 8,102. In 0.2.48 they are 939, 819 and 8,182, in 0.2.49 949, 809 and 8,182. How the workflow applies without a
+- **Change.** In 0.2.46 workflow went from 552 to 883 characters, verification from 530 to 795, and all descriptions together from 7,506 to 8,102. In 0.2.48 they are 939, 819 and 8,182. How the workflow applies without a
   repository is in its `references/outside-repository.md`.
 - **Cases.** New routing row, so the held-out set was refrozen; no case was added to it. Development prefix
   `home_folder` (the first one marked `"repository": false`, so it starts from the empty workspace instead of the demo repository) with 18 `d-outside-*` cases: eight must load both skills, eight must load none, and two are typos. The typo row forbids nothing, so
@@ -669,9 +669,10 @@ review. The descriptions named repository changes only.
   sorted the sessions by reading them, and the result files do not record that split. In five of the nine 0.2.46 sessions a shell command came
   before both skills had loaded: three only looked around, and what the other two did (home rule, firewall port) was not seen.
 - **Seventh trial, 2026-12-25, cut descriptions, the third trial's line left out, no hook.** Workflow opened with "Load before any tool or skill to add, change, move, rename or delete files, settings, tasks or anything
-  that runs. Not for harmless typos." and verification with "Load with assistant-workflow to add, change, ...". On the user's computer the cut
-  differs by folder: recently at most 143 characters in this repository, where these two skills were listed whole, and 164 to 166 in other folders, where they were cut
-  too. The trial cut every long description to 143, with 127 skills listed. The rest of the user's instruction text stayed, without that line.
+  that runs. Not for harmless typos." and verification with "Load with assistant-workflow to add, change, ...". Claude Code cuts the
+  descriptions of the least-used skills first ([skills](https://code.claude.com/docs/en/skills)), to fit 1% of the context window by default
+  (`skillListingBudgetFraction`). On the user's computer both were cut on 2026-12-24 and listed whole in all five sessions in this repository seen on 2026-12-25,
+  the first one before the trials of that day; other folders were not seen that day. Other descriptions were cut to between 143 and 166 characters. The trial cut every long description to 143, with 127 skills listed. The rest of the user's instruction text stayed, without that line.
 
   | Sixteen sessions that must load both skills | Third trial (line present, 0.2.46 descriptions) | Seventh trial (no line, new openings) |
   |---|---|---|
@@ -695,10 +696,22 @@ review. The descriptions named repository changes only.
   | D: without "rename", "Not for typos." visible | 0 of 3 | 0 of 1 |
   | E: without "settings", "Not for typos." visible | 4 of 9, unseen requests 1 of 4 | 2 of 7 (letter, packing list) |
 
-  **0.2.49 ships A.** E had done best in tuning with a visible exclusion (3 of 3 right) and then failed on the wider round, so a small round overstates a wording.
-  A has had no such round: the script, home rule, schedule time and all questions, letters and reminders were not run with it. No opening
-  tried both loads reliably and leaves typos and personal documents alone. A false load costs reading the two skills; their bodies then
-  send a question, a letter or a tiny edit straight to the work. Uncut descriptions still end with the exclusions, but A was not tried uncut.
+  E had done best in tuning with a visible exclusion (3 of 3 right) and then failed on the wider round, so a small round overstates a wording.
+- **Ninth trial, 2026-12-25, a full round on A.** Same setup, 30 sessions, $5.73.
+
+  | Request | Loaded both before the change |
+  |---|---|
+  | The eight known changes (14 sessions) | 11; missed: moving the task twice, firewall port once |
+  | New changes (4 sessions) | 2; missed: keep only the newest logs, take off printer software (none was found) |
+  | Typo | 3 of 3 |
+  | Letter or packing list saved as a file | 3 of 3 |
+  | Reminder | 1 of 1 |
+  | Question, listing, pausing or running something | 0 of 5 |
+
+- **No wording from these trials was adopted.** A loads both in 13 of 18, against 12 of 16 for the 0.2.48 wording listed whole and 10 of 16 for the line in the
+  instruction text, but in 7 of 7 typos, documents and reminders too, where those two had none. The samples are too small to call 13 of 18 an improvement. The 0.2.48
+  descriptions stay. They fit someone whose descriptions are listed whole. Limits: the 0.2.48 wording was not tried cut, or whole beside 120 skills;
+  what a false load costs after the skills have loaded was not measured; the trial sessions also raised this computer's usage count for workflow, which can keep its description whole there.
 - **Not adopted: a first step inside workflow** that asks for verification before looking further. No model has tried it, and it does not decide whether
   workflow loads.
 - **R-DESC-7.** Checked with no model call on host 2.1.358, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and
