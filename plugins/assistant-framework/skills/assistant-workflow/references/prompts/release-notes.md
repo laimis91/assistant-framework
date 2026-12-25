@@ -20,7 +20,7 @@ Skip for: internal refactors with no user-visible impact (those get CHANGELOG en
 Collect these before writing:
 
 - **The plan:** What was the goal? What approach was chosen?
-- **Changes:** the changed files and commit messages since the base branch, which is not always `main`
+- **Changes:** the changed files and commit messages on this branch since it left its base branch, which is not always `main`
 - **Test results:** What new tests were added? What do they verify?
 - **Migration notes:** Any schema changes, config changes, or setup steps?
 

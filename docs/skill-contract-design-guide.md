@@ -72,8 +72,8 @@ skill loads (R-MP-17, D-MP-16).
 Write the result the agent must reach or check, not the tool that gets there:
 "open each page and check its content", not "use WebFetch". Hosts have different
 tools, and their names change. Leave out how to make tool calls, such as
-batching reads, and do not name an agent that may not be installed; name the
-role.
+batching reads. Name the role a subagent takes; give an agent's name only as a
+mapping for when it is installed, with what to do when it is not.
 
 Keep an exact command, setting or option when its exact form is the requirement:
 
