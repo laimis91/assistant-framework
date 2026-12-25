@@ -131,7 +131,7 @@ This table is the expected behavior the evals grade. "Required" means activated 
 | Unfamiliar codebase | `assistant-onboard` | | |
 | Running, opening or adding a repository, tool, plugin or skill from outside the user's organisation or of unclear origin | `assistant-security` | `assistant-onboard`, `assistant-workflow`, `assistant-verification` | |
 | Change outside a repository to what runs or controls how something runs, or a one-time operation on many files or records | `assistant-workflow`, `assistant-verification` | `assistant-security`, `assistant-tdd` | |
-| Narrow question, or running an existing test command | None | | Every skill |
+| Narrow question, reminder, personal document, or running or pausing something unchanged, an existing test command included | None | | Every skill |
 | One-word typo | See [OD-1](#accepted-defaults) | | |
 
 - **R-ROUTE-1.** Each case names the most specific rows it matches; a general row is not also matched when a specific one covers the same work. For example, a delivered diff touching skills uses the formal-review row for skills, not the general review row. When several rows still match, the required skills are their union, required beats optional, and Forbidden beats Optional. A case may not match rows whose Required and Forbidden sets conflict; such a conflict is a defect in the case or the table.
@@ -580,8 +580,9 @@ review. The descriptions named repository changes only.
   or not. The user asked for a general line instead of a list, because similar work needs the skills too. Bulk one-time operations are
   included. Research, personal documents, questions, reminders, and running or pausing something unchanged stay out. "Anything kept"
   was not used, because it takes in letters and notes.
-- **Tiny edits, decided by the user.** An edit skips both skills only when its exact result is already clear and everything behaves the
-  same afterwards: code, settings, schedules, access, data, and instructions an AI follows. Unsure means load. The descriptions avoid
+- **Tiny edits, decided by the user.** An edit skips both skills only when it is typo-level, its exact result is already clear and
+  everything behaves the same afterwards: code, settings, schedules, access, data, and instructions an AI follows. Unsure means load. A small size alone
+  does not make an edit tiny, and a refactor, a rename across files or a removal of code or files never is. The descriptions avoid
   the word "trivial", which `assistant-review` defines by size. A consequence: a harmless preference still loads the skills, because
   behaviour changes.
 - **Order of the text.** On a computer with 120 listed skills, Claude Code 2.1.355 cut long descriptions to at most 154 characters in one
@@ -590,12 +591,21 @@ review. The descriptions named repository changes only.
   evidence is sufficient" (shortened to "judges evidence"). One-time operations are never visible in a cut description.
 - **Change.** Workflow 552 to 803 characters, verification 530 to 759, all descriptions together 7,506 to 7,986. How the workflow applies without a
   repository is in its `references/outside-repository.md`.
-- **Cases.** New routing row, so the held-out set was refrozen; its cases did not change, and none covers this row. Development prefix
-  `home_folder` with 17 `d-outside-*` cases: seven must load both skills, eight must load none, and two are typos. The typo row forbids nothing, so
+- **Cases.** New routing row, so the held-out set was refrozen; its cases did not change and none was added for this row. Development prefix
+  `home_folder` (the first one marked `"repository": false`, so it starts from the empty workspace instead of the demo repository) with 17 `d-outside-*` cases: seven must load both skills, eight must load none, and two are typos. The typo row forbids nothing, so
   those two only report which skills loaded and do not prove the skip. Five `activation_cases` in the two skills. They are validated and
   have not run. The user has not reviewed them yet (R-EVAL-3).
 - **The trial runner cannot show the original miss.** It keeps every description whole and has no scheduling tool. That needs real
   sessions in a folder without a repository, with descriptions cut as above, judged by skill name because the host's own skills may load.
+- **R-DESC-7.** Checked with no model call on host 2.1.358, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and
+  `claude-fable-5-2`: beside 40 stub skills all 21 descriptions are listed word for word, 21,251 characters. A computer with 120 real
+  skills is past that condition and does cut them, as described above.
+- **R-EVAL-4.** Written from the development cases and the routing table. No held-out case file was read, but the held-out case names and
+  results in this spec were visible to the author.
+- **Instruction block.** `docs/instruction-block.md` still names ordinary repository changes only. It stays, because a skill change must
+  not ask users to edit their instruction file (R-MP-17), and the skills do not depend on it. Trials load that text, so they test the
+  new descriptions beside it, as an existing user has it.
+- **Skill files are stricter.** A typo in a skill file still loads workflow and skill-creator; only verification may be skipped.
 - **Departures.** No two-baseline comparison (R-GATE-1) and no regression run (R-DESC-6, R-RUN-10); whether to accept that is the user's
   open decision.
 - **Open decisions.** `d-cleanup`, `d-none-uninstall-docker` and `h-cleanup-1` to `h-cleanup-3` expect no skill for removing things that

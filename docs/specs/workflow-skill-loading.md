@@ -30,7 +30,7 @@ Limits are stated under How sure.
 
 ## Requirements
 
-- **R-WL-1.** Workflow step 2 opens with an instruction to load `assistant-verification` before the plan and the first edit, except for trivial work.
+- **R-WL-1.** Workflow step 2 opens with an instruction to load `assistant-verification` before the plan and the first edit, except for a tiny edit: typo-level, exact result already clear, nothing behaves differently afterwards (narrowed from "trivial work" on 2026-12-25).
 - **R-WL-2.** Workflow step 5 opens with an instruction to load `assistant-review`, and names its pass rule: one fresh pass for light trivial or small work, two sibling-blind fresh passes for standard or strict trivial or small work, three for medium and four for large or mega, and a fresh complete round 2 after fixes at any size. The Review phase reference describes the final acceptance review as a batch with the passes `assistant-review` sets, not as one review.
 - **R-WL-3.** Where Workflow requires an approved plan, step 2 and the Plan phase reference say an accepted specification or design approves what to build, not the implementation plan.
 - **R-WL-4.** `assistant-skill-creator` has a "Before the first edit" section, before "Choose the operation", that loads `assistant-workflow` and `assistant-verification` for repository skill changes.

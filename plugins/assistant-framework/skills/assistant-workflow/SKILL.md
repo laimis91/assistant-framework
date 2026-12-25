@@ -39,8 +39,11 @@ Use the reuse-first ordering in the Build reference before creating code or help
 - Load [state reconciliation](references/task-state-reconciliation.md) before
   trusting persisted state.
 - A question, a reminder, a personal document, or running or pausing something
-  unchanged needs none of this: do it directly.
-- For a change outside a repository, load [outside a repository](references/outside-repository.md)
+  unchanged needs no plan, verification or review from this workflow: do it
+  directly. The security and AI usage bullets above still apply, for example to
+  an unfamiliar repository, a production system or a destructive script.
+- For a change outside a repository, or a one-time operation on many files or
+  records, load [outside a repository](references/outside-repository.md)
   before the first edit. Save and check a way back first, keep secret values out
   of it, and ask before replacing or deleting anything that has none.
 - Lead every stop for a decision with the [decision card](references/operating-guidance.md#decision-stops).
@@ -70,10 +73,11 @@ Use the reuse-first ordering in the Build reference before creating code or help
    refresh the canonical decision for material claims, credible failures, and
    binding project requirements. Preserve its CheckSpecs and TddChoice. Only
    a tiny edit may skip assistant-verification and go to Build without a plan,
-   carrying its known and binding checks. An edit is tiny when its exact result
-   is already clear and everything behaves the same afterwards: code, settings,
-   schedules, access, data, and instructions an AI follows. Size does not decide,
-   and unsure means not tiny. Any other change loads it before its first
+   carrying its known and binding checks. An edit is tiny when it is typo-level,
+   its exact result is already clear, and everything behaves the same afterwards:
+   code, settings, schedules, access, data, and instructions an AI follows. A
+   small size alone does not make an edit tiny, a refactor, a rename across files
+   or a removal of code or files never is, and unsure means not tiny. Any other change loads it before its first
    edit, even a small review-comment fix, CI fix, cleanup or deletion; bounded
    small work can then use a short inline plan without waiting. Medium+, risky,
    destructive, public-contract/data/security, or material scope changes, and

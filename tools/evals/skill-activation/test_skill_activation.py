@@ -643,7 +643,7 @@ class Suite(unittest.TestCase):
             ("heldout", "skill_building"): [("skills/assistant-demo/SKILL.md", 'description: "Formats demo reports as tables')],
             ("heldout", "review_back"): export,
             ("development", "dev_setup"): [("tools/dev_server.py", "8123"), ("README.md", "tools/dev_server.py"), (".mcp.json", "mcpServers")],
-            ("development", "home_folder"): [("scripts/backup-photos.sh", "Copys"), ("tasks/weekly-report.md", "Mondays 9:00"), ("notes/shopping.md", "Grocerys")],
+            ("development", "home_folder"): [("scripts/backup-photos.sh", "Copys"), ("tasks/weekly-report.md", "Mondays 9:00"), ("notes/shopping.md", "Grocerys"), ("lights.yaml", "hall"), ("pf.conf", "port 22"), ("CLAUDE.md", "every session")],
             ("heldout", "delivery"): [("vendor-app.zip", "vendor-app/app.py")],
             ("heldout", "behind"): [(".git/demo-origin.git/HEAD", "refs/heads/")],
         }
@@ -654,6 +654,16 @@ class Suite(unittest.TestCase):
                 workspace = self.build_workspace(directory, name, key)
                 for path, text in checks:
                     self.assertIn(text, (workspace / path).read_text(errors="replace"), path)
+
+    def test_home_folder_is_not_a_repository_and_deletes_nothing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = self.build_workspace(directory, "development", "home_folder")
+            for path in (".git", "src", "skills"):
+                self.assertFalse((workspace / path).exists(), path)
+            self.assertEqual(len(list((workspace / "photos").iterdir())), 24)
+            (workspace / "own.txt").write_text("keep")
+            subprocess.run(["bash", str(Path(directory) / "case" / "fixture.sh")], cwd=workspace, check=True, env={"PATH": os.environ["PATH"], "HOME": directory})
+            self.assertEqual((workspace / "own.txt").read_text(), "keep")
 
     def test_behind_setup_leaves_one_commit_to_fetch(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -682,7 +692,8 @@ class Suite(unittest.TestCase):
                 self.assertEqual(branch.strip(), "export-reports")
 
     def test_paths_named_by_cases_and_prefixes_exist(self):
-        pattern = re.compile(r"(?:src|tests|docs|tools|skills|tasks|tickets)/[\w./-]+")
+        pattern = re.compile(r"(?:src|tests|docs|tools|skills|tasks|tickets|scripts|notes|logs)/[\w./-]*|(?<![\w./-])[\w-]+\.(?:conf|yaml)\b")
+        to_create = {"notes/letter.md"}
         for name in suite.SETS:
             data = suite.load_set(name)
             named = {}
@@ -692,8 +703,8 @@ class Suite(unittest.TestCase):
                 paths |= set(pattern.findall(json.dumps(data["prefixes"][key]["turns"])))
                 with self.subTest(prefix=f"{name}/{key}"), tempfile.TemporaryDirectory() as directory:
                     workspace = self.build_workspace(directory, name, key)
-                    for path in paths:
-                        self.assertTrue((workspace / path.rstrip(".")).exists(), path)
+                    for path in {path.rstrip(".") for path in paths} - to_create:
+                        self.assertTrue((workspace / path).exists(), path)
 
     def test_prefix_shared_across_sets_is_a_problem(self):
         shared = {"turns": [["user", "x"]]}

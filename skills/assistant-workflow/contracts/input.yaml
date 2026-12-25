@@ -319,7 +319,7 @@ fields:
     required: false
     enum_values: [none, inline, approval_required]
     description: "requires explicit plan approval before implementation work; prepare_only readiness never waits for implementation approval."
-    validation: "prepare_only at any size uses none unless an explicit readiness plan, which uses inline and never waits. For execution_intent != prepare_only, approval_required applies to medium+/risk/policy/scope/blocking sentinel finding/explicit; none trivial-safe, inline bounded-small."
+    validation: "prepare_only at any size uses none unless an explicit readiness plan, which uses inline and never waits. For execution_intent != prepare_only, approval_required applies to medium+/risk/policy/scope/blocking sentinel finding/explicit; none only for a tiny edit as SKILL.md step 2 defines it, inline bounded-small."
     on_fail: "For execution_intent == prepare_only, set none unless the user explicitly requested a readiness Plan, then set inline and continue without waiting. For execution_intent != prepare_only, re-triage and use approval_required only when its execution triggers apply."
     default: none
     on_missing: infer

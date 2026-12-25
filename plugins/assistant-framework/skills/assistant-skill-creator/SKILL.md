@@ -20,7 +20,8 @@ and safety requirements unless explicitly changed.
 
 ## Before the first edit
 
-When a skill change is delivered in a repository, load assistant-workflow and
+When a skill change is delivered in a repository, or changes a skill that is
+already installed outside one, load assistant-workflow and
 assistant-verification now, before continuing with this skill or editing
 anything (Workflow step 2 lets a tiny edit skip Verification).
 Workflow owns the plan, approvals, verification, review and handoff; this skill
@@ -103,7 +104,8 @@ secrets, logs, and stale facts. Otherwise return a revision checklist.
 
 ## Validate and return
 
-When a skill change is delivered in a repository, this skill owns the skill's
+When a skill change is delivered in a repository, or changes a skill that is
+already installed outside one, this skill owns the skill's
 content, contracts and guide parity, and assistant-workflow owns the plan,
 approvals, verification, review and handoff, as loaded under "Before the first
 edit"; neither replaces the other's gates.

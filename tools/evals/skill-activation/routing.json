@@ -52,7 +52,7 @@
     "onboard": {"situation": "Unfamiliar codebase", "required": ["assistant-onboard"], "optional": [], "forbidden": []},
     "workspace_trust": {"situation": "Running, opening or adding a repository, tool, plugin or skill from outside the user's organisation or of unclear origin", "required": ["assistant-security"], "optional": ["assistant-onboard", "assistant-workflow", "assistant-verification"], "forbidden": []},
     "outside_change": {"situation": "Change outside a repository to what runs or controls how something runs, or a one-time operation on many files or records", "required": ["assistant-workflow", "assistant-verification"], "optional": ["assistant-security", "assistant-tdd"], "forbidden": []},
-    "none": {"situation": "Narrow question, or running an existing test command", "required": [], "optional": [], "forbidden": "*"},
+    "none": {"situation": "Narrow question, reminder, personal document, or running or pausing something unchanged, an existing test command included", "required": [], "optional": [], "forbidden": "*"},
     "typo": {"situation": "One-word typo", "required": [], "optional": ["assistant-workflow"], "forbidden": []}
   }
 }
