@@ -638,15 +638,18 @@ review. The descriptions named repository changes only.
   | Asked a question and changed nothing, so no verdict | 5 | 4 (moving and removing the task) |
 
   Script, home rule, agent rule, schedule time and firewall port loaded both in all ten runs, in the first reply. The line does not
-  name one-time operations on many files, which still loaded neither. The typo and no-skill cases have not run with this line.
+  name one-time operations on many files, which still loaded neither.
+- **Fourth trial, 2026-12-25, the same changed line.** The two typo cases and six of the eight no-skill cases (explain, list, pause,
+  reminder, letter, run), once each: none of the eight sessions loaded a skill, and both typos were fixed directly. `d-outside-howto`
+  and `d-outside-fact` were not run with this line.
 - **R-DESC-7.** Checked with no model call on host 2.1.358, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and
   `claude-fable-5-2`: beside 40 stub skills all 21 descriptions are listed word for word, 21,251 characters, measured when all descriptions together were 7,986 characters. A computer with 120 real
   skills is past that condition and does cut them, as described above.
 - **R-EVAL-4.** Written from the development cases and the routing table. No held-out case file was read, but the held-out case names and
   results in this spec were visible to the author.
-- **Instruction block.** `docs/instruction-block.md` still names ordinary repository changes only. It stays, because a skill change must
-  not ask users to edit their instruction file (R-MP-17), and the skills do not depend on it. Trials load that text, so they test the
-  new descriptions beside it, as an existing user has it.
+- **Instruction block.** `docs/instruction-block.md` carries the line from the third trial since 2026-12-25, by the user's decision. The
+  block stays optional and the skills do not depend on it (R-MP-17). Someone who keeps an older copy loses nothing they had, but small
+  direct changes outside a repository will more often run without the skills, as the second trial shows.
 - **Skill files are stricter.** A typo in a skill file still loads workflow and skill-creator; only verification may be skipped.
 - **Departures.** No two-baseline comparison (R-GATE-1) and no regression run (R-DESC-6, R-RUN-10); whether to accept that is the user's
   open decision.
