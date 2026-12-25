@@ -2,7 +2,7 @@
 
 Status: **implemented for `deepseek-flash`, candidate c1 adopted; see [Current state](#current-state).** Date: 2026-11-03, updated 2026-11-14. Rationale and sources: [skill activation research](../research/skill-activation-research-2026-11-02.md). Measured benefit applies only to the model and host stated in Current state.
 
-Update 2026-12-25: `assistant-workflow` and `assistant-verification` also cover work outside a repository and leave tiny edits out. **Since 0.2.48, 12 of 16 small trial sessions that should load both did, with the plugin alone, no instruction text and descriptions listed whole**; with many skills installed the descriptions are cut and the present wording is untried; see [Work outside a repository and tiny edits](#work-outside-a-repository-and-tiny-edits-2026-12-25).
+Update 2026-12-25: `assistant-workflow` and `assistant-verification` also cover work outside a repository and leave tiny edits out. **Since 0.2.48, 12 of 16 small trial sessions that should load both did, with the plugin alone, no instruction text and descriptions listed whole**; six wordings were tried with cut descriptions and none adopted, because the best one loaded both in 13 of 18 sessions that should, but also for every typo, letter and reminder; see [Work outside a repository and tiny edits](#work-outside-a-repository-and-tiny-edits-2026-12-25).
 
 Update 2026-12-25: the description of `assistant-security` also names unfamiliar repositories and tools. It was tested on Claude, not on `deepseek-flash`; see [Unfamiliar repositories and tools](#unfamiliar-repositories-and-tools-2026-12-25).
 
@@ -649,11 +649,11 @@ review. The descriptions named repository changes only.
   changed line gave the same counts as the third trial and was not adopted.
 - **Fifth and sixth trial, 2026-12-25, as a new marketplace user.** Same model and host, only this plugin beside the host's own skills, no
   instruction text from the user, no hook, and about 36 skills listed, so every description was whole. The same 24 sessions each time: the
-  eight must-load cases twice and the eight others once. The fifth used the 0.2.46 descriptions. The sixth used the present ones, which open with
+  eight must-load cases twice and the eight others once. The fifth used the 0.2.46 descriptions. The sixth used the 0.2.48 ones, which open with
   "Load first when asked to add, change, move, rename or delete files, settings, rules or anything that runs" (workflow) and "Load with
   assistant-workflow when asked to ..." (verification).
 
-  | | 0.2.46 descriptions | Present descriptions |
+  | | 0.2.46 descriptions | 0.2.48 descriptions |
   |---|---|---|
   | Must load both: loaded both before the change | 9 of 16 | 12 of 16 |
   | Loaded only workflow, then made the change | 1 (photo renaming) | 0 |
@@ -664,13 +664,65 @@ review. The descriptions named repository changes only.
   **Deleting a scheduled task still loads neither skill**: the session looks for the task and then deletes it. In both moving sessions the
   host's own `schedule` skill loaded instead. Limits: two runs per case; the wording was improved on the same cases it was then tried
   on, so new requests may do worse; sessions stopped once both skills had loaded, so this shows loading only; no request inside a
-  repository and no request for a neighbouring skill was run with the present wording; and it has not been tried on another model or with cut
-  descriptions, where "Not for reminders, personal documents" is hidden, so a letter saved as a file may load the skills there. The author
+  repository and no request for a neighbouring skill was run with the 0.2.48 wording; and it was not tried on another model or with cut
+  descriptions, where "Not for reminders, personal documents" is hidden, so a letter saved as a file may load the skills there (it did with two other wordings, see the eighth and ninth trials). The author
   sorted the sessions by reading them, and the result files do not record that split. In five of the nine 0.2.46 sessions a shell command came
   before both skills had loaded: three only looked around, and what the other two did (home rule, firewall port) was not seen.
+- **Seventh trial, 2026-12-25, cut descriptions, the third trial's line left out, no hook.** Workflow opened with "Load before any tool or skill to add, change, move, rename or delete files, settings, tasks or anything
+  that runs. Not for harmless typos." and verification with "Load with assistant-workflow to add, change, ...". Claude Code cuts the
+  descriptions of the least-used skills first ([skills](https://code.claude.com/docs/en/skills)), to fit 1% of the context window by default
+  (`skillListingBudgetFraction`). On one computer with about 120 skills,
+  both were cut on one day and listed whole the next, before any trial of that day; only one folder was checked on the second day. Other descriptions were cut to between 143 and 166 characters. The trial cut every long description to 143, with 127 skills listed. The rest of the user's instruction text stayed, without that line.
+
+  | Sixteen sessions that must load both skills | Third trial (line present, 0.2.46 descriptions) | Seventh trial (no line, new openings) |
+  |---|---|---|
+  | Loaded workflow before any change | 10 | 16 |
+  | Loaded both before the change | 10 | 4 (script once, schedule time twice, home rule once) |
+  | Loaded neither | 6 | 0 |
+
+  **Deleting and moving the task now load workflow in all four sessions, but verification loads in none of them.** Without verification, both deletions still saved a copy first.
+  Workflow asks for verification only in its step 2, and the cut hides "Pairs with assistant-verification"; that this explains the misses is a
+  guess. The run stopped at its $6 cap after 20 of 26 sessions ($5.97): both typos, explain and list
+  loaded nothing; pause, reminder, letter, run and two new delete and move requests did not run. So this trial says nothing about false loads for the letter and the reminder,
+  where a cut description hides the exclusion; the eighth and ninth trials ran them with other wordings.
+- **Eighth trial, 2026-12-25, tuning the descriptions only.** Same setup, 0.2.48 skill bodies, 39 sessions, $7.68 of $8. Both descriptions open with "Load
+  with" the other skill, "before any tool ...", and differ in what the first 143 characters still show:
+
+  | Visible opening (after "Load with ... before any tool") | Should load both: did | Typo, letter, question and similar: loaded both |
+  |---|---|---|
+  | A: "or skill to add, change, move, rename or delete files, settings, tasks or anything that ..." | 7 of 8, unseen requests 2 of 3 | 1 of 1 (typo) |
+  | B: as A without "or skill", ends "Not for ..." | 3 of 3 | 1 of 2 (typo) |
+  | C: without "rename" and "tasks", exclusion of typos partly visible | 1 of 2 | 0 of 3 |
+  | D: without "rename", "Not for typos." visible | 0 of 3 | 0 of 1 |
+  | E: without "settings", "Not for typos." visible | 4 of 9, unseen requests 1 of 4 | 2 of 7 (letter, packing list) |
+
+  E had done best in tuning with a visible exclusion (3 of 3 right) and then failed on the wider round, so a small round overstates a wording.
+- **Ninth trial, 2026-12-25, a full round on A.** Same setup, 30 sessions, $5.73. In the eighth and ninth trials a session stopped once both
+  skills had loaded, at its first file edit, or after 4 or 6 replies (8 in the seventh), so they show loading only. In two of the 11 sessions below (removal,
+  home rule) and in C's one success above, a shell command came before the skills in the same reply, and what it did was not seen.
+
+  | Request | Loaded both before the change |
+  |---|---|
+  | The eight known changes (14 sessions) | 11; missed: moving the task twice, firewall port once |
+  | New changes (4 sessions) | 2; missed: keep only the newest logs, take off printer software (none was found) |
+  | Typo | 3 of 3 |
+  | Letter or packing list saved as a file | 3 of 3 |
+  | Reminder | 1 of 1 |
+  | Question, listing, pausing or running something | 0 of 5 |
+
+  Of the five misses, only the firewall port and the log rule went ahead with a change; both moving sessions asked first and changed nothing, and the
+  printer session found nothing to remove. The eighth trial's counts also include sessions that only asked: one of C's misses, two of D's and two of E's.
+
+- **No wording from these trials was adopted.** A loads both in 13 of 18, against 12 of 16 for the 0.2.48 wording listed whole and 10 of 16 for the line in the
+  instruction text, but in 7 of 7 typos, documents and reminders too, where those two had none. 13 of 18 is no better than the 0.2.48 wording (on the known cases alone, 11 of 14), and the setups and
+  requests differ, so the three figures are only a rough comparison. The 0.2.48
+  descriptions stay. They fit someone whose descriptions are listed whole. Limits: the 0.2.48 wording was not tried cut, or whole beside 120 skills;
+  what a false load costs after the skills have loaded was not measured; the trial sessions also raised this computer's usage count for workflow, which can keep its description whole there.
+- **Not adopted: a first step inside workflow** that asks for verification before looking further. No model has tried it, and it does not decide whether
+  workflow loads.
 - **R-DESC-7.** Checked with no model call on host 2.1.358, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and
   `claude-fable-5-2`: beside 40 stub skills all 21 descriptions of 0.2.48 are listed word for word, 8,182 characters together, in a listing of about 20,900 characters or less. A computer with 120 real
-  skills is past that condition and does cut them, as described above.
+  skills is past that condition: it cuts the least-used descriptions first, so these can be cut or whole there, as described above.
 - **R-EVAL-4.** Written from the development cases and the routing table. No held-out case file was read, but the held-out case names and
   results in this spec were visible to the author.
 - **Instruction block.** `docs/instruction-block.md` carries the line from the third trial since 2026-12-25, by the user's decision. A
