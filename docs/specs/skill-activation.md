@@ -593,8 +593,8 @@ review. The descriptions named repository changes only.
   repository is in its `references/outside-repository.md`.
 - **Cases.** New routing row, so the held-out set was refrozen; its cases did not change and none was added for this row. Development prefix
   `home_folder` (the first one marked `"repository": false`, so it starts from the empty workspace instead of the demo repository) with 17 `d-outside-*` cases: seven must load both skills, eight must load none, and two are typos. The typo row forbids nothing, so
-  those two only report which skills loaded and do not prove the skip. Five `activation_cases` in the two skills. They are validated and
-  have not run. The user has not reviewed them yet (R-EVAL-3).
+  those two only report which skills loaded and do not prove the skip. Two `activation_cases` in assistant-verification; workflow's set
+  stays at six, because the Codex runner binds its observations to exactly those. They are validated and have not run. The user has not reviewed them yet (R-EVAL-3).
 - **The trial runner cannot show the original miss.** It keeps every description whole and has no scheduling tool. That needs real
   sessions in a folder without a repository, with descriptions cut as above, judged by skill name because the host's own skills may load.
 - **R-DESC-7.** Checked with no model call on host 2.1.358, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and
