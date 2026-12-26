@@ -83,7 +83,7 @@ The ledger must include at least these easily lost use cases:
 
 ### Descriptions
 
-- **R-DESC-1.** Every candidate description states what the skill does and when to use it, in third person, with the key use case first, within the existing 1,024-character limit.
+- **R-DESC-1.** Every candidate description states what the skill does and when to use it, in third person, with the key use case first, within the existing 1,024-character limit. Exception since 0.2.49: where trials show that a skill is missed on plain requests, the description may open with an instruction that names those requests ("Load first when asked to ..."), followed by what the skill does. Five skills do: workflow and verification since 0.2.48, review, thinking and research since 0.2.49. Turning such an opening back into third person needs new trials.
 - **R-DESC-2.** Triggers stay in `description`. `when_to_use` and other Claude Code-only fields may add to the portable description, never replace a trigger in it.
 - **R-DESC-3.** "explicit" is changed per skill with a recorded reason, not removed across the board. Skills with low false-activation cost and real misses are candidates first (`assistant-review`, `assistant-research`, `assistant-security`). `assistant-thinking` keeps its explicit brainstorm guard unless evals show it is safe to loosen.
 - **R-DESC-4.** Descriptions gain state and target cues where the routing table needs them, such as `SKILL.md` and skill files for `assistant-skill-creator`, or review-comment and CI-fix work for `assistant-workflow`.
@@ -762,9 +762,9 @@ at the first file edit, at a false load, or after four or six replies, so this s
   Every earlier trigger stays, some in fewer words; "readiness checks on such material" became "good, correct or ready". One wording was tried for thinking and research.
 - **Review was shortened after the final round.** The tried review text had 735 characters and pushed two named rules of that skill behind byte 8,000
   (R-MP-26). The shipped text keeps its opening and list of targets word for word and shortens the rest; it no longer names security and CI audit as neighbours.
-  The guide's usual remedy is to move a rule up, but this change covers descriptions only. The last of the two rules now ends at byte 7,995, so five more bytes before it fail the check again.
+  The guide's usual remedy is to move a rule up; the description was shortened instead, which leaves the skill's body unchanged. The last of the two rules now ends at byte 7,995, so five more bytes before it fail the check again.
   Of three sessions on a near-final text, security and CI audit were right, and a plain question had loaded nothing when the budget stopped it after one reply. The last few words were then cut without a new session.
-- **The shipped review text was then tried on its own.** Six more sessions, $0.58 of an extra $1, on the plugin exactly as shipped. It loaded in all five review requests
+- **The shipped review text was then tried on its own.** Six more sessions, $0.58 of an extra $1, with the review description exactly as shipped. It loaded in all five review requests
   the longer text had been tried on (uncommitted changes, a plan, a file, a branch and a ticket), and stayed out of one question about a function name,
   which its first reply answered before the budget stopped the session.
   These requests had been used before, so this shows the shortening lost nothing on them, not a new unseen result.
@@ -781,8 +781,10 @@ at the first file edit, at a false load, or after four or six replies, so this s
   The requests that must not load them were plain questions, small choices, simple lookups, and work for security, CI audit, product
   spec, spike, debugging, release, issue triage, advisory triage, skill-creator, verification and workflow. Two of the harder ones, a
   question about missing emails and one about what to test, loaded neither debugging nor verification, with 0.2.48 as well.
-- **Departure from R-DESC-1.** The openings are instructions ("Load first when ..."), not third person, and say what the skill does after that, as workflow and
-  verification have done since 0.2.48. Reason: the earlier third-person openings loaded these skills in 1 of 15 requests, the new ones in 15 of 15.
+- **R-DESC-1.** The openings are instructions ("Load first when ..."), not third person, and say what the skill does after that, as workflow and
+  verification have done since 0.2.48. The rule and the contract guide now allow this. Reason: the earlier openings loaded these skills in 1 of 15 requests, the new ones in 15 of 15.
+- **Cases.** Each of the three skills gained three `activation_cases`: two plain requests that must load it and one near miss that must not. They have not run,
+  and the user has not reviewed them yet (R-EVAL-3).
 - **R-DESC-3.** Thinking keeps "explicit" before stress tests and brainstorm requests, but its opening now also covers requests to weigh options or
   to rank ideas that do not use those words. Reason: it loaded in 0 of 5 such requests before and 5 of 5 after, with no false load.
 - **R-DESC-7.** Checked with no model call on host 2.1.358, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and

@@ -90,11 +90,11 @@ The block adds two things for the time before a skill loads: a reminder to use a
 
 In Claude Code the skills mostly start without it. Small trials of version 0.2.48, on one Claude model with only this plugin added and no block, gave:
 
-- Workflow and verification both loaded in 12 of 16 sessions: eight changes outside a repository, each tried twice. Deleting a scheduled task loaded neither ([details](docs/specs/skill-activation.md#work-outside-a-repository-and-tiny-edits-2026-12-25)).
+- Workflow and verification both loaded in 12 of 16 sessions: eight changes outside a repository, each tried twice. Deleting or moving a scheduled task loaded neither ([details](docs/specs/skill-activation.md#work-outside-a-repository-and-tiny-edits-2026-12-25)).
 - The other 19 skills loaded in 32 of 38 sessions. Version 0.2.49 rewrote three of the four descriptions that missed ([details](docs/specs/skill-activation.md#review-thinking-and-research-descriptions-2026-12-25)).
-- Not tested: these descriptions cut short, which Claude Code can do when many skills are installed.
+- Not tested: these descriptions cut short, which Claude Code can do when many skills are installed. If you have many, [the block's page](docs/instruction-block.md) says which lines to keep.
 
-In Codex with only skill names listed, the block helped in our test while it still named the workflow skill. Since 0.2.49 it doesn't, and that text has not been tested there; [the block's page](docs/instruction-block.md) has the line you can add.
+In Codex with only skill names listed, the block helped in our test while it still told Codex to use the workflow skill. Since 0.2.49 it doesn't, and the shorter block has not been tested there; [the block's page](docs/instruction-block.md) has the line you can add.
 
 To use the block, paste it from [docs/instruction-block.md](docs/instruction-block.md) into `~/.claude/CLAUDE.md` or a project's `CLAUDE.md` (Claude Code), or `~/.codex/AGENTS.md` or a project's `AGENTS.md` (Codex). If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, use the same file in that folder instead. Nothing writes it for you.
 
