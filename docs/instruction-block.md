@@ -11,7 +11,9 @@ It holds only what applies before a skill loads. Rules that a skill needs ship w
 
 In 0.2.49 the lines under "Skills" that told Claude or Codex to load assistant-workflow and assistant-verification were taken out, because the two skills' own descriptions now ask for that. Taking them out of your copy is optional.
 
-In Claude Code, consider keeping them if you have many skills installed, because it then cuts descriptions short. In [small trials with about 128 skills listed](specs/skill-activation.md#work-outside-a-repository-and-tiny-edits-2026-12-25), on nearly the 0.2.46 descriptions, both skills loaded in 10 of 16 sessions with the first of those lines, and in 4 of 16 with an older line that named only repository changes. The 0.2.48 descriptions have not been tried cut short.
+In Claude Code, consider keeping them, or adding the first one back under "Skills", if you have many skills installed, because it can then cut descriptions short. In [small trials with about 128 skills listed](specs/skill-activation.md#work-outside-a-repository-and-tiny-edits-2026-12-25), on nearly the 0.2.46 descriptions, both skills loaded in 10 of 16 sessions with the first of those lines, and in 4 of 16 with an older line that named only repository changes. The 0.2.48 descriptions have not been tried cut short. That first line is:
+
+> - Before adding, changing or removing anything that runs or controls how something runs, in a repository or not and even for one line, load assistant-workflow and assistant-verification when they are installed. Skip both only for a typo whose exact fix is clear and that changes no behavior.
 
 Codex shows only skill names by default, not descriptions ([how to change that](../README.md#install-from-the-marketplace)). If you leave it that way, keep those lines, or add this one under "Skills" in your copy. It is the line the block had when it [helped in our Codex test](specs/plugin-marketplace-packaging.md#codex-skill-listing-test-2026-12-18); the block without it has not been tested there:
 
