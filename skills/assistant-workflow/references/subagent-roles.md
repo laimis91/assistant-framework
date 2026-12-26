@@ -61,6 +61,10 @@ no implementation approval.
 
 ## Reviewer dispatch (review rounds)
 
+Before you dispatch a Code Reviewer, Reviewer or QA Evaluator, load the
+assistant-review skill unless its `SKILL.md` is already in your context. It sets
+the scope, passes and rounds; its role prompts alone do not.
+
 Start a newly created agent in the Code Reviewer role: by its configured name when
 it is installed, otherwise with the role prompt named under
 [Fallback](#fallback-agents-not-installed). Then give it the task below.
@@ -135,6 +139,6 @@ When no framework agent definitions are installed, the normal case for a plugin 
 | Reviewer compatibility | `general-purpose` or nearest read-only reviewer | Strongest / deep reasoning |
 | QA Evaluator | `general-purpose` or nearest read-only evaluator | Strongest / deep reasoning |
 
-When using fallback types, include the full role instructions in the dispatch prompt (the agent won't have a built-in system prompt for the role). Use the provider-neutral role prompt shipped with the owning skill: assistant-review's `references/roles/` for Code Reviewer, Reviewer compatibility and QA Evaluator; assistant-research's `references/roles/` for the research lens and peer roles; this skill's `references/roles/` for Code Mapper, Explorer, Architect, Builder/Tester and the writers. A user's own subagent setup may take the same role prompt. Formal review, QA and research-lens isolation still need a newly created fresh agent.
+When using fallback types, include the full role instructions in the dispatch prompt (the agent won't have a built-in system prompt for the role). Load the owning skill first, unless its `SKILL.md` is already in your context, then use the provider-neutral role prompt it ships: assistant-review's `references/roles/` for Code Reviewer, Reviewer compatibility and QA Evaluator; assistant-research's `references/roles/` for the research lens and peer roles; this skill's `references/roles/` for Code Mapper, Explorer, Architect, Builder/Tester and the writers. A user's own subagent setup may take the same role prompt. Formal review, QA and research-lens isolation still need a newly created fresh agent.
 
 Writer selection is owned by the Orchestrator; load `subagent-dispatch.md#concrete-writer-selection` for the four actual-evidence conditions, intelligent default, provider mapping, stale evidence stop, and compatibility rules. CodeWriter remains a logical role; concrete names do not weaken its verification, TDD, status, partial-work or independent-review contract.

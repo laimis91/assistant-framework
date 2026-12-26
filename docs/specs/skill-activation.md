@@ -790,8 +790,10 @@ at the first file edit, at a false load, or after four or six replies, so this s
 - **Limits.** Each request ran once per wording, on one model. Sixteen of the 31 new-wording sessions that must not load the three skills ended
   with the reply that loaded the wanted skill, so a false load later in the session would not have been seen. Not tried: descriptions cut short beside many skills, Codex, held-out cases, later turns of a
   conversation, or requests about personal matters outside a repository. No two-baseline comparison (R-GATE-1) and no regression run (R-DESC-6, R-RUN-10); merging accepts that.
-- **Open decision.** `assistant-workflow` step 5 says to load assistant-review, but `references/subagent-roles.md` also points straight to
-  that skill's reviewer role prompts, so a session can use them without loading the skill. Whether that caused earlier misses is not tested, and the text is unchanged.
+- **Shortcut closed (2026-12-26).** `assistant-workflow` step 5 says to load assistant-review, but `references/subagent-roles.md` also pointed straight to
+  that skill's reviewer role prompts, so a session could use them without loading the skill. That file now says to load the owning skill before
+  dispatching a reviewer or using a role prompt. Whether the shortcut caused earlier misses, and whether the new text prevents them, is not tested:
+  all trials above ran before this change.
 
 ## Known limits
 
