@@ -1,6 +1,6 @@
 ---
 name: assistant-review
-description: "Reviews code and diffs (the current uncommitted changes, named files, a branch or a pull request), specs, plans, tests, documents, Jira tickets, and refinement material, fixes actionable findings, and runs one fresh re-review, or reports only in audit mode. Use for code review, C# pull requests, readiness checks on such material, and the workflow Review phase; QA runs only when required. Assessing a skill itself belongs to assistant-skill-creator; formal review of a delivered diff stays here."
+description: "Load first when asked whether something is good, correct or ready, or to check, look over or review it: code and diffs (the current uncommitted changes, named files, a branch or a pull request), specs, plans, tests, documents, Jira tickets, and refinement material. Not for explaining. Fixes actionable findings, then re-reviews once, or reports only (audit mode). Also for C# pull requests and the workflow Review phase; QA if required. Assessing a skill belongs to assistant-skill-creator, a delivered diff here."
 ---
 
 # Review

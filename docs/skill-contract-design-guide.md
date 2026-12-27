@@ -116,8 +116,11 @@ name and description. Codex CLI 0.176.0 and later shows the model only the name
 by default, so give a new skill a name that says when to use it; a clear name
 helps there but does not replace the description. In the description, state what
 the skill does and when to use it, in third person, with the key use case first,
-and keep every trigger in `description`. Add state and
-target cues where work is easy to miss, such as review-comment, CI-fix or
+and keep every trigger in `description`. When trials show that a skill is missed
+on plain requests, the description may instead open with an instruction that
+names those requests ("Load first when asked to ..."), followed by what the skill
+does; do not turn such an opening back into third person without new trials. Add
+state and target cues where work is easy to miss, such as review-comment, CI-fix or
 skill-file work. Change a guard word such as "explicit" per skill with a recorded
 reason, not across the board. Before changing a first-class description, read
 `docs/specs/skill-activation.md`: an existing clause or positive activation case

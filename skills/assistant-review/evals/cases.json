@@ -18,7 +18,10 @@
     {
       "user_request": "Review the changes in this C# pull request.",
       "should_activate": true
-    }
+    },
+    {"user_request": "Can you check whether this file is any good before I show it to a colleague?", "should_activate": true},
+    {"user_request": "Is this plan ready to start on?", "should_activate": true},
+    {"user_request": "What does this file do?", "should_activate": false}
   ],
   "recommended_use": [
     "Run each case with the assistant-review skill instructions loaded. Cases mapped by canonical_review_finding_rule_distillation_expectations explicitly consume its retained all-ID compatibility envelope; ordinary human reviews distill only evidenced recurring/high-impact gaps.",

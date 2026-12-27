@@ -10,7 +10,10 @@
   "activation_cases": [
     {"user_request": "Research current source-backed evidence.", "should_activate": true},
     {"user_request": "Compare these technical options.", "should_activate": true},
-    {"user_request": "Choose the option from the completed research brief.", "should_activate": false}
+    {"user_request": "Choose the option from the completed research brief.", "should_activate": false},
+    {"user_request": "Which provider is cheapest right now?", "should_activate": true},
+    {"user_request": "Show me how real products handle this, with links.", "should_activate": true},
+    {"user_request": "Which file in this project sends the email?", "should_activate": false}
   ],
   "recommended_use": [
     "Run each case with the assistant-research skill instructions loaded.",

@@ -14,7 +14,10 @@
     {"user_request": "Implement the selected architecture decision.", "should_activate": false},
     {"user_request": "Generate and rank feature ideas.", "should_activate": true},
     {"user_request": "Run a quick improvement scan.", "should_activate": true},
-    {"user_request": "Implement the chosen feature idea.", "should_activate": false}
+    {"user_request": "Implement the chosen feature idea.", "should_activate": false},
+    {"user_request": "Try to talk me out of this decision.", "should_activate": true},
+    {"user_request": "Help me weigh these two options.", "should_activate": true},
+    {"user_request": "Pick either spelling, it doesn't matter.", "should_activate": false}
   ],
   "recommended_use": [
     "Run each case with the assistant-thinking skill instructions loaded.",

@@ -1,6 +1,6 @@
 ---
 name: assistant-thinking
-description: "Reason through architecture decisions and complex trade-offs, and generate and rank options. Use for explicit stress tests, debate, first principles, hypotheses, quick improvement scans, or explicit brainstorm requests."
+description: "Load first when asked to weigh options, argue for or against something, challenge a decision, or come up with and rank ideas. Not for a small choice with no real consequence. Reasons through architecture decisions and complex trade-offs, and generates and ranks options, for explicit stress tests, debate, first principles, hypotheses, quick improvement scans, or explicit brainstorm requests. Not for writing up what a product should do (assistant-product-spec) or gathering facts from sources (assistant-research)."
 ---
 
 # Think Through the Decision

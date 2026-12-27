@@ -2,6 +2,8 @@
 
 Status: **implemented for `deepseek-flash`, candidate c1 adopted; see [Current state](#current-state).** Date: 2026-11-03, updated 2026-11-14. Rationale and sources: [skill activation research](../research/skill-activation-research-2026-11-02.md). Measured benefit applies only to the model and host stated in Current state.
 
+Update 2026-12-25: since 0.2.49 `assistant-review`, `assistant-thinking` and `assistant-research` open with the plain requests they serve; see [Review, thinking and research descriptions](#review-thinking-and-research-descriptions-2026-12-25).
+
 Update 2026-12-25: `assistant-workflow` and `assistant-verification` also cover work outside a repository and leave tiny edits out. **Since 0.2.48, 12 of 16 small trial sessions that should load both did, with the plugin alone, no instruction text and descriptions listed whole**; six wordings were tried with cut descriptions and none adopted, because the best one loaded both in 13 of 18 sessions that should, but also for every typo, letter and reminder; see [Work outside a repository and tiny edits](#work-outside-a-repository-and-tiny-edits-2026-12-25).
 
 Update 2026-12-25: the description of `assistant-security` also names unfamiliar repositories and tools. It was tested on Claude, not on `deepseek-flash`; see [Unfamiliar repositories and tools](#unfamiliar-repositories-and-tools-2026-12-25).
@@ -81,7 +83,7 @@ The ledger must include at least these easily lost use cases:
 
 ### Descriptions
 
-- **R-DESC-1.** Every candidate description states what the skill does and when to use it, in third person, with the key use case first, within the existing 1,024-character limit.
+- **R-DESC-1.** Every candidate description states what the skill does and when to use it, in third person, with the key use case first, within the existing 1,024-character limit. Exception since 0.2.49: where trials show that a skill is missed on plain requests, the description may open with an instruction that names those requests ("Load first when asked to ..."), followed by what the skill does. Five skills do: workflow and verification since 0.2.48, review, thinking and research since 0.2.49. Turning such an opening back into third person needs new trials.
 - **R-DESC-2.** Triggers stay in `description`. `when_to_use` and other Claude Code-only fields may add to the portable description, never replace a trigger in it.
 - **R-DESC-3.** "explicit" is changed per skill with a recorded reason, not removed across the board. Skills with low false-activation cost and real misses are candidates first (`assistant-review`, `assistant-research`, `assistant-security`). `assistant-thinking` keeps its explicit brainstorm guard unless evals show it is safe to loosen.
 - **R-DESC-4.** Descriptions gain state and target cues where the routing table needs them, such as `SKILL.md` and skill files for `assistant-skill-creator`, or review-comment and CI-fix work for `assistant-workflow`.
@@ -181,7 +183,7 @@ This table is the expected behavior the evals grade. "Required" means activated 
   - Smoke: 4 cases, 1 repeat, 1 model, isolated.
   - Pilot: development set, 3 repeats, 1 model, isolated.
   - Full: both sets, 5 repeats, 2 models, both listing conditions.
-  - Pilot and full also add the R-RUN-10 term: 76 × 3 repeats × arms × models.
+  - Pilot and full also add the R-RUN-10 term: the number of `activation_cases` (128 since 0.2.49) × 3 repeats × arms × models.
 - **R-RUN-8. Retention.** Per-run results stay in local ignored state. Each records source commit, description hash, model, host version, listing condition, calls, tokens and time, and contains no raw prompt, response, credential or secret. Committed fixture text is not raw content, so a transient grader input may hold an `activation_cases` request; retained results use case identifiers. Temporary homes, including host-written session logs, are deleted after each run. A host run with no trace, no turns and no cost never started: it is not an observed call and leaves its batch invalid, and the batch keeps the host's run errors with the key removed. `run_trials.py --fill-from` reruns only such trials of an activation batch, on the same arm, plugin tree, suite and host, and writes the merged arm as a new batch. The report leaves out any activation batch that holds a trial that never ran.
 - **R-RUN-9. Feasibility, before building a collector.** This is a go/no-go check on:
   - whether containment from R-RUN-2 can be established;
@@ -191,7 +193,7 @@ This table is the expected behavior the evals grade. "Required" means activated 
   - whether the delivered listing can be captured, under what seeded usage history and context window size, and what evidence to fall back on if it cannot, such as the debug-log overflow warning;
   - whether `claude plugin eval` with its `tool_used: Skill` grader can be reused. It targets plugins, and this repository is not currently packaged as one;
   - whether `paths` frontmatter loads a skill in a way R-RUN-4 can observe.
-- **R-RUN-10. Existing cases.** The 76 `activation_cases` (61 at the c1 baseline; S06 and S08 to S11 and the S10 follow-up changed the set: S06 +3, S08 +6, S09 +7, S11 +3, S10 −6, #112 +2) are collected as single-turn trials at the pilot and full stages, 3 repeats each, in the isolated condition, in every arm and on the same models. The rules are:
+- **R-RUN-10. Existing cases.** The `activation_cases` (128 since 0.2.49, 76 at the 2026-11-13 run, 61 at the c1 baseline; between those two, S06 and S08 to S11 and the S10 follow-up changed the set: S06 +3, S08 +6, S09 +7, S11 +3, S10 −6, #112 +2) are collected as single-turn trials at the pilot and full stages, 3 repeats each, in the isolated condition, in every arm and on the same models. The rules are:
   - **Selection.** On a positive case, the selected skills are all those activated before the stop, so firing order does not matter. On a negative case, only the first activated skill counts, so a chained skill does not fail a neighbour's negative case.
   - **Run-only cases.** Two cases must run a command, such as "Run the existing route test command". Trials grant no Bash, so they cannot run it. They are collected anyway, because what they measure is whether a skill activates, and the report counts those trials. If a later stage grants Bash, a runner table keyed by case supplies the command, because the `activation_cases` format cannot declare it.
   - **Passing.** A case passes when a majority of its conclusive repeats agree with `should_activate`. A case with no conclusive majority is reported as inconclusive and is neither a pass nor a regression.
@@ -725,13 +727,14 @@ review. The descriptions named repository changes only.
   skills is past that condition: it cuts the least-used descriptions first, so these can be cut or whole there, as described above.
 - **R-EVAL-4.** Written from the development cases and the routing table. No held-out case file was read, but the held-out case names and
   results in this spec were visible to the author.
-- **Instruction block.** `docs/instruction-block.md` carries the line from the third trial since 2026-12-25, by the user's decision. A
-  separate line after it keeps other repository changes, such as documents, with the workflow; that line has not been tried on a model. The
-  block stays optional and the skills do not depend on it (R-MP-17). Someone who keeps an older copy loses nothing they had, but small
-  direct changes outside a repository will more often run without the skills, as the second trial showed for the 0.2.46 descriptions.
+- **Instruction block.** `docs/instruction-block.md` carried the line from the third trial from 0.2.46, and a separate line that kept other
+  repository changes, such as documents, with the workflow; that second line was never tried on a model. **Both were taken out in 0.2.49**
+  (D-MP-17 in [plugin marketplace packaging](plugin-marketplace-packaging.md#decisions)), because the 0.2.48 descriptions ask for the same
+  and loaded both skills in 12 of 16 sessions without the block. The 0.2.48 descriptions have not been tried cut short without the line,
+  nor in Codex. The block stays optional and the skills do not depend on it (R-MP-17).
 - **Changed default guidance for activation trials.** `generate_plugin.py` takes its default guidance from the block (R-RUN-12), so every
-  arm without `--guidance-file` now gets the new lines, while earlier results from this runner with default guidance used the old one. Compare with them only by passing the old text
-  with `--guidance-file`, or after new baselines.
+  arm without `--guidance-file` gets the lines of the version it runs on: one older line before 0.2.46, both lines from 0.2.46 through 0.2.48, and neither since 0.2.49. Compare
+  across versions only by passing the same text with `--guidance-file`, or after new baselines.
 - **Skill files are stricter.** A typo in a skill file still loads workflow and skill-creator; only verification may be skipped.
 - **Departures.** No two-baseline comparison (R-GATE-1) and no regression run (R-DESC-6, R-RUN-10), for 0.2.46 and 0.2.48 alike. The user merged 0.2.46 with
   that stated; for 0.2.48 it is the user's open decision.
@@ -742,6 +745,57 @@ review. The descriptions named repository changes only.
 - **Open decisions.** [OD-1](#accepted-defaults) stays, and with it the `typo` row of `c-typo-approval` and `c-typo-compaction`, which
   change behaviour under the new rule. The workflow still may not change access rules itself, so it prepares a firewall change and hands
   it over.
+
+## Review, thinking and research descriptions, 2026-12-25
+
+Nineteen skills other than workflow and verification had not been measured as a new marketplace user has them. Descriptions changed for
+the ones that clearly missed. Setup: the plugin alone, descriptions listed whole, no instruction text and no hook
+that prompts skill loading (a permission hook kept each session in its folder and blocked the web), host 2.1.358,
+`claude-opus-5-6`, a small fixture repository, one session per request. A session stopped after the reply that loaded the wanted skill,
+at the first file edit, at a false load, or after four or six replies, so this shows loading only, not whether the skill was followed.
+
+- **Measured first, on 0.2.48.** Two requests per skill, 38 sessions, $3.94. The wanted skill loaded in 32, and no wrong skill loaded instead.
+  Review and thinking missed both requests, research and clarify one each, the other 15 none. In every miss Claude went ahead
+  without a skill; the research request then failed on the blocked web. Clarify stays as it is: one miss, and the answer already restated the request.
+- **Change.** Each of the three descriptions opens with "Load first" and the kind of request, in general words, and names what it does not
+  cover: `assistant-review` 497 to 514 characters, `assistant-thinking` 219 to 516, `assistant-research` 139 to 401. All 21 together go from 8,182 to 8,758.
+  Every earlier trigger stays, some in fewer words; "readiness checks on such material" became "good, correct or ready". One wording was tried for thinking and research.
+- **Review was shortened after the final round.** The tried review text had 735 characters and pushed two named rules of that skill behind byte 8,000
+  (R-MP-26). The shipped text keeps its opening and list of targets word for word and shortens the rest; it no longer names security and CI audit as neighbours.
+  The guide's usual remedy is to move a rule up; the description was shortened instead, which leaves the skill's body unchanged. The last of the two rules now ends at byte 7,995, so five more bytes before it fail the check again.
+  Of three sessions on a near-final text, security and CI audit were right, and a plain question had loaded nothing when the budget stopped it after one reply. The last few words were then cut without a new session.
+- **The shipped review text was then tried on its own.** Six more sessions, $0.58 of an extra $1, with the review description exactly as shipped. It loaded in all five review requests
+  the longer text had been tried on (uncommitted changes, a plan, a file, a branch and a ticket), and stayed out of one question about a function name,
+  which its first reply answered before the budget stopped the session.
+  These requests had been used before, so this shows the shortening lost nothing on them, not a new unseen result.
+- **Result.** The 20 final requests were written before the tuning and not used in it. The table's review results are for the longer review text; the six later sessions are not in it. $7.87 of an $8 budget, 71 sessions.
+
+  | Sessions | 0.2.48 | 0.2.49 |
+  |---|---|---|
+  | Six requests from the measuring round that must load one of the three | 1 of 6 | 6 of 6 |
+  | Nine unseen requests that must load one of the three | 0 of 9 | 9 of 9 |
+  | One of the three loaded where it should not: eight tuning requests | not run as a set | 0 of 8 |
+  | The same, 11 unseen final requests | 0 of 11 | 0 of 11 |
+  | The same, 12 harder requests written after the final round | 2 run, 0 | 0 of 12 |
+
+  The requests that must not load them were plain questions, small choices, simple lookups, and work for security, CI audit, product
+  spec, spike, debugging, release, issue triage, advisory triage, skill-creator, verification and workflow. Two of the harder ones, a
+  question about missing emails and one about what to test, loaded neither debugging nor verification, with 0.2.48 as well.
+- **R-DESC-1.** The openings are instructions ("Load first when ..."), not third person, and say what the skill does after that, as workflow and
+  verification have done since 0.2.48. The rule and the contract guide now allow this. Reason: the earlier openings loaded these skills in 1 of 15 requests, the new ones in 15 of 15.
+- **Cases.** Each of the three skills gained three `activation_cases`: two plain requests that must load it and one near miss that must not. They have not run,
+  and the user has not reviewed them yet (R-EVAL-3).
+- **R-DESC-3.** Thinking keeps "explicit" before stress tests and brainstorm requests, but its opening now also covers requests to weigh options or
+  to rank ideas that do not use those words. Reason: it loaded in 0 of 5 such requests before and 5 of 5 after, with no false load.
+- **R-DESC-7.** Checked with no model call on host 2.1.358, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and
+  `claude-fable-5-2`: beside 40 stub skills all 21 descriptions, with the longer review text, are listed word for word, in a listing of about 24,500 characters or less.
+- **Limits.** Each request ran once per wording, on one model. Sixteen of the 31 new-wording sessions that must not load the three skills ended
+  with the reply that loaded the wanted skill, so a false load later in the session would not have been seen. Not tried: descriptions cut short beside many skills, Codex, held-out cases, later turns of a
+  conversation, or requests about personal matters outside a repository. No two-baseline comparison (R-GATE-1) and no regression run (R-DESC-6, R-RUN-10); merging accepts that.
+- **Shortcut closed (2026-12-26).** `assistant-workflow` step 5 says to load assistant-review, but `references/subagent-roles.md` also pointed straight to
+  that skill's reviewer role prompts, so a session could use them without loading the skill. That file now says to load the owning skill before
+  dispatching a reviewer or using a role prompt. Whether the shortcut caused earlier misses, and whether the new text prevents them, is not tested:
+  all trials above ran before this change.
 
 ## Known limits
 
