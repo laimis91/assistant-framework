@@ -94,7 +94,8 @@ Use the reuse-first ordering in the Build reference before creating code or help
    Medium+, several-step, long-running and unattended plans go in the plan
    file, which opens with their checks and status.
    Before a required or explicitly requested plan goes for approval, or Build
-   starts on it, load assistant-review for its plan review: one fresh
+   starts on it, load assistant-review, not only its reviewer role file, for its
+   plan review: one fresh
    `plan_coverage_and_feasibility` pass by a newly created reviewer at any size,
    and one newly created fresh re-review of the same perspective after each
    material plan fix, until the review of the current plan passes. In chat, a
@@ -119,7 +120,12 @@ Use the reuse-first ordering in the Build reference before creating code or help
 4. **Verify.** Run the selected and binding checks or reuse adequate current
    evidence, assess the results, and report gaps. Active TDD also requires
    passing GREEN and executed REFACTOR verification or explicit validated unchanged GREEN reuse.
-5. **Review.** Load assistant-review now; it sets the number of passes and
+5. **Review.** Load assistant-review now, before you write a reviewer's brief.
+   Its role file, extracts found by searching and this summary do not replace it.
+   When the change touches a skill or other instructions that drive an agent, do
+   not open or hand over a pull request, or call the work done, until every
+   reviewer of the final round has returned `semantic_contract_checks`; send a
+   review without them back. assistant-review sets the number of passes and
    rounds: light trivial or small work gets one fresh pass, standard or strict
    trivial or small work two sibling-blind fresh passes, medium work three and
    large or mega work four, and any size gets a fresh complete round 2 after fixes.

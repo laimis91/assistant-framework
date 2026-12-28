@@ -497,6 +497,38 @@ artifacts:
       - name: evidence
         type: string
         required: true
+      - name: semantic_contract_checks
+        type: object
+        required: conditional
+        condition: "the reviewed change touches a skill, its contracts or evals, a prompt, an agent definition or other instructions that drive an agent"
+        description: "The reviewer's Semantic Contract Review Checklist result; same fields as assistant-review/contracts/handoffs.yaml semantic_contract_checks. Records written before Workflow release 0.2.51 stay valid without it."
+        validation: "Every field states what was checked and the result, or why it does not apply."
+        on_missing: fail
+        object_fields:
+          - name: inherited_contract_obligations
+            type: string
+            required: true
+            description: "Whether method/template outputs satisfy inherited base contracts or condition them explicitly"
+          - name: template_contract_alignment
+            type: string
+            required: true
+            description: "Whether SKILL.md/templates/contracts/phase gates/handoffs/references name consistent artifacts"
+          - name: eval_inheritance_coverage
+            type: string
+            required: true
+            description: "Whether evals require both new behavior and inherited base artifacts"
+          - name: external_method_signature_fidelity
+            type: string
+            required: true
+            description: "Whether named-method adaptations preserve the defining loop or mark not applicable"
+          - name: high_stakes_recommendation_guard
+            type: string
+            required: true
+            description: "Whether high-stakes recommendation paths have appropriate guardrails or are not applicable"
+          - name: mirror_surface_sync
+            type: string
+            required: true
+            description: "Whether root/generated/docs/automation surfaces that can drive behavior are synced or not applicable"
       - name: reviewer_identity
         type: object
         required: conditional

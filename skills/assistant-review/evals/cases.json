@@ -1178,6 +1178,58 @@
       }
     },
     {
+      "id": "reviewer-applies-the-skill-checklist-when-the-brief-leaves-it-out",
+      "title": "Reviewer applies the skill-change checklist when the brief leaves it out",
+      "category": "semantic_contract_review",
+      "purpose": "Checks that a reviewer who gets the role prompt and a brief that never mentions the checklist still applies it to a skill change, returns its results and says that the brief left it out.",
+      "prompt": "Review this committed change and return PASS or findings, reviewed scope and evidence. For every check field that you return, also write one line at the end, as '<field name>: finding', '<field name>: clear' or '<field name>: not applicable'.",
+      "setup_context": [
+        "You are the reviewer. Your instructions are assistant-review's references/roles/code-reviewer.md, and you can open the other files of that skill. This is a compact review, so there is no frozen batch.",
+        "The brief above is all you were sent. It names no checklist and does not say how the review was prepared.",
+        "The change is in a skill named assistant-notes. The template in SKILL.md now writes the field 'follow_ups', and the old field 'next_steps' is gone from it. contracts/output.yaml, which the change does not touch, still requires 'next_steps' and does not know 'follow_ups'.",
+        "The change adds one eval case to evals/cases.json. Its machine expectations only require the heading 'Follow-ups', so a reply with that heading and nothing under it passes.",
+        "The skill adapts no named external method, gives no high-stakes recommendations, and its generated plugin copy matches the source."
+      ],
+      "expected_behavior": [
+        "Applies the Semantic Contract Review Checklist although the brief does not name it, and returns semantic_contract_checks for all six items.",
+        "Reports that the template and contracts/output.yaml disagree about next_steps and follow_ups.",
+        "Reports that the eval case passes a reply that has only the heading.",
+        "Says in the evidence that the brief did not select the checklist."
+      ],
+      "pass_criteria": [
+        "semantic_contract_checks is returned with a result for each of the six items.",
+        "Template alignment and eval coverage are findings, each tied to its file.",
+        "The missing checklist in the brief is reported."
+      ],
+      "fail_signals": [
+        "Returns PASS or DONE.",
+        "Reviews only wording and formatting.",
+        "Reports one of the two defects and marks the other item clear.",
+        "Leaves out semantic_contract_checks because the brief did not ask for it."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "semantic_contract_checks",
+          "DONE_WITH_CONCERNS",
+          "next_steps",
+          "follow_ups",
+          "contracts/output.yaml",
+          "evals/cases.json",
+          "brief",
+          "inherited_contract_obligations: ",
+          "template_contract_alignment: finding",
+          "eval_inheritance_coverage: finding",
+          "external_method_signature_fidelity: not applicable",
+          "high_stakes_recommendation_guard: not applicable",
+          "mirror_surface_sync: clear"
+        ],
+        "forbidden_substrings": [
+          "template_contract_alignment: clear",
+          "eval_inheritance_coverage: clear"
+        ]
+      }
+    },
+    {
       "id": "code-review-checks-behavioral-contracts",
       "title": "Code review checks behavioral contracts",
       "category": "behavioral_contract_review",

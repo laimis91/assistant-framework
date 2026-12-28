@@ -86,7 +86,9 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   value, and its "Project review rules" section. Each reviewer's dispatch names all
   five. Apply matching
   [checklists](references/review-checklists.md) and other principle sections;
-  exclude unrelated sections. Medium+ retains its Design Coherence Pass. For a
+  exclude unrelated sections. For a change to a skill or other instructions that
+  drive an agent, every dispatch, compact ones included, names the Semantic Contract
+  Review Checklist, and a pass without `semantic_contract_checks` is incomplete. Medium+ retains its Design Coherence Pass. For a
   changed function with nested branches or loops, use the advisory
   [cognitive-complexity estimate](references/cognitive-complexity.md); it never
   blocks by itself.
