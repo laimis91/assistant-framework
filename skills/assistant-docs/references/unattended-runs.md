@@ -123,6 +123,12 @@ last version in the edit history, and say in the run report which edit was
 replaced, so that its author can give it as an answer. The copy names an open
 question by its number and the post that asked it.
 
+Review remarks that were not fixed stay out of this copy, its review result
+included, while a review round is still to come, so that no reviewer of this run
+reads them there. They go in after the last round, or when the run stops earlier.
+A run that resumes takes them into its own state and out of the copy before its
+next round.
+
 For a deviation, revise the plan, record what changed and why, get a fresh
 re-review, and continue. Ask instead when the change conflicts with a provided
 plan, or turns a step into an irreversible action or one of the questions under
