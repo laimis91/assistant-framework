@@ -115,6 +115,10 @@ If any applies, refactor first:
 - Do not offer extending the type code (a new enum value, switch case or
   branch) as an alternative. If the user declines the refactor, state what each
   later kind will cost and follow their decision.
+- When the person named extending the type code as the method, ask before you
+  refactor: recommend the refactor, state what each later kind will cost their
+  way, and follow their answer. If they already chose it knowing that cost,
+  build it without asking again.
 
 ## Writing check
 

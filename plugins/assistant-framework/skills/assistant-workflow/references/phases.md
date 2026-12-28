@@ -381,6 +381,10 @@ the concept being extended first, without behaviour change, then add the new
 variant. A refactor that changes saved data, a public interface or many files
 needs it in the approved plan.
 
+When the person named the method, the better-route rule in `SKILL.md` step 1
+comes first: it decides whether to ask before you reuse or refactor instead.
+Until they answer, do not swap the method.
+
 Carry source-bound reduced-testing scope and the unchanged decision to the Build
 owner and verifier alongside the assessment. When an explicit reduced-testing
 instruction applies, preserve its unchanged exact instruction row in every
