@@ -19,7 +19,7 @@ Amended 2026-12-17 by [decision stop channels](decision-stop-channels.md) (R-UA-
 
 ## Problem and intended outcome
 
-The 16 shipped skills stop at the pull request. The only release guidance is Workflow's release-readiness checklist (`skills/assistant-workflow/references/release-readiness-checklist.md`), which ticks "rollback plan defined" and "deploy strategy defined" before merge but guides no rollout, no watch and no rollback decision. A non-expert therefore ships with no tested way back, or patches forward while users are hurt. Skills also activate only when a request matches their description, so nobody is told about a vulnerable package or an irreversible migration unless they ask.
+When this was written, the 16 shipped skills stopped at the pull request. The only release guidance was Workflow's release-readiness checklist (`release-readiness-checklist.md`, which nothing loaded; removed in v0.2.51), which ticked "rollback plan defined" and "deploy strategy defined" before merge but guided no rollout, no watch and no rollback decision. A non-expert therefore ships with no tested way back, or patches forward while users are hurt. Skills also activate only when a request matches their description, so nobody is told about a vulnerable package or an irreversible migration unless they ask.
 
 The intended result has two parts, delivered in one pull request:
 

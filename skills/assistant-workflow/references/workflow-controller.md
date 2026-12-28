@@ -10,11 +10,9 @@ file centralizes decision boundaries that cut across phase details while
 - Decide the workflow control shape: intensity, harness routing, QA routing,
   movement, and role separation.
 - Organize decisions by boundary, not by phase name: routing/defaults,
-  movement, harness boundary, subagent/review/QA lanes, and validation.
+  movement, harness boundary, and subagent/review/QA lanes.
 - Do not redefine phase execution steps, skill contracts, or task packet
   schemas; those stay in `references/phases.md` and `contracts/`.
-- Do not create a public `skills/*workflow-controller*` directory or add a new
-  triggerable workflow-controller skill.
 - Do not replace `references/harness-controller.md`; that file remains
   harness-only.
 
@@ -33,10 +31,7 @@ file centralizes decision boundaries that cut across phase details while
 
 ## Routing Defaults
 
-- `plan_mode=none`: `prepare_only` at any size may retain `plan_mode=none`
-  unless an optional readiness plan is specifically requested; Discover then
-  proceeds directly to Preparation Completion. Otherwise this mode is only for
-  a tiny edit as `SKILL.md` step 2 defines it: localized, reversible, low-risk work with one obvious implementation
+- `plan_mode=none`: for execution work, only for a tiny edit as `SKILL.md` step 2 defines it: localized, reversible, low-risk work with one obvious implementation
   path, known files and verification, no material ambiguity, and no public
   contract, data, security, destructive, or policy concern. Discover carries
   the goal, scope, constraints, and verification directly into Build; there is
@@ -56,9 +51,7 @@ file centralizes decision boundaries that cut across phase details while
   carried. Preserve that scope only in
   `feature_preparation_result.future_harness_obligation`; it must not load the
   harness controller, activate Done Contract or trace/replay artifacts, select a
-  Build lane, or independently require strict/journal state. Record a QA request
-  at `feature_preparation_result.future_qa_acceptance_obligation`, never as a
-  broad readiness substring.
+  Build lane, or independently require strict/journal state.
 - `plan_mode=inline`: bounded small work with more than one useful step but no
   approval trigger, or an explicitly requested `prepare_only` readiness plan.
   Record the compact plan and continue without waiting; only a
@@ -95,10 +88,7 @@ file centralizes decision boundaries that cut across phase details while
   completion tier; it does not fabricate medium+ slices.
 - Do not infer `strict`, `harness_capable=true`, or required QA from
   size=medium+ or delegation alone.
-- During `prepare_only`, always treat `harness_capable` as false and retain an
-  explicit harness request or accepted independent harness evidence only in
-  `feature_preparation_result.future_harness_obligation`. For execution work,
-  treat `harness_capable` as false unless the task is long-running,
+- For execution work, treat `harness_capable` as false unless the task is long-running,
   trace/replay-ready, high-risk harness work, domain-scored work or UI/visual/product/UX/docs/DX-facing work, explicitly requested as harness/QA work,
   or already has an accepted Done Contract/Harness Recipe.
 - For `implement_only`, an accepted
@@ -122,13 +112,6 @@ file centralizes decision boundaries that cut across phase details while
 - Treat `qa_evaluation_mode=not_required` unless `execution_intent != prepare_only` and explicit QA/acceptance
   evaluation, accepted Done Contract, harness-capable acceptance scope,
   domain-scored scope, or scoped UI/visual/product/UX/docs/DX acceptance applies.
-
-## Progress Update Policy
-
-Phase checkpoints are required only for `controller_intensity=strict`, explicit
-project policy, or a user request. Light and standard work use concise natural
-progress updates while still following the same applicable phases and
-gates.
 
 ## Plan file
 
@@ -267,9 +250,8 @@ copies differ, the repository's actual state decides.
   reviews code quality, defects, security, architecture, and test coverage.
 - Choose separated Code Writer and Builder/Tester when the execution benefit warrants it;
   risk and size do not mandate separate workers.
-- Light work implements directly, runs the selected checks and any binding project checks, and
-  performs a local self-check and fresh independent completion review without implementation-worker records. Any security, high-risk, harness, or QA trigger promotes the work out
-  of this lane.
+- Any security, high-risk, harness, or QA trigger promotes light work out of the
+  light lane.
 - Code Reviewer and QA Evaluator responsibilities stay separate.
 - QA Evaluator runs only when `qa_evaluation_mode=required` for `execution_intent != prepare_only`, after build/test
   and Code Reviewer evidence exist.
@@ -277,16 +259,3 @@ copies differ, the repository's actual state decides.
   final readiness, and scoped domain quality.
 - `reviewer` remains a compatibility route for code review handoffs; it does
   not satisfy required QA Evaluator evidence.
-
-## Validation Expectations
-
-- Contract and eval checks must prove this file exists and is linked from
-  `SKILL.md` and `references/phases.md`.
-- Contract checks must prove no public `skills/*workflow-controller*` skill
-  directory exists.
-- Contract checks must prove this reference is decision-boundary oriented, not
-  fragmented by phase-name sections.
-- Ordinary medium checks must preserve `controller_intensity=standard`,
-  `harness_capable=false`, and `qa_evaluation_mode=not_required`.
-- Harness checks must prove `references/harness-controller.md` stays
-  harness-only.

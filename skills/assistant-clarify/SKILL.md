@@ -20,4 +20,4 @@ Turn an ambiguous or mixed request into a clear next action. Preserve the user's
 
 Use a compact brief when the user asks to structure a prompt or when several outcomes need separating. Include only the goal, known constraints, assumptions, unresolved choices, and deliverables that help them decide. Stop dependent work when a material answer is missing or the action would be unsafe, destructive, expensive, or outside authorization. Never request secrets or unapproved external sharing as a clarification shortcut.
 
-For conversational examples, read `chaotic-prompts.md` on demand. `research-notes.md` provides the rationale when needed.
+For conversational examples, read `chaotic-prompts.md` on demand.

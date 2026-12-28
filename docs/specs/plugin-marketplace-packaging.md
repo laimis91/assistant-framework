@@ -166,7 +166,7 @@ Planned after Slice B has been in use. These are the user's decisions of 2026-11
   - `tools/framework-ownership/` and the `assistant-cleanup` skill;
   - `codex-rules/`;
   - Gemini installer and support paths: `agents/gemini/` and Gemini install and setup text in README and `docs/`;
-  - Gemini runtime guidance in workflow text that is not a released contract label: `subagent-roles.md:7`, :19 and :121, `mega-and-patterns.md:15`, `subagent-dispatch.md:104`, `build-worker-protocol.md:115` and `sub-task-brief-template.md:21` and :57; this changes workflow dispatch text, so the workflow evals are rerun;
+  - Gemini runtime guidance in workflow text that is not a released contract label: `subagent-roles.md:7`, :19 and :121, `subagent-dispatch.md:104`, `build-worker-protocol.md:115` and `sub-task-brief-template.md:21` and :57; this changes workflow dispatch text, so the workflow evals are rerun;
   - the installer, ownership, path-substitution and Windows installer suites, including `tests/p0-p4/skill-install-path-substitution-contracts.sh`;
   - CI `windows-installer.yml`, and the installer and Gemini steps in `framework-validation.yml`;
   - in `assistant-security`, the findings about this framework's installer (`install-boundaries.md`, for example F1 at :29, and the `codex-rules` enforcement example in `agent-authority.md:22`) are retired or marked historical, and the security evals are rerun.
