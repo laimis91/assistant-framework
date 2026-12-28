@@ -708,7 +708,7 @@ artifacts:
       - name: nits
         type: object[]
         required: true
-        description: "Low-priority observations noted but not fixed"
+        description: "Reviewer remarks that were not fixed, optional ones included; each description ends with the reason"
         object_fields:
           - name: file
             type: string

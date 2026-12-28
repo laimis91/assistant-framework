@@ -115,7 +115,7 @@ if compact_review_error="$(ruby -ryaml -rjson -e '
   plan = YAML.load_file(ARGV.fetch(0)).fetch("artifacts").find { |a| a["name"] == "plan_review_result" } or abort "plan_review_result missing"
   pf = plan.fetch("object_fields").to_h { |f| [f.fetch("name"), f] }
   shape = ->(f) { f.fetch("object_fields").map { |x| [x["name"], x["type"], x["enum_values"]] } }
-  abort "plan_review_result fields drifted: #{pf.keys}" unless pf.keys == %w[review_subject perspective result reviewed_scope findings request_plan_reconciliation evidence reviewer_identity prior_reviewer_actor_ids closure_results]
+  abort "plan_review_result fields drifted: #{pf.keys}" unless pf.keys == %w[review_subject perspective result reviewed_scope findings request_plan_reconciliation evidence remarks reviewer_identity prior_reviewer_actor_ids closure_results]
   abort "plan_review_result subject/perspective/result drifted" unless pf["review_subject"]["enum_values"] == ["plan"] && pf["perspective"]["enum_values"] == ["plan_coverage_and_feasibility"] && pf["result"]["enum_values"] == result_enum
   %w[findings reviewer_identity closure_results].each { |k| abort "plan_review_result #{k} shape differs from fresh_review_result" unless shape.(pf[k]) == shape.(fields[k]) }
   abort "plan closure condition drifted" unless pf["closure_results"]["condition"] == pf["prior_reviewer_actor_ids"]["condition"] && pf["closure_results"]["on_missing"] == "fail" && pf["closure_results"]["validation"].include?("one row per findings[].aggregate_finding_id of this record")

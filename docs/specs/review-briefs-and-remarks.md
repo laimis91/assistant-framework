@@ -1,0 +1,41 @@
+# Review briefs and remarks
+
+Status: **Accepted** by the user 2026-12-28 and implemented in `assistant-review` and `assistant-workflow`, v0.2.54.
+
+## Decision summary
+
+- **Decisions** (user, 2026-12-28):
+  - A review brief leaves out the author's view, and every remark that was not fixed is reported.
+  - A third rule, that reviewers try to break each changed rule and show the attempt, goes in only if a test shows that it finds clearly more. The test was not run: the owner's own reviews had already found all six serious problems with an older version of the same skill (see Evidence).
+- **How sure**: high that the listed problems were missed and that remarks were dropped, read from the session logs. Medium that the author's view was the cause. The two changes have not been run on a model.
+
+## Problem
+
+Pull requests 207, 208 and 209 passed the review of the session that built them. The owner then reviewed them and reported 12 problems, 6 of them rated "should fix".
+
+| | Reviews by the building session | The owner's reviews |
+|---|---|---|
+| Request | Briefs written by the session that made the change | "review 2 new PR's" and "review PR" with a link |
+| `assistant-review` | Loaded for 207 and 209, not for 208 | Loaded, 0.2.49 or 0.2.50 |
+| Serious problems found | 0 of 6 | 6 of 6 |
+
+- **The author's view reached the reviewers.** The 207 brief asked whether each removed field was really unread. The problem was elsewhere: what the field reported was lost when a check also failed. The first 208 brief listed files to check for contradictions, without the file that contradicted the new rule. Later 209 briefs said that a pass is welcome.
+- **Remarks were lost.** Reviewers saw three of the smaller problems and rated them low, optional or harmless. The session left them unfixed and told the owner about half of one. The compact reviewer return had no place for remarks.
+
+## Requirements
+
+- **R-BR-1. A brief leaves out the author's view.** It gives the change, the original request, and the scope, evidence and checklists that the skill's rules require. It leaves out the author's conclusions, the author's own concerns or list of what to check, and any hint of which verdict is welcome. A concern that the user raised stays in, the scope never limits where the reviewer may look, and a re-review still gets the list of fixed findings.
+- **R-BR-2. No remark disappears.** Every reviewer remark that was not fixed is reported in one line with the reason, optional ones included. The compact return and the compact review records have a `remarks` field; the full result uses `nits`. Remarks do not block a pass, and the rule to confirm a finding before fixing it does not change.
+- **R-BR-3. Both rules survive a cut.** Both stand in `assistant-review`'s `SKILL.md` before byte 8,000, and the packaging check names them. The same check now also names Workflow's stop on a blocking sentinel check in unattended runs, which a merge had pushed past that point unnoticed.
+
+## Evidence
+
+- The owner's reviews are one try per pull request. They differ from the others in the session, the brief and the skill version, and they could run the eval grader, so they do not prove which difference mattered.
+- Not chosen: more reviewers (the [review benchmark](review-benchmark.md) showed no clear gain), and a trial session for every new rule (48 trial runs for 208 did not show its problems).
+- If the owner's reviews still find serious problems after this change, the next step is the test of the third rule.
+
+## Verification
+
+Eval cases `review-brief-leaves-out-the-authors-view` and `review-report-keeps-every-unfixed-remark` in the [review evals](../../skills/assistant-review/evals/cases.json), graded offline on written right and wrong replies. The grader looks for fixed text, so a person still has to read the reasons. The structure, containment, sync and contract checks cover the files.
+
+Return to the [specifications index](README.md).

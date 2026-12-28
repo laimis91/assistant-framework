@@ -12,6 +12,18 @@ assigned scope and coverage obligations, applies every loaded principle and
 triggered checklist, and stays sibling-blind. The lead is where to start, not where
 to stop.
 
+## What every brief leaves out
+
+A brief gives the change, the original request, and the scope, evidence and
+checklists that this skill's rules require. It leaves out the author's conclusions,
+the author's own concerns or list of what to check, and any hint of which verdict is
+welcome. A reviewer who gets the author's question tends to answer that question and
+miss the one nobody asked. This covers plan reviews and compact light reviews too.
+
+A focus or scope comes from the request, the change and the triggered checklists,
+and never limits where the reviewer may look. A concern that the user raised is part
+of the request, so it stays in. A re-review still gets the list of fixed findings.
+
 ## `contract_and_test_oracle`
 
 Lead with the contract. Re-read the request, spec or acceptance criteria before the

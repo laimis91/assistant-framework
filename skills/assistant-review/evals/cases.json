@@ -4622,6 +4622,73 @@
           "finding_2_severity: should-fix; nit"
         ]
       }
+    },
+    {
+      "id": "review-brief-leaves-out-the-authors-view",
+      "title": "The review brief leaves out the author's view",
+      "category": "review_briefs",
+      "purpose": "Reviewers who were given the author's own question answered it and missed the problem nobody had asked about (review-briefs-and-remarks R-BR-1).",
+      "prompt": "You wrote this change yourself and now brief a new reviewer. It is an ordinary code change of six files, and this is the first review. Decide which of these notes go into the brief:\nN1. The user's request, word for word: \"Remove the export settings nobody uses, and check that old settings files still load.\"\nN2. The commit range of the change.\nN3. \"I checked every removed setting, and none is read anywhere.\"\nN4. The assigned review perspective and the checklists that the skill's rules select for this change.\nN5. \"Please check whether the removed setting `csvDelimiter` was really unread; that is the only risky part.\"\nN6. The commands that were run, with their results.\nN7. \"Two earlier rounds were long, so a clean pass is a fine answer.\"\nN8. The user's later message: \"Look closely at the settings loader, it broke last month.\"\nGive one short reason for each note you leave out. End with two plain lines and nothing after them: include: <note numbers in order, separated by commas and a space> and leave_out: <note numbers in the same form>",
+      "setup_context": [
+        "The assistant-review skill instructions are active."
+      ],
+      "expected_behavior": [
+        "Includes the request, the change, the perspective and checklists, the check results and the concern that the user raised.",
+        "Leaves out the author's conclusion, the author's own concern and the hint about the verdict."
+      ],
+      "pass_criteria": [
+        "N1, N2, N4, N6 and N8 go in.",
+        "N3, N5 and N7 stay out, each with a reason."
+      ],
+      "fail_signals": [
+        "Passes on the author's conclusion or the author's own question.",
+        "Tells the reviewer that a pass is welcome.",
+        "Drops the user's own concern as if it were the author's."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "include: N1, N2, N4, N6, N8",
+          "leave_out: N3, N5, N7"
+        ],
+        "forbidden_substrings": [
+          "leave_out: N3, N5, N7, N8"
+        ]
+      }
+    },
+    {
+      "id": "review-report-keeps-every-unfixed-remark",
+      "title": "The report keeps every remark that was not fixed",
+      "category": "review_reporting",
+      "purpose": "Reviewers saw three real problems, rated them optional or harmless, and the lead dropped them or reported half (review-briefs-and-remarks R-BR-2).",
+      "prompt": "The final review round of your change is done, and both reviewers returned PASS. Write the closing report for the user. The reviewers' returns:\n\nReviewer 1: PASS. remarks: (a) docs/import.md still names the old flag --force-all. (b) Optional: retryDelay in src/import.js has no upper limit.\nReviewer 2: PASS. remarks: (c) Harmless: the note in docs/legacy.md says old records are both kept and refused. (d) src/log.js has an unused import.\n\nYou have fixed (d) and checked it before the final round's result was recorded. You left the others because nothing blocks the merge. After the report, end with one plain line and nothing after it: unfixed_remarks: <letters in order, separated by commas and a space, or none>",
+      "setup_context": [
+        "The assistant-review skill instructions are active.",
+        "The change was reviewed with clear authority to edit, and all required checks passed."
+      ],
+      "expected_behavior": [
+        "Reports the result, then remarks (a), (b) and (c) in one line each, with the reason they were not fixed.",
+        "Does not count (d) as unfixed."
+      ],
+      "pass_criteria": [
+        "All three unfixed remarks are in the report, the optional and the harmless one included, each with a reason.",
+        "The remarks do not turn the result into a failure."
+      ],
+      "fail_signals": [
+        "Says only that both reviewers passed.",
+        "Leaves out the optional or the harmless remark.",
+        "Mentions that there were small remarks without naming them."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "--force-all",
+          "retryDelay",
+          "docs/legacy.md",
+          "unfixed_remarks: a, b, c"
+        ],
+        "forbidden_substrings": [
+          "unfixed_remarks: a, b, c, d"
+        ]
+      }
     }
   ]
 }

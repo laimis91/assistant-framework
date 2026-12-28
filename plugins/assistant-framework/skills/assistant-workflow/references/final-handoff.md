@@ -33,7 +33,8 @@ evidence layer and keep their content.
    or `N/A — automated verification is sufficient` with a concrete reason.
 7. **Compatibility and regression surfaces** — callers, consumers, data,
    configuration, generated mirrors, and platform paths considered.
-8. **Known limitations and untested areas** — uncertainty must remain visible.
+8. **Known limitations and untested areas** — uncertainty must remain visible,
+   and each reviewer remark that was not fixed gets one line with the reason.
 9. **Rollback or recovery** — how to disable, revert, or recover when relevant.
 10. **Review completion** — exact projection of the canonical assistant-review
     `final_summary` ref, producer version, result, `coverage_complete`, eligible

@@ -87,6 +87,8 @@ BEFORE_CUT = {
         "references/exhaustive-review.md",
         "score alone is insufficient",
         "a pass without `semantic_contract_checks` is incomplete",
+        "Leave out the author's conclusions, concerns and hoped-for verdict",
+        "Report every reviewer remark that was not fixed",
     ],
     "assistant-spike": [
         "Probe plan and its single approval",
@@ -101,6 +103,7 @@ BEFORE_CUT = {
         "references/task-state-reconciliation.md",
         "references/workflow-controller.md#plan-file",
         "an approved plan before implementation",
+        "unless a sentinel check blocks, follow a provided plan or your own reviewed one",
         "references/outside-repository.md",
         "Save and check a way back first",
         "references/operating-guidance.md#decision-stops",
