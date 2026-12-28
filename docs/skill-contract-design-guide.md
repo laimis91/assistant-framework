@@ -119,7 +119,9 @@ the skill does and when to use it, in third person, with the key use case first,
 and keep every trigger in `description`. When trials show that a skill is missed
 on plain requests, the description may instead open with an instruction that
 names those requests ("Load first when asked to ..."), followed by what the skill
-does; do not turn such an opening back into third person without new trials. Add
+does; do not turn such an opening back into third person without new trials. Try a
+skill on a request that lists its own steps too, because a skill that loads on a
+short request can be missed there. Add
 state and target cues where work is easy to miss, such as review-comment, CI-fix or
 skill-file work. Change a guard word such as "explicit" per skill with a recorded
 reason, not across the board. Before changing a first-class description, read

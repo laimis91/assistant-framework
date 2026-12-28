@@ -27,6 +27,18 @@
     {
       "user_request": "Review this company skill folder (just a SKILL.md) and tell me what is weak about its description and instructions.",
       "should_activate": true
+    },
+    {
+      "user_request": "Read every SKILL.md in this repo. List the sentences that repeat each other or that nobody needs any more, find the commit that added each one, and give me a table. Change nothing.",
+      "should_activate": true
+    },
+    {
+      "user_request": "First read all our skill files, then mark where two of them give opposite rules, then say which rule to keep and why.",
+      "should_activate": true
+    },
+    {
+      "user_request": "Open the invoice skill, follow its steps for the March orders, and show me the result here.",
+      "should_activate": false
     }
   ],
   "recommended_use": [

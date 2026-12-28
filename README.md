@@ -351,7 +351,7 @@ Triggers on: document, write docs, update readme, changelog, API docs, architect
 ### assistant-skill-creator
 Creates, updates, or assesses concise skills. Adds contracts when an actual consumer, persisted state, validator, or user-requested schema needs a defined format.
 
-Triggers on: create skill, new skill, add contracts, skill contracts, scaffold skill
+Triggers on: create, change, assess or review a skill or its text (also when the request lists the steps), new skill, add contracts, skill contracts, scaffold skill
 
 ### assistant-onboard
 Maps a codebase to the requested depth: entry points, responsibilities, commands, conventions, relevant risks, and coverage gaps. An optional size/language inventory uses `git ls-files` and counters already installed, and reports counts as orientation facts, not quality. Persists orientation only when authorized.

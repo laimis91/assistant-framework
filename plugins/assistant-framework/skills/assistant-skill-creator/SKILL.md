@@ -1,6 +1,6 @@
 ---
 name: assistant-skill-creator
-description: "Creates, updates, assesses, or reviews skills (V1 or a plain SKILL.md), or checks registered upstream guidance read-only. Use for skill contracts, compliance, or authoring, and before any edit to a SKILL.md, activation case, or skill eval. Delivering a skill change in a repository also needs assistant-workflow and assistant-verification."
+description: "Load first when asked to create, change, assess or review skills or their text, even with the steps given. Not for using one unchanged or looking up what it says. Covers V1 or plain SKILL.md, contracts, compliance and read-only checks of registered upstream guidance. Use before any edit to a SKILL.md, activation case or skill eval. Repository delivery needs assistant-workflow and assistant-verification."
 requires:
   - assistant-verification
 ---
