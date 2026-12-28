@@ -805,7 +805,7 @@ A scheduled run got a file with ten detailed steps for judging skill text, plus 
 Repeating that text once gave the same; naming the skills in it made them load. The user asked for the skills to load from the plugin alone on such requests.
 Setup as in the [section above](#review-thinking-and-research-descriptions-2026-12-25): plugin alone, descriptions whole, no instruction text, host 2.1.358, `claude-opus-5-6`, no web.
 A session stopped at the reply that loaded the wanted skill, at the first file edit, at a false load where no skill was wanted, or after four or five replies.
-37 sessions, $4.66 of a $5 budget. All requests, unseen ones included, were written before the first session.
+37 sessions, about $4.66 of a $5 budget (partly estimated from token prices, because stopped sessions report no cost). All requests, unseen ones included, were written before the first session.
 
 - **Measured first, on 0.2.49.** 13 sessions. Research and review do not have the problem: with detailed steps they loaded in 4 of 4, twice from the request itself and twice from a file.
 
@@ -818,13 +818,13 @@ A session stopped at the reply that loaded the wanted skill, at the first file e
   | The same with "Do not load assistant-workflow" | 2 of 2 |
 
   An exact edit of a `SKILL.md`, step by step, loaded it as well (1 of 1).
-- **Cause, as far as the data shows.** The skill is missed when the request itself lists the steps for judging skill text without using
-  a word such as "review" or "assess"; Claude then follows the steps and answers. The workflow ban made no difference here. A file did not cause the miss
+- **Cause, as far as the data shows.** The missed requests listed the steps for judging skill text themselves; Claude then followed the steps and answered.
+  None of them used a word such as "review" or "assess"; whether such a word helps was not tested. The workflow ban made no difference here. A file did not cause the miss
   in this task, but one unseen file request missed too. The scheduled run's own miss (file and ban) was therefore **not reproduced** with this task; its longer file and the other skills on that computer were not tested.
 - **Change.** The description opens with "Load first when asked to create, change, assess or review skills or their text, even with the steps given",
-  then names what it does not cover: 339 to 406 characters, all 21 together 8,758 to 8,825. Every earlier trigger stays, some in fewer words; "authoring" became "create, change".
+  then names what it does not cover: 339 to 406 characters, all 21 together 8,758 to 8,825. Every earlier trigger stays, some in fewer words; "authoring" became "create, change", and "Delivering a skill change in a repository also needs" the workflow and verification skills became "Repository delivery needs" them.
   Research and review were left alone. The first wording tried had 524 characters and got its four tuning requests right (two load, two do not). It was shortened **before** the final round,
-  so that no part of the skill moves behind byte 8,000 (R-MP-26); the file is now 7,997 bytes, so three more bytes need the end line and an entry in that check.
+  so that no part of the skill moves behind byte 8,000 (R-MP-26); the file is now 7,997 bytes, so more than three extra bytes need the end line and an entry in that check.
 - **Result, with the description exactly as shipped.**
 
   | Sessions | 0.2.49 | 0.2.50 |
@@ -839,6 +839,8 @@ A session stopped at the reply that loaded the wanted skill, at the first file e
 - **R-DESC-7.** Checked with no model call on host 2.1.358 for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and `claude-fable-5-2`: beside 40 stub skills all 21 descriptions are listed word for word.
 - **Limits.** One run per unseen request and wording, on one model, so 4 of 4 against 2 of 4 is a small difference; the repeated known miss is the stronger evidence. Loading only, not whether the skill was then followed.
   Not tried: descriptions cut short beside many skills, Codex, held-out cases, later turns, the real scheduled task, and detailed requests for the other 18 skills. In the sessions that must load another skill, a later false load would not have been seen.
+  Whether workflow and verification also load on a skill change was not seen, because a session stops when skill-creator loads. The exact edit was not repeated with the new text,
+  and a review of a diff that touches skills, which belongs to assistant-review, was not tried.
   No two-baseline comparison (R-GATE-1) and no regression run (R-DESC-6, R-RUN-10); merging accepts that.
 
 ## Known limits
