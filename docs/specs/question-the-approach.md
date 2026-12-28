@@ -19,7 +19,7 @@ Source: project owner discussion of 2026-12-28, prompted by Addy Osmani's articl
 - **R-QA-2. Do not stop over a small difference.** Otherwise it mentions the better route briefly and does what was asked, with the method the person named.
 - **R-QA-3. Stay quiet otherwise.** A sound method, a matter of taste, or a choice the person made knowing the trade-off gets no challenge.
 - **R-QA-4. Other stops keep their own rules.** Sentinel checks, approval of plans and risky actions, provided plans and unknown causes are handled as before. An unattended run decides or asks as [unattended runs](../../skills/assistant-workflow/references/unattended-runs.md#deciding) says.
-- **R-QA-5. The named method comes before the Build defaults.** "Reuse before creating" and "Refactor before extending" do not replace a method the person named: R-QA-1 and R-QA-2 decide first. When the person named extending a type code, such as adding a case to a switch, Workflow asks, recommends the refactor and states what each later kind will cost their way, then follows the answer. When no method was named, both rules work as before.
+- **R-QA-5. The named method comes before the Build defaults.** "Reuse before creating" and "Refactor before extending" do not replace a method the person named: R-QA-1 and R-QA-2 decide first. This holds for every refactor-before-extending trigger. When Workflow asks, it recommends the refactor and states what each later change will cost their way, then follows the answer. It always asks when the named method is extending a type code, such as adding a case to a switch. When no method was named, both rules work as before.
 
 ## Results
 
