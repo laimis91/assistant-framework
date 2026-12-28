@@ -441,7 +441,8 @@ from them shows in it only as the minimal note.
 
 The run report says what was done and whether it was pushed, and when it was
 not, what a later run must redo. It lists each decision or points to the pull
-request description that records them, gives each paused step, named by its
+request description that records them, does the same for each review remark that
+was not fixed, gives each paused step, named by its
 action and target, with its question (for a question already open, its number
 and the post that asked it) and where it was posted, and says why any reply
 since the last post did not count.

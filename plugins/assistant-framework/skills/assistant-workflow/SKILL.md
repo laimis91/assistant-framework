@@ -176,7 +176,8 @@ Use the reuse-first ordering in the Build reference before creating code or help
    fields from ordinary human responses. Pending decision or not, list each
    reviewer remark that was not fixed in one line with the reason; an unattended
    run does so in the pull request description, or in the run report when there is
-   none. Run the Handoff sentinel checks; for
+   none, and only after its last review round, so that none of its reviewers reads
+   them there. Run the Handoff sentinel checks; for
    user-facing work with a deploy or publish path, name assistant-release as
    the next step.
 

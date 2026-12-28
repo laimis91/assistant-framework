@@ -135,10 +135,9 @@ with `review_subject=plan`, bound to the current plan identity, as one fresh
 `plan_coverage_and_feasibility` pass; a material plan fix gets one newly created
 fresh re-review of the same perspective. Record the compact `plan_review_result`
 (reviewer identity, PASS or finding rows, request/plan coverage, unfixed remarks,
-closure results)
-unless persisted/executable admission applies, which keeps the structured plan
-batch. Then present the
-concrete plan with the decision card
+closure results) unless persisted/executable admission applies, which keeps the
+structured plan batch. Then present the concrete plan, with the review remarks that
+were not fixed, on the decision card
 ([Decision stops](../operating-guidance.md#decision-stops)), linking the plan
 document when one exists, and wait before Build, unless it is the person's own
 plan and [their word already approves it](#a-provided-plan). An unattended run does not

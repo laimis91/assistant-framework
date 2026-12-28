@@ -593,7 +593,7 @@ handoffs:
           - name: detail
             type: string
             required: true
-            description: "Concise explanation of what changed and why another review pass can discover or verify something new"
+            description: "Concise explanation of what changed or is unresolved and why that calls for another review pass; never the author's own concerns or expected result (references/review-briefs.md)"
 
       - name: previously_fixed
         type: object[]

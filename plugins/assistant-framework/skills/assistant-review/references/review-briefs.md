@@ -1,9 +1,10 @@
-# Discovery perspective briefs
+# Review briefs
 
-Each brief says which questions a discovery pass asks first. It changes emphasis
-only: it adds no perspective, pass, round schedule or reviewer count, and batch
-topology stays with [review-batch.md](review-batch.md). Passes with different
-leads find different defects; identical briefs tend to repeat the same findings.
+Each discovery perspective brief says which questions a discovery pass asks first.
+It changes emphasis only: it adds no perspective, pass, round schedule or reviewer
+count, and batch topology stays with [review-batch.md](review-batch.md). Passes with
+different leads find different defects; identical briefs tend to repeat the same
+findings.
 
 Every brief keeps the same baseline. The pass still receives the original request,
 spec or acceptance criteria. It still inspects connected callers, contracts, tests
@@ -18,9 +19,11 @@ A brief gives the change, the original request, and the scope, evidence and
 checklists that this skill's rules require. It leaves out the author's conclusions,
 the author's own concerns or list of what to check, and any hint of which verdict is
 welcome. A reviewer who gets the author's question tends to answer that question and
-miss the one nobody asked. Remarks that were left unfixed, and the reasons for leaving
-them, stay out as well, also when the plan file, the journal or a review record that the
-reviewer receives holds them. This covers plan reviews and compact light reviews too.
+miss the one nobody asked. Remarks that were left unfixed, and the reasons for
+leaving them, stay out as well, also when the plan file, the journal, a review
+record or the pull request description holds them. The reason for a further round
+names what changed or is unresolved, not what the author expects the reviewer to
+find. This covers plan reviews and compact light reviews too.
 
 A focus or scope comes from the request, the change and the triggered checklists,
 and never limits where the reviewer may look. A concern that the user raised is part

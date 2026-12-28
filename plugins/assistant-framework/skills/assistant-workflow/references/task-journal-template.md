@@ -1,6 +1,6 @@
 # Task Journal Template
 
-Write to `{agent_state_dir}/task.md` in the project root when a local state directory is configured and policy allows. Before the first write, `git check-ignore` must confirm the path; if it does not, or the write is refused, put the content in the [plan file](workflow-controller.md#plan-file). If none is safe, keep the same content in the response/plan packet. This framework-owned ignored artifact is a freshness-checked persisted claim that survives compression/continuation when reconciled, and may be updated by the orchestrator. Before using it, load `references/task-state-reconciliation.md` and compare it with the newest user request and current repository evidence.
+Write to `{agent_state_dir}/task.md` in the project root when a local state directory is configured and policy allows. Before the first write, `git check-ignore` must confirm the path; if it does not, or the write is refused, put the content in the [plan file](workflow-controller.md#plan-file), except unfixed review remarks when that file is or will be committed. If none is safe, keep the same content in the response/plan packet. This framework-owned ignored artifact is a freshness-checked persisted claim that survives compression/continuation when reconciled, and may be updated by the orchestrator. Before using it, load `references/task-state-reconciliation.md` and compare it with the newest user request and current repository evidence.
 
 ## When to create
 - When `workflow_state_mode=journal`: during Discover before the first strict,
@@ -307,7 +307,7 @@ alone is insufficient; all prerequisites must be current evidence-bound VERIFIED
 - Re-test: PASS
 
 [Round 3+ only when `additional_round_reason` records new changed files, an unresolved finding, validation failure, regression/drift, a changed hypothesis, or the replacement of a batch that was incomplete or invalidated with none of its findings fixed (`incomplete_coverage`, also the reason for such a round 2); a low score alone is insufficient.]
-[Note: On test failure, skip this entry except its "Remarks not fixed" line — write only that line and, in Final result, "- Result: HAS_REMAINING_ITEMS"]
+[Note: On test failure, skip this entry except its "Remarks not fixed" line — write only that line and, in Final result, "- Result: HAS_REMAINING_ITEMS" and the remarks not fixed from every round]
 
 ### QA Evaluation
 - Mode: required | optional | not_required
