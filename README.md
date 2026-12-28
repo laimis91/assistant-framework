@@ -154,8 +154,9 @@ outcome-shaping unknown. `assistant-clarify` owns prompt-level ambiguity, so
 precise requests stay in the ordinary flow without duplicate ceremony.
 
 When a better route than the method you named exists, the workflow asks first
-only if that route changes what gets built or is hard to undo. For a small
-difference it leaves a short note and builds what you asked for
+only if your method would miss the result or do harm, the better route changes
+what gets built, or either is hard to undo. For a small difference it leaves a
+short note and builds what you asked for
 ([details](docs/specs/question-the-approach.md)).
 
 Sentinel checks (`references/sentinel-checks.md`) run during work the

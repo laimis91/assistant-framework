@@ -59,9 +59,10 @@ Use the reuse-first ordering in the Build reference before creating code or help
    technical defaults. Ask only about remaining material intent, scope, safety,
    or acceptance choices; plan approval does not answer an unresolved product
    question. When a better route than the method the person named exists, ask
-   first only if it changes what gets built (its behaviour, data, dependencies
-   or parts) or is hard to undo. Otherwise mention it in one line and do what
-   was asked: do not stop over it, and do not swap the method. Use
+   first only if the named method would miss the wanted result or do harm, if
+   the better route changes what gets built (its behaviour, data, dependencies
+   or parts), or if either is hard to undo. Otherwise mention it in one line
+   and do what was asked: do not stop over it, and do not swap the method. Use
    assistant-clarify for unclear intent, assistant-product-spec
    when a product or feature idea has no agreed requirements yet, and
    assistant-debugging for an unknown failure mechanism. Run the Inspect
