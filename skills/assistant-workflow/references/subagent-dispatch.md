@@ -144,6 +144,6 @@ re-review of the same perspective receives the closure ledger on the structured 
 `pending_verification` status. Plan review records
 the compact `plan_review_result` (`reviewer_identity`, PASS or
 `{aggregate_finding_id, file_line, description}` rows, `request_plan_reconciliation`
-coverage, `closure_results`); the compact re-reviewer receives the fixed rows as
+coverage, `remarks`, `closure_results`); the compact re-reviewer receives the fixed rows as
 `{aggregate_finding_id, description}`. Persisted/executable admission instead keeps
 the structured plan batch.

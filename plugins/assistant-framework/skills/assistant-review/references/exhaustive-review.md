@@ -155,7 +155,9 @@ Sweep results stay internal. After the last sweep, give the user one merged repo
 3. the state of every earlier finding;
 4. findings refuted or not confirmed, each with its reason;
 5. open questions, each with what would settle it;
-6. changed files that were not reviewed, if there are any.
+6. every other reviewer remark, optional ones included, in one line with the reason it
+   was not fixed, and once when several sweeps made it;
+7. changed files that were not reviewed, if there are any.
 
 The result is `CLEAN` only when none of these is true, and `HAS_REMAINING_ITEMS`
 otherwise:

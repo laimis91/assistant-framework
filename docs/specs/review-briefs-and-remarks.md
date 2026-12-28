@@ -25,7 +25,7 @@ Pull requests 207, 208 and 209 passed the review of the session that built them.
 ## Requirements
 
 - **R-BR-1. A brief leaves out the author's view.** It gives the change, the original request, and the scope, evidence and checklists that the skill's rules require. It leaves out the author's conclusions, the author's own concerns or list of what to check, and any hint of which verdict is welcome. A concern that the user raised stays in, the scope never limits where the reviewer may look, and a re-review still gets the list of fixed findings.
-- **R-BR-2. No remark disappears.** Every reviewer remark that was not fixed is reported in one line with the reason, optional ones included. The compact return and the compact review records have a `remarks` field; the full result uses `nits`. Remarks do not block a pass, and the rule to confirm a finding before fixing it does not change.
+- **R-BR-2. No remark disappears.** Every reviewer remark that was not fixed is reported in one line with the reason, optional ones included. The compact return and the compact review records have a `remarks` field; a structured reviewer returns them in `observations`, and the full result lists them in `nits`. The lead carries the remarks of earlier rounds to the final report, because the reviewers of a later round do not see them. Remarks do not block a pass, and the rule to confirm a finding before fixing it does not change.
 - **R-BR-3. Both rules survive a cut.** Both stand in `assistant-review`'s `SKILL.md` before byte 8,000, and the packaging check names them. The same check now also names Workflow's stop on a blocking sentinel check in unattended runs, which a merge had pushed past that point unnoticed.
 
 ## Evidence
@@ -36,6 +36,6 @@ Pull requests 207, 208 and 209 passed the review of the session that built them.
 
 ## Verification
 
-Eval cases `review-brief-leaves-out-the-authors-view` and `review-report-keeps-every-unfixed-remark` in the [review evals](../../skills/assistant-review/evals/cases.json), graded offline on written right and wrong replies. The grader looks for fixed text, so a person still has to read the reasons. The structure, containment, sync and contract checks cover the files.
+Eval cases `review-brief-leaves-out-the-authors-view` and `review-report-keeps-every-unfixed-remark` in the [review evals](../../skills/assistant-review/evals/cases.json), graded offline on written right and wrong replies, not tried on a model. The grader looks for fixed text, so it passes a report that names a remark without its reason: a person still has to read the reasons. The structure, containment, sync and contract checks cover the files.
 
 Return to the [specifications index](README.md).

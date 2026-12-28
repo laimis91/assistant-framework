@@ -500,8 +500,8 @@ artifacts:
       - name: remarks
         type: string[]
         required: conditional
-        condition: "the reviewer returned remarks that were not fixed"
-        description: "Each unfixed reviewer remark, optional ones included, in one line with the reason. Remarks do not change the result; the handoff reports them."
+        condition: "a reviewer in any round of this review returned remarks that were not fixed"
+        description: "Each unfixed reviewer remark, optional ones included, in one line with the reason. The lead carries remarks of earlier rounds forward, because a re-reviewer does not see them. Remarks do not change the result; the handoff reports them."
       - name: semantic_contract_checks
         type: object
         required: conditional
@@ -671,7 +671,7 @@ artifacts:
           - {name: unresolved_requirement_ids, type: "string[]", required: true}
           - {name: unresolved_finding_ids, type: "string[]", required: true}
       - {name: evidence, type: string, required: true}
-      - {name: remarks, type: "string[]", required: conditional, condition: "the reviewer returned remarks that were not fixed", description: "Same rule as fresh_review_result.remarks."}
+      - {name: remarks, type: "string[]", required: conditional, condition: "a reviewer in any round of this review returned remarks that were not fixed", description: "Same rule as fresh_review_result.remarks."}
       - name: reviewer_identity
         type: object
         required: true

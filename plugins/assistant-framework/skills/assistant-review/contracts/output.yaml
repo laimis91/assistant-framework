@@ -4,8 +4,9 @@
 # Architecture Pack or expanded impact) records only a compact result: fresh
 # reviewer actor_id, native_invocation_id, lowercase runtime (codex requires
 # fork_turns=none), PASS or findings (each with a stable id such as light-1,
-# file/line and description), evidence refs, reviewed scope and, for a skill or
-# agent-instruction change, semantic_contract_checks, consumed as
+# file/line and description), evidence refs, reviewed scope, unfixed remarks from
+# every round and, for a skill or agent-instruction change,
+# semantic_contract_checks, consumed as
 # assistant-workflow/contracts/output.yaml#fresh_review_result. A compact re-review
 # after a fix uses a different newly created reviewer, receives the fixed findings
 # as {aggregate_finding_id, description} rows and records closure_results
@@ -13,7 +14,7 @@
 # Plan review (review_subject plan) records the compact result unless the
 # structured path is required: reviewer identity, PASS or findings rows
 # {aggregate_finding_id, file_line, description}, reviewed scope, request/plan coverage using the
-# request_plan_reconciliation field names, and closure_results after a material
+# request_plan_reconciliation field names, unfixed remarks, and closure_results after a material
 # plan fix by a new fresh re-reviewer.
 # Human summaries may omit empty/internal sections; frozen snapshots, independent
 # passes, coverage, verification, authorization, and the shared semantic guard
@@ -708,11 +709,12 @@ artifacts:
       - name: nits
         type: object[]
         required: true
-        description: "Reviewer remarks that were not fixed, optional ones included; each description ends with the reason"
+        description: "Reviewer remarks that were not fixed, from every round, optional ones and observations included; each description ends with the reason"
         object_fields:
           - name: file
             type: string
             required: true
+            description: "The file the remark is about; 'none' when it is about no file"
           - name: description
             type: string
             required: true

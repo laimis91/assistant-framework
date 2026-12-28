@@ -71,7 +71,9 @@ the lead makes that edit itself rather than sending it to a writer.
 
 Ordinary light review and plan review record only a compact result: fresh
 reviewer identity (actor id, native invocation id, lowercase `runtime`,
-`fork_turns=none` on Codex), PASS or findings, evidence refs, and reviewed scope.
+`fork_turns=none` on Codex), PASS or findings, evidence refs, reviewed scope, and
+`remarks`: each reviewer remark that was not fixed, from every round, in one line with
+the reason.
 Light review of a change to a skill or other instructions that drive an agent also
 records `semantic_contract_checks`.
 Each compact finding carries a stable id (for example `light-1`) plus file/line and

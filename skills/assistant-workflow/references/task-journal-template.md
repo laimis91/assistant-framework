@@ -275,7 +275,7 @@ alone is insufficient; all prerequisites must be current evidence-bound VERIFIED
 ### Quality Review #1
 - Round: 1
 - Previously fixed: 0 items from prior rounds
-- Found this round: [count] must-fix, [count] should-fix, [count] nits (all fixed below)
+- Found this round: [count] must-fix, [count] should-fix, [count] remarks (nits and observations)
 - Rubric: correctness=[score] quality=[score] architecture=[score] security=[score] coverage=[score]
 - Weighted: [score]
 - Delta from previous: — (first round)
@@ -292,7 +292,7 @@ alone is insufficient; all prerequisites must be current evidence-bound VERIFIED
 ### Quality Review #2 (autonomous re-review)
 - Round: 2
 - Previously fixed: [count] items from prior rounds
-- Found this round: [count] must-fix, [count] should-fix, [count] nits (all fixed below)
+- Found this round: [count] must-fix, [count] should-fix, [count] remarks (nits and observations)
 - Rubric: correctness=[score] quality=[score] architecture=[score] security=[score] coverage=[score]
 - Weighted: [score]
 - Delta from previous: [+/- amount]
@@ -329,7 +329,7 @@ alone is insufficient; all prerequisites must be current evidence-bound VERIFIED
 - Total must-fix resolved: [count across all rounds]
 - Total should-fix resolved: [count across all rounds]
 - Should-fix deferred: [list any remaining]
-- Nits noted: [count, not fixed]
+- Remarks not fixed, from every round: [one line each with the reason, or "none"]
 
 ## Review Notes
 [filled during user review / handoff]
