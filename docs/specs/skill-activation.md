@@ -2,6 +2,8 @@
 
 Status: **implemented for `deepseek-flash`, candidate c1 adopted; see [Current state](#current-state).** Date: 2026-11-03, updated 2026-11-14. Rationale and sources: [skill activation research](../research/skill-activation-research-2026-11-02.md). Measured benefit applies only to the model and host stated in Current state.
 
+Update 2026-12-29: since 0.2.54 `assistant-thinking` also loads when a fix did not hold and the next step is open; see [Thinking when a fix did not hold](#thinking-when-a-fix-did-not-hold-2026-12-29).
+
 Update 2026-12-28: since 0.2.50 `assistant-skill-creator` also loads on requests that list their own steps; see [Skill-creator on requests that list their own steps](#skill-creator-on-requests-that-list-their-own-steps-2026-12-28).
 
 Update 2026-12-25: since 0.2.49 `assistant-review`, `assistant-thinking` and `assistant-research` open with the plain requests they serve; see [Review, thinking and research descriptions](#review-thinking-and-research-descriptions-2026-12-25).
@@ -80,7 +82,7 @@ The ledger must include at least these easily lost use cases:
 | `assistant-tdd` | Tests-first requests, project TDD rules, workflow-selected checks |
 | `assistant-debugging` | Unknown failures, root causes, flaky tests, unexplained breakage; not an already diagnosed fix |
 | `assistant-ci-audit` | False passes, discovery gaps, stale fixtures, brittle or duplicate tests, cost |
-| `assistant-thinking` | Architecture trade-offs, stress tests, debate, first principles, hypotheses; light mode for improvement scans, deep mode for brainstorming; must not claim clarification or "improve this function" |
+| `assistant-thinking` | Architecture trade-offs, stress tests, debate, first principles, hypotheses; looking wider or for another way, and a fix that did not hold while the next step is open (0.2.54); light mode for improvement scans, deep mode for brainstorming; must not claim clarification or "improve this function" |
 | `assistant-clarify`, `-docs`, `-onboard` | All current description clauses, plus body scope such as code explanation and source-backed diagrams in docs; `-docs` also claims diagrams of existing code (S10 D-S10-2 (c), 2026-11-12) but not concept sketches or code explanation in chat |
 
 ### Descriptions
@@ -130,6 +132,7 @@ This table is the expected behavior the evals grade. "Required" means activated 
 | Request whose intent is still unresolved after inspection | `assistant-clarify` | | |
 | Architecture trade-off or stress test | `assistant-thinking` | | |
 | Generating and ranking options | `assistant-thinking` | | |
+| Looking wider or for another way, or an earlier fix or workaround that did not hold while the next step is open. A live incident, an unknown cause, a fix the person has already chosen and a routine repeat follow the rows that fit them instead | `assistant-thinking` | `assistant-workflow` | |
 | Documentation work | `assistant-docs` | `assistant-workflow` | |
 | Diagram of existing code | `assistant-docs` | | |
 | Unfamiliar codebase | `assistant-onboard` | | |
@@ -185,7 +188,7 @@ This table is the expected behavior the evals grade. "Required" means activated 
   - Smoke: 4 cases, 1 repeat, 1 model, isolated.
   - Pilot: development set, 3 repeats, 1 model, isolated.
   - Full: both sets, 5 repeats, 2 models, both listing conditions.
-  - Pilot and full also add the R-RUN-10 term: the number of `activation_cases` (131 since 0.2.50) × 3 repeats × arms × models.
+  - Pilot and full also add the R-RUN-10 term: the number of `activation_cases` (134 since 0.2.54) × 3 repeats × arms × models.
 - **R-RUN-8. Retention.** Per-run results stay in local ignored state. Each records source commit, description hash, model, host version, listing condition, calls, tokens and time, and contains no raw prompt, response, credential or secret. Committed fixture text is not raw content, so a transient grader input may hold an `activation_cases` request; retained results use case identifiers. Temporary homes, including host-written session logs, are deleted after each run. A host run with no trace, no turns and no cost never started: it is not an observed call and leaves its batch invalid, and the batch keeps the host's run errors with the key removed. `run_trials.py --fill-from` reruns only such trials of an activation batch, on the same arm, plugin tree, suite and host, and writes the merged arm as a new batch. The report leaves out any activation batch that holds a trial that never ran.
 - **R-RUN-9. Feasibility, before building a collector.** This is a go/no-go check on:
   - whether containment from R-RUN-2 can be established;
@@ -195,7 +198,7 @@ This table is the expected behavior the evals grade. "Required" means activated 
   - whether the delivered listing can be captured, under what seeded usage history and context window size, and what evidence to fall back on if it cannot, such as the debug-log overflow warning;
   - whether `claude plugin eval` with its `tool_used: Skill` grader can be reused. It targets plugins, and this repository is not currently packaged as one;
   - whether `paths` frontmatter loads a skill in a way R-RUN-4 can observe.
-- **R-RUN-10. Existing cases.** The `activation_cases` (131 since 0.2.50, 128 in 0.2.49, 76 at the 2026-11-13 run, 61 at the c1 baseline; between those two, S06 and S08 to S11 and the S10 follow-up changed the set: S06 +3, S08 +6, S09 +7, S11 +3, S10 −6, #112 +2) are collected as single-turn trials at the pilot and full stages, 3 repeats each, in the isolated condition, in every arm and on the same models. The rules are:
+- **R-RUN-10. Existing cases.** The `activation_cases` (134 since 0.2.54, 131 in 0.2.50, 128 in 0.2.49, 76 at the 2026-11-13 run, 61 at the c1 baseline; between those two, S06 and S08 to S11 and the S10 follow-up changed the set: S06 +3, S08 +6, S09 +7, S11 +3, S10 −6, #112 +2) are collected as single-turn trials at the pilot and full stages, 3 repeats each, in the isolated condition, in every arm and on the same models. The rules are:
   - **Selection.** On a positive case, the selected skills are all those activated before the stop, so firing order does not matter. On a negative case, only the first activated skill counts, so a chained skill does not fail a neighbour's negative case.
   - **Run-only cases.** Two cases must run a command, such as "Run the existing route test command". Trials grant no Bash, so they cannot run it. They are collected anyway, because what they measure is whether a skill activates, and the report counts those trials. If a later stage grants Bash, a runner table keyed by case supplies the command, because the `activation_cases` format cannot declare it.
   - **Passing.** A case passes when a majority of its conclusive repeats agree with `should_activate`. A case with no conclusive majority is reported as inconclusive and is neither a pass nor a regression.
@@ -843,6 +846,34 @@ A session stopped at the reply that loaded the wanted skill, at the first file e
   Whether workflow and verification also load on a skill change was not seen, because a session stops when skill-creator loads. The exact edit was not repeated with the new text,
   and a review of a diff that touches skills, which belongs to assistant-review, was not tried.
   No two-baseline comparison (R-GATE-1) and no regression run (R-DESC-6, R-RUN-10); merging accepts that.
+
+## Thinking when a fix did not hold, 2026-12-29
+
+The user asked for `assistant-thinking` to load more often. Requirement, method and the behaviour tests around it: [look wider](look-wider.md) (R-LW-6).
+Setup: plugin alone, descriptions whole, no instruction text, no web, host 2.1.323, `claude-opus-5-6` at effort high, a small folder of scripts and notes, one session per request
+and wording. Unlike the trials above, a session ran on after a skill loaded, so a later false load would have been seen. 32 sessions, $4.29.
+
+- **Change.** The description also names looking wider or finding another way, and an earlier fix or workaround that did not hold while the next step is open. It leaves a failure
+  hurting users now to `assistant-incident`, finding an unknown cause to `assistant-debugging` and a fix already chosen to `assistant-workflow`: 516 to 825 characters, all 21 together 8,825 to 9,134. Every earlier trigger stays.
+- **Changed after the trials, from review.** The tried text (753 characters) said "an unknown cause" and did not name incidents. The shipped text adds the incident boundary and narrows the
+  other to "finding the unknown cause of a failure", so that requests for hypotheses still fit. These words were **not tried on a model**, and they can cost part of the gain below:
+  one of the two gained requests, a print queue that jams every day, loaded `assistant-incident` on 0.2.53 and may do so again. The other, a cache that keeps filling the memory, could be affected too.
+- **Result, for the tried text.** The unseen requests were fixed before the first session, and tuning led to no change in the wording.
+
+  | Sessions | 0.2.53 | Tried text |
+  |---|---|---|
+  | Eight unseen requests that must load it | 6 of 8 | 8 of 8 |
+  | Eight unseen requests that must not load it: loaded it | not run | 0 of 8 |
+  | Four tuning requests that must load it / four that must not: loaded it | not run | 4 of 4 / 0 of 4 |
+
+  Both misses on 0.2.53 were computer problems with a known cause that had come back; one loaded no skill, the other `assistant-incident`.
+  Of the eight that must not load it, debugging, workflow, review and research loaded where they should. The release-notes request loaded no skill, although `assistant-docs` covers it, and
+  neither did the chore; 0.2.53 was not run on them, so whether this is new is unknown.
+- **Cases.** Three new `activation_cases`, two that must load it and one that must not. They have not run on a model, and the user has not reviewed them yet (R-EVAL-3). The routing table and `routing.json` gained a row, and the held-out set was
+  refrozen for that; no held-out case was read, added or changed, and no development or held-out case uses the new row yet.
+- **R-DESC-7.** Checked for the shipped text with no model call on host 2.1.323, for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and `claude-fable-5-2`: beside 40 stub skills all 21 descriptions are listed word for word, in a listing of about 21,700 characters.
+- **Limits.** One run per request and wording on one model, so 8 of 8 against 6 of 8 is a small difference. Loading only: whether the answers get better was not tested. Not tried:
+  descriptions cut short beside many skills, Codex, held-out cases and later turns. No two-baseline comparison (R-GATE-1) and no regression run (R-DESC-6, R-RUN-10); merging accepts that.
 
 ## Known limits
 
