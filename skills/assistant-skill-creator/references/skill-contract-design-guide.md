@@ -166,8 +166,9 @@ Field types: `string`, `int`, `boolean`, `enum`, `string[]`, `object`, `object[]
 - Enums declare bounded `enum_values`. Use `object_fields` for nested fields.
 - Use `required: conditional` with a plain-English `condition` for fields needed
   only in one operation. Do not force irrelevant artifacts into read-only work.
-- Keep descriptions, validation predicates, and corrective actions concrete.
-  Add realistic examples when ambiguity remains; no fixed example count applies.
+- Keep descriptions, validation predicates, and corrective actions concrete and
+  in plain English, with no regex, code or framework syntax. Add realistic
+  examples when ambiguity remains; no fixed example count applies.
 - A gate has a named `phase`, optional condition, binary `entry_assertions` or
   `exit_assertions`, and actionable `on_fail`. Check entry assertions before
   mutation or dispatch. Add invariants only for real cross-phase constraints.
@@ -178,7 +179,7 @@ Field types: `string`, `int`, `boolean`, `enum`, `string[]`, `object`, `object[]
 Changes to public or serialized contracts need a compatibility decision. Adding
 optional fields can preserve a major version; removing or weakening required
 fields needs a major `schema_version` bump, a migration note in `SKILL.md`, and
-updated consumers, evals, and mirrors. Deleting an unconsumed schema does not
+updated consumers, evals, and mirrors. Preserve historical labels. Deleting an unconsumed schema does not
 justify deleting the safety or behavior it described from the instructions.
 
 ### Indexes
@@ -277,3 +278,9 @@ canonical producer envelopes for that consumer without making them a requirement
 for every user-facing reply. Comparative claims need matched conditions and
 held-out acceptance evidence. A source fetch does not establish adoption, native
 activation, behavioral improvement, or freshness beyond the captured evidence.
+
+Source tests and plugin-copy parity prove bounded structural behavior only.
+Native activation, reduced friction, outcome quality, time or cost claims need a
+bounded matched observation with frozen outcome oracles, current source/host
+identity, calls/time, avoidable interruptions and explicit limits. Do not claim
+those benefits from prompt size or green checks alone.

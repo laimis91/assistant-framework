@@ -74,7 +74,7 @@ Choose implementation details only within the approved packet. Skill/contract se
 - `open_questions`: required when status is `NEEDS_CONTEXT` or `BLOCKED`
 - `blocker_type`: required when status is `NEEDS_CONTEXT`, `BLOCKED`, or `DEVIATED` because of an unexpected blocker
 - `blocker_evidence`: required evidence for the blocker, including file paths, command/tool symptoms, or missing contract fields
-- `deviation_details`: required when status is `DEVIATED`
+- `deviation_details`: required when status is `DEVIATED`, and under any other status, such as `FAILED_VERIFICATION`, when the work departed from the approved plan or scope
 - For pre-action `DEVIATED`, retain concrete evidence of the actual mismatch and omit or leave empty `changed_files`, `files_changed`, `validation_results`, and `artifact_refs` when no files, checks, or artifacts exist. Report real file and artifact outputs after changes; never invent them to satisfy the status.
 - Summary of what was implemented
 - Any deviations from the plan and why

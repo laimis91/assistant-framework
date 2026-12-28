@@ -8,7 +8,7 @@
 # Fields are extracted from the user's request. If a required field cannot be inferred,
 # follow the on_missing action.
 
-schema_version: "18.0"
+schema_version: "19.0"
 contract: input
 skill: assistant-workflow
 
@@ -340,7 +340,6 @@ fields:
     required: false
     enum_values: [inline, journal]
     description: "State storage mode."
-    validation: "For uncertainty_shape == progressive, journal only when local state artifacts are configured and policy allows them; unavailable/policy-disallowed progressive state uses equivalent carried-state fallback inline, including prepare_only. Otherwise journal is required for controller_intensity == strict, harness_capable == true, or execution_intent != prepare_only and qa_evaluation_mode == required, and for a clarification wait, delegated workflow roles during execution, cross-session/compaction continuation, or explicit persisted state that no plan file carries. A plan file due at Plan carries later delegated work and continuation; a wait before it exists is not carried. Everything else is inline: the plan file carries the state, or the reply for small work done in one go. Size alone never requires journal."
     default: inline
     on_missing: infer
     infer_from: "For uncertainty_shape == progressive, journal only when local state artifacts are configured and policy allows them; unavailable/policy-disallowed progressive state uses equivalent carried-state fallback inline, including prepare_only. Otherwise journal is required for controller_intensity == strict, harness_capable == true, or execution_intent != prepare_only and qa_evaluation_mode == required, and for a clarification wait, delegated workflow roles during execution, cross-session/compaction continuation, or explicit persisted state that no plan file carries. A plan file due at Plan carries later delegated work and continuation; a wait before it exists is not carried. Everything else is inline: the plan file carries the state, or the reply for small work done in one go. Size alone never requires journal."
@@ -393,14 +392,6 @@ fields:
     validation: "Non-empty. Observed trigger/rationale: cross-boundary contract, data lifecycle, resource/quality target, extension seam, material extensibility, viable alternative, or conflicting driver; when architecture_design_mode=not_applicable, record the concrete evidenced local-path reason."
     on_missing: infer
     infer_from: "Derive from the request and candidate scope scan; record only triggers supported by local or user evidence. Concrete reason required even when architecture_design_mode=not_applicable."
-
-  - name: candidate_search_goal
-    type: string
-    required: false
-    description: "Candidate-search objective."
-    validation: "Derived from acceptance criteria and slice acceptance/verification criteria; must not create a second source of truth."
-    default: null
-    on_missing: skip
 
   - name: candidate_search_constraints
     type: string[]

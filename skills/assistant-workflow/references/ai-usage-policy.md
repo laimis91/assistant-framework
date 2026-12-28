@@ -47,7 +47,6 @@ Rules for safe and effective AI-assisted development. These apply throughout all
   of every assertion.
 - Test names must clearly state what they verify. Prefer Arrange-Act-Assert
   when it makes the behavior easier to assess.
-- Prefer Arrange-Act-Assert pattern for clarity
 
 ### Documentation
 - AI-generated docs must be verified against actual code

@@ -49,18 +49,5 @@ or implementation documentation. Keep `qa_evaluation_mode=not_required` and
 harness work exists, return it only through the corresponding typed
 `future_qa_acceptance_obligation` or `future_harness_obligation`; those fields
 do not load execution controllers or artifacts.
-A later approved `implement_only` workflow consumes the exact future harness
-object as `approved_feature_preparation_harness_obligation`, binds the source
-evidence ref for `existing_system` or `source_preparation_basis=not_applicable`
-without an evidence ref for `not_applicable`, promotes an initially small
-implementation to at least `medium`, sets `harness_capable=true`, and completes
-the existing Done Contract, Harness Recipe, and runtime-ref entry gates before
-Build.
-When the preparation result carries `future_qa_acceptance_obligation`, the
-later approved `implement_only` workflow consumes it as
-`approved_feature_preparation_qa_acceptance_obligation`, preserves its two
-payload fields exactly, binds the existing-system evidence ref or typed
-`not_applicable` basis, sets `qa_evaluation_mode=required`, and carries it
-unchanged through the packet, Build, verification, Code Reviewer, and the
-existing QA Evaluator acceptance context. This does not activate QA during
-preparation or add a pre-Build harness gate.
+A later `implement_only` workflow consumes them as
+`references/feature-preparation-evidence.md` describes.

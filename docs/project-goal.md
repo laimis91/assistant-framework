@@ -16,7 +16,7 @@ Audience: the main users are the project owner and other developers. The skills 
 - **Propose the better route, even one that goes back a step.** When a better solution exists, propose it, even when the work must first go back a step, such as refactoring before implementing.
 - **Realign on new evidence.** When new evidence appears, review the documentation again from the beginning and bring all of it into line with the evidence.
 
-Two of these behaviours, **Check the request and warn** and **Name the risk of continuing**, are examples of signs to look for that a person without the expertise is getting professional-level results. Repository note, 2026-12-14: these signs alone do not show that a result reached that level; such a claim needs a bounded, matched observation of the result ([shared guidance](../tools/progress/operating-guidance.md#preserved-bounds-and-claims)).
+Two of these behaviours, **Check the request and warn** and **Name the risk of continuing**, are examples of signs to look for that a person without the expertise is getting professional-level results. Repository note, 2026-12-14: these signs alone do not show that a result reached that level; such a claim needs a bounded, matched observation of the result ([design guide](skill-contract-design-guide.md#validation-and-evidence)).
 
 ## Working on its own
 

@@ -60,14 +60,8 @@ Capture **constraints** from Discovery/Plan (e.g. "don't touch ProjectA", "stay 
 ### Direct execution and plan review
 
 Main-agent direct execution is permitted at every size/risk. Choose optional
-execution delegation for concrete benefit. Required/requested plans receive fresh
-independent review before approval and implementation: one fresh
-`plan_coverage_and_feasibility` pass. Fix material plan findings and obtain one
-fresh re-review; already-running approved plans keep their authority on
-upgrade. A tiny edit does not create a plan solely to review planning.
-At the final acceptance review (`review_subject=acceptance`) reconcile original
-request/approved plan and task-wide completion allocation against actual
-evidence; missing work prevents a completed verdict.
+execution delegation for concrete benefit. Already-running approved plans keep
+their authority on upgrade.
 
 ### Reuse before creating
 
@@ -132,13 +126,8 @@ Code Writer tests plus code then execution-only Builder/Tester `final_verificati
 criterion, record lane-matched canonical packet execution evidence, and mark the slice
 `VERIFIED` before a dependent packet starts.
 
-For `controller_intensity=light`, implementation may run inline/direct. Use the
-plan-step loop with `workflow_state_mode=inline`,
-`subagent_policy_state=not_required`, and
-`subagent_execution_mode=not_applicable`; record selected automated or
-non-command verification evidence and skip Code Writer, Builder/Tester, Code
-Reviewer/Reviewer dispatch evidence. Skip task journal, slice ledger, metrics,
-and manual verification ceremony unless an independent mode explicitly requires one.
+For `controller_intensity=light`, follow the light rules in
+`references/workflow-controller.md`.
 
 For bugfixes with unknown cause, complete `assistant-debugging` first or record
 a concrete blocked/inconclusive debugging result. Do not patch until
