@@ -824,7 +824,7 @@ A session stopped at the reply that loaded the wanted skill, at the first file e
 - **Change.** The description opens with "Load first when asked to create, change, assess or review skills or their text, even with the steps given",
   then names what it does not cover: 339 to 406 characters, all 21 together 8,758 to 8,825. Every earlier trigger stays, some in fewer words; "authoring" became "create, change", and "Delivering a skill change in a repository also needs" the workflow and verification skills became "Repository delivery needs" them.
   Research and review were left alone. The first wording tried had 524 characters and got its four tuning requests right (two load, two do not). It was shortened **before** the final round,
-  so that no part of the skill moves behind byte 8,000 (R-MP-26); the file is now 7,997 bytes, so more than three extra bytes need the end line and an entry in that check.
+  by choice: R-MP-26 sets no size limit, but a file over 8,000 bytes needs the end line and an entry in its check, and this change left those out. The file is now 7,997 bytes; when it needs more text, add those two instead of trimming.
 - **Result, with the description exactly as shipped.**
 
   | Sessions | 0.2.49 | 0.2.50 |
@@ -838,7 +838,7 @@ A session stopped at the reply that loaded the wanted skill, at the first file e
 - **Cases.** Three new `activation_cases`, two that must load it and one that must not. They have not run on a model, and the user has not reviewed them yet (R-EVAL-3).
 - **R-DESC-7.** Checked with no model call on host 2.1.358 for `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` and `claude-fable-5-2`: beside 40 stub skills all 21 descriptions are listed word for word.
 - **Limits.** One run per unseen request and wording, on one model, so 4 of 4 against 2 of 4 is a small difference; the repeated known miss is the stronger evidence. Loading only, not whether the skill was then followed.
-  Not tried: descriptions cut short beside many skills, Codex, held-out cases, later turns, the real scheduled task, and detailed requests for the other 18 skills. In the sessions that must load another skill, a later false load would not have been seen.
+  Not tried: descriptions cut short beside many skills, Codex, held-out cases, later turns, the real scheduled task, and detailed requests for the other 16 skills (docs and workflow had one each). In the sessions that must load another skill, a later false load would not have been seen.
   Whether workflow and verification also load on a skill change was not seen, because a session stops when skill-creator loads. The exact edit was not repeated with the new text,
   and a review of a diff that touches skills, which belongs to assistant-review, was not tried.
   No two-baseline comparison (R-GATE-1) and no regression run (R-DESC-6, R-RUN-10); merging accepts that.
