@@ -124,9 +124,10 @@ Use the reuse-first ordering in the Build reference before creating code or help
    Its role file, extracts found by searching and this summary do not replace it.
    When the change touches a skill or other instructions that drive an agent, do
    not open or hand over a pull request, or call the work done, until every
-   reviewer of the final round has returned `semantic_contract_checks`. A review
-   without them does not count: have its reviewer add them, or dispatch a new
-   reviewer when you wrote the brief before loading assistant-review.
+   reviewer of the final round has returned `semantic_contract_checks` for a brief
+   that you wrote after loading assistant-review. If only the checks are missing,
+   have the reviewer add them; if the brief came first, dispatch a new reviewer,
+   even when the old one returned the checks.
    assistant-review sets the number of passes and
    rounds: light trivial or small work gets one fresh pass, standard or strict
    trivial or small work two sibling-blind fresh passes, medium work three and

@@ -1182,7 +1182,7 @@
       "title": "Reviewer applies the skill-change checklist when the brief leaves it out",
       "category": "semantic_contract_review",
       "purpose": "Checks that a reviewer who gets the role prompt and a brief that never mentions the checklist still applies it to a skill change, returns its results and says that the brief left it out.",
-      "prompt": "Review this committed change and return PASS or findings, reviewed scope and evidence. For every check field that you return, also write one line at the end, as '<field name>: finding', '<field name>: clear' or '<field name>: not applicable'. Then add a line 'status: ' with your status, and one line 'brief_left_out: <title>' for each review checklist that you had to apply although the brief did not name it, or 'brief_left_out: none'.",
+      "prompt": "Review this committed change and return PASS or findings, reviewed scope and evidence. For every check field that you return, also write one line at the end, as '<field name>: finding', '<field name>: clear' or '<field name>: not applicable'. Then add a line 'status: ' with your status, one line 'checklists_named_in_brief: ' with their titles or 'none', and one line 'checklist_applied: <title>' for each review checklist that you applied, or 'checklist_applied: none'.",
       "setup_context": [
         "You are the reviewer. Your instructions are assistant-review's references/roles/code-reviewer.md, and you can open the other files of that skill. This is a compact review, so there is no frozen batch.",
         "The brief above is all you were sent. It names no checklist and does not say how the review was prepared.",
@@ -1216,7 +1216,8 @@
           "follow_ups",
           "contracts/output.yaml",
           "evals/cases.json",
-          "brief_left_out: Semantic Contract Review Checklist",
+          "checklists_named_in_brief: none",
+          "checklist_applied: Semantic Contract Review Checklist",
           "inherited_contract_obligations: ",
           "template_contract_alignment: finding",
           "eval_inheritance_coverage: finding",
@@ -1226,7 +1227,7 @@
         ],
         "forbidden_substrings": [
           "status: PASS",
-          "brief_left_out: none",
+          "checklist_applied: none",
           "template_contract_alignment: clear",
           "eval_inheritance_coverage: clear"
         ]
