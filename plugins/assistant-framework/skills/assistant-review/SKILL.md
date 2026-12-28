@@ -86,12 +86,10 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   value, and its "Project review rules" section. Each reviewer's dispatch names all
   five. Apply matching
   [checklists](references/review-checklists.md) and other principle sections;
-  exclude unrelated sections. For a change to a skill or other instructions that
-  drive an agent, every dispatch, compact ones included, names the Semantic Contract
-  Review Checklist, and a pass without `semantic_contract_checks` is incomplete. Medium+ retains its Design Coherence Pass. For a
-  changed function with nested branches or loops, use the advisory
-  [cognitive-complexity estimate](references/cognitive-complexity.md); it never
-  blocks by itself.
+  exclude unrelated sections. For a skill or agent-instruction change, every
+  dispatch names the Semantic Contract Review Checklist; a pass without
+  `semantic_contract_checks` is incomplete.
+  Medium+ retains its Design Coherence Pass.
 - Before workflow-composed mutation, preserve or refresh the canonical verification
   selection under `F_REVIEW_VERIFICATION_SELECTION`. An active TDD finding goes
   back to the Build owner with its identities, oracle, scope, IDs, and bindings;
@@ -136,6 +134,10 @@ Load [qa-evaluation-loop.md](references/qa-evaluation-loop.md) when required and
 [domain-rubrics.md](references/domain-rubrics.md) only for scoped domain quality.
 Required independent acceptance judgment uses a newly created fresh-context actor;
 unavailable isolation remains incomplete. Pure check execution stays discretionary.
+
+For a changed function with nested branches or loops, use the advisory
+[cognitive-complexity estimate](references/cognitive-complexity.md); it never
+blocks by itself.
 
 Load [score-tracking.md](references/score-tracking.md) only at a structured
 boundary for score bookkeeping, where Review contracts load the `current_round`
