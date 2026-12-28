@@ -25,13 +25,13 @@ Root `skills/assistant-*` directories are the editable source of truth. See `REA
 - Run focused checks first, then the aggregate verification appropriate to the changed surface.
 - When proposing verification, identify the remaining acceptance claims, reusable evidence, and smallest checks needed.
 - Read `tools/progress/operating-guidance.md` for every activity, including when no skill matches.
-- Carry existing approval through productive in-scope correction under one shared guard: its source-bound effective window (default three consecutive unproductive semantic cycles). Preserve authority, access, cost and acceptance boundaries; request a new decision for a material change.
 
 ## Commands
 
 ```bash
 # Skills
 tools/skills/validate-skills.sh
+tools/skills/sync-skill-contract-guide.sh --check # --apply after editing docs/skill-contract-design-guide.md
 tools/skills/sync-operating-guidance.sh --check   # --apply after editing tools/progress/*.md
 tools/skills/sync-role-prompts.sh --check         # --apply after editing agents/
 python3 tools/skills/sync-plugin.py --check       # --apply after any skills/ change
@@ -41,4 +41,4 @@ python3 tools/skills/check-skill-containment.py
 ./tests/test-p0-p4-contracts.sh
 ```
 
-Add a contract check only when it fails for a defect a user or maintainer would notice (structure, safety, contract consistency, eval grading); do not add checks that only pin wording in a skill file (`docs/specs/contract-test-cleanup.md` R-TC-1). Do not weaken permission prompts or destructive-operation safeguards. C# code targets modern .NET and follows the existing Clean Architecture style. Tests use descriptive names and Arrange-Act-Assert where applicable.
+Add a contract check only when it fails for a defect a user or maintainer would notice (structure, safety, contract consistency, eval grading); do not add checks that only pin wording in a skill file (`docs/specs/contract-test-cleanup.md` R-TC-1). Do not weaken permission prompts or destructive-operation safeguards. Tests use descriptive names and Arrange-Act-Assert where applicable.

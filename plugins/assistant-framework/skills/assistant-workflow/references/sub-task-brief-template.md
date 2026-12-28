@@ -172,7 +172,7 @@ For active separated_workers reuse: Reused selected tests proceed directly to in
 For active TDD, initial `bounded_executor` dispatch carries the exact planned RED tuple without observed RED or a started cycle; that SAME executor authors/runs RED and records meaningful current RED with the canonical cycle ref before its FIRST production edit, then records GREEN, a post-GREEN refactor assessment, and executed REFACTOR verification or validated unchanged GREEN reuse. Bounded/direct lanes preserve their canonical ownership and phase order without forced separated dispatches. Inactive TDD uses writer-owned selected tests and code, then the selected lane verification, without fabricated RED.
 
 Builder/Tester is execution-only: it runs selected checks, diagnoses and returns evidence, and may write only designated generated outputs/evidence logs. The selected writer owns all authored tests, fixtures, snapshots, helpers, build configuration and production repairs.
-Prohibited authored mutations are `DEVIATED` with actual changes retained; an ordinary due failed check retains `FAILED_VERIFICATION` precedence. Keep every worker actual `changed_files` and legacy `files_changed` across failures and retries. Union actual mutations into final changed files and Review scope with their true authorship; do not suppress, silently restore, or normalize prohibited verifier changes as approved writer-authored tests.
+Prohibited authored mutations are `DEVIATED` with actual changes retained; an ordinary due failed check retains `FAILED_VERIFICATION` precedence. When a return with another status also reports `deviation_details`, the `DEVIATED` action applies as well. Keep every worker actual `changed_files` and legacy `files_changed` across failures and retries. Union actual mutations into final changed files and Review scope with their true authorship; do not suppress, silently restore, or normalize prohibited verifier changes as approved writer-authored tests.
 
 An unattempted `DEVIATED` return may omit `changed_files`, `files_changed`, `artifact_refs`, and `validation_results`. Do not invent these outputs; retain concrete evidence of the actual deviation.
 
@@ -215,7 +215,8 @@ debugging, explorer, architect, candidate search, replan, or restart.
 - result: [pass/fail/blocker]
 - evidence_recorded: [evidence from evidence_to_record]
 
-### Deviation (if DEVIATED)
+### Deviation (if DEVIATED, or if the work departed from the approved plan or scope under another status)
+- deviation_details: [what the plan assumed vs. what was found]
 - deviation_rollback_rule applied: [yes/no + details]
 ```
 ````

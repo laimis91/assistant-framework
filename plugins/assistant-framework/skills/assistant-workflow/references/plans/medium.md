@@ -359,36 +359,13 @@ The Orchestrator validates integrated checks before fresh independent review and
 projects real post-integration evidence. Helper consistency neither replaces
 canonical review contracts nor waives due gates.
 
-### Verified v12/v13 slice compatibility
+### Normalized plans and stage proof
 
-Read-old/write-new requires independently verified v12/released-v13 producer/version,
-original `slice_manifest` and `implementation_steps`. Untagged source stays unchanged;
-optional `schema_version` equals trusted producer.schema_version. Contradictions,
-unknown versions, unreleased canonical13 and mixed markers block. `context.legacy`:
-`producer: {schema_version: "12.0"|"13.0", producer_ref, verified: true}`,
-unchanged `source_sha256`, `source_identity` equal to independently approved
-`approved_source_identity`, `completion_allocation`, retained `source_evidence_refs`.
-Released-v13 requires `producer.runtime: claude|codex|gemini`; missing/unknown blocks.
-Claude/Codex require original writer_selection; Gemini retains native fallback.
-Original worker_stage must be a writer enum and active separated v13 requires it.
-Preserve source selection/stage/runtime/version, bytes, hashes and results in
-immutable provenance, never as current authority or another ledger.
-
-Single-packet slices map safe descriptive `slice_id` to `packet_id`. Multiple packets
-need unique safe stable `task_id` values or exact-once source-bound
-`packet_mapping: [{source_packet_index, slice_id, packet_id}]` covering every original.
-Never guess producer/version, sanitize IDs, merge or drop work. Conserve acceptance,
-requirements, CheckSpecs and bindings through original packet and explicit task-wide
-allocations. Expand each prerequisite to ALL mapped packets; chain same-slice packets
-conservatively. Validate dependencies/conservation; ambiguity, stale/conflicting
-identities, missing allocation, unsafe mapping, mixed forms or cycles block.
-Historical status never verifies new work: retain refs/results under reconciliation
-provenance and rebind current owner evidence before VERIFIED. Store mapping only in
-that provenance; new producers emit canonical v16. Every normalized boundary requires
-independently retained accepted `previous_plan` when either snapshot has provenance.
+For a v12 or v13 source, load `references/legacy-compatibility.md` first. Every
+normalized boundary requires independently retained accepted `previous_plan` when
+either snapshot has provenance.
 Preserve presence and canonical JSON digest: no deletion, invention in fresh v14,
 or Python scalar equality as authentication.
-
 
 Caller-owned stage proof uses existing context/evidence:
 `context.writer_actor_ids: {packet_id: native_actor_id}` records independently
@@ -407,17 +384,6 @@ equality, not a configured agent name. Wrong/missing/stale proof blocks. These
 existing dispatch/cycle records neither attest dispatch through consistency alone,
 invent authorship, nor create another ledger. Earlier verifier-authored RED stays
 historical and cannot become current writer-owned authorizing evidence.
-
-### Candidate adoption
-
-Schema/prose consistency and local controls prove no native consumption,
-isolation telemetry or total-cost benefit. Default installation/promotion requires
-current regression/obligation evidence and a separately approved native comparative
-pilot. Before calls, fix exact supported runtime/model, call/elapsed/token limits,
-stop conditions and benefit threshold. Four paired scenarios permit eight top-level
-task runs; internal turns/child calls consume separately approved resources.
-Missing capability/resource approval remains explicit. Ordinary tasks inherit
-no experiment; static byte/word counts establish no efficiency.
 
 ### Current-cycle stage ordering
 

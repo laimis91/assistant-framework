@@ -595,7 +595,7 @@ skills/
 
   assistant-release/
     SKILL.md                       <- Discovery, way back, data and client compatibility, stages, watch, approval, hotfix lane
-    references/rollout-checklist.md <- Completeness check for a release plan and the moved Large rollout items
+    references/rollout-checklist.md <- Completeness check for a release plan and the rollout items for a Large change
     references/platform-*.md       <- One reference per release target, with sources and retrieval dates
     evals/cases.json               <- Provider-neutral behavior eval fixtures
 

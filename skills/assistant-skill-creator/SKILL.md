@@ -65,9 +65,9 @@ skill change never asks the user to edit a global or project instruction file
 
 ## Load only the needed detail
 
-The local guide is generated from docs/skill-contract-design-guide.md. Edit that
-canonical source, then run tools/skills/sync-skill-contract-guide.sh --apply.
-Use `references/contract-design-checklist.md` for the changed boundary.
+"The guide" in this file is
+[the contract design guide](references/skill-contract-design-guide.md); read it
+for the contract rules. Use `references/contract-design-checklist.md` for the changed boundary.
 
 This creator's retained `contracts/index.yaml` describes operation and fixture
 consumers. For those structured consumers, load `entry`, selected operation
@@ -103,12 +103,6 @@ For actual controller/review/QA loops, load `harness_design` and
 secrets, logs, and stale facts. Otherwise return a revision checklist.
 
 ## Validate and return
-
-When a skill change is delivered in a repository, or changes a skill that is
-already installed outside one, this skill owns the skill's
-content, contracts and guide parity, and assistant-workflow owns the plan,
-approvals, verification, review and handoff, as loaded under "Before the first
-edit"; neither replaces the other's gates.
 
 Follow the guide's metadata rules. Omitted update dependencies preserve canonical
 `requires`; explicit dependencies (including empty) replace/remove them. New

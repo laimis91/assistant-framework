@@ -60,9 +60,7 @@ current phase, selected investigation/maintenance detail and completion from
 Missing or invalid selectors load the full named authoritative file. The initial
 contracts are version `1.0`; named AuditScope/Constraints/Summary/Question/
 TraceEntry/Run/Finding/Probe/Comparison records use existing YAML object transport,
-validated at capture and report. This initial unmerged 1.0 is completed atomically
-with its producers/evals; historical missing identity remains unknown with limits.
-No new type engine or selection/controller exists.
+validated at capture and report.
 
 Keep commands, host/toolchain, observations, gaps and next action bounded and
 redacted. Preserve access, destructive-action, paid-call, installation and
