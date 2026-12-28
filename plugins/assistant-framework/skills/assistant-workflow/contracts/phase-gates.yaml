@@ -454,7 +454,7 @@ gates:
   - phase: DESIGN
     checkpoint_start: "--- PHASE: DESIGN ---"
     checkpoint_end: "--- PHASE: DESIGN COMPLETE (approved) ---"
-    condition: "the change has UI/UX scope that needs a design decision, plan_mode != none and execution_intent != prepare_only"
+    condition: "the change has UI/UX scope, plan_mode != none and execution_intent != prepare_only"
     exit_assertions:
 
       - id: DS1
