@@ -162,7 +162,7 @@ When the slice is complete, report status using one of these values:
 | `NEEDS_CONTEXT` | Blocked by missing information not in the brief | Orchestrator provides context or adjusts the brief |
 | `BLOCKED` | Cannot proceed — dependency issue, tooling failure, legacy blocker, or design conflict | Orchestrator classifies recovery and unblocks |
 | `DEVIATED` | Work cannot follow the strict slice packet exactly | Orchestrator applies the deviation rollback rule and reapproval when scope/files/behavior/risk changes |
-| `FAILED_VERIFICATION` | An ordinary due required CheckSpec failed after execution; retain its per-check failure evidence and any real outputs. This takes precedence over completion and deviation statuses. The exact matching authorizing RED in `verification_stage=pre_production_red` is stage evidence, not an ordinary verification failure. | Orchestrator reviews the failure evidence before recovery |
+| `FAILED_VERIFICATION` | An ordinary due required CheckSpec failed after execution; retain its per-check failure evidence and any real outputs. This takes precedence over completion and deviation statuses. The exact matching authorizing RED in `verification_stage=pre_production_red` is stage evidence, not an ordinary verification failure. | Orchestrator reviews the failure evidence before recovery; when the return also reports a deviation, the `DEVIATED` action applies too |
 
 For active `separated_workers` TDD, preserve one selected writer across all writer stages.
 When selected tests need creation or repair, the SAME selected writer first completes `worker_stage=test_authoring` with tests/fixtures/snapshots/helpers/test-build configuration only and no incoming RED.
@@ -215,7 +215,8 @@ debugging, explorer, architect, candidate search, replan, or restart.
 - result: [pass/fail/blocker]
 - evidence_recorded: [evidence from evidence_to_record]
 
-### Deviation (if DEVIATED)
+### Deviation (if DEVIATED, or if the work departed from the approved plan or scope under another status)
+- deviation_details: [what the plan assumed vs. what was found]
 - deviation_rollback_rule applied: [yes/no + details]
 ```
 ````
