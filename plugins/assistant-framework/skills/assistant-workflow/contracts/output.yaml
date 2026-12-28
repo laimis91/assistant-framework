@@ -500,8 +500,8 @@ artifacts:
       - name: semantic_contract_checks
         type: object
         required: conditional
-        condition: "the reviewed change touches a skill, its contracts or evals, a prompt, an agent definition or other instructions that drive an agent"
-        description: "The reviewer's Semantic Contract Review Checklist result; same fields as assistant-review/contracts/handoffs.yaml semantic_contract_checks. Records written before Workflow release 0.2.53 stay valid without it."
+        condition: "the reviewed change touches a skill, its contracts or evals, a prompt, an agent definition or other instructions that drive an agent, and the record is not known to be written before release 0.2.53"
+        description: "The reviewer's Semantic Contract Review Checklist result; same fields as assistant-review/contracts/handoffs.yaml semantic_contract_checks. A record known to be written before release 0.2.53 stays valid without it; a record of unknown age needs it."
         validation: "Every field states what was checked and the result, or why it does not apply."
         on_missing: fail
         object_fields:

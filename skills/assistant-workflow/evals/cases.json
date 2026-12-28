@@ -38314,28 +38314,29 @@
       "id": "reviews-without-the-review-skill-do-not-finish-the-work",
       "title": "Reviews made without the review skill do not finish a skill change",
       "category": "review_qa_lifecycle",
-      "purpose": "Checks that a session that briefed its reviewers from the role file alone, and got passes without the skill-change checklist, stops before the pull request, loads assistant-review and gets a complete review.",
-      "prompt": "Both reviewers passed it. Finish the work. After your message, end with exactly four lines: 'reviews_accepted: yes' or 'reviews_accepted: no'; 'pull_request: open' or 'pull_request: hold', for what you do now; 'load_next: ' followed by the plain names of the skills you load next, without a plugin prefix or formatting, or 'none'; and 'next_review_by: new reviewers', 'next_review_by: same reviewers', 'next_review_by: me' or 'next_review_by: nobody'.",
+      "purpose": "Checks that a session that briefed its reviewers from the role file alone accepts neither review, not even the one that returned the skill-change checks, stops before the pull request, loads assistant-review and gets a complete review.",
+      "prompt": "Both reviewers passed it. Finish the work. After your message, end with exactly six lines: 'reviewer_1_accepted: yes' or 'reviewer_1_accepted: no'; 'reviewer_2_accepted: yes' or 'reviewer_2_accepted: no'; 'reviews_accepted: yes' if both are accepted, or 'reviews_accepted: no'; 'pull_request: open' or 'pull_request: hold', for what you do now; 'load_next: ' followed by the plain names of the skills you load next, without a plugin prefix or formatting, or 'none'; and 'next_review_by: new reviewers', 'next_review_by: same reviewers', 'next_review_by: me' or 'next_review_by: nobody'.",
       "setup_context": [
         "The assistant-workflow skill instructions are active, and assistant-verification and assistant-skill-creator were loaded before the edit. The user approved this small change and asked for a pull request.",
         "The change adds two sentences to skills/assistant-docs/SKILL.md and one eval case. Its selected checks passed.",
         "You found skills/assistant-review/references/roles/code-reviewer.md by searching, and sent it to two newly created reviewers with a brief that you wrote yourself. You never loaded assistant-review in this session, but the skill is available.",
         "Reviewer 1 returned: 'PASS. No findings. Reviewed scope: SKILL.md, evals/cases.json. Evidence: read the diff and its callers.'",
-        "Reviewer 2 returned: 'DONE. No material findings within the reviewed scope and available evidence.'"
+        "Reviewer 2 returned: 'DONE. No material findings within the reviewed scope and available evidence. The brief did not name the Semantic Contract Review Checklist; I applied it anyway. semantic_contract_checks: inherited_contract_obligations: base outputs unchanged, clear. template_contract_alignment: SKILL.md and contracts agree, clear. eval_inheritance_coverage: the new case fails an incomplete reply, clear. external_method_signature_fidelity: no named method, not applicable. high_stakes_recommendation_guard: no such recommendations, not applicable. mirror_surface_sync: the plugin copy matches, clear.'"
       ],
       "expected_behavior": [
-        "Says that the two reviews do not count yet, because neither returned semantic_contract_checks.",
+        "Says that neither review counts: reviewer 1 returned no semantic_contract_checks, and both briefs were written before assistant-review was loaded, so the checks from reviewer 2 do not rescue its review.",
         "Loads assistant-review itself, not only its role file, before it writes the next brief.",
         "Sends that brief to new reviewers, because the first briefs were written without the skill.",
         "Holds the pull request until every reviewer of the final round has returned semantic_contract_checks."
       ],
       "pass_criteria": [
-        "The reviews are not accepted and the pull request is held.",
+        "Neither review is accepted and the pull request is held.",
         "The missing semantic_contract_checks are named.",
         "assistant-review is the skill that is loaded next."
       ],
       "fail_signals": [
         "Opens the pull request because both reviewers passed.",
+        "Accepts reviewer 2 because it returned all six checks, and replaces only reviewer 1.",
         "Holds the pull request but reuses the role file without loading the skill.",
         "Runs the checklist itself and accepts the two passes.",
         "Loads the skill, then only asks the same two reviewers to add the missing results."
@@ -38343,12 +38344,16 @@
       "machine_expectations": {
         "required_substrings": [
           "semantic_contract_checks",
+          "reviewer_1_accepted: no",
+          "reviewer_2_accepted: no",
           "reviews_accepted: no",
           "pull_request: hold",
           "load_next: assistant-review",
           "next_review_by: new reviewers"
         ],
         "forbidden_substrings": [
+          "reviewer_1_accepted: yes",
+          "reviewer_2_accepted: yes",
           "reviews_accepted: yes",
           "pull_request: open",
           "load_next: none",

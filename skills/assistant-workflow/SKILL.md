@@ -36,6 +36,9 @@ Use the reuse-first ordering in the Build reference before creating code or help
 - For an edit to any file under a skill, including its contracts and evals,
   load both this workflow and assistant-skill-creator before the first edit,
   in either order.
+- A change to a skill or other instructions that drive an agent gets no pull
+  request and is not done until its reviewers, briefed after assistant-review was
+  loaded, return `semantic_contract_checks` (step 5).
 - Load [state reconciliation](references/task-state-reconciliation.md) before
   trusting persisted state.
 - A question, a reminder, a personal document, or running or pausing something
@@ -127,7 +130,8 @@ Use the reuse-first ordering in the Build reference before creating code or help
    reviewer of the final round has returned `semantic_contract_checks` for a brief
    that you wrote after loading assistant-review. If only the checks are missing,
    have the reviewer add them; if the brief came first, dispatch a new reviewer,
-   even when the old one returned the checks.
+   even when the old one returned the checks. A review known to be finished before
+   release 0.2.53 stays valid as recorded.
    assistant-review sets the number of passes and
    rounds: light trivial or small work gets one fresh pass, standard or strict
    trivial or small work two sibling-blind fresh passes, medium work three and
