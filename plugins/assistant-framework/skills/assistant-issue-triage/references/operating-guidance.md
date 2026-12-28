@@ -296,15 +296,9 @@ Ordinary single-pass activities need no serialized protocol or additional artifa
 
 ## Preserved bounds and claims
 
-Historical records and persisted migration are in
-[the wire boundary](wire-boundary.md#migration), loaded only for persisted history.
-
 User budgets, host restrictions, subprocess deadlines, fetch bounds, API
 backoff/rate limits and application/product-loop policies keep their own owners
 and accurate exit reasons. This policy changes framework correction controls.
 
-Source tests and plugin-copy parity prove bounded structural behavior only.
-Native activation, reduced friction, outcome quality, time or cost claims need a
-bounded matched observation with frozen outcome oracles, current source/host
-identity, calls/time, avoidable interruptions and explicit limits. Do not claim
-those benefits from prompt size or green checks alone.
+Do not claim that something is better, faster or cheaper from its size or from
+green checks alone; such a claim needs a bounded, matched observation of the result.

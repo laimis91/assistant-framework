@@ -11,7 +11,7 @@ test_start "contract guide sync tool keeps docs source canonical"
 if [[ -x "$sync_tool" ]] \
     && grep -Fq "docs/skill-contract-design-guide.md is canonical" "$canonical_guide" \
     && grep -Fq "sync-skill-contract-guide.sh --apply" "$canonical_guide" \
-    && grep -Fq "generated from docs/skill-contract-design-guide.md" "$FRAMEWORK_DIR/skills/assistant-skill-creator/SKILL.md" \
+    && grep -Fq "](references/skill-contract-design-guide.md)" "$FRAMEWORK_DIR/skills/assistant-skill-creator/SKILL.md" \
     && "$sync_tool" --check >/dev/null 2>&1 \
     && cmp -s "$canonical_guide" "$generated_guide" \
     && bash "$FRAMEWORK_DIR/tools/skills/sync-lifecycle-verification.sh" --check >/dev/null 2>&1; then

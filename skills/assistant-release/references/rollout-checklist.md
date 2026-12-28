@@ -66,10 +66,9 @@ verdict line into `Release plan: blocked on <item>.`
       recommended; when users were hurt, the response and postmortem handed
       to assistant-incident.
 
-## Rollout items moved from merge-time readiness
+## Rollout items for a Large change
 
-These Large-change items from Workflow's release readiness checklist are
-planned here:
+Plan these items here for a Large change:
 
 - Rollback plan defined: feature flag available, data migration reversible,
   revert commit sufficient, rollback tested or steps documented.

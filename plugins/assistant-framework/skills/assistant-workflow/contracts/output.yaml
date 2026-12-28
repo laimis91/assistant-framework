@@ -7,7 +7,7 @@
 # Defines required artifacts for consumed canonical workflow results.
 # Canonical completion verifies required artifacts before the completion marker.
 
-schema_version: "18.0"
+schema_version: "19.0"
 contract: output
 skill: assistant-workflow
 
@@ -183,7 +183,7 @@ artifacts:
         type: enum
         required: true
         enum_values: [inline, journal]
-        validation: "Matches canonical inference: for uncertainty_shape == progressive, journal only when local state artifacts are configured and policy allows them; unavailable/policy-disallowed progressive state uses equivalent carried-state fallback inline, including prepare_only. Otherwise journal is required for controller_intensity == strict, harness_capable == true, or execution_intent != prepare_only and qa_evaluation_mode == required, and for a clarification wait, delegated workflow roles during execution, cross-session/compaction continuation, or explicit persisted state that no plan file carries. A plan file due at Plan carries later delegated work and continuation; a wait before it exists is not carried. Everything else is inline: the plan file carries the state, or the reply for small work done in one go. Size alone never requires journal."
+        validation: "Matches the infer_from rule of workflow_state_mode in contracts/input.yaml."
       - name: manual_verification_mode
         type: enum
         required: true
@@ -277,7 +277,7 @@ artifacts:
         type: enum
         required: true
         enum_values: [inline, journal]
-        validation: "Matches canonical inference: for uncertainty_shape == progressive, journal only when local state artifacts are configured and policy allows them; unavailable/policy-disallowed progressive state uses equivalent carried-state fallback inline, including prepare_only. Otherwise journal is required for controller_intensity == strict, harness_capable == true, or execution_intent != prepare_only and qa_evaluation_mode == required, and for a clarification wait, delegated workflow roles during execution, cross-session/compaction continuation, or explicit persisted state that no plan file carries. A plan file due at Plan carries later delegated work and continuation; a wait before it exists is not carried. Everything else is inline: the plan file carries the state, or the reply for small work done in one go. Size alone never requires journal."
+        validation: "Matches the infer_from rule of workflow_state_mode in contracts/input.yaml."
       - name: manual_verification_mode
         type: enum
         required: true
@@ -501,7 +501,7 @@ artifacts:
         type: object
         required: conditional
         condition: "the reviewed change touches a skill, its contracts or evals, a prompt, an agent definition or other instructions that drive an agent"
-        description: "The reviewer's Semantic Contract Review Checklist result; same fields as assistant-review/contracts/handoffs.yaml semantic_contract_checks. Records written before Workflow release 0.2.51 stay valid without it."
+        description: "The reviewer's Semantic Contract Review Checklist result; same fields as assistant-review/contracts/handoffs.yaml semantic_contract_checks. Records written before Workflow release 0.2.53 stay valid without it."
         validation: "Every field states what was checked and the result, or why it does not apply."
         on_missing: fail
         object_fields:
@@ -2419,7 +2419,6 @@ artifacts:
         type: enum
         required: true
         enum_values: [reset_context, return_to_build, dispatch_debugging, dispatch_explorer, dispatch_architect, run_candidate_search, replan, restart_slice, restart_phase, block_for_user, accept_with_limitations]
-        validation: "Positive unbounded round ordinal; Use the common task-level guard in references/operating-guidance.md: the source-bound effective window of consecutive unproductive semantic cycles (default three); productive work has no cumulative ceiling. Retain completed checkpoints before later blockers, and preserve authority, coverage and acceptance gates."
         on_missing: fail
       - name: reapproval_required
         type: boolean
@@ -3409,7 +3408,7 @@ artifacts:
     type: enum
     required: conditional
     condition: "execution_intent != prepare_only and manual_verification_mode == required and the selected manual verification trigger specifically needs user observation or confirmation"
-    enum_values: [confirmed, confirmed_with_issues, not_required_small]
+    enum_values: [confirmed, confirmed_with_issues]
     validation: "Records user confirmation only when the scoped manual verification actually depends on the user's observation; plan approval is enforced separately and user confirmation is not ritual."
     on_fail: "Request the specific user observation needed for manual verification, or record equivalent non-user evidence when the trigger does not require user confirmation."
 

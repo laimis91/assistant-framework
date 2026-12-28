@@ -93,7 +93,7 @@ refactor/parity risks, `migration.md` for DB/migration work, `test-strategy.md`
 for selected automated checks. Every plan that changes code loads
 `references/prompts/solid-principles.md` and fills its extension points table.
 Unknown causes use assistant-debugging first. Active packet TDD uses
-assistant-tdd (or its available fallback) without changing task-wide `tdd_mode`.
+assistant-tdd without changing task-wide `tdd_mode`.
 
 ### A provided plan
 

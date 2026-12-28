@@ -29,7 +29,7 @@ values (scope `branch`, round reason `incomplete_coverage`, first score label
 mean no findings at all, and score labels follow the order in
 [score-tracking.md](score-tracking.md). They also let an open question that a reviewer
 returned as a finding be recorded as `observation`
-([review-principles.md](review-principles.md)). Since 0.2.51 a reviewer returns
+([review-principles.md](review-principles.md)). Since 0.2.53 a reviewer returns
 `semantic_contract_checks` for every skill or agent-instruction change, whether or not
 the dispatch selected it. Records already written stay valid with the
 labels they carry; do not check them again against the newer wording. A 10.0 snapshot, review
