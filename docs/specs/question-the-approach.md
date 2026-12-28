@@ -8,9 +8,10 @@ Source: project owner discussion of 2026-12-28, prompted by Addy Osmani's articl
 - **Decisions (2026-12-28), made by the user:**
   - Choice A: stop and ask about a better route only if it changes what gets built or is hard to undo. Otherwise mention it in one line and carry on. Not chosen: always stopping, or never stopping.
   - Choice B: point out a bigger problem behind a small request in one line, without starting on it. No text was added for this, because the skill already did it (see the results).
-  - Size of the change: two sentences for the gaps that were measured. Not chosen: the longer rule first planned, because the skill already questioned most weak approaches. After review one condition was added to the approved text: also ask when the named method would miss the wanted result or do harm.
+  - Size of the change: two sentences for the gaps that were measured. Not chosen: the longer rule first planned, because the skill already questioned most weak approaches.
   - Testing in Claude only. Behaviour in Codex is untested.
-- **Needs you:** nothing.
+- **Added by the author after review, to be confirmed with the pull request:** Workflow also asks first when the named method would miss the wanted result or do harm. Without it, one of two test runs built a retry that hid lost data and explained the problem afterwards.
+- **Needs you:** confirm that addition by merging, or ask for it to be taken out.
 - **How sure:** high that the text changed the two measured cases (0 of 4 runs before, 4 of 4 with the first wording); medium for other requests, because the samples are small and the final wording was rerun on three requests only. The check that would show this wrong is the same requests in clean sessions, without this repository's instructions in view.
 
 ## Requirements
@@ -43,10 +44,11 @@ Limits:
 - The helpers also saw this repository's `CLAUDE.md` and short notes from the project chat, in both versions, and were told to ignore them. That may flatter both columns.
 - The author judged the runs from the replies and the files changed. There was no separate grader, and which skill copy each helper read could not be checked.
 - The notes are two or three sentences, not one line, and the reply about the invoice is longer.
+- The skill has no sentence of its own for a choice the person already made knowing the trade-off. That part of R-QA-3 rests on 6 of 6 runs of one request, 2 of them on the final wording.
 - The runs show behaviour once the skill is loaded, not whether it loads.
 
 ## Verification
 
-Three behaviour cases in `skills/assistant-workflow/evals/cases.json` (category `question_the_approach`) cover R-QA-1 to R-QA-3; they have been graded offline with one right and one wrong answer each, not run against a model. The structure, containment, plugin sync and contract checks cover the files.
+Five behaviour cases in `skills/assistant-workflow/evals/cases.json` (category `question_the_approach`) cover R-QA-1 to R-QA-3; they have been graded offline with one right and one wrong answer each, not run against a model. The structure, containment, plugin sync and contract checks cover the files.
 
 Return to the [specifications index](README.md).
