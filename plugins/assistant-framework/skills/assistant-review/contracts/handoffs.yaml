@@ -918,7 +918,7 @@ handoffs:
       - name: observations
         type: object[]
         required: false
-        description: "Concerns that do not block completion: speculative or low-evidence ones, and an existing defect in code that the change neither touches nor affects"
+        description: "Concerns that do not block completion: speculative or low-evidence ones, an existing defect in code that the change neither touches nor affects, and any other remark, optional points included"
         object_fields:
           - name: description
             type: string
@@ -926,7 +926,7 @@ handoffs:
           - name: evidence_gap
             type: string
             required: true
-            description: "What evidence is missing; for an existing defect, that it is proven but outside this change"
+            description: "What evidence is missing; for an existing defect, that it is proven but outside this change; for an optional remark, 'none: optional'"
           - name: follow_up
             type: string
             required: false

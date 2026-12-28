@@ -285,7 +285,8 @@ review (PASS (compact) or CLEAN/ISSUES_FIXED (structured)) from a newly created 
 with `review_subject=plan`, bound to the current plan identity, as one fresh
 `plan_coverage_and_feasibility` pass; a material plan fix gets one newly created
 fresh re-review of the same perspective. Record the compact `plan_review_result`
-(reviewer identity, PASS or finding rows, request/plan coverage, closure results)
+(reviewer identity, PASS or finding rows, request/plan coverage, unfixed remarks,
+closure results)
 unless persisted/executable admission applies, which keeps the structured plan
 batch. Then present the
 concrete plan with the decision card

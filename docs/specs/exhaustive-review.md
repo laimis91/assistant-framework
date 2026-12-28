@@ -73,7 +73,8 @@ new, and then to report once.
   Reviewers never see the list. This is a status check, not a closure review, so it does not fill `previously_fixed`.
 - **R-EX-8. One report.** Sweep results stay internal; the user sees one merged report after the last sweep: the result,
   findings by severity with places of the same problem together, the state of earlier findings, findings refuted or not
-  confirmed with the reason, sweeps run, exhausted or not, and files not reviewed. The result is `HAS_REMAINING_ITEMS`
+  confirmed with the reason, every other reviewer remark with the reason it was not fixed
+  ([R-BR-2](review-briefs-and-remarks.md)), sweeps run, exhausted or not, and files not reviewed. The result is `HAS_REMAINING_ITEMS`
   while any must-fix or should-fix finding is open, not confirmed, or refuted and not yet settled by the user, or while
   the search is not exhausted. An earlier finding judged not a defect counts as refuted. The "no material findings"
   sentence is allowed only when none of these holds, whatever the last sweep returned. This governs the merged report;

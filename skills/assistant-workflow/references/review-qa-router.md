@@ -291,6 +291,7 @@ for this. The summary says:
 - Code Review result: clean, issues fixed, or remaining should-fix items
 - QA Evaluation result when required: accepted, accepted with concerns,
   rejected, or blocked
+- Reviewer remarks that were not fixed, one line each with the reason
 - Known limitations
 - Do not create `final_handoff` here; Document is its sole owner and consumes
   the completed Review result and verification summary.

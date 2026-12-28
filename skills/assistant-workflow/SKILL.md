@@ -170,7 +170,7 @@ Use the reuse-first ordering in the Build reference before creating code or help
    When nothing is pending, state the outcome and a direct
    answer to each question the user asked, with its evidence (and any
    before/after comparison the user prefers), corrections, work that failed or
-   was skipped, anything the user must do, material limits, checks and results,
+   was skipped, reviewer remarks that were not fixed, anything the user must do, material limits, checks and results,
    changed files and purpose, then remaining work and who takes it and decisions
    owed later, with no part labels. Omit empty sections and internal routing
    fields from ordinary human responses. Run the Handoff sentinel checks; for
