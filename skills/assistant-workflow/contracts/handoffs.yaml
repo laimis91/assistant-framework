@@ -3367,9 +3367,9 @@ handoffs:
             required: true
       - name: deviation_details
         type: string
-        required: false
+        required: conditional
+        condition: "status is DEVIATED"
         description: "What the plan assumed vs. what was found"
-        condition: "when status is DEVIATED"
     on_missing_field: "CodeWriter must always return status. DONE and DONE_WITH_CONCERNS require evidence and every real changed_files/files_changed entry; nonmutating returns may omit changes except active separated test_authoring DONE/DONE_WITH_CONCERNS, which requires nonempty actual test-scope changes in both aliases; refactor none needed may remain empty; active bounded_executor TDD production additionally requires matching typed red_evidence. For every terminal status, retain every actual implementation or test file across retries; omit changed_files only when none changed. Return tdd_cycle_log_ref on every active-TDD return after its cycle_log starts, including partial or failed work; omit it only when RED never started. Bounded FAILED_VERIFICATION requires validation_results and actual failure evidence. DEVIATED requires deviation_details and concrete evidence; never fabricate artifacts or changes. NEEDS_CONTEXT/BLOCKED require open_questions, actual changes, and blocker evidence when unexpected."
 
   # ─────────────────────────────────────────────

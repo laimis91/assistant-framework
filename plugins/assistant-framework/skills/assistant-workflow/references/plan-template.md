@@ -388,7 +388,9 @@ canonical review contracts nor waives due gates.
 
 ### Normalized plans and stage proof
 
-Every normalized boundary requires independently retained accepted `previous_plan` when either snapshot has provenance.
+For a v12 or v13 source, load `references/legacy-compatibility.md` first. Every
+normalized boundary requires independently retained accepted `previous_plan` when
+either snapshot has provenance.
 Preserve presence and canonical JSON digest: no deletion, invention in fresh v14,
 or Python scalar equality as authentication.
 

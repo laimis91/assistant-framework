@@ -66,8 +66,8 @@ file centralizes decision boundaries that cut across phase details while
 - Before Plan or plan_mode=none dependent work, confirm a sufficient intended outcome and material behavior from relevant evidence. Use the Requirements sufficiency heading in references/phases.md for defaults and choice answers; missing or conflicting controlling authority remains evidence_gap/source_conflict, and an empty question list alone is not proof. Record the basis in existing criteria/map and task journal or carried state; keep small-work checks inline.
 
 - `light`: small, low-risk, localized work with no public behavior, data, security,
-  harness, or QA acceptance risk. It may run inline/direct with relevant
-  automated validation and a fresh independent review. Use
+  harness, or QA acceptance risk. It may run inline/direct with the
+  selected automated or non-command checks and a fresh independent review. Use
   `workflow_state_mode=inline`, `subagent_policy_state=not_required`, and
   `subagent_execution_mode=not_applicable`; do not require implementation worker dispatch records; formal review retains fresh independent Reviewer evidence. It does not require
   a journal, metrics, or manual verification unless separately
