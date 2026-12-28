@@ -86,6 +86,7 @@ BEFORE_CUT = {
         "references/project-review-rules.md",
         "references/exhaustive-review.md",
         "score alone is insufficient",
+        "a pass without `semantic_contract_checks` is incomplete",
     ],
     "assistant-spike": [
         "Probe plan and its single approval",
@@ -96,6 +97,7 @@ BEFORE_CUT = {
         "Load assistant-security",
         "references/ai-usage-policy.md",
         "both this workflow and assistant-skill-creator",
+        "briefed after assistant-review was loaded, return `semantic_contract_checks`",
         "references/task-state-reconciliation.md",
         "references/workflow-controller.md#plan-file",
         "an approved plan before implementation",

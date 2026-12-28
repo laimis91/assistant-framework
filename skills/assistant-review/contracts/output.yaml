@@ -4,7 +4,8 @@
 # Architecture Pack or expanded impact) records only a compact result: fresh
 # reviewer actor_id, native_invocation_id, lowercase runtime (codex requires
 # fork_turns=none), PASS or findings (each with a stable id such as light-1,
-# file/line and description), evidence refs and reviewed scope, consumed as
+# file/line and description), evidence refs, reviewed scope and, for a skill or
+# agent-instruction change, semantic_contract_checks, consumed as
 # assistant-workflow/contracts/output.yaml#fresh_review_result. A compact re-review
 # after a fix uses a different newly created reviewer, receives the fixed findings
 # as {aggregate_finding_id, description} rows and records closure_results

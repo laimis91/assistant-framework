@@ -52,3 +52,4 @@ identities, missing allocation, unsafe mapping, mixed forms or cycles block.
 Historical status never verifies new work: retain refs/results under reconciliation
 provenance and rebind current owner evidence before VERIFIED. Store mapping only in
 that provenance; new producers emit canonical v16.
+- Release 0.2.53 (contract set stays 19.0): a review of a change to a skill or other agent instructions needs `semantic_contract_checks`, returned for a brief written after assistant-review was loaded. A review known to be finished before that release, for example from its date or the version in the plan file, stays valid without them. When its age is unknown, treat it as a current record: it needs a new review with the checks.

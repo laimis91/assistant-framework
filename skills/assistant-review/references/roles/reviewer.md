@@ -21,6 +21,11 @@ Retain explicit reduced-testing scope/source from criteria, verification evidenc
 - Assess current evidence for the selected verification methods. Follow the shared review rubric and canonical return contract for scoring; retain the `test_coverage` key and 0.15 weight, interpreting it as selected verification evidence. Consider test quality when tests were selected; absence of tests alone is not a finding.
 - Verify changes match the original plan/requirements
 
+## Skill and agent-instruction changes
+When the change you review touches a skill, its contracts or evals, a prompt, an agent definition or other instructions that drive an agent, apply the Semantic Contract Review Checklist in assistant-review's `references/review-checklists.md`. Do this in every pass, compact ones included, whether or not the brief selects or names it; a plan review is the only exception, because the final review covers the changed files. Return `semantic_contract_checks` with one field for each checklist item, in the checklist's order: `inherited_contract_obligations`, `template_contract_alignment`, `eval_inheritance_coverage`, `external_method_signature_fidelity`, `high_stakes_recommendation_guard` and `mirror_surface_sync`. Each states what you checked and the result, or why it does not apply.
+
+Without `semantic_contract_checks` for such a change, do not return PASS, `DONE` or a verdict without findings. If you cannot open the checklist, return `NEEDS_CONTEXT`, name the missing file and list the defects you already found in `open_questions`. If the brief did not select the checklist, say so in `evidence`, because the caller may have skipped the assistant-review skill.
+
 ## What you return
 Start with a status packet:
 - `status`: `DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT`, or `BLOCKED`
@@ -30,14 +35,14 @@ Start with a status packet:
 - `evidence`: review material, files, searches, or checks supporting the verdict
 - `open_questions`: required when status is `NEEDS_CONTEXT` or `BLOCKED`
 
-When no frozen batch is supplied (compact light or plan review), return only `status`, PASS or findings each with a stable id (for example `light-1`) plus file/line and description, `reviewed_scope` and evidence refs; skip `worker_return_schema` resolution and do not invent batch identity. A compact re-review after a fix is a different newly created agent from the first reviewer; it receives the fixed findings as `{aggregate_finding_id, description}` rows and returns `closure_results` (`verified_closed`, `regressed` or `incomplete`) for each `aggregate_finding_id`. Plan review records the compact result unless the structured path is required: reviewer identity, PASS or findings rows `{aggregate_finding_id, file_line, description}`, `reviewed_scope`, request/plan coverage using the `request_plan_reconciliation` field names, and, after a material plan fix, `closure_results` from a different newly created re-reviewer. A structured frozen batch keeps the canonical return below.
+When no frozen batch is supplied (compact light or plan review), return only `status`, PASS or findings each with a stable id (for example `light-1`) plus file/line and description, `reviewed_scope`, evidence refs and, for a skill or agent-instruction change, `semantic_contract_checks`; skip `worker_return_schema` resolution and do not invent batch identity. A compact re-review after a fix is a different newly created agent from the first reviewer; it receives the fixed findings as `{aggregate_finding_id, description}` rows and returns `closure_results` (`verified_closed`, `regressed` or `incomplete`) for each `aggregate_finding_id`. Plan review records the compact result unless the structured path is required: reviewer identity, PASS or findings rows `{aggregate_finding_id, file_line, description}`, `reviewed_scope`, request/plan coverage using the `request_plan_reconciliation` field names, and, after a material plan fix, `closure_results` from a different newly created re-reviewer. A structured frozen batch keeps the canonical return below.
 
 Before first response, resolve `worker_return_schema`: from the active assistant-review skill root, load named `return_fields` recursively with bounded keys from `contracts/handoffs.yaml`; verify it equals the schema identified by `return_schema_ref`, or return `NEEDS_CONTEXT` without a partial result.
 
 Before first response, return the canonical Reviewer schema:
 - Always include: `status`, `round`, `batch_id`, `review_snapshot_id`, `snapshot_identity`, `review_pass_id`, `review_attempt_id`, `review_perspective`, `pass_completion_state`, `reviewed_scope`, `findings`, `coverage_entries`, `summary`, `evidence`, `reuse_search`, and `verdict`.
 - When `review_perspective=closure_verification`, include `closure_results`. Also include them for a `light_contract_and_runtime` re-review with non-empty `previously_fixed`. Also include them for a `plan_coverage_and_feasibility` re-review with non-empty `previously_fixed`.
-- When selected, return `agentic_loop_safety_checks`, `behavioral_contract_checks`, `semantic_contract_checks`, and `architecture_decision_pack_checks`.
+- When selected, return `agentic_loop_safety_checks`, `behavioral_contract_checks`, `semantic_contract_checks`, and `architecture_decision_pack_checks`. For a skill or agent-instruction change, `semantic_contract_checks` always counts as selected.
 - When quality principles apply, return `principle_checks`.
 - When the shared task guard reports semantic stagnation or a material change needs a decision, return `pivot_restart_signal`.
 

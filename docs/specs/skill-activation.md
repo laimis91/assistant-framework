@@ -797,7 +797,8 @@ at the first file edit, at a false load, or after four or six replies, so this s
 - **Shortcut closed (2026-12-26).** `assistant-workflow` step 5 says to load assistant-review, but `references/subagent-roles.md` also pointed straight to
   that skill's reviewer role prompts, so a session could use them without loading the skill. That file now says to load the owning skill before
   dispatching a reviewer or using a role prompt. Whether the shortcut caused earlier misses, and whether the new text prevents them, is not tested:
-  all trials above ran before this change.
+  all trials above ran before this change. In the one later miss that was read in full (2026-12-28), the session never opened that file; since 0.2.53
+  steps 2 and 5 say it themselves, and the reviewer stops too ([R-WL-7 and R-WL-8](workflow-skill-loading.md)).
 
 ## Skill-creator on requests that list their own steps, 2026-12-28
 

@@ -36,6 +36,9 @@ Use the reuse-first ordering in the Build reference before creating code or help
 - For an edit to any file under a skill, including its contracts and evals,
   load both this workflow and assistant-skill-creator before the first edit,
   in either order.
+- A change to a skill or other instructions that drive an agent gets no pull
+  request and is not done until its reviewers, briefed after assistant-review was
+  loaded, return `semantic_contract_checks` (step 5).
 - Load [state reconciliation](references/task-state-reconciliation.md) before
   trusting persisted state.
 - A question, a reminder, a personal document, or running or pausing something
@@ -99,15 +102,16 @@ Use the reuse-first ordering in the Build reference before creating code or help
    Medium+, several-step, long-running and unattended plans go in the plan
    file, which opens with their checks and status.
    Before a required or explicitly requested plan goes for approval, or Build
-   starts on it, load assistant-review for its plan review: one fresh
+   starts on it, load assistant-review, not only its reviewer role file, for its
+   plan review: one fresh
    `plan_coverage_and_feasibility` pass by a newly created reviewer at any size,
    and one newly created fresh re-review of the same perspective after each
    material plan fix, until the review of the current plan passes. In chat, a
    plan that this step requires to be approved waits for approval, unless it is the
    person's own and meets [every condition](references/phases.md#a-provided-plan). In an
-   unattended run ([the plan](references/unattended-runs.md#the-plan)), follow a
-   provided plan or your own reviewed one without waiting, unless a
-   sentinel check blocks; the plan, its identity and its review result go in the
+   unattended run ([the plan](references/unattended-runs.md#the-plan)), unless a
+   sentinel check blocks, follow a provided plan or your own reviewed one
+   without waiting; the plan, its identity and its review result go in the
    pull request description, or in the run report when there is none, as the plan
    of record.
 3. **Implement.** For selected checks with active TDD, obtain meaningful
@@ -124,7 +128,16 @@ Use the reuse-first ordering in the Build reference before creating code or help
 4. **Verify.** Run the selected and binding checks or reuse adequate current
    evidence, assess the results, and report gaps. Active TDD also requires
    passing GREEN and executed REFACTOR verification or explicit validated unchanged GREEN reuse.
-5. **Review.** Load assistant-review now; it sets the number of passes and
+5. **Review.** Load assistant-review now, before you write a reviewer's brief.
+   Its role file, extracts found by searching and this summary do not replace it.
+   When the change touches a skill or other instructions that drive an agent, do
+   not open or hand over a pull request, or call the work done, until every
+   reviewer of the final round has returned `semantic_contract_checks` for a brief
+   that you wrote after loading assistant-review. If only the checks are missing,
+   have the reviewer add them; if the brief came first, dispatch a new reviewer,
+   even when the old one returned the checks. A review known to be finished before
+   release 0.2.53 stays valid as recorded.
+   assistant-review sets the number of passes and
    rounds: light trivial or small work gets one fresh pass, standard or strict
    trivial or small work two sibling-blind fresh passes, medium work three and
    large or mega work four, and any size gets a fresh complete round 2 after fixes.
