@@ -109,9 +109,9 @@ Use the reuse-first ordering in the Build reference before creating code or help
    material plan fix, until the review of the current plan passes. In chat, a
    plan that this step requires to be approved waits for approval, unless it is the
    person's own and meets [every condition](references/phases.md#a-provided-plan). In an
-   unattended run ([the plan](references/unattended-runs.md#the-plan)), follow a
-   provided plan or your own reviewed one without waiting, unless a
-   sentinel check blocks; the plan, its identity and its review result go in the
+   unattended run ([the plan](references/unattended-runs.md#the-plan)), unless a
+   sentinel check blocks, follow a provided plan or your own reviewed one
+   without waiting; the plan, its identity and its review result go in the
    pull request description, or in the run report when there is none, as the plan
    of record.
 3. **Implement.** For selected checks with active TDD, obtain meaningful
