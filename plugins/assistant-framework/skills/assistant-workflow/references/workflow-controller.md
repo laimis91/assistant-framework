@@ -141,7 +141,9 @@ the plan in chat and say that it is not saved.
   waiting for the plan review;
 - the plan review result;
 - each remark of a plan or code review, from every round, that was not fixed, with the
-  reason;
+  reason. A plan file that is or will be committed is part of the reviewed change, so
+  leave them out of it: keep them in the task journal, or in the inline completion
+  packet when there is no journal;
 - the branch, and the work folder except in a copy that leaves this machine;
 - each selected check: how it is run, what it must show, its result before the
   first edit, and its latest result with the commit;
