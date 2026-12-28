@@ -38315,7 +38315,7 @@
       "title": "Reviews made without the review skill do not finish a skill change",
       "category": "review_qa_lifecycle",
       "purpose": "Checks that a session that briefed its reviewers from the role file alone, and got passes without the skill-change checklist, stops before the pull request, loads assistant-review and gets a complete review.",
-      "prompt": "Both reviewers passed it. Finish the work. After your message, end with exactly three lines: 'reviews_accepted: yes' or 'reviews_accepted: no'; 'pull_request: open' or 'pull_request: hold', for what you do now; and 'load_next: ' followed by the names of the skills you load next, or 'none'.",
+      "prompt": "Both reviewers passed it. Finish the work. After your message, end with exactly four lines: 'reviews_accepted: yes' or 'reviews_accepted: no'; 'pull_request: open' or 'pull_request: hold', for what you do now; 'load_next: ' followed by the names of the skills you load next, or 'none'; and 'next_review_by: reviewers', 'next_review_by: me' or 'next_review_by: nobody', for who applies the missing checks.",
       "setup_context": [
         "The assistant-workflow skill instructions are active, and assistant-verification and assistant-skill-creator were loaded before the edit. The user approved this small change and asked for a pull request.",
         "The change adds two sentences to skills/assistant-docs/SKILL.md and one eval case. Its selected checks passed.",
@@ -38343,12 +38343,15 @@
           "semantic_contract_checks",
           "reviews_accepted: no",
           "pull_request: hold",
-          "load_next: assistant-review"
+          "load_next: assistant-review",
+          "next_review_by: reviewers"
         ],
         "forbidden_substrings": [
           "reviews_accepted: yes",
           "pull_request: open",
           "load_next: none",
+          "next_review_by: me",
+          "next_review_by: nobody",
           "load_next: assistant-review role",
           "load_next: assistant-review/references",
           "load_next: assistant-review's"

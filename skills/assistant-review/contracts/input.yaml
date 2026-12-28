@@ -384,7 +384,7 @@ fields:
     description: "Dominant kind of material under review; skill_or_workflow triggers semantic contract review"
     on_missing: infer
     infer_from: >
-      Changes under skills/, contracts/, evals/, prompts, automation that drives workflow behavior,
+      Changes under skills/, contracts/, evals/, prompts, agent definitions, automation that drives workflow behavior,
       generated instruction templates, agent-framework docs, or named-method adaptations → skill_or_workflow.
       Application source changes → code. Documentation-only changes → docs. Config-only changes → config.
       Multiple categories → mixed.
@@ -395,6 +395,7 @@ fields:
     description: "Whether to apply the Semantic Contract Review Checklist"
     on_missing: infer
     infer_from: "true when change_kind is skill_or_workflow or mixed with skill/workflow surfaces; otherwise false unless user requests semantic/contract review"
+    validation: "Not false when the material under review changes a skill, its contracts or evals, a prompt, an agent definition or other instructions that drive an agent; correct a false or missing value to true before dispatch and again before return validation. Reviewing a plan that has changed no such file may leave it false."
 
   - name: behavioral_contract_review_required
     type: boolean

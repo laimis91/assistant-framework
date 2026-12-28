@@ -71,7 +71,9 @@ the lead makes that edit itself rather than sending it to a writer.
 
 Ordinary light review and plan review record only a compact result: fresh
 reviewer identity (actor id, native invocation id, lowercase `runtime`,
-`fork_turns=none` on Codex), PASS or findings, evidence refs, and reviewed scope.
+`fork_turns=none` on Codex), PASS or findings, evidence refs, and reviewed scope,
+plus `semantic_contract_checks` when files of a skill or other instructions that
+drive an agent changed.
 Each compact finding carries a stable id (for example `light-1`) plus file/line and
 description; the lead keeps those ids. A fresh re-review after a fix uses a
 reviewer distinct from the authors and first reviewer; it receives the fixed

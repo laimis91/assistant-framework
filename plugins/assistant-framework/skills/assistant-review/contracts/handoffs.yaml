@@ -677,7 +677,7 @@ handoffs:
         required: false
         default: false
         description: "Whether Reviewer must apply the Semantic Contract Review Checklist for skill/workflow/framework changes"
-        notes: "Set true for changes under skills/, contracts, evals, prompts, agent definitions, automation/generated instructions that drive agent behavior, or named-method adaptations. The default applies only when the change touches none of these; for such a change the Reviewer applies the checklist and returns semantic_contract_checks even when this field is false or missing."
+        notes: "Set true for changes under skills/, contracts, evals, prompts, agent definitions, automation/generated instructions that drive agent behavior, or named-method adaptations. The default applies only when the change touches none of these. For such a change a false or missing value is an error: the Reviewer applies the checklist and returns semantic_contract_checks anyway, and the caller treats the field as true when it validates the return, so gate RS7 applies."
 
       - name: behavioral_contract_review_required
         type: boolean

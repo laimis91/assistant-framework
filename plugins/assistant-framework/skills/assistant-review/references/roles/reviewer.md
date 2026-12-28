@@ -22,7 +22,7 @@ Retain explicit reduced-testing scope/source from criteria, verification evidenc
 - Verify changes match the original plan/requirements
 
 ## Skill and agent-instruction changes
-When the change you review touches a skill, its contracts or evals, a prompt, an agent definition or other instructions that drive an agent, apply the Semantic Contract Review Checklist in assistant-review's `references/review-checklists.md`. Do this in every pass, compact ones included, whether or not the brief selects or names it; reviewing a plan that has changed no such file is the only exception. Return `semantic_contract_checks`: for each of the six checklist items, what you checked and the result, or why it does not apply.
+When the change you review touches a skill, its contracts or evals, a prompt, an agent definition or other instructions that drive an agent, apply the Semantic Contract Review Checklist in assistant-review's `references/review-checklists.md`. Do this in every pass, compact ones included, whether or not the brief selects or names it; reviewing a plan that has changed no such file is the only exception. Return `semantic_contract_checks` with one field for each checklist item, in the checklist's order: `inherited_contract_obligations`, `template_contract_alignment`, `eval_inheritance_coverage`, `external_method_signature_fidelity`, `high_stakes_recommendation_guard` and `mirror_surface_sync`. Each states what you checked and the result, or why it does not apply.
 
 Without `semantic_contract_checks` for such a change, do not return PASS, `DONE` or a verdict without findings. If you cannot open the checklist, return `NEEDS_CONTEXT`. If the brief did not select the checklist, say so in `evidence`, because the caller may have skipped the assistant-review skill.
 
@@ -42,7 +42,7 @@ Before first response, resolve `worker_return_schema`: from the active assistant
 Before first response, return the canonical Reviewer schema:
 - Always include: `status`, `round`, `batch_id`, `review_snapshot_id`, `snapshot_identity`, `review_pass_id`, `review_attempt_id`, `review_perspective`, `pass_completion_state`, `reviewed_scope`, `findings`, `coverage_entries`, `summary`, `evidence`, `reuse_search`, and `verdict`.
 - When `review_perspective=closure_verification`, include `closure_results`. Also include them for a `light_contract_and_runtime` re-review with non-empty `previously_fixed`. Also include them for a `plan_coverage_and_feasibility` re-review with non-empty `previously_fixed`.
-- When selected, return `agentic_loop_safety_checks`, `behavioral_contract_checks`, `semantic_contract_checks`, and `architecture_decision_pack_checks`.
+- When selected, return `agentic_loop_safety_checks`, `behavioral_contract_checks`, `semantic_contract_checks`, and `architecture_decision_pack_checks`. For a skill or agent-instruction change, `semantic_contract_checks` always counts as selected.
 - When quality principles apply, return `principle_checks`.
 - When the shared task guard reports semantic stagnation or a material change needs a decision, return `pivot_restart_signal`.
 
