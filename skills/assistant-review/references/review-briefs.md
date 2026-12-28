@@ -18,7 +18,9 @@ A brief gives the change, the original request, and the scope, evidence and
 checklists that this skill's rules require. It leaves out the author's conclusions,
 the author's own concerns or list of what to check, and any hint of which verdict is
 welcome. A reviewer who gets the author's question tends to answer that question and
-miss the one nobody asked. This covers plan reviews and compact light reviews too.
+miss the one nobody asked. Remarks that were left unfixed, and the reasons for leaving
+them, stay out as well, also when the plan file, the journal or a review record that the
+reviewer receives holds them. This covers plan reviews and compact light reviews too.
 
 A focus or scope comes from the request, the change and the triggered checklists,
 and never limits where the reviewer may look. A concern that the user raised is part

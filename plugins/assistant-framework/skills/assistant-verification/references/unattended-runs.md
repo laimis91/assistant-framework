@@ -191,8 +191,8 @@ stay as they are; only what satisfies the wait changes.
   reference, and it never approves a plan in chat: a later chat session asks
   for approval as chat does.
 - Review and acceptance handoffs state that the run is unattended, carry the
-  decision record and the plan review result, and name every held step with its
-  question, so a fresh reviewer does not flag a missing approval or miss a step.
+  decision record and the plan review result without its unfixed remarks, and name
+  every held step with its question, so a fresh reviewer does not flag a missing approval or miss a step.
 - A state that forbids external writes, such as progressive discovery, still
   forbids them.
 

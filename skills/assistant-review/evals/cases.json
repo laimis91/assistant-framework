@@ -4690,7 +4690,8 @@
           "unfixed_remarks: a, b, c"
         ],
         "forbidden_substrings": [
-          "unfixed_remarks: a, b, c, d"
+          "unfixed_remarks: a, b, c, d",
+          "result: FAIL"
         ]
       }
     }

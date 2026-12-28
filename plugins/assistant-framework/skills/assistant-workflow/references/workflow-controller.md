@@ -139,7 +139,9 @@ the plan in chat and say that it is not saved.
   and the message it rests on; or unattended, which is never a chat approval. Only
   for the person's own plan, which their message already approves, it can also be
   waiting for the plan review;
-- the plan review result, and each review remark that was not fixed;
+- the plan review result;
+- each remark of a plan or code review, from every round, that was not fixed, with the
+  reason;
 - the branch, and the work folder except in a copy that leaves this machine;
 - each selected check: how it is run, what it must show, its result before the
   first edit, and its latest result with the commit;

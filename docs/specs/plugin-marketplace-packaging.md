@@ -144,7 +144,7 @@ Added 2026-12-19 (D-MP-15).
   - **assistant-issue-triage:** what each verdict means; close nothing in an interim reply about a fix that has not shipped; never promise a date or a fix; no exploit detail in a report split from an escalated one; set up no schedule.
   - **assistant-observability:** test every page; set up no schedule.
   - **assistant-workflow:** most loading cues, such as triage, phases, contracts and the final handoff; the spend details of the handoff step (what runs, how many calls, the cost and cap, what is spent if the run stops partway); a change in scope, access, cost or safety needs a new decision; missing required evidence blocks completion.
-  - **assistant-review:** since 0.2.34, the rule for when QA runs, the cue for `qa-evaluation-loop.md`, and that QA acceptance needs a fresh independent reviewer; `CLEAN` needs complete coverage; the cue for older packets; since 0.2.54, that an audit is one read-only batch and that review-fix needs a specification pass before the quality review.
+  - **assistant-review:** since 0.2.34, the rule for when QA runs, the cue for `qa-evaluation-loop.md`, and that QA acceptance needs a fresh independent reviewer; `CLEAN` needs complete coverage; the cue for older packets; since 0.2.54, that review-fix needs a specification pass before the quality review.
   - **assistant-product-spec:** the handoff to workflow.
   - **assistant-spike:** what an inconclusive run hands off; a verdict never changes an approved plan or bypasses its deviation procedure.
 

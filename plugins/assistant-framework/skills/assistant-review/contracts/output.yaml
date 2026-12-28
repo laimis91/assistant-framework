@@ -1205,7 +1205,7 @@ artifacts:
     required: true
     condition: "task_journal_path is not null"
     description: "Review Log entry appended to the task journal with Final Result"
-    validation: "Entry follows the journal's own Review Log format. It records for each round the round number, findings by severity, what was fixed or deferred and the re-test result, then a Final result with the review result, the number of rounds, and the remaining and deferred items"
+    validation: "Entry follows the journal's own Review Log format. It records for each round the round number, findings by severity, what was fixed or deferred, the reviewer remarks that were not fixed with their reasons and the re-test result, then a Final result with the review result, the number of rounds, the remaining and deferred items, and the remarks not fixed from every round"
 
   - name: audit_report
     type: object

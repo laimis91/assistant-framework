@@ -170,10 +170,13 @@ Use the reuse-first ordering in the Build reference before creating code or help
    When nothing is pending, state the outcome and a direct
    answer to each question the user asked, with its evidence (and any
    before/after comparison the user prefers), corrections, work that failed or
-   was skipped, reviewer remarks that were not fixed, anything the user must do, material limits, checks and results,
+   was skipped, anything the user must do, material limits, checks and results,
    changed files and purpose, then remaining work and who takes it and decisions
    owed later, with no part labels. Omit empty sections and internal routing
-   fields from ordinary human responses. Run the Handoff sentinel checks; for
+   fields from ordinary human responses. Pending decision or not, list each
+   reviewer remark that was not fixed in one line with the reason; an unattended
+   run does so in the pull request description, or in the run report when there is
+   none. Run the Handoff sentinel checks; for
    user-facing work with a deploy or publish path, name assistant-release as
    the next step.
 
