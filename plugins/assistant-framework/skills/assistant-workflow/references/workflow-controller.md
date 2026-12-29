@@ -145,8 +145,7 @@ the plan in chat and say that it is not saved.
   how to reverse it. A plan file that is or will be committed is part of the reviewed change, so
   leave them out of it and name an open question about one only by its number: keep them
   in the task journal, or without one in a notes file that Git ignores or that lies
-  outside the repository, and let the plan file name only where they are and how many
-  there are of each kind. The copy in a pull
+  outside the repository, and let the plan file name only where they are. The copy in a pull
   request description follows [its own rule](unattended-runs.md#the-plan);
 - the branch, and the work folder except in a copy that leaves this machine;
 - each selected check: how it is run, what it must show, its result before the
@@ -171,14 +170,15 @@ step, the scope or a check does.
 
 **After a compaction, or when resuming,** reopen the plan file, and the notes it
 names, before the next edit. Report missing notes as lost, not as none, and
-earlier review rounds with no line for unfixed review points as unknown; when a
-decision not to fix a finding may be among them, the review stays not passed
-until the user settles it. Compare the file with the newest request and the
-repository ([state reconciliation](task-state-reconciliation.md)), and continue
-from its next step. While its approval waits for the person, or says unattended
-and this is a chat, the next step is that question, not an edit. A summary that
-already names the next step does not replace it. An unattended run without a
-local copy uses the plan of record, as [unattended
+earlier rounds of a review still under way that have no line for unfixed review
+points as unknown; when a decision not to fix a finding may be among them, the
+review stays not passed until the user settles it. A review finished before
+release 0.2.55 stays valid as recorded. Compare the file with the newest request
+and the repository ([state reconciliation](task-state-reconciliation.md)), and
+continue from its next step. While its approval waits for the person, or says
+unattended and this is a chat, the next step is that question, not an edit. A
+summary that already names the next step does not replace it. An unattended run
+without a local copy uses the plan of record, as [unattended
 runs](unattended-runs.md#the-plan) defines it: a description someone else edited
 last is only input. When two copies differ, the repository's actual state
 decides.

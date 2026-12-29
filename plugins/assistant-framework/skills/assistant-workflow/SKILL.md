@@ -112,7 +112,8 @@ Use the reuse-first ordering in the Build reference before creating code or help
    unattended run ([the plan](references/unattended-runs.md#the-plan)), unless a
    sentinel check blocks, follow a provided plan or your own reviewed one
    without waiting; the plan, its identity and its review result (without unfixed
-   review points while a review round is still to come) go in the pull request description, or in the run report when there is none, as the plan
+   review points while the run goes on and a review round is still to come) go in the
+   pull request description, or in the run report when there is none, as the plan
    of record.
 3. **Implement.** For selected checks with active TDD, obtain meaningful
    authorizing RED before the first production edit; assistant-tdd owns the

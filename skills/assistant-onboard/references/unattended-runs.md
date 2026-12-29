@@ -135,8 +135,9 @@ replace the numbers after the last round, or when the run stops earlier. A run
 that resumes, or needs a further round after all, takes the points into its own
 state and puts the numbers back before that round. When a run finds numbers
 without the points, it looks in its own journal, plan file and notes, then in the
-description's edit history; what is in none of them it reports as lost, never as none. A lost decision not to fix a finding keeps the
-review not passed until a person settles it.
+description's edit history; what is in none of them it reports as lost, never as
+none. A lost decision not to fix a finding keeps the review not passed until a
+person settles it.
 
 For a deviation, revise the plan, record what changed and why, get a fresh
 re-review, and continue. Ask instead when the change conflicts with a provided

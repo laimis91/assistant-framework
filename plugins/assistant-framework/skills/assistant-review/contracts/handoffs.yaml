@@ -589,7 +589,7 @@ handoffs:
           - name: evidence_ref
             type: string
             required: true
-            description: "Concrete pointer to changed files, a finding, failed validation, regression/drift evidence, the failed batch, or a revised hypothesis produced after the previous review began"
+            description: "Concrete pointer to changed files, a finding, failed validation, regression/drift evidence, the failed batch, or a revised hypothesis produced after the previous review began; never a record that also holds unfixed review points"
           - name: detail
             type: string
             required: true

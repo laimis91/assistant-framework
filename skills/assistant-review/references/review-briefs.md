@@ -38,7 +38,8 @@ final report: in the task journal, in the plan file unless it is or will be
 committed, or otherwise in notes outside the reviewed change and in any summary of
 the session. When those of an earlier round are gone, report them as unknown, not as
 none. When a decision not to fix a finding may be among them, the review stays not
-passed until the user settles it.
+passed until the user settles it. A review finished before release 0.2.55 stays valid
+as recorded.
 
 ## `contract_and_test_oracle`
 
