@@ -33,13 +33,12 @@ of the request, so it stays in. A re-review still gets the list of fixed finding
 
 ## Unfixed points between rounds
 
-Keep the unfixed review points of every round, compact reviews included, until the
-final report: in the task journal, in the plan file unless it is or will be
-committed, or otherwise in notes outside the reviewed change and in any summary of
-the session. When those of an earlier round are gone, report them as unknown, not as
-none. When a decision not to fix a finding may be among them, the review stays not
-passed until the user settles it. A review finished before release 0.2.55 stays valid
-as recorded.
+Keep the unfixed review points of every round or sweep, compact reviews included,
+until the final report: in the task journal, in the plan file unless it is or will
+be committed, or otherwise in notes outside the reviewed change and in any summary
+of the session. Write "none" when a round left none. When those of an earlier round
+are gone, tell the user in the report that they are unknown and that a decision not
+to fix a finding may be among them; never report them as none.
 
 ## `contract_and_test_oracle`
 
