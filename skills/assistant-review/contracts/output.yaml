@@ -685,7 +685,7 @@ artifacts:
         type: object[]
         required: false
         condition: "result == HAS_REMAINING_ITEMS"
-        description: "Items left at the end: every must-fix and should-fix finding of an audit, a should-fix deferred with a reason, unresolved items at shared semantic stagnation or an actual authority/resource blocker, or a finding disputed under FIX_STEP F_FINDING_CONFIRMATION (refuted or not confirmable against the code, so left unedited)"
+        description: "Items left at the end: every must-fix and should-fix finding of an audit, a should-fix deferred with a reason, unresolved items at shared semantic stagnation or an actual authority/resource blocker, or a finding disputed under FIX_STEP F_FINDING_CONFIRMATION (refuted or not confirmable against the code, so left unedited). A lost decision not to fix a finding, known only from its number, is one such item: severity must-fix because it is unknown, file 'unknown'"
         object_fields:
           - name: severity
             type: enum
@@ -709,7 +709,7 @@ artifacts:
       - name: nits
         type: object[]
         required: true
-        description: "Reviewer remarks that were not fixed, from every round, optional ones and observations included; each description ends with the reason"
+        description: "Reviewer remarks that were not fixed, from every round, optional ones and observations included; each description ends with the reason. When those of an earlier round are unknown, one entry with file 'none' says so"
         object_fields:
           - name: file
             type: string

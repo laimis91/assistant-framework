@@ -36,9 +36,11 @@ of the request, so it stays in. A re-review still gets the list of fixed finding
 Keep the unfixed review points of every round or sweep, compact reviews included,
 until the final report: in the task journal, in the plan file unless it is or will
 be committed, or otherwise in notes outside the reviewed change and in any summary
-of the session. Write "none" when a round left none. When those of an earlier round
-are gone, tell the user in the report that they are unknown and that a decision not
-to fix a finding may be among them; never report them as none.
+of the session. Write "none" when a round or sweep left none. When those of an earlier
+one are gone, tell the user in the report that they are unknown and that a decision not
+to fix a finding may be among them; never report them as none. When a recorded number
+shows that a decision not to fix a finding was lost, treat it as a disputed finding: the
+result stays not passed until the user settles it.
 
 ## `contract_and_test_oracle`
 

@@ -260,6 +260,7 @@ alone is insufficient; all prerequisites must be current evidence-bound VERIFIED
 
 ## Review Log
 [Requested/required fresh plan reviews, including prepare_only readiness, reference canonical native evidence without duplicating it. Post-Build review applies only when `execution_intent != prepare_only`; preparation makes no implementation-review or final-handoff claim. Append entries from the one final acceptance review: its spec obligations (structured PASS/FAIL from `references/prompts/spec-review.md`) and its Quality Review (assistant-review quality loop); historical Stage 1 Spec Review entries stay readable; never overwrite previous entries]
+- Plan review points not fixed, every round, unless the plan file holds them: [one line each with the reason, or "none"]
 
 ### Spec Review #1
 - Result: PASS | FAIL

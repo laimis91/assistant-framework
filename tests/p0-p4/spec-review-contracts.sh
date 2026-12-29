@@ -117,6 +117,7 @@ if compact_review_error="$(ruby -ryaml -rjson -e '
   shape = ->(f) { f.fetch("object_fields").map { |x| [x["name"], x["type"], x["enum_values"]] } }
   abort "plan_review_result fields drifted: #{pf.keys}" unless pf.keys == %w[review_subject perspective result reviewed_scope findings request_plan_reconciliation evidence remarks reviewer_identity prior_reviewer_actor_ids closure_results]
   abort "plan_review_result subject/perspective/result drifted" unless pf["review_subject"]["enum_values"] == ["plan"] && pf["perspective"]["enum_values"] == ["plan_coverage_and_feasibility"] && pf["result"]["enum_values"] == result_enum
+  %w[fresh plan].zip([fields, pf]).each { |n, f| abort "#{n} review record has no conditional remarks list" unless f["remarks"]&.values_at("type", "required") == ["string[]", "conditional"] }
   %w[findings reviewer_identity closure_results].each { |k| abort "plan_review_result #{k} shape differs from fresh_review_result" unless shape.(pf[k]) == shape.(fields[k]) }
   abort "plan closure condition drifted" unless pf["closure_results"]["condition"] == pf["prior_reviewer_actor_ids"]["condition"] && pf["closure_results"]["on_missing"] == "fail" && pf["closure_results"]["validation"].include?("one row per findings[].aggregate_finding_id of this record")
   input = YAML.load_file(ARGV.fetch(2)).fetch("fields").find { |f| f["name"] == "review_authorities" }.fetch("object_fields").find { |f| f["name"] == "request_plan_reconciliation" }

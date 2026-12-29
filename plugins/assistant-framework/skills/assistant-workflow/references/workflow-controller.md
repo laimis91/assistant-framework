@@ -171,7 +171,9 @@ step, the scope or a check does.
 **After a compaction, or when resuming,** reopen the plan file, and the notes it
 names, before the next edit. Report missing notes as lost, not as none, and
 earlier rounds of a review still under way that have no line for unfixed review
-points, or only a count, as unknown. Compare the file with the newest request
+points, or only a count, as unknown. A count that shows a lost decision not to
+fix a finding, in a pull request description too, keeps the review not passed
+until the person settles it. Compare the file with the newest request
 and the repository ([state reconciliation](task-state-reconciliation.md)), and
 continue from its next step. While its approval waits for the person, or says
 unattended and this is a chat, the next step is that question, not an edit. A

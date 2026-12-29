@@ -151,7 +151,7 @@ handoffs:
             type: string
             required: conditional
             condition: "standalone review-fix, due selected check or applicable due/executable binding check, or required/occurred source fix"
-            description: "Current passed evidence bound to the decision, assessment, results, exclusions, and source"
+            description: "Current passed evidence bound to the decision, assessment, results, exclusions, and source; never a record that also holds unfixed review points"
           - name: not_applicable
             type: enum
             required: conditional
@@ -209,7 +209,7 @@ handoffs:
             type: string
             required: false
             default: null
-            description: "Optional PR URL, task journal path, command, or user-provided label"
+            description: "Optional PR URL, command, or user-provided label; never a record that also holds unfixed review points, such as the task journal"
           - name: review_snapshot_id
             type: string
             required: true
