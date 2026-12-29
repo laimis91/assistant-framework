@@ -501,7 +501,7 @@ artifacts:
         type: string[]
         required: conditional
         condition: "a reviewer in any round of this review returned remarks that were not fixed, or those of an earlier round are unknown"
-        description: "Each unfixed reviewer remark, optional ones included, in one line with the reason. The lead carries remarks of earlier rounds forward, because a re-reviewer does not see them; one line says so when those of an earlier round are unknown. Remarks do not change the result; the handoff reports them."
+        description: "Each unfixed reviewer remark, optional ones included, in one line with the reason. The lead carries remarks of earlier rounds forward, because a re-reviewer does not see them; one line says so when those of an earlier round are unknown. Known remarks do not change the result, but the result is not PASS while an unknown round may have held a decision not to fix a finding that the user has not settled; the handoff reports them."
       - name: semantic_contract_checks
         type: object
         required: conditional

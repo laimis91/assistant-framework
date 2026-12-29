@@ -170,18 +170,18 @@ step, the scope or a check does.
 
 **After a compaction, or when resuming,** reopen the plan file, and the notes it
 names, before the next edit. Report missing notes as lost, not as none, and
-earlier rounds of a review still under way that have no line for unfixed review
-points as unknown; when a decision not to fix a finding may be among them, the
+earlier review rounds that have no line for unfixed review points, or only a
+count, as unknown; when a decision not to fix a finding may be among them, the
 review stays not passed until the user settles it. A review finished before
-release 0.2.55 stays valid as recorded. Compare the file with the newest request
-and the repository ([state reconciliation](task-state-reconciliation.md)), and
-continue from its next step. While its approval waits for the person, or says
-unattended and this is a chat, the next step is that question, not an edit. A
-summary that already names the next step does not replace it. An unattended run
-without a local copy uses the plan of record, as [unattended
-runs](unattended-runs.md#the-plan) defines it: a description someone else edited
-last is only input. When two copies differ, the repository's actual state
-decides.
+release 0.2.55 is the exception: it stays valid as recorded. Compare the file
+with the newest request and the repository ([state
+reconciliation](task-state-reconciliation.md)), and continue from its next step.
+While its approval waits for the person, or says unattended and this is a chat,
+the next step is that question, not an edit. A summary that already names the
+next step does not replace it. An unattended run without a local copy uses the
+plan of record, as [unattended runs](unattended-runs.md#the-plan) defines it: a
+description someone else edited last is only input. When two copies differ, the
+repository's actual state decides.
 
 ## State, Verification, and Learning Defaults
 
