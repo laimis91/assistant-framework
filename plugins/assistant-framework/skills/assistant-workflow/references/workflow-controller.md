@@ -143,8 +143,9 @@ the plan in chat and say that it is not saved.
 - the unfixed review points of every plan and code review round: each remark that was not
   fixed, with the reason, and each decision not to fix a finding, with its evidence and
   how to reverse it. A plan file that is or will be committed is part of the reviewed change, so
-  leave them out of it, also as an open question: keep them in the task journal, or without one in a notes file
-  that Git ignores, and let the plan file name only where they are. The copy in a pull
+  leave them out of it and name an open question about one only by its number: keep them
+  in the task journal, or without one in a notes file that Git ignores or that lies
+  outside the repository, and let the plan file name only where they are. The copy in a pull
   request description follows [its own rule](unattended-runs.md#the-plan);
 - the branch, and the work folder except in a copy that leaves this machine;
 - each selected check: how it is run, what it must show, its result before the

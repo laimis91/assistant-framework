@@ -67,7 +67,7 @@ correction from someone who [counts](#who-counts), or a stress test of the
 options with the assistant-thinking skill. Make the change in a form that can be
 reverted, record the decision, and continue. The record goes in the pull request
 description, or in the run report when there is no pull request (one about a
-review finding only [after the last round](#the-plan)): what was
+review finding only [after the last round or when the run stops](#the-plan)): what was
 decided, the options considered, the reason, and how to reverse it. An
 instruction you believe is wrong is decided this way when a source the request
 points to, or a test, settles it; otherwise the conflict is asked.
@@ -128,11 +128,12 @@ question by its number and the post that asked it.
 *Unfixed review points* are the review remarks that were not fixed and the
 decisions not to fix a review finding, each with its reason. While a review round
 is still to come they stay out of this copy, its review result and decisions
-included, so that no reviewer of this run reads them there. The copy says only how
-many there are of each kind; update these numbers after each round that changes
-them, before the next round starts. The points replace the numbers after the last
-round, or when the run stops earlier. A run that resumes takes the points into its
-own state and puts the numbers back before its next round. When a run finds
+included, and out of commit messages, so that no reviewer of this run reads them
+there. The copy says only how many there are of each kind; update these numbers
+after each round that changes them, before the next round starts. The points replace the numbers after the last
+round, or when the run stops earlier. A run that resumes, or needs a further round
+after all, takes the points into its own state and puts the numbers back before
+that round. When a run finds
 numbers without the points, it looks in the description's edit history; what is
 not there it reports as lost, never as none. A lost decision not to fix a finding
 keeps the review not passed until a person settles it.
@@ -192,7 +193,8 @@ stay as they are; only what satisfies the wait changes.
   actions](#irreversible-actions) decide it, in every skill.
 - A disputed review finding that the evidence refutes at file:line is decided
   and recorded, not fixed, with the fix as its reversal, and work continues. A pull
-  request description gets that record only [after the last round](#the-plan). The
+  request description gets that record only [after the last round or when the run
+  stops](#the-plan). The
   review stays not passed for that finding, so the person reviewing the pull
   request settles it, and the run never reports the work complete while it is
   open. A finding that cannot be confirmed either way is asked. In a plan
@@ -208,7 +210,8 @@ stay as they are; only what satisfies the wait changes.
 - Review and acceptance handoffs state that the run is unattended, carry the
   decision record and the plan review result, both without [unfixed review
   points](#the-plan), and name every held step with its question, or with only the
-  question's number when it is about a review finding, so a fresh reviewer does not flag a missing approval or miss a step.
+  question's number when it is about a review finding, so a fresh reviewer does
+  not flag a missing approval or miss a step.
 - A state that forbids external writes, such as progressive discovery, still
   forbids them.
 

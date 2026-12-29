@@ -174,10 +174,11 @@ Use the reuse-first ordering in the Build reference before creating code or help
    changed files and purpose, then remaining work and who takes it and decisions
    owed later, with no part labels. Omit empty sections and internal routing
    fields from ordinary human responses. Pending decision or not, list each
-   reviewer remark that was not fixed in one line with the reason; an unattended
+   reviewer remark that was not fixed in one line with the reason. An unattended
    run does so in the pull request description, or in the run report when there is
-   none, and leaves them and decisions not to fix a finding out while a review round is
-   [still to come](references/unattended-runs.md#the-plan). Run the Handoff sentinel checks; for
+   none, but while it goes on and a review round is
+   [still to come](references/unattended-runs.md#the-plan) it leaves out both remarks
+   and decisions not to fix a finding. Run the Handoff sentinel checks; for
    user-facing work with a deploy or publish path, name assistant-release as
    the next step.
 

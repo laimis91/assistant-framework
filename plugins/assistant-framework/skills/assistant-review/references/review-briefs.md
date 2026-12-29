@@ -19,12 +19,12 @@ A brief gives the change, the original request, and the scope, evidence and
 checklists that this skill's rules require. It leaves out the author's conclusions,
 the author's own concerns or list of what to check, and any hint of which verdict is
 welcome. A reviewer who gets the author's question tends to answer that question and
-miss the one nobody asked. *Unfixed review points*, which are
-remarks that were not fixed and decisions not to fix a finding, each with its
-reason, stay out as well. When the plan file, the journal, a review record or the
-pull request description holds them, give the reviewer that text without them. The reason for a further round
-names what changed or is unresolved, not what the author expects the reviewer to
-find. This covers plan reviews and compact light reviews too.
+miss the one nobody asked. *Unfixed review points*, which are remarks that were not
+fixed and decisions not to fix a finding, each with its reason, stay out as well. When
+the plan file, the journal, a review record or the pull request description holds
+them, give the reviewer that text without them, and never write them in a commit
+message. The reason for a further round names what changed or is unresolved, not what
+the author expects the reviewer to find. This covers plan reviews and compact light reviews too.
 
 A focus or scope comes from the request, the change and the triggered checklists,
 and never limits where the reviewer may look. A concern that the user raised is part
