@@ -500,8 +500,8 @@ artifacts:
       - name: remarks
         type: string[]
         required: conditional
-        condition: "a reviewer in any round of this review returned remarks that were not fixed"
-        description: "Each unfixed reviewer remark, optional ones included, in one line with the reason. The lead carries remarks of earlier rounds forward, because a re-reviewer does not see them. Remarks do not change the result; the handoff reports them."
+        condition: "a reviewer in any round of this review returned remarks that were not fixed, or those of an earlier round are unknown"
+        description: "Each unfixed reviewer remark, optional ones included, in one line with the reason. The lead carries remarks of earlier rounds forward, because a re-reviewer does not see them; one line says so when those of an earlier round are unknown. Remarks do not change the result; the handoff reports them."
       - name: semantic_contract_checks
         type: object
         required: conditional
@@ -645,7 +645,7 @@ artifacts:
     condition: "A requested or required plan has its fresh plan review (review_subject=plan) and no persisted/executable admission consumes that review"
     description: "Compact plan review, shaped like fresh_review_result plus request/plan coverage, from one newly created fresh-context reviewer with perspective plan_coverage_and_feasibility. Persisted/executable admission instead uses the structured plan batch consumed through review_authorities, unchanged."
     validation: "Result is PASS for the current plan identity, findings follow fresh_review_result.findings, and request_plan_reconciliation reuses the review_authorities field names: required and observed requirement ids both equal the plan's requirement ids, and unresolved_requirement_ids and unresolved_finding_ids are explicitly empty; a missing unresolved list is unknown, never empty."
-    on_fail: "Dispatch a newly created fresh-context plan reviewer with the original request and current plan; after a material plan fix, dispatch one newly created fresh re-reviewer with the fixed findings rows and record PASS before approval."
+    on_fail: "Dispatch a newly created fresh-context plan reviewer with the original request and the current plan without its unfixed review points; after a material plan fix, dispatch one newly created fresh re-reviewer with the fixed findings rows and record PASS before approval."
     object_fields:
       - {name: review_subject, type: enum, required: true, enum_values: [plan]}
       - {name: perspective, type: enum, required: true, enum_values: [plan_coverage_and_feasibility]}
@@ -671,7 +671,7 @@ artifacts:
           - {name: unresolved_requirement_ids, type: "string[]", required: true}
           - {name: unresolved_finding_ids, type: "string[]", required: true}
       - {name: evidence, type: string, required: true}
-      - {name: remarks, type: "string[]", required: conditional, condition: "a reviewer in any round of this review returned remarks that were not fixed", description: "Same rule as fresh_review_result.remarks."}
+      - {name: remarks, type: "string[]", required: conditional, condition: "a reviewer in any round of this review returned remarks that were not fixed, or those of an earlier round are unknown", description: "Same rule as fresh_review_result.remarks."}
       - name: reviewer_identity
         type: object
         required: true
