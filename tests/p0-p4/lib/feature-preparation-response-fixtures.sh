@@ -1551,7 +1551,7 @@ build_small_end_to_end_response() {
           changed_files: [{path: "src/route.ts", change_type: "modified", description: "Extends the read-only route behavior to VIEWING."}],
           test_results: {passed: 1, failed: 0, skipped: 0},
           validation_results: [{command_or_check: "focused route behavior verification", result: "passed", evidence: "VIEWING behavior passed the focused regression."}],
-          fresh_review_result: {result: "PASS", reviewed_scope: "src/route.ts and test/route_test.ts", findings: [], evidence: "Fresh focused review found no remaining issues.", reviewer_identity: {actor_id: "reviewer-small-1", native_invocation_id: "invocation-small-1", runtime: "claude"}}
+          fresh_review_result: {result: "PASS", reviewed_scope: "src/route.ts and test/route_test.ts", findings: [], evidence: "Fresh focused review found no remaining issues.", remarks: [], reviewer_identity: {actor_id: "reviewer-small-1", native_invocation_id: "invocation-small-1", runtime: "claude"}}
         }
     ' >"$response_path"
     p0p4_normalize_packet_projection "$response_path"

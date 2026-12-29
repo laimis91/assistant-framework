@@ -157,7 +157,7 @@ Sweep results stay internal. After the last sweep, give the user one merged repo
 5. open questions, each with what would settle it;
 6. every other reviewer remark, optional ones included, in one line with the reason it
    was not fixed, and once when several sweeps made it; when an earlier sweep's
-   [unfixed points](review-briefs.md#unfixed-points-between-rounds) are gone, say so;
+   [unfixed points](brief-rules.md#unfixed-points-between-rounds) are gone, say so;
 7. changed files that were not reviewed, if there are any.
 
 The result is `CLEAN` only when none of these is true, and `HAS_REMAINING_ITEMS`

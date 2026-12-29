@@ -4,8 +4,8 @@
 # Architecture Pack or expanded impact) records only a compact result: fresh
 # reviewer actor_id, native_invocation_id, lowercase runtime (codex requires
 # fork_turns=none), PASS or findings (each with a stable id such as light-1,
-# file/line and description), evidence refs, reviewed scope, unfixed remarks from
-# every round and, for a skill or agent-instruction change,
+# file/line and description), evidence refs, reviewed scope, `remarks` from
+# every round (empty when none is left) and, for a skill or agent-instruction change,
 # semantic_contract_checks, consumed as
 # assistant-workflow/contracts/output.yaml#fresh_review_result. A compact re-review
 # after a fix uses a different newly created reviewer, receives the fixed findings
@@ -14,7 +14,7 @@
 # Plan review (review_subject plan) records the compact result unless the
 # structured path is required: reviewer identity, PASS or findings rows
 # {aggregate_finding_id, file_line, description}, reviewed scope, request/plan coverage using the
-# request_plan_reconciliation field names, unfixed remarks, and closure_results after a material
+# request_plan_reconciliation field names, `remarks`, and closure_results after a material
 # plan fix by a new fresh re-reviewer.
 # Human summaries may omit empty/internal sections; frozen snapshots, independent
 # passes, coverage, verification, authorization, and the shared semantic guard
@@ -685,7 +685,7 @@ artifacts:
         type: object[]
         required: false
         condition: "result == HAS_REMAINING_ITEMS"
-        description: "Items left at the end: every must-fix and should-fix finding of an audit, a should-fix deferred with a reason, unresolved items at shared semantic stagnation or an actual authority/resource blocker, or a finding disputed under FIX_STEP F_FINDING_CONFIRMATION (refuted or not confirmable against the code, so left unedited). A lost decision not to fix a finding, known only from its number, is one such item: severity must-fix because it is unknown, file 'unknown'"
+        description: "Items left at the end: every must-fix and should-fix finding of an audit, a should-fix deferred with a reason, unresolved items at shared semantic stagnation or an actual authority/resource blocker, or a finding disputed under FIX_STEP F_FINDING_CONFIRMATION (refuted or not confirmable against the code, so left unedited). A lost decision not to fix a finding, known only from its number, is one such item: severity must-fix because it is unknown, file 'unknown'. Once the user settles it, reason_unresolved names the settlement and its date, and it is not asked again"
         object_fields:
           - name: severity
             type: enum

@@ -63,7 +63,7 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   report names each changed file nobody inspected, except prose documents, specs,
   plans and tickets; otherwise it adds nothing. Skill files count as code.
 - Write each brief from the change, the original request and these rules' needs. Load
-  [briefs](references/review-briefs.md) first. Leave
+  [briefs](references/brief-rules.md) first. Leave
   out the author's conclusions, concerns and hoped-for verdict.
 - Report every reviewer remark that was not fixed, optional ones included, in one
   line each with the reason.

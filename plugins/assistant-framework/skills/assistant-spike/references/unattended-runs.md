@@ -136,8 +136,13 @@ that resumes, or needs a further round after all, takes the points into its own
 state and puts the numbers back before that round. When a run finds numbers
 above zero without the points, it looks in its own journal, plan file and notes, then in the
 description's edit history; what is in none of them it reports as lost, never as
-none. Lost points stay in the numbers. A lost decision not to fix a finding
-keeps the review not passed until a person settles it.
+none. Lost points stay in the numbers, named as lost. A lost decision not to fix
+a finding is asked like a finding that cannot be confirmed, and keeps the review
+not passed until a person who counts settles it. Then name it in the numbers as
+settled, with the number of that question and the date. A later run does not
+count it as lost or ask about it again. Without a pull request, the settlement
+goes in the next run report, and a later run looks for the answer in the channel
+before it asks.
 
 For a deviation, revise the plan, record what changed and why, get a fresh
 re-review, and continue. Ask instead when the change conflicts with a provided

@@ -1294,6 +1294,11 @@ elif review_brief_errors="$(ruby -ryaml -e '
   bundle = handoffs.fetch("dispatch_context_bundles").find { |b| b["name"] == "fresh_reviewer_context" }
   entry = bundle.fetch("worker_references").find { |r| r["path"] == ref }
   condition = "review_perspective is contract_and_test_oracle, runtime_lifecycle_and_failure_paths, integration_compatibility_and_consumers, architecture_maintainability_and_reuse or light_contract_and_runtime"
+  lead_only = "references/brief-rules.md"
+  errors << "#{lead_only} missing" unless File.file?(File.join(File.dirname(briefs_path), File.basename(lead_only)))
+  bundled = ordinary + lifecycle + bundle.fetch("worker_references").map { |r| r["path"] }
+  errors << "reviewers load #{lead_only}, which tells them where withheld remarks are" if bundled.include?(lead_only)
+  errors << "reviewers load the rules on unfixed review points" if text.match?(/unfixed\s+(review\s+)?points/i)
   errors << "worker_references entry missing or wrong" unless entry && entry["sections"] == ["all"] && entry["condition"] == condition
   puts errors
   exit(errors.empty? ? 0 : 1)

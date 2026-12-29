@@ -83,7 +83,7 @@ BEFORE_CUT = {
     "assistant-review": [
         "External operations retain approval",
         "Redact secrets",
-        "references/review-briefs.md",
+        "references/brief-rules.md",
         "references/project-review-rules.md",
         "references/exhaustive-review.md",
         "score alone is insufficient",
