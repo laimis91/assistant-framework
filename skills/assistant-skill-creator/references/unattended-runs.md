@@ -130,13 +130,13 @@ decisions not to fix a review finding, each with its reason. While a review roun
 is still to come they stay out of this copy, its review result and decisions
 included, and out of commit messages, so that no reviewer of this run reads them
 there. The copy says only how many there are of each kind; update these numbers
-after each round that changes them, before the next round starts. The points replace the numbers after the last
-round, or when the run stops earlier. A run that resumes, or needs a further round
-after all, takes the points into its own state and puts the numbers back before
-that round. When a run finds
-numbers without the points, it looks in the description's edit history; what is
-not there it reports as lost, never as none. A lost decision not to fix a finding
-keeps the review not passed until a person settles it.
+after each round that changes them, before the next round starts. The points
+replace the numbers after the last round, or when the run stops earlier. A run
+that resumes, or needs a further round after all, takes the points into its own
+state and puts the numbers back before that round. When a run finds numbers
+without the points, it looks in the description's edit history; what is not there
+it reports as lost, never as none. A lost decision not to fix a finding keeps the
+review not passed until a person settles it.
 
 For a deviation, revise the plan, record what changed and why, get a fresh
 re-review, and continue. Ask instead when the change conflicts with a provided

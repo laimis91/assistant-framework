@@ -169,8 +169,9 @@ update the block. Before handoff every due check has a current result.
 step, the scope or a check does.
 
 **After a compaction, or when resuming,** reopen the plan file, and the notes it
-names (missing ones are reported as lost, not as none), before the next edit, compare it with the newest request and the repository
-([state reconciliation](task-state-reconciliation.md)), and continue from its
+names, before the next edit. Report missing notes as lost, not as none, and earlier
+review rounds with no line for unfixed review points as unknown. Compare the file with
+the newest request and the repository ([state reconciliation](task-state-reconciliation.md)), and continue from its
 next step. While its approval waits for the person, or says unattended and this
 is a chat, the next step is that question, not an edit. A summary that already
 names the next step does not replace it. An unattended run without a local copy

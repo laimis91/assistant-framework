@@ -21,9 +21,9 @@ the author's own concerns or list of what to check, and any hint of which verdic
 welcome. A reviewer who gets the author's question tends to answer that question and
 miss the one nobody asked. *Unfixed review points*, which are remarks that were not
 fixed and decisions not to fix a finding, each with its reason, stay out as well. When
-the plan file, the journal, a review record or the pull request description holds
-them, give the reviewer that text without them, and never write them in a commit
-message. The reason for a further round names what changed or is unresolved, not what
+the plan file, the journal, a review record, the pull request description or a question
+or report that a run posted in the issue holds them, give the reviewer that text
+without them, and never write them in a commit message. The reason for a further round names what changed or is unresolved, not what
 the author expects the reviewer to find. This covers plan reviews and compact light reviews too.
 
 A focus or scope comes from the request, the change and the triggered checklists,
