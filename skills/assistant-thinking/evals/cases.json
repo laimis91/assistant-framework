@@ -17,7 +17,10 @@
     {"user_request": "Implement the chosen feature idea.", "should_activate": false},
     {"user_request": "Try to talk me out of this decision.", "should_activate": true},
     {"user_request": "Help me weigh these two options.", "should_activate": true},
-    {"user_request": "Pick either spelling, it doesn't matter.", "should_activate": false}
+    {"user_request": "Pick either spelling, it doesn't matter.", "should_activate": false},
+    {"user_request": "Deleting the old files did not hold, because new ones keep coming. What should we do next?", "should_activate": true},
+    {"user_request": "Look wider: is there another way to reach this goal?", "should_activate": true},
+    {"user_request": "The last fix did not hold and nobody knows why. Find the cause.", "should_activate": false}
   ],
   "recommended_use": [
     "Run each case with the assistant-thinking skill instructions loaded.",
