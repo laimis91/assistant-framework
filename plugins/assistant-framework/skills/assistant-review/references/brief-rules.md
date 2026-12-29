@@ -21,33 +21,38 @@ reviews and compact light reviews too.
 A focus or scope comes from the request, the change and the triggered checklists, and
 never limits where the reviewer may look. A concern that the user raised is part of the
 request, so it stays in. A limit that the user decided by name goes in too, in the
-user's words, also when they decided it in answer to a finding: give only the limit, not
-the finding, its ID or its round. This is the one exception to keeping unfixed points
-out. A re-review still gets the list of fixed findings.
+user's words and named as the user's decision, also when they decided it in answer to a
+finding: give only the limit, not the finding, its ID or its round. This is the one
+exception to keeping unfixed points out. A re-review still gets the list of fixed
+findings.
 
 ## Check each remark once
 
 Before you leave a remark unfixed, put together the remarks about the same place and
-check them against "Findings grouped by severity" in [the reviewer role](roles/code-reviewer.md).
-One that is a must-fix or should-fix by it is handled as a finding, whatever the reviewer
-called it, once you have confirmed it in the cited text or code. If it doesn't hold, it
-stays a remark with what you found as the reason, and is not a disputed finding. This
-check can raise a rating, never lower one. An open question, a claim that the reviewer
-role keeps as an observation for lack of evidence (until that evidence is found), an
-existing defect that the change neither touches nor affects, and a severity set by the
-project's own review rules stay as they are; a project rule never lowers a security or
-data-loss rating. If the user already decided this limit by name, and it is not
-about security or data loss, cite that decision instead of raising the remark.
+check them against "Findings grouped by severity" in [the reviewer
+role](roles/code-reviewer.md). One that is a must-fix or should-fix by it is handled as
+a finding, whatever the reviewer called it, once you have confirmed it in the cited text
+or code. If it doesn't hold, it stays a remark with what you found as the reason, and is
+not a disputed finding. This check can raise a rating, never lower one. An open
+question, a claim that the reviewer role keeps as an observation for lack of evidence
+(until that evidence is found), an existing defect that the change neither touches nor
+affects, and a severity set, or a path or topic left out, by the project's own review
+rules stay as they are; a project rule never hides a security or data-loss problem or
+lowers its rating. If the user already decided this limit by name, and it is not about
+security or data loss, cite that decision instead of raising the remark.
 
 A raised nit that already has a finding ID keeps it; any other raised remark gets its
 own stable ID, `review_pass:<review_pass_id>:<id>` in a structured record. The record
 gives the raised severity and a confidence based on the evidence. The remark belongs to
 the pass that returned it, or to each of them when several did, and is no longer listed
 with the unfixed remarks. That pass's matching coverage entry, if it was
-`inspected_no_risk`, becomes `finding` and lists the ID; a report-only review then lists
-the problem with its findings. A blocked or incomplete entry stays as it is, so the gap
-stays visible: put the raised problem in `remaining_items` instead of the aggregated
-findings, and check it again in the batch that replaces this one.
+`inspected_no_risk` or already `finding`, is then `finding` and lists the ID; a
+report-only review then lists the problem with its findings. A blocked or incomplete
+entry stays as it is, so the gap stays visible: put the raised problem in
+`remaining_items` instead of the aggregated findings, keep it with its ID in the same
+place as the unfixed points, and check it again yourself in the batch that replaces this
+one. If it still holds and no reviewer returned it, fix it where you may or keep it a
+remaining item.
 
 ## Unfixed points between rounds
 
