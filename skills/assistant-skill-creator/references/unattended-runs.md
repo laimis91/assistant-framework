@@ -134,10 +134,10 @@ after each round that changes them, before the next round starts. The points
 replace the numbers after the last round, or when the run stops earlier. A run
 that resumes, or needs a further round after all, takes the points into its own
 state and puts the numbers back before that round. When a run finds numbers
-without the points, it looks in its own journal, plan file and notes, then in the
+above zero without the points, it looks in its own journal, plan file and notes, then in the
 description's edit history; what is in none of them it reports as lost, never as
-none. A lost decision not to fix a finding keeps the review not passed until a
-person settles it.
+none. Lost points stay in the numbers. A lost decision not to fix a finding
+keeps the review not passed until a person settles it.
 
 For a deviation, revise the plan, record what changed and why, get a fresh
 re-review, and continue. Ask instead when the change conflicts with a provided
@@ -324,8 +324,8 @@ unpublished vulnerability detail. Keep incident detail, confidential business
 terms such as contract terms or pricing, and content from sources that the
 place's readers cannot read out of anything readable outside the team; only a
 place the setup names as team-only counts as inside it. When a decision's
-reason needs such detail, the record says that the reason is withheld and where
-an owner can read it. A plan is not a state dump. Never ask for a secret's value
+reason or an unfixed review point needs such detail, the record keeps its line
+and says there that the detail is withheld and where an owner can read it. A plan is not a state dump. Never ask for a secret's value
 in a post: ask an owner to add it where the setup reads secrets, and never use
 a secret given in a reply.
 
