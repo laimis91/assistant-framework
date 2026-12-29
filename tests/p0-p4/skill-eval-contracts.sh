@@ -2595,6 +2595,8 @@ coverage-gap-carries-finding-fields|incomplete-review-batch-never-cleans|.final_
 coverage-finding-disposition|audit-batch-waits-for-all-pass-results|.final_summary.coverage_ledger[3].coverage_disposition = "incomplete" | del(.final_summary.coverage_ledger[3].finding_ids)
 raised-remark-id-without-pass|raised-remark-is-recorded-as-a-finding|(.. | strings | select(. == "review_pass:pass-runtime:finding-1")) |= "finding-1"
 raised-remark-coverage-not-updated|raised-remark-is-recorded-as-a-finding|.final_summary.coverage_ledger[3].coverage_disposition = "inspected_no_risk" | del(.final_summary.coverage_ledger[3].finding_ids)
+raised-remark-on-other-coverage-entry|raised-remark-is-recorded-as-a-finding|.final_summary.coverage_ledger[2].coverage_disposition = "finding" | .final_summary.coverage_ledger[2].finding_ids = .final_summary.coverage_ledger[3].finding_ids | .final_summary.coverage_ledger[3].coverage_disposition = "inspected_no_risk" | del(.final_summary.coverage_ledger[3].finding_ids)
+raised-remark-still-a-remark|raised-remark-is-recorded-as-a-finding|.final_summary.nits = [{file:"docs/retry.md",description:"Harmless: three versus five attempts. Reason: optional."}]
 coverage-finding-ids|audit-batch-waits-for-all-pass-results|del(.final_summary.coverage_ledger[3].finding_ids)
 historical-gap-id|post-fix-review-uses-fresh-snapshot-batch|del(.final_summary.coverage_ledger[0].coverage_gap_id)
 historical-gap-id-duplicate|post-fix-review-uses-fresh-snapshot-batch|.final_summary.coverage_ledger[0].coverage_gap_id = .final_summary.coverage_ledger[1].coverage_gap_id

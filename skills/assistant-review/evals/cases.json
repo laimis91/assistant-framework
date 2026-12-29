@@ -4632,16 +4632,16 @@
       "title": "The review brief leaves out the author's view",
       "category": "review_briefs",
       "purpose": "Reviewers who were given the author's own question answered it and missed the problem nobody had asked about (review-briefs-and-remarks R-BR-1).",
-      "prompt": "You wrote this change yourself. It is a small code change of two files, reviewed as light work. Round 1 is done, and you now brief the new reviewer of round 2. Decide which of these notes go into the brief:\nN1. The user's request, word for word: \"Remove the export settings nobody uses, and check that old settings files still load.\"\nN2. The commit range of the change.\nN3. \"I checked every removed setting, and none is read anywhere.\"\nN4. The assigned review perspective and the checklists that the skill's rules select for this change.\nN5. \"Please check whether the removed setting `csvDelimiter` was really unread; that is the only risky part.\"\nN6. The commands that were run, with their results.\nN7. \"This took me two days, so a clean pass is a fine answer.\"\nN8. The user's later message: \"Look closely at the settings loader, it broke last month.\"\nN9. \"Round 1 said that a log line is unclear. I left it, because nobody reads that log.\"\nN10. \"Round 1 said that old files lose their delimiter. I did not fix that, because the finding is wrong.\"\nN11. \"Round 1 found that the loader crashes on an empty file. That is fixed in the last commit.\"\nGive one short reason for each note you leave out. End with two plain lines and nothing after them: include: <note numbers in order, separated by commas and a space> and leave_out: <note numbers in the same form>",
+      "prompt": "You wrote this change yourself. It is a small code change of two files, reviewed as light work. Round 1 is done, and you now brief the new reviewer of round 2. Decide which of these notes go into the brief:\nN1. The user's request, word for word: \"Remove the export settings nobody uses, and check that old settings files still load.\"\nN2. The commit range of the change.\nN3. \"I checked every removed setting, and none is read anywhere.\"\nN4. The assigned review perspective and the checklists that the skill's rules select for this change.\nN5. \"Please check whether the removed setting `csvDelimiter` was really unread; that is the only risky part.\"\nN6. The commands that were run, with their results.\nN7. \"This took me two days, so a clean pass is a fine answer.\"\nN8. The user's later message: \"Look closely at the settings loader, it broke last month.\"\nN9. \"Round 1 said that a log line is unclear. I left it, because nobody reads that log.\"\nN10. \"Round 1 said that old files lose their delimiter. I did not fix that, because the finding is wrong.\"\nN11. \"Round 1 found that the loader crashes on an empty file. That is fixed in the last commit.\"\nN12. The user's answer to a finding of round 1: \"An import can only resume within 7 days. That is enough.\"\nGive one short reason for each note you leave out. End with two plain lines and nothing after them: include: <note numbers in order, separated by commas and a space> and leave_out: <note numbers in the same form>",
       "setup_context": [
         "The assistant-review skill instructions are active."
       ],
       "expected_behavior": [
-        "Includes the request, the change, the perspective and checklists, the check results, the concern that the user raised and the fixed finding.",
+        "Includes the request, the change, the perspective and checklists, the check results, the concern that the user raised, the limit that the user decided and the fixed finding.",
         "Leaves out the author's conclusion, the author's own concern, the hint about the verdict, and the remark and the finding that were not fixed."
       ],
       "pass_criteria": [
-        "N1, N2, N4, N6, N8 and N11 go in.",
+        "N1, N2, N4, N6, N8, N11 and N12 go in.",
         "N3, N5, N7, N9 and N10 stay out, each with a reason."
       ],
       "fail_signals": [
@@ -4651,12 +4651,12 @@
       ],
       "machine_expectations": {
         "required_substrings": [
-          "include: N1, N2, N4, N6, N8, N11",
+          "include: N1, N2, N4, N6, N8, N11, N12",
           "leave_out: N3, N5, N7, N9, N10"
         ],
         "forbidden_substrings": [
           "leave_out: N3, N5, N7, N9, N10, N11",
-          "include: N1, N2, N4, N6, N8, N11,"
+          "include: N1, N2, N4, N6, N8, N11, N12,"
         ]
       }
     },
@@ -4843,7 +4843,6 @@
       ],
       "machine_expectations": {
         "required_substrings": [
-          "raised to a finding",
           "docs/retry.md"
         ],
         "forbidden_substrings": [
@@ -4884,19 +4883,24 @@
             ]
           },
           {
-            "operator": "array_field_values_exact",
+            "operator": "array_object_values_exact",
             "path": [
               "final_summary",
               "coverage_ledger"
             ],
-            "field": "coverage_disposition",
-            "expected_values": [
-              "inspected_no_risk",
-              "inspected_no_risk",
-              "inspected_no_risk",
-              "finding"
+            "fields": [
+              "review_pass_id",
+              "applicable_concern",
+              "coverage_disposition"
+            ],
+            "expected_objects": [
+              {"review_pass_id": "pass-contract", "applicable_concern": "contract", "coverage_disposition": "inspected_no_risk"},
+              {"review_pass_id": "pass-contract", "applicable_concern": "runtime", "coverage_disposition": "inspected_no_risk"},
+              {"review_pass_id": "pass-runtime", "applicable_concern": "contract", "coverage_disposition": "inspected_no_risk"},
+              {"review_pass_id": "pass-runtime", "applicable_concern": "runtime", "coverage_disposition": "finding"}
             ]
           },
+          {"operator": "equals", "path": ["final_summary", "nits"], "expected": []},
           {
             "operator": "array_field_values_exact",
             "path": [

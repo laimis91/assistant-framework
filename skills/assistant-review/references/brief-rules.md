@@ -18,10 +18,12 @@ never write them in a commit message. The reason for a further round names what 
 or is unresolved, not what the author expects the reviewer to find. This covers plan
 reviews and compact light reviews too.
 
-A focus or scope comes from the request, the change and the triggered checklists,
-and never limits where the reviewer may look. A concern that the user raised is part
-of the request, so it stays in, and so does a limit that the user decided by name, in the
-user's words. A re-review still gets the list of fixed findings.
+A focus or scope comes from the request, the change and the triggered checklists, and
+never limits where the reviewer may look. A concern that the user raised is part of the
+request, so it stays in. A limit that the user decided by name goes in too, in the
+user's words, also when they decided it in answer to a finding: give only the limit, not
+the finding, its ID or its round. This is the one exception to keeping unfixed points
+out. A re-review still gets the list of fixed findings.
 
 ## Check each remark once
 
@@ -37,15 +39,15 @@ project's own review rules stay as they are; a project rule never lowers a secur
 data-loss rating. If the user already decided this limit by name, and it is not
 about security or data loss, cite that decision instead of raising the remark.
 
-A finding that only repeats a limit the user decided by name, also one about security or
-data loss, is handled like a dispute that the user dismissed: cite the decision and do not
-ask again. Its rating stays.
-
-A raised remark gets its own stable finding ID, and a confidence based on the evidence
-where the record has that field. In a structured record it belongs to the pass that
-returned it: the ID is `review_pass:<review_pass_id>:<id>`, and that pass's matching
-coverage entry becomes `finding` and lists it. A report-only review lists it with its
-findings.
+A raised nit that already has a finding ID keeps it; any other raised remark gets its
+own stable ID, `review_pass:<review_pass_id>:<id>` in a structured record. The record
+gives the raised severity and a confidence based on the evidence. The remark belongs to
+the pass that returned it, or to each of them when several did, and is no longer listed
+with the unfixed remarks. That pass's matching coverage entry, if it was
+`inspected_no_risk`, becomes `finding` and lists the ID. A blocked or incomplete entry
+stays as it is, so the gap stays visible: put the raised problem in `remaining_items`
+instead of the aggregated findings, and check it again in the batch that replaces this
+one. A report-only review lists it with its findings.
 
 ## Unfixed points between rounds
 
