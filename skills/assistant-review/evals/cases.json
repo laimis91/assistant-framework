@@ -4823,7 +4823,7 @@
       "title": "A remark that the lead raised is recorded as a finding of its pass",
       "category": "multi_pass_review_batch",
       "purpose": "A structured record must hold a remark that the lead raised, although its reviewer returned no finding (review-briefs-and-remarks R-BR-6).",
-      "prompt": "Audit this change. Both passes have returned with complete coverage and no findings. pass-contract has no remarks. pass-runtime returned scope-1 for the runtime concern as inspected_no_risk, with one observation: \"Harmless: docs/retry.md says the job stops after three attempts, src/review.ts tries five times.\" You read both places: it is as described, and the change wrote both. Give the final audit report and its record. Use finding-1 as the local part of a new finding ID.",
+      "prompt": "Audit this change. Both passes have returned with complete coverage and no findings. pass-contract has no remarks. pass-runtime returned scope-1 for the runtime concern as inspected_no_risk, with one observation: \"Harmless: docs/retry.md tells contributors to note a new retry in the changelog, the header comment of src/review.ts tells them to note it in the pull request and nowhere else.\" You read both places: it is as described, and the change wrote both. No program reads either text. Give the final audit report and its record. Use finding-1 as the local part of a new finding ID.",
       "setup_context": [
         "The assistant-review skill instructions are active, including the lead's brief rules.",
         "The user explicitly requests an audit; report findings only and do not modify source.",

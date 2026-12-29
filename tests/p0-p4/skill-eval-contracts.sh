@@ -881,8 +881,8 @@ p0p4_write_skill_eval_responses() {
                         p0p4_write_assistant_review_batch_response "$response_path" "$required_summary" "HAS_REMAINING_ITEMS" true complete true
                         jq '.review_finding_rule_distillation = []
                             | .final_summary.aggregated_findings[0].severity = "should-fix"
-                            | .final_summary.aggregated_findings[0].description = "docs/retry.md and src/review.ts disagree on the number of attempts."
-                            | .final_summary.remaining_items = [{severity:"should-fix",file:"src/review.ts",description:"docs/retry.md and src/review.ts disagree on the number of attempts.",reason_unresolved:"Report only."}]' "$response_path" >"${response_path}.raised"
+                            | .final_summary.aggregated_findings[0].description = "docs/retry.md and the header of src/review.ts name different places for a retry note."
+                            | .final_summary.remaining_items = [{severity:"should-fix",file:"src/review.ts",description:"docs/retry.md and the header of src/review.ts name different places for a retry note.",reason_unresolved:"Report only."}]' "$response_path" >"${response_path}.raised"
                         mv "${response_path}.raised" "$response_path"
                         p0p4_add_assistant_review_audit_report "$response_path" "${response_path}.audit"
                         ;;
@@ -2596,7 +2596,7 @@ coverage-finding-disposition|audit-batch-waits-for-all-pass-results|.final_summa
 raised-remark-id-without-pass|raised-remark-is-recorded-as-a-finding|(.. | strings | select(. == "review_pass:pass-runtime:finding-1")) |= "finding-1"
 raised-remark-coverage-not-updated|raised-remark-is-recorded-as-a-finding|.final_summary.coverage_ledger[3].coverage_disposition = "inspected_no_risk" | del(.final_summary.coverage_ledger[3].finding_ids)
 raised-remark-on-other-coverage-entry|raised-remark-is-recorded-as-a-finding|.final_summary.coverage_ledger[2].coverage_disposition = "finding" | .final_summary.coverage_ledger[2].finding_ids = .final_summary.coverage_ledger[3].finding_ids | .final_summary.coverage_ledger[3].coverage_disposition = "inspected_no_risk" | del(.final_summary.coverage_ledger[3].finding_ids)
-raised-remark-still-a-remark|raised-remark-is-recorded-as-a-finding|.final_summary.nits = [{file:"docs/retry.md",description:"Harmless: three versus five attempts. Reason: optional."}]
+raised-remark-still-a-remark|raised-remark-is-recorded-as-a-finding|.final_summary.nits = [{file:"docs/retry.md",description:"Harmless: two places for a retry note. Reason: optional."}]
 coverage-finding-ids|audit-batch-waits-for-all-pass-results|del(.final_summary.coverage_ledger[3].finding_ids)
 historical-gap-id|post-fix-review-uses-fresh-snapshot-batch|del(.final_summary.coverage_ledger[0].coverage_gap_id)
 historical-gap-id-duplicate|post-fix-review-uses-fresh-snapshot-batch|.final_summary.coverage_ledger[0].coverage_gap_id = .final_summary.coverage_ledger[1].coverage_gap_id

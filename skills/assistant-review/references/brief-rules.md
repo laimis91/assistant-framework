@@ -44,10 +44,10 @@ own stable ID, `review_pass:<review_pass_id>:<id>` in a structured record. The r
 gives the raised severity and a confidence based on the evidence. The remark belongs to
 the pass that returned it, or to each of them when several did, and is no longer listed
 with the unfixed remarks. That pass's matching coverage entry, if it was
-`inspected_no_risk`, becomes `finding` and lists the ID. A blocked or incomplete entry
-stays as it is, so the gap stays visible: put the raised problem in `remaining_items`
-instead of the aggregated findings, and check it again in the batch that replaces this
-one. A report-only review lists it with its findings.
+`inspected_no_risk`, becomes `finding` and lists the ID; a report-only review then lists
+the problem with its findings. A blocked or incomplete entry stays as it is, so the gap
+stays visible: put the raised problem in `remaining_items` instead of the aggregated
+findings, and check it again in the batch that replaces this one.
 
 ## Unfixed points between rounds
 
