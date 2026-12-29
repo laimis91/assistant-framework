@@ -851,13 +851,14 @@ A session stopped at the reply that loaded the wanted skill, at the first file e
 
 The user asked for `assistant-thinking` to load more often. Requirement, method and the behaviour tests around it: [look wider](look-wider.md) (R-LW-6).
 Setup: plugin alone, descriptions whole, no instruction text, no web, host 2.1.323, `claude-opus-5-6` at effort high, a small folder of scripts and notes, one session per request
-and wording. Unlike the trials above, a session ran on after a skill loaded, so a later false load would have been seen. 32 sessions, $4.29.
+and wording. Unlike the trials above, a session ran on after a skill loaded, so a later false load would have been seen. 32 sessions, $4.29, and 2 more on the shipped text, $0.39.
 
 - **Change.** The description also names looking wider or finding another way, and an earlier fix or workaround that did not hold while the next step is open. It leaves a failure
   hurting users now to `assistant-incident`, finding an unknown cause to `assistant-debugging` and a fix already chosen to `assistant-workflow`: 516 to 825 characters, all 21 together 8,825 to 9,134. Every earlier trigger stays.
 - **Changed after the trials, from review.** The tried text (753 characters) said "an unknown cause" and did not name incidents. The shipped text adds the incident boundary and narrows the
-  other to "finding the unknown cause of a failure", so that requests for hypotheses still fit. These words were **not tried on a model**, and they can cost part of the gain below:
-  one of the two gained requests, a print queue that jams every day, loaded `assistant-incident` on 0.2.53 and may do so again. The other, a cache that keeps filling the memory, could be affected too.
+  other to "finding the unknown cause of a failure", so that requests for hypotheses still fit. These words put the two gained requests at risk:
+  a print queue that jams every day, which loaded `assistant-incident` on 0.2.53, and a cache that keeps filling the memory. Both were rerun on the shipped text, one run each, and both loaded
+  `assistant-thinking` and no other skill. The other 22 requests were not rerun, so the table below is for the tried text.
 - **Result, for the tried text.** The unseen requests were fixed before the first session, and tuning led to no change in the wording.
 
   | Sessions | 0.2.53 | Tried text |
