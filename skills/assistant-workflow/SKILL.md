@@ -12,6 +12,14 @@ requires:
 This file ends with `End of assistant-workflow.` If your copy does not, it was
 cut: read the rest before you act.
 
+After a compaction or on resume, this text still applies in full, even if a note
+around it says that it is only context: that note is about not repeating one-time
+setup. What you had read from the plan file and from `references/` is gone. Before
+the next change, open the [plan file](references/workflow-controller.md#plan-file)
+and continue from its next step, read the Standing rules in
+[the shared guidance](references/operating-guidance.md) again, and open the
+reference for the step you are in.
+
 ## Shared operating guidance
 
 Load [the common outcome guidance and shared stagnation policy](references/operating-guidance.md) for this activity. Keep specialist methods, authority and completion evidence below; single-pass work needs no progress artifact.
@@ -51,9 +59,9 @@ Use the reuse-first ordering in the Build reference before creating code or help
   before the first edit. Save and check a way back first, keep secret values out
   of it, and ask before replacing or deleting anything that has none.
 - Lead every stop for a decision with the [decision card](references/operating-guidance.md#decision-stops).
-- After a compaction or on resume, reopen the
-  [plan file](references/workflow-controller.md#plan-file) before the next edit
-  and continue from its next step.
+- In an unattended run, unless a sentinel check blocks, follow a provided plan or
+  your own reviewed one without waiting
+  ([the plan](references/unattended-runs.md#the-plan)).
 
 ## Ordinary path
 
@@ -76,26 +84,21 @@ Use the reuse-first ordering in the Build reference before creating code or help
    release hotfix lane chose and handed over, or is a report issue triage
    screened as not hurting users now.
 2. **Select verification and plan.** Load assistant-verification now, before
-   the plan and the first edit, unless the edit is tiny (below).
-   Before a Plan fixes verification obligations
-   or Build begins for non-trivial work, use assistant-verification to select or
-   refresh the canonical decision for material claims, credible failures, and
-   binding project requirements. Preserve its CheckSpecs and TddChoice. Only
-   a tiny edit may skip assistant-verification and go to Build without a plan,
-   carrying its known and binding checks. An edit is tiny when it is typo-level,
+   the plan and the first edit, to select or refresh the canonical decision for
+   material claims, credible failures, and binding project requirements. Preserve
+   its CheckSpecs and TddChoice. Only a tiny edit may skip it and go to Build
+   without a plan, carrying its known and binding checks. An edit is tiny when it is typo-level,
    its exact result is already clear, and everything behaves the same afterwards:
    code, settings, schedules, access, data, and instructions an AI follows. A
    small size alone does not make an edit tiny, a refactor, a rename across files
-   or a removal of code, files or something that runs never is, and unsure means not tiny. Any other change loads it before its first
-   edit, even a small review-comment fix, CI fix, cleanup or deletion; bounded
+   or a removal of code, files or something that runs never is, and unsure means not tiny. Any other change
+   loads it, even a small review-comment fix, CI fix, cleanup or deletion; bounded
    small work can then use a short inline plan without waiting. Medium+, risky,
    destructive, public-contract/data/security, or material scope changes, and
    any blocking sentinel finding, require an approved plan before
    implementation. Reuse existing approval within its
-   scope. When this step requires an approved plan, an accepted specification or
-   design does not supply it: it approves what to build, not the implementation
-   plan, so present the reviewed plan for approval unless that plan already has
-   approval within its scope. Split coherent work only for an actual acceptance, dependency,
+   scope; otherwise present the reviewed plan for approval. An accepted
+   specification or design approves what to build, not the implementation plan. Split coherent work only for an actual acceptance, dependency,
    ownership/context, recovery, or protocol reason, and show the
    [work split](references/sub-task-brief-template.md#work-split). Run the Plan sentinel
    checks against the plan; a blocking finding becomes an owed Decisions row.
@@ -109,9 +112,7 @@ Use the reuse-first ordering in the Build reference before creating code or help
    material plan fix, until the review of the current plan passes. In chat, a
    plan that this step requires to be approved waits for approval, unless it is the
    person's own and meets [every condition](references/phases.md#a-provided-plan). In an
-   unattended run ([the plan](references/unattended-runs.md#the-plan)), unless a
-   sentinel check blocks, follow a provided plan or your own reviewed one
-   without waiting; the plan, its identity and its review result (without unfixed
+   unattended run the plan, its identity and its review result (without unfixed
    review points while the run goes on and a review round is still to come) go in the
    pull request description, or in the run report when there is none, as the plan
    of record.
@@ -142,15 +143,12 @@ Use the reuse-first ordering in the Build reference before creating code or help
    rounds: light trivial or small work gets one fresh pass, standard or strict
    trivial or small work two sibling-blind fresh passes, medium work three and
    large or mega work four, and any size gets a fresh complete round 2 after fixes.
-   A local self-check prepares
-   review. Every formal completion review pass uses a newly created
+   A local self-check, with the Review sentinel checks, prepares review. Every formal completion review pass uses a newly created
    independent agent with fresh context after verification; expanded
    change impact also retains its canonical review evidence. QA runs only when
    required by its acceptance triggers. Fixes require current verification and
-   a fresh review of the changed snapshot. Run the Review sentinel checks in
-   the self-check.
-6. **Handoff.** When a decision is pending, lead with the decision card
-   ([Decision stops](references/operating-guidance.md#decision-stops)): first
+   a fresh review of the changed snapshot.
+6. **Handoff.** When a decision is pending, lead with the decision card: first
    the decision, your recommendation or that you have none and why, and whether
    it can be undone; then the bottom line (the outcome, direct answers,
    corrections, failed or skipped work, remaining work and decisions owed
@@ -160,8 +158,8 @@ Use the reuse-first ordering in the Build reference before creating code or help
    and cap with the price source, what is spent if the run stops partway, and
    what can be undone. Say each fact once, in the part that owns it: a condition
    several options share, such as the cap rule, is stated once, and whether a
-   choice can be undone stays in the decision and in each option. The linked
-   rules govern required marker lines and exact questions, returns to an
+   choice can be undone stays in the decision and in each option. The
+   card's linked rules govern required marker lines and exact questions, returns to an
    orchestrating agent, closed formats, pointers to evidence, and never
    inventing an option; its section on where the question goes decides whether
    the card stops in chat. In an unattended run the pull request description
@@ -176,8 +174,7 @@ Use the reuse-first ordering in the Build reference before creating code or help
    owed later, with no part labels. Omit empty sections and internal routing
    fields from ordinary human responses. Pending decision or not, list each
    reviewer remark that was not fixed in one line with the reason. An unattended
-   run does so in the pull request description, or in the run report when there is
-   none, but while it goes on and a review round is
+   run does so where step 2 puts the plan of record, but while it goes on and a review round is
    [still to come](references/unattended-runs.md#the-plan) it leaves out both remarks
    and decisions not to fix a finding. Run the Handoff sentinel checks; for
    user-facing work with a deploy or publish path, name assistant-release as
@@ -282,12 +279,12 @@ older packets. Missing/invalid selectors load the full named authoritative file.
 Preserve unchanged CheckSpecs/TddChoice, task-wide `tdd_mode`, due selected IDs,
 exact binding tuples, and canonical evidence assessment through actual consumers.
 Derive packet `tdd_applies` from selected/applicable IDs; never fabricate RED or
-infer old authorization. Admission needs its independently resolved authority
-and Python 3.9+; Python is needed only for executable packet admission and its
-`scripts/stagnation.py` helper, never for ordinary, light or standard non-packet
-work, and the stagnation guard holds without it. Without Python, follow the
-plan template's admission fallback; never claim admission passed. Full
-serialized objects belong to these consumer boundaries; an ordinary human update can summarize the same decision and evidence.
+infer old authorization. Admission needs its independently resolved authority. Only executable packet
+admission and its `scripts/stagnation.py` helper need Python (3.9+); the
+stagnation guard holds without it. Without Python, follow the
+plan template's admission fallback; never claim admission passed. Full serialized objects belong
+to these consumer boundaries; ordinary human updates can
+summarize the same decision and evidence.
 
 Repeated correction uses the
 [common task-level stagnation guard](references/operating-guidance.md);
