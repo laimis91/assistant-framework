@@ -1,6 +1,6 @@
 ---
 name: assistant-thinking
-description: "Load first when asked to weigh options, argue for or against something, challenge a decision, or come up with and rank ideas. Not for a small choice with no real consequence. Reasons through architecture decisions and complex trade-offs, and generates and ranks options, for explicit stress tests, debate, first principles, hypotheses, quick improvement scans, or explicit brainstorm requests. Not for writing up what a product should do (assistant-product-spec) or gathering facts from sources (assistant-research)."
+description: "Load first when asked to weigh options, argue for or against something, challenge a decision, come up with and rank ideas, look wider or find another way. Also load when an earlier fix or workaround did not hold and what to do next is open, even if the overall result was fine. Not for a small choice with no real consequence, a failure hurting users now (assistant-incident), finding the unknown cause of a failure (assistant-debugging) or a fix already chosen (assistant-workflow). Reasons through architecture decisions and complex trade-offs, and generates and ranks options, for explicit stress tests, debate, first principles, hypotheses, quick improvement scans, or explicit brainstorm requests. Not for writing up what a product should do (assistant-product-spec) or gathering facts from sources (assistant-research)."
 ---
 
 # Think Through the Decision

@@ -31,7 +31,7 @@ mean no findings at all, and score labels follow the order in
 returned as a finding be recorded as `observation`
 ([review-principles.md](review-principles.md)). Since 0.2.53 a reviewer returns
 `semantic_contract_checks` for every skill or agent-instruction change, whether or not
-the dispatch selected it. Since 0.2.54 a compact return and record also carry
+the dispatch selected it. Since 0.2.55 a compact return and record also carry
 `remarks`, and `nits` descriptions end with the reason. Records already written stay valid with the
 labels they carry; do not check them again against the newer wording. For
 `semantic_contract_checks` this covers only a review known to be finished before 0.2.53;

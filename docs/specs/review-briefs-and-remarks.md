@@ -1,6 +1,6 @@
 # Review briefs and remarks
 
-Status: **Accepted** by the user 2026-12-28 and implemented in `assistant-review` and `assistant-workflow`, v0.2.54.
+Status: **Accepted** by the user 2026-12-28 and implemented in `assistant-review` and `assistant-workflow`, v0.2.55.
 
 ## Decision summary
 

@@ -47,6 +47,7 @@
     "clarify": {"situation": "Request whose intent is still unresolved after inspection", "required": ["assistant-clarify"], "optional": [], "forbidden": []},
     "thinking": {"situation": "Architecture trade-off or stress test", "required": ["assistant-thinking"], "optional": [], "forbidden": []},
     "options": {"situation": "Generating and ranking options", "required": ["assistant-thinking"], "optional": [], "forbidden": []},
+    "look_wider": {"situation": "Looking wider or for another way, or an earlier fix or workaround that did not hold while the next step is open. A live incident, an unknown cause, a fix the person has already chosen and a routine repeat follow the rows that fit them instead", "required": ["assistant-thinking"], "optional": ["assistant-workflow"], "forbidden": []},
     "docs": {"situation": "Documentation work", "required": ["assistant-docs"], "optional": ["assistant-workflow"], "forbidden": []},
     "code_diagram": {"situation": "Diagram of existing code", "required": ["assistant-docs"], "optional": [], "forbidden": []},
     "onboard": {"situation": "Unfamiliar codebase", "required": ["assistant-onboard"], "optional": [], "forbidden": []},
