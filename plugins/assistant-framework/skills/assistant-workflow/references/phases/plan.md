@@ -143,7 +143,7 @@ document when one exists, and wait before Build, unless it is the person's own
 plan and [their word already approves it](#a-provided-plan). An unattended run does not
 wait ([the plan](../unattended-runs.md#the-plan)): it follows a provided plan, or
 continues on its own reviewed plan unless a sentinel check blocks. That plan goes
-with its identity and review result, without unfixed remarks while a review round
+with its identity and review result, without unfixed review points while a review round
 is still to come, into the pull request description, or the run report when there is
 none, as the plan of record. Reuse existing approval for its unchanged scope, but a
 record marked unattended is never a chat approval: a chat session asks for the

@@ -431,7 +431,7 @@ Fill during Plan; Security/Operability stays optional. Plan approval alone does 
 [Per `workflow-controller.md` "Plan file"; outside the approved definition, so updating it changes no approval]
 - Updated: [date and commit]
 - Approval: [not needed | waiting for the person | given (date), rests on (message) | unattended | only for the person's own plan: waiting for the plan review, rests on (message)]; plan review: [result]
-- Review remarks not fixed, plan and code review, every round: [one line each with the reason, or none; in a plan file that is or will be committed, only where they are kept]
+- Unfixed review points, plan and code review, every round: [each remark not fixed and each decision not to fix a finding, with the reason, or none; in a plan file that is or will be committed, only where they are kept]
 - Branch and work folder: [branch], [folder; leave it out of a copy that leaves this machine]
 - Next step: [exact next action]
 - Open questions: [number, where it was asked, and the steps that wait for it; or none]

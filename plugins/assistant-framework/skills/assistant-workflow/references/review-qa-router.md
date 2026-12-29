@@ -39,7 +39,7 @@ and stop before reviewing or changing source until the user answers. In an
 unattended run that question is posted as
 [post format](unattended-runs.md#post-format) says, and review and acceptance
 handoffs state the mode and carry the decision record and the plan review
-result, both without unfixed remarks and decisions not to fix a review finding ([gates that wait for a person](unattended-runs.md#gates-that-wait-for-a-person)).
+result, both without unfixed review points ([gates that wait for a person](unattended-runs.md#gates-that-wait-for-a-person)).
 
 For light work, keep the review scope and evidence compact. A local self-check
 is useful preparation, but formal completion review always uses a newly created

@@ -1,6 +1,6 @@
 # Task Journal Template
 
-Write to `{agent_state_dir}/task.md` in the project root when a local state directory is configured and policy allows. Before the first write, `git check-ignore` must confirm the path; if it does not, or the write is refused, put the content in the [plan file](workflow-controller.md#plan-file), except unfixed review remarks when that file is or will be committed: those go in a notes file that Git ignores. If none is safe, keep the same content in the response/plan packet. This framework-owned ignored artifact is a freshness-checked persisted claim that survives compression/continuation when reconciled, and may be updated by the orchestrator. Before using it, load `references/task-state-reconciliation.md` and compare it with the newest user request and current repository evidence.
+Write to `{agent_state_dir}/task.md` in the project root when a local state directory is configured and policy allows. Before the first write, `git check-ignore` must confirm the path; if it does not, or the write is refused, put the content in the [plan file](workflow-controller.md#plan-file), except unfixed review points (remarks not fixed, findings deferred or refuted) when that file is or will be committed: those go in a notes file that Git ignores. If none is safe, keep the same content in the response/plan packet. This framework-owned ignored artifact is a freshness-checked persisted claim that survives compression/continuation when reconciled, and may be updated by the orchestrator. Before using it, load `references/task-state-reconciliation.md` and compare it with the newest user request and current repository evidence.
 
 ## When to create
 - When `workflow_state_mode=journal`: during Discover before the first strict,
@@ -286,7 +286,7 @@ alone is insufficient; all prerequisites must be current evidence-bound VERIFIED
 - Must-fix:
   - [x] [file:line] — [issue] → [fix applied]
 - Should-fix:
-  - [x] [file:line] — [issue] → [fix applied or "deferred"]
+  - [x] [file:line] — [issue] → [fix applied, or "deferred" or "refuted" with the evidence and how to reverse it]
 - Remarks not fixed: [one line each with the reason, or "none"]
 - Re-test: PASS
 
@@ -302,7 +302,7 @@ alone is insufficient; all prerequisites must be current evidence-bound VERIFIED
 - Must-fix:
   - [x] [file:line] — [issue] → [fix applied]
 - Should-fix:
-  - [x] [file:line] — [issue] → [fix applied or "deferred"]
+  - [x] [file:line] — [issue] → [fix applied, or "deferred" or "refuted" with the evidence and how to reverse it]
 - Remarks not fixed: [one line each with the reason, or "none"]
 - Re-test: PASS
 

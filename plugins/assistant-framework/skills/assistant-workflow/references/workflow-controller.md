@@ -140,9 +140,10 @@ the plan in chat and say that it is not saved.
   for the person's own plan, which their message already approves, it can also be
   waiting for the plan review;
 - the plan review result;
-- each remark of a plan or code review, from every round, that was not fixed, with the
-  reason. A plan file that is or will be committed is part of the reviewed change, so
-  leave them out of it: keep them in the task journal, or without one in a notes file
+- the unfixed review points of every plan and code review round: each remark that was not
+  fixed, with the reason, and each decision not to fix a finding, with its evidence and
+  how to reverse it. A plan file that is or will be committed is part of the reviewed change, so
+  leave them out of it, also as an open question: keep them in the task journal, or without one in a notes file
   that Git ignores, and let the plan file name only where they are. The copy in a pull
   request description follows [its own rule](unattended-runs.md#the-plan);
 - the branch, and the work folder except in a copy that leaves this machine;
@@ -167,7 +168,7 @@ update the block. Before handoff every due check has a current result.
 step, the scope or a check does.
 
 **After a compaction, or when resuming,** reopen the plan file, and the notes it
-names, before the next edit, compare it with the newest request and the repository
+names (missing ones are reported as lost, not as none), before the next edit, compare it with the newest request and the repository
 ([state reconciliation](task-state-reconciliation.md)), and continue from its
 next step. While its approval waits for the person, or says unattended and this
 is a chat, the next step is that question, not an edit. A summary that already
