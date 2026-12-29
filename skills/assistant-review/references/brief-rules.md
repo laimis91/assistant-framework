@@ -20,7 +20,8 @@ reviews and compact light reviews too.
 
 A focus or scope comes from the request, the change and the triggered checklists,
 and never limits where the reviewer may look. A concern that the user raised is part
-of the request, so it stays in. A re-review still gets the list of fixed findings.
+of the request, so it stays in, and so does a limit that the user decided by name, in the
+user's words. A re-review still gets the list of fixed findings.
 
 ## Check each remark once
 
@@ -32,13 +33,19 @@ stays a remark with what you found as the reason, and is not a disputed finding.
 check can raise a rating, never lower one. An open question, a claim that the reviewer
 role keeps as an observation for lack of evidence (until that evidence is found), an
 existing defect that the change neither touches nor affects, and a severity set by the
-project's own review rules stay as they are, apart from security and data loss, which
-follow their own rules. If the user already decided this limit by name, and it is not
+project's own review rules stay as they are; a project rule never lowers a security or
+data-loss rating. If the user already decided this limit by name, and it is not
 about security or data loss, cite that decision instead of raising the remark.
 
-A raised remark gets its own stable finding ID. In a structured record it belongs to the
-pass that returned it, and that pass's matching coverage entry becomes `finding`. A
-report-only review lists it with its findings.
+A finding that only repeats a limit the user decided by name, also one about security or
+data loss, is handled like a dispute that the user dismissed: cite the decision and do not
+ask again. Its rating stays.
+
+A raised remark gets its own stable finding ID, and a confidence based on the evidence
+where the record has that field. In a structured record it belongs to the pass that
+returned it: the ID is `review_pass:<review_pass_id>:<id>`, and that pass's matching
+coverage entry becomes `finding` and lists it. A report-only review lists it with its
+findings.
 
 ## Unfixed points between rounds
 

@@ -70,7 +70,8 @@ the items it did not reach out of `reviewed_scope` instead. Coverage is complete
 
 A sweep with any item not covered is incomplete. Keep its findings.
 
-After the sweep, read the code behind every finding at file:line yourself, as the
+After the sweep, check each remark once as [brief-rules.md](brief-rules.md#check-each-remark-once)
+says. Then read the code behind every finding at file:line yourself, as the
 confirmation step in [review-loop.md](review-loop.md) describes, without fixing
 anything. Record each finding as:
 
