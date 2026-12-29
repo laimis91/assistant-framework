@@ -132,13 +132,13 @@ handoffs:
       - name: spec_review_pass_ref
         type: string
         required: true
-        description: "Standalone: pointer to the current Spec Review result recorded against the user request/review scope before batch planning. Workflow-composed: pointer to the final acceptance batch's spec obligations (for a plan subject, the plan coverage obligations); it needs no separate Spec PASS."
+        description: "Standalone: pointer to the current Spec Review result recorded against the user request/review scope before batch planning. Workflow-composed: pointer to the final acceptance batch's spec obligations (for a plan subject, the plan coverage obligations); it needs no separate Spec PASS. Like every pointer in this handoff, it never leads to a record that also holds unfixed review points, such as the task journal: give that text without them."
         validation: "Standalone points to Spec Review against user request/review scope; workflow_composed points to the final acceptance batch's spec obligations (missing acceptance criteria, extra scope, changed-files mismatch, verification mismatch), with no separate Spec agent; a plan subject points to its plan coverage obligations; a historical record that points to carried Spec PASS stays readable. In audit, an evidence-backed FAIL is retained as an aggregate finding and does not block the frozen read-only batch."
 
       - name: pre_batch_criteria_ref
         type: string
         required: true
-        description: "Sanitized Spec Review scope and criterion pointer supplied to a fresh Reviewer pass; for workflow-composed review it names the acceptance batch spec obligations, or the plan coverage obligations for a plan subject."
+        description: "Sanitized Spec Review scope and criterion pointer supplied to a fresh Reviewer pass; for workflow-composed review it names the acceptance batch spec obligations, or the plan coverage obligations for a plan subject; never a record that also holds unfixed review points."
         validation: "When an explicit reduced-testing instruction applies, retains its scope/source from the canonical assessment instruction row and the expansion boundary; otherwise no instruction row is required. May identify scope and review criterion but excludes pre_batch_findings, mismatch description, evidence, severity, and any sibling output."
 
       - name: build_test_verification_ref
@@ -537,7 +537,7 @@ handoffs:
         type: object
         required: conditional
         condition: "impact_scope in [shared, unresolved] or an expanded change-impact artifact is explicitly carried"
-        description: "Pass-local pointer for independently challenging locality, captured consumers, transitions, and mapping gaps."
+        description: "Pass-local pointer for independently challenging locality, captured consumers, transitions, and mapping gaps. Its pointers never lead to a record that also holds unfixed review points."
         validation: "Preserves artifact_identity, impact_scope, status, and phase. valid carries current capture/expected/checklist refs and assessment only for pre-build or completion. Completion carries the actual review document pointer for the completion checklist and independent review; gaps_reported, blocked, or invalid carries a gap_or_blocker_ref and remains independently challengeable. It provides no sibling output or alternate ledger."
         object_fields:
           - {name: artifact_identity, type: string, required: true}

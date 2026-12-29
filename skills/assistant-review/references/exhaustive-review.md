@@ -165,7 +165,8 @@ otherwise:
 
 - a must-fix or should-fix finding is open or not confirmed;
 - a must-fix or should-fix finding was refuted, or an earlier one was judged not a
-  defect, and the user has not settled it yet;
+  defect, and the user has not settled it yet, one known only from its number
+  included;
 - the search is not exhausted.
 
 An open question alone does not prevent `CLEAN`.
