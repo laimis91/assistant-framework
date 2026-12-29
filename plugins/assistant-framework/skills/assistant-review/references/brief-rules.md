@@ -35,11 +35,13 @@ a finding, whatever the reviewer called it, once you have confirmed it in the ci
 or code. If it doesn't hold, it stays a remark with what you found as the reason, and is
 not a disputed finding. This check can raise a rating, never lower one. An open
 question, a claim that the reviewer role keeps as an observation for lack of evidence
-(until that evidence is found), an existing defect that the change neither touches nor
-affects, and a severity set, or a path or topic left out, by the project's own review
-rules stay as they are; a project rule never hides a security or data-loss problem or
-lowers its rating. If the user already decided this limit by name, and it is not about
-security or data loss, cite that decision instead of raising the remark.
+(until that evidence is found), a design point that the "Reporting Rule" in
+[review-principles.md](review-principles.md) makes a nit or non-blocking, an existing
+defect that the change neither touches nor affects, and a severity set, or a path or
+topic left out, by the project's own review rules stay as they are; a project rule never
+hides a security or data-loss problem or lowers its rating. If the user already decided
+this limit by name, and it is not about security or data loss, cite that decision
+instead of raising the remark.
 
 A raised nit that already has a finding ID keeps it; any other raised remark gets its
 own stable ID, `review_pass:<review_pass_id>:<id>` in a structured record. The record
@@ -49,10 +51,10 @@ with the unfixed remarks. That pass's matching coverage entry, if it was
 `inspected_no_risk` or already `finding`, is then `finding` and lists the ID; a
 report-only review then lists the problem with its findings. A blocked or incomplete
 entry stays as it is, so the gap stays visible: put the raised problem in
-`remaining_items` instead of the aggregated findings, keep it with its ID in the same
-place as the unfixed points, and check it again yourself in the batch that replaces this
-one. If it still holds and no reviewer returned it, fix it where you may or keep it a
-remaining item.
+`remaining_items` instead of the aggregated findings, and check it again yourself in the
+batch that replaces this one. Until then it still counts as an unfixed remark wherever
+those are kept, counted or left out of what a reviewer reads, with its ID. If it still
+holds and no reviewer returned it, fix it where you may or keep it a remaining item.
 
 ## Unfixed points between rounds
 
