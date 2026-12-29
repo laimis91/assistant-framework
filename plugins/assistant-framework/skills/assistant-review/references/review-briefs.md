@@ -20,8 +20,9 @@ checklists that this skill's rules require. It leaves out the author's conclusio
 the author's own concerns or list of what to check, and any hint of which verdict is
 welcome. A reviewer who gets the author's question tends to answer that question and
 miss the one nobody asked. Remarks that were left unfixed, and the reasons for
-leaving them, stay out as well, also when the plan file, the journal, a review
-record or the pull request description holds them. The reason for a further round
+leaving any remark or finding unfixed, stay out as well, also when the plan file,
+the journal, a review record or the pull request description holds them: give the
+reviewer that text without them. The reason for a further round
 names what changed or is unresolved, not what the author expects the reviewer to
 find. This covers plan reviews and compact light reviews too.
 

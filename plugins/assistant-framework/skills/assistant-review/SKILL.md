@@ -188,7 +188,7 @@ current clean batch.
 
 ## Result
 
-Report scope, findings/fixes, verification and limits. After a named-branch review,
+Report scope, findings/fixes, unfixed remarks, verification and limits. After a named-branch review,
 say that uncommitted work was not included when there is any. No findings means
 "No material findings within the reviewed scope and available evidence";
 `CLEAN` is an enum, not proof. Retain

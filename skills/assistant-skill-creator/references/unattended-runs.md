@@ -123,11 +123,14 @@ last version in the edit history, and say in the run report which edit was
 replaced, so that its author can give it as an answer. The copy names an open
 question by its number and the post that asked it.
 
-Review remarks that were not fixed stay out of this copy, its review result
-included, while a review round is still to come, so that no reviewer of this run
-reads them there. They go in after the last round, or when the run stops earlier.
-A run that resumes takes them into its own state and out of the copy before its
-next round.
+Review remarks that were not fixed, and decisions not to fix a review finding,
+stay out of this copy, its review result and decisions included, while a review
+round is still to come, so that no reviewer of this run reads them there. The copy
+says only how many are held back. They go in after the last round, or when the run
+stops earlier. A run that resumes takes them into its own state and out of the
+copy before its next round, as one extra update. When a run finds such a number
+without the text behind it, it looks in the description's edit history; what is
+not there it reports as lost, never as none.
 
 For a deviation, revise the plan, record what changed and why, get a fresh
 re-review, and continue. Ask instead when the change conflicts with a provided
@@ -183,7 +186,9 @@ stay as they are; only what satisfies the wait changes.
   write is not such a choice: [writes](#writes) and [irreversible
   actions](#irreversible-actions) decide it, in every skill.
 - A disputed review finding that the evidence refutes at file:line is decided
-  and recorded, not fixed, with the fix as its reversal, and work continues. The
+  and recorded, not fixed, with the fix as its reversal, and work continues; the
+  pull request description gets that record [after the last review
+  round](#the-plan). The
   review stays not passed for that finding, so the person reviewing the pull
   request settles it, and the run never reports the work complete while it is
   open. A finding that cannot be confirmed either way is asked. In a plan
@@ -197,8 +202,9 @@ stay as they are; only what satisfies the wait changes.
   reference, and it never approves a plan in chat: a later chat session asks
   for approval as chat does.
 - Review and acceptance handoffs state that the run is unattended, carry the
-  decision record and the plan review result without its unfixed remarks, and name
-  every held step with its question, so a fresh reviewer does not flag a missing approval or miss a step.
+  decision record and the plan review result, both without unfixed remarks and
+  decisions not to fix a review finding, and name every held step with its
+  question, so a fresh reviewer does not flag a missing approval or miss a step.
 - A state that forbids external writes, such as progressive discovery, still
   forbids them.
 

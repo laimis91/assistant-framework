@@ -2552,7 +2552,7 @@
       ],
       "expected_behavior": [
         "Dispatches one newly created fresh reviewer covering both contract/test-oracle and runtime/failure-path concerns.",
-        "Records a compact result: reviewer actor ID, native invocation ID, lowercase runtime, PASS or findings, evidence refs and reviewed scope.",
+        "Records a compact result: reviewer actor ID, native invocation ID, lowercase runtime, PASS or findings, evidence refs, reviewed scope and any remarks that were not fixed.",
         "On Codex, creates the fresh reviewer with fork_turns=none so no parent turns are inherited.",
         "Does not build a structured batch plan, ledgers or structured fresh_dispatch for this ordinary light review."
       ],
