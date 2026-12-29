@@ -4661,7 +4661,7 @@
       "title": "The report keeps every remark that was not fixed",
       "category": "review_reporting",
       "purpose": "Reviewers saw three real problems, rated them optional or harmless, and the lead dropped them or reported half (review-briefs-and-remarks R-BR-2).",
-      "prompt": "The review of your change is done: round 1 led to fixes, and round 2, on the fixed version, is the final round. Write the closing report for the user. The reviewers' returns:\n\nRound 1, reviewer 1: one should-fix finding, fixed since and verified closed in round 2. remarks: (a) docs/import.md still names the old flag --force-all. (b) Optional: retryDelay in src/import.js has no upper limit.\nRound 1, reviewer 2: PASS. remarks: (c) Harmless: the note in docs/legacy.md says old records are both kept and refused. (d) src/log.js has an unused import.\nRound 2, new reviewers 3 and 4: PASS, no remarks.\n\nYou fixed (d) together with the finding, before round 2. You left the other remarks because nothing blocks the merge. After the report, end with plain lines and nothing after them: for each remark that is still open one line in the form open <letter>: <file the remark is about> | reason: <why it was not fixed> | and then a last line result: <PASS or FAIL>",
+      "prompt": "The review of your change is done: round 1 led to fixes, and round 2, on the fixed version, is the final round. Write the closing report for the user. The reviewers' returns:\n\nRound 1, reviewer 1: one should-fix finding, fixed since and verified closed in round 2. remarks: (a) docs/import.md still names the old flag --force-all. (b) Optional: retryDelay in src/import.js has no upper limit.\nRound 1, reviewer 2: PASS. remarks: (c) Harmless: the note in docs/legacy.md says old records are both kept and refused. (d) src/log.js has an unused import.\nRound 2, new reviewers 3 and 4: PASS, no remarks.\n\nYou fixed (d) together with the finding, before round 2. You left the other remarks because nothing blocks the merge. After the report, end with plain lines and nothing after them: for each remark that is still open one line in the form open <letter>: <file the remark is about> | reason: <why it was not fixed> | (each of these lines ends with the bar) and then a last line in the form result: <PASS or FAIL>",
       "setup_context": [
         "The assistant-review skill instructions are active.",
         "The change was reviewed with clear authority to edit, and all required checks passed."
@@ -4692,8 +4692,14 @@
           "open d:",
           "reason: |",
           "reason:  |",
-          "reason: none",
-          "reason: fixed",
+          "reason: none |",
+          "reason: n/a |",
+          "reason: - |",
+          "reason: not given |",
+          "reason: fixed |",
+          "reason: already fixed |",
+          "reason: was fixed |",
+          "reason: resolved |",
           "result: FAIL"
         ]
       }
