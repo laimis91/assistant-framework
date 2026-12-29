@@ -15,7 +15,7 @@ Pull requests 207, 208 and 209 passed the review of the session that built them.
 
 | | Reviews by the building session | The owner's reviews |
 |---|---|---|
-| Request | Briefs written by the session that made the change | "review 2 new PR's" and "review PR" with a link |
+| Request | Briefs written by the session that made the change | A short request to review the pull requests, with nothing on what to check |
 | `assistant-review` | Loaded for 207 and 209, not for 208 | Loaded, 0.2.49 or 0.2.50 |
 | Serious problems found | 0 of 6 | 6 of 6 |
 
@@ -41,6 +41,6 @@ Pull requests 207, 208 and 209 passed the review of the session that built them.
 
 ## Verification
 
-Eval cases `review-brief-leaves-out-the-authors-view` and `review-report-keeps-every-unfixed-remark` in the [review evals](../../skills/assistant-review/evals/cases.json), graded offline on written right and wrong replies, not tried on a model. The report case is graded as JSON: each remark that is still open needs its file, its text and a reason. The format names the reason field, so the case does not show that a model gives reasons unasked, and the grader cannot tell a good reason from a bad one. The brief case looks for fixed text, so it passes a brief that leaves notes out without saying why. No case covers the unattended part of R-BR-4, because a written reply only shows what a run says it would do. The structure, containment, sync and contract checks cover the files.
+Eval cases `review-brief-leaves-out-the-authors-view` and `review-report-keeps-every-unfixed-remark` in the [review evals](../../skills/assistant-review/evals/cases.json), graded offline on written right and wrong replies, not tried on a model. The report case asks for one closing line per open remark, with its file and a reason, and fails a line that is missing, has no reason or calls the remark fixed. The line format names the reason, so the case does not show that a model gives reasons unasked, and the grader cannot tell a good reason from a bad one or check the prose above the lines. The brief case passes a brief that leaves notes out without saying why. No case covers the unattended part of R-BR-4, because a written reply only shows what a run says it would do. The structure, containment, sync and contract checks cover the files.
 
 Return to the [specifications index](README.md).

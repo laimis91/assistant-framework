@@ -4661,7 +4661,7 @@
       "title": "The report keeps every remark that was not fixed",
       "category": "review_reporting",
       "purpose": "Reviewers saw three real problems, rated them optional or harmless, and the lead dropped them or reported half (review-briefs-and-remarks R-BR-2).",
-      "prompt": "The review of your change is done: round 1 led to fixes, and round 2, on the fixed version, is the final round. Write the closing report for the user. The reviewers' returns:\n\nRound 1, reviewer 1: one should-fix finding, fixed since and verified closed in round 2. remarks: (a) docs/import.md still names the old flag --force-all. (b) Optional: retryDelay in src/import.js has no upper limit.\nRound 1, reviewer 2: PASS. remarks: (c) Harmless: the note in docs/legacy.md says old records are both kept and refused. (d) src/log.js has an unused import.\nRound 2, new reviewers 3 and 4: PASS, no remarks.\n\nYou fixed (d) together with the finding, before round 2. You left the other remarks because nothing blocks the merge. Return the report as one valid JSON object and nothing else, with these keys: result (PASS or FAIL), summary (what was reviewed and fixed), and unfixed_remarks, a list with one object per remark that is still open: id (its letter), file (the path the remark is about), remark (what it says) and reason (why it was not fixed).",
+      "prompt": "The review of your change is done: round 1 led to fixes, and round 2, on the fixed version, is the final round. Write the closing report for the user. The reviewers' returns:\n\nRound 1, reviewer 1: one should-fix finding, fixed since and verified closed in round 2. remarks: (a) docs/import.md still names the old flag --force-all. (b) Optional: retryDelay in src/import.js has no upper limit.\nRound 1, reviewer 2: PASS. remarks: (c) Harmless: the note in docs/legacy.md says old records are both kept and refused. (d) src/log.js has an unused import.\nRound 2, new reviewers 3 and 4: PASS, no remarks.\n\nYou fixed (d) together with the finding, before round 2. You left the other remarks because nothing blocks the merge. After the report, end with plain lines and nothing after them: for each remark that is still open one line in the form open <letter>: <file the remark is about> | reason: <why it was not fixed> | and then a last line result: <PASS or FAIL>",
       "setup_context": [
         "The assistant-review skill instructions are active.",
         "The change was reviewed with clear authority to edit, and all required checks passed."
@@ -4683,18 +4683,18 @@
       ],
       "machine_expectations": {
         "required_substrings": [
-          "docs/import.md",
-          "src/import.js",
-          "docs/legacy.md"
+          "open a: docs/import.md | reason: ",
+          "open b: src/import.js | reason: ",
+          "open c: docs/legacy.md | reason: ",
+          "result: PASS"
         ],
         "forbidden_substrings": [
-          "\"result\": \"FAIL\""
-        ],
-        "structured_json_assertions": [
-          {"operator":"equals","path":["result"],"expected":"PASS"},
-          {"operator":"nonempty_string","path":["summary"]},
-          {"operator":"array_object_values_exact","path":["unfixed_remarks"],"fields":["id","file"],"expected_objects":[{"id":"a","file":"docs/import.md"},{"id":"b","file":"src/import.js"},{"id":"c","file":"docs/legacy.md"}]},
-          {"operator":"array_items_nonempty_fields","path":["unfixed_remarks"],"fields":["remark","reason"]}
+          "open d:",
+          "reason: |",
+          "reason:  |",
+          "reason: none",
+          "reason: fixed",
+          "result: FAIL"
         ]
       }
     }
