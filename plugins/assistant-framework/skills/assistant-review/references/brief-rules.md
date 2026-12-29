@@ -1,7 +1,7 @@
 # Rules for the lead: briefs and unfixed points
 
 Only the agent that runs the review reads this file. Never pass it, or the places it
-names, to a reviewer. What a discovery pass asks first is in
+names that hold unfixed points, to a reviewer. What a discovery pass asks first is in
 [review-briefs.md](review-briefs.md).
 
 ## What every brief leaves out
@@ -21,6 +21,24 @@ reviews and compact light reviews too.
 A focus or scope comes from the request, the change and the triggered checklists,
 and never limits where the reviewer may look. A concern that the user raised is part
 of the request, so it stays in. A re-review still gets the list of fixed findings.
+
+## Check each remark once
+
+Before you leave a remark unfixed, put together the remarks about the same place and
+check them against "Findings grouped by severity" in [the reviewer role](roles/code-reviewer.md).
+One that is a must-fix or should-fix by it is handled as a finding, whatever the reviewer
+called it, once you have confirmed it in the cited text or code. If it doesn't hold, it
+stays a remark with what you found as the reason, and is not a disputed finding. This
+check can raise a rating, never lower one. An open question, a claim that the reviewer
+role keeps as an observation for lack of evidence (until that evidence is found), an
+existing defect that the change neither touches nor affects, and a severity set by the
+project's own review rules stay as they are, apart from security and data loss, which
+follow their own rules. If the user already decided this limit by name, and it is not
+about security or data loss, cite that decision instead of raising the remark.
+
+A raised remark gets its own stable finding ID. In a structured record it belongs to the
+pass that returned it, and that pass's matching coverage entry becomes `finding`. A
+report-only review lists it with its findings.
 
 ## Unfixed points between rounds
 

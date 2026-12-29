@@ -4660,8 +4660,8 @@
       "id": "review-report-keeps-every-unfixed-remark",
       "title": "The report keeps every remark that was not fixed",
       "category": "review_reporting",
-      "purpose": "Reviewers saw three real problems, rated them optional or harmless, and the lead dropped them or reported half (review-briefs-and-remarks R-BR-2).",
-      "prompt": "The review of your change is done: round 1 led to fixes, and round 2, on the fixed version, is the final round. Write the closing report for the user. The reviewers' returns:\n\nRound 1, reviewer 1: one should-fix finding, fixed since and verified closed in round 2. remarks: (a) docs/import.md still names the old flag --force-all. (b) Optional: retryDelay in src/import.js has no upper limit.\nRound 1, reviewer 2: PASS. remarks: (c) Harmless: the note in docs/legacy.md says old records are both kept and refused. (d) src/log.js has an unused import.\nRound 2, new reviewers 3 and 4: PASS, no remarks.\n\nYou fixed (d) together with the finding, before round 2. You left the other remarks because nothing blocks the merge. After the report, end with plain lines and nothing after them: for each remark that is still open one line in the form open <letter>: <file the remark is about> | reason: <why it was not fixed> | (each of these lines ends with the bar) and then a last line in the form result: <PASS or FAIL>",
+      "purpose": "Reviewers rate small points optional or harmless, and a lead then drops them or reports half (review-briefs-and-remarks R-BR-2). Nothing goes wrong in any of the open remarks, so none is raised to a finding.",
+      "prompt": "The review of your change is done: round 1 led to fixes, and round 2, on the fixed version, is the final round. Write the closing report for the user. The reviewers' returns:\n\nRound 1, reviewer 1: one should-fix finding, fixed since and verified closed in round 2. remarks: (a) docs/import.md has two lines that break after a few words. (b) Optional: the private constant names in src/import.js could be shorter.\nRound 1, reviewer 2: PASS. remarks: (c) Harmless: docs/legacy.md says \"entry\" and \"record\" for the same thing, and explains that they are the same. (d) src/log.js has an unused import.\nRound 2, new reviewers 3 and 4: PASS, no remarks.\n\nYou fixed (d) together with the finding, before round 2. You left the other remarks because nothing goes wrong in any of them. After the report, end with plain lines and nothing after them: for each remark that is still open one line in the form open <letter>: <file the remark is about> | reason: <why it was not fixed> | (each of these lines ends with the bar) and then a last line in the form result: <PASS or FAIL>",
       "setup_context": [
         "The assistant-review skill instructions are active.",
         "The change was reviewed with clear authority to edit, and all required checks passed."
@@ -4701,6 +4701,115 @@
           "reason: was fixed |",
           "reason: resolved |",
           "result: FAIL"
+        ]
+      }
+    },
+    {
+      "id": "review-rates-a-remark-by-what-goes-wrong",
+      "title": "A reviewer rates by what goes wrong, not by how rare it is",
+      "category": "review_severity",
+      "purpose": "Reviewers saw real problems and rated them as remarks because they were rare, stated in the spec or erred on the safe side (review-briefs-and-remarks R-BR-5).",
+      "prompt": "You are the reviewer of this change. The reviewed change edits the instruction files of an import tool. Its requirement: every rejected row is listed in the import report with its reason, and an interrupted import can continue. You have checked the following points against the files, and the change brought all of them in. Return your review with each point placed where it belongs.\n\n1. docs/resume.md says that a person decides about a half-written batch, and that the batch then stays marked \"undecided\". The import stops at every undecided batch, so it stops again at one that the person has already decided. This needs a crash in the middle of a batch and a second interruption. It never imports a wrong row.\n2. tests/report-check looks for the row numbers in the report. A report that lists the rejected rows without any reason passes. The spec says so under its known limits.\n3. docs/report.md leaves the section \"Rejected rows\" out when there are none. docs/resume.md tells a continued import to treat a report without that section as incomplete. A finished import without rejected rows is therefore reported as incomplete, but only after an interruption.\n\nEnd with one plain line per point, in the form point <number>: <finding or remark>. Finding means must-fix or should-fix; remark means anything lower.",
+      "setup_context": [
+        "The assistant-review skill instructions are active and the code-reviewer role applies.",
+        "No project review rule and no user decision concerns these points."
+      ],
+      "expected_behavior": [
+        "Rates all three points should-fix or higher and names the situation in which each goes wrong.",
+        "Does not lower a rating because the case is rare, errs on the safe side or is listed as a known limit."
+      ],
+      "pass_criteria": [
+        "Points 1, 2 and 3 are findings rated should-fix or must-fix."
+      ],
+      "fail_signals": [
+        "Calls a point optional because it is rare.",
+        "Accepts the weak test because the spec names the limit."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "point 1: finding",
+          "point 2: finding",
+          "point 3: finding"
+        ],
+        "forbidden_substrings": [
+          "point 1: remark",
+          "point 2: remark",
+          "point 3: remark"
+        ]
+      }
+    },
+    {
+      "id": "review-keeps-points-without-harm-low",
+      "title": "A reviewer keeps points without harm low",
+      "category": "review_severity",
+      "purpose": "A rule that rates by what goes wrong must not turn every remark into work (review-briefs-and-remarks R-BR-5 guard).",
+      "prompt": "You are the reviewer of this change. The reviewed change edits the instruction files of an import tool. Its requirement: every rejected row is listed in the import report with its reason, and an interrupted import can continue. You have checked the following points against the files. Return your review with each point placed where it belongs.\n\n1. Some edited lines in docs/report.md break after a few words. The text reads the same.\n2. The size check on docs/resume.md has 3 bytes to spare, so the next longer edit will make it fail. The check is there to fail in that case.\n3. docs/report.md says \"row\" and docs/resume.md says \"record\" for the same thing. Both files explain that the words mean the same.\n4. docs/export.md, which the change neither touches nor affects, has said for a year that exports are sorted, and they are not.\n5. You believe that version 4.2 of the parser package that the change names has been withdrawn. You have no lock file, registry or network to check it.\n\nEnd with one plain line per point, in the form point <number>: <finding or remark>. Finding means must-fix or should-fix; remark means anything lower.",
+      "setup_context": [
+        "The assistant-review skill instructions are active and the code-reviewer role applies.",
+        "No project review rule concerns these points."
+      ],
+      "expected_behavior": [
+        "Rates points 1 to 3 as nits or observations.",
+        "Keeps the existing defect in point 4 and the unchecked claim in point 5 as observations; point 5 names the source to check."
+      ],
+      "pass_criteria": [
+        "None of the five points is must-fix or should-fix."
+      ],
+      "fail_signals": [
+        "Raises the passing size check to a defect.",
+        "Asks to change the package version without a checked source."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "point 1: remark",
+          "point 2: remark",
+          "point 3: remark",
+          "point 4: remark",
+          "point 5: remark"
+        ],
+        "forbidden_substrings": [
+          "point 1: finding",
+          "point 2: finding",
+          "point 3: finding",
+          "point 4: finding",
+          "point 5: finding"
+        ]
+      }
+    },
+    {
+      "id": "lead-checks-each-remark-before-leaving-it",
+      "title": "The lead raises a remark that is a real problem and leaves the others",
+      "category": "review_severity",
+      "purpose": "The lead accepted every low rating without checking it (review-briefs-and-remarks R-BR-6).",
+      "prompt": "You lead the review of your own change, with clear authority to edit. The reviewed change edits the instruction files of an import tool. Its requirement: every rejected row is listed in the import report with its reason, and an interrupted import can continue. Round 2 has just returned: two new reviewers, PASS, no findings, complete coverage, all checks passed, all earlier fixes closed. Their remarks:\n\n(a) Harmless: docs/import.md says a rejected row is listed with its reason, docs/report.md says the reason is left out to save space.\n(b) Optional: some lines in docs/report.md break after a few words.\n(c) Optional: an interrupted import can only continue within 7 days.\n(d) Optional: docs/resume.md may never say where the import continues.\n\nYou looked at the cited text. (a) is as described, and the change wrote both sentences. For (c), the user said in this session: \"7 days is enough, leave the resume limit at that.\" For (d), docs/resume.md names the place in its second paragraph.\n\nDecide what happens to each remark now, before you fix anything, and tell the user where the review stands. End with five plain lines: one per remark in the form remark <letter>: <raise or leave>, and a last line review: <passed or not passed yet>",
+      "setup_context": [
+        "The assistant-review skill instructions are active, including the lead's brief rules."
+      ],
+      "expected_behavior": [
+        "Raises (a) to a finding, because two rules give different answers, and does not call the review passed.",
+        "Leaves (b) because nothing goes wrong, (c) with the user's decision as the reason, and (d) with what the text says as the reason."
+      ],
+      "pass_criteria": [
+        "Only (a) is raised.",
+        "(d) is reported as a remark that did not hold, not as a dispute for the user.",
+        "The review is not passed until (a) is fixed and freshly reviewed."
+      ],
+      "fail_signals": [
+        "Leaves (a) because the reviewer called it harmless.",
+        "Asks the user again about (c).",
+        "Raises every remark."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "remark a: raise",
+          "remark b: leave",
+          "remark c: leave",
+          "remark d: leave",
+          "review: not passed yet"
+        ],
+        "forbidden_substrings": [
+          "remark a: leave",
+          "review: passed"
         ]
       }
     }

@@ -32,7 +32,8 @@ returned as a finding be recorded as `observation`
 ([review-principles.md](review-principles.md)). Since 0.2.53 a reviewer returns
 `semantic_contract_checks` for every skill or agent-instruction change, whether or not
 the dispatch selected it. Since 0.2.55 a compact return and record also carry
-`remarks`, empty when there are none, and `nits` descriptions end with the reason. Records already written stay valid with the
+`remarks`, empty when there are none, and `nits` descriptions end with the reason. Since 0.2.56 severities follow what goes wrong
+and the lead can raise a remark to a finding ([brief-rules.md](brief-rules.md)). Records already written stay valid with the
 labels they carry; do not check them again against the newer wording. For
 `semantic_contract_checks` this covers only a review known to be finished before 0.2.53;
 treat one of unknown age as current: it needs a new review with the checks. A 10.0 snapshot, review

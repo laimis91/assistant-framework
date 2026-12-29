@@ -83,7 +83,8 @@ An **open question**, as "Derived and overwritten output values" in
 these states, also when a reviewer returned it as one. Every other finding keeps the three
 states, also when it is unclear whether its input can occur.
 
-Only confirmed findings count when you decide whether to stop. A finding is **new**
+Only confirmed findings count when you decide whether to stop, a remark that the lead
+raised to a finding ([brief-rules.md](brief-rules.md)) included. A finding is **new**
 when no finding confirmed before this sweep has the same place and the same failure.
 
 Match every confirmed must-fix and should-fix finding of the sweep, one by one, to a

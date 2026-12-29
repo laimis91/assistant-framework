@@ -418,13 +418,13 @@ artifacts:
             type: enum
             required: true
             enum_values: [inspected_no_risk, finding, incomplete]
-            validation: "Preserves the Reviewer coverage outcome. Only the id of an open question leaves the entry; an entry with no other finding becomes inspected_no_risk. coverage_status=complete requires inspected_no_risk or finding; incomplete or invalidated requires incomplete."
+            validation: "Preserves the Reviewer coverage outcome. Only the id of an open question leaves the entry; an entry with no other finding becomes inspected_no_risk. A remark that the lead raised to a finding turns its matching entry into finding. coverage_status=complete requires inspected_no_risk or finding; incomplete or invalidated requires incomplete."
           - name: finding_ids
             type: string[]
             required: conditional
             condition: "coverage_disposition == finding"
             min_items: 1
-            validation: "Exact Reviewer coverage_entries.finding_ids for this tuple, without the id of an open question; every id is retained in aggregation provenance or an aggregate finding. Absent unless coverage_disposition=finding."
+            validation: "Exact Reviewer coverage_entries.finding_ids for this tuple, without the id of an open question and with the id of a remark that the lead raised to a finding; every id is retained in aggregation provenance or an aggregate finding. Absent unless coverage_disposition=finding."
           - name: coverage_gap_id
             type: string
             required: conditional
@@ -486,7 +486,7 @@ artifacts:
       - name: aggregation_ledger
         type: object[]
         required: true
-        description: "Post-barrier disposition for every pass finding, coverage gap, and historically aggregated finding fixed during this session; empty for a genuinely clean complete batch with no session fixes and no finding at all, whether returned or from pre_batch_findings. A nit, or a returned finding that is recorded as an open question, leaves an entry."
+        description: "Post-barrier disposition for every pass finding, every remark the lead raised to a finding, coverage gap, and historically aggregated finding fixed during this session; empty for a genuinely clean complete batch with no session fixes and no finding at all, whether returned or from pre_batch_findings. A nit, or a returned finding that is recorded as an open question, leaves an entry."
         object_fields:
           - name: source_provenance
             type: object[]
