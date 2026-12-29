@@ -1300,18 +1300,20 @@ else
     fail "terminal review consumer endpoint gaps: canonical=$canonical_review_schema_version ${workflow_row_failures[*]:-}"
 fi
 
-test_start "Workflow 16 compact fresh_review_result evals require reviewer_identity"
+test_start "Workflow 16 compact fresh_review_result evals require reviewer_identity and remarks"
 workflow_row_failures=()
 run_workflow_eval_rows 3<<'WORKFLOW_ROWS'
 combined-preparation-and-implementation-routes-end-to-end	PASS	.
 light-pack-review-result-retains-current-snapshot	FAIL	del(.fresh_review_result.reviewer_identity.actor_id)
 light-pack-review-result-retains-current-snapshot	FAIL	del(.fresh_review_result.reviewer_identity.native_invocation_id)
 light-pack-review-result-retains-current-snapshot	FAIL	.fresh_review_result.reviewer_identity.runtime = " "
+light-pack-review-result-retains-current-snapshot	FAIL	del(.fresh_review_result.remarks)
+combined-preparation-and-implementation-routes-end-to-end	FAIL	del(.fresh_review_result.remarks)
 WORKFLOW_ROWS
 if [[ ${#workflow_row_failures[@]} -eq 0 ]]; then
     pass
 else
-    fail "compact fresh_review_result reviewer_identity eval gaps: ${workflow_row_failures[*]}"
+    fail "compact fresh_review_result reviewer_identity and remarks eval gaps: ${workflow_row_failures[*]}"
 fi
 
 test_start "canonical review evidence uses producer-faithful envelopes"

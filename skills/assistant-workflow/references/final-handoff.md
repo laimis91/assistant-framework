@@ -10,7 +10,7 @@ When a decision is pending, the user message is the decision card
 ([Decision stops](operating-guidance.md#decision-stops)), with the outcome and
 direct answers as its Bottom line; otherwise the user message opens with that
 bottom line. In an unattended run the handoff states the mode; the plan with
-its identity and review result, and the decision record, go in the pull request
+its identity and review result, the review remarks that were not fixed, and the decision record, go in the pull request
 description, or in the run report when there is none, and pending questions and the run
 report go where [unattended runs](unattended-runs.md#where-things-go) sends
 them. When the
@@ -33,7 +33,8 @@ evidence layer and keep their content.
    or `N/A — automated verification is sufficient` with a concrete reason.
 7. **Compatibility and regression surfaces** — callers, consumers, data,
    configuration, generated mirrors, and platform paths considered.
-8. **Known limitations and untested areas** — uncertainty must remain visible.
+8. **Known limitations and untested areas** — uncertainty must remain visible,
+   and each reviewer remark that was not fixed gets one line with the reason.
 9. **Rollback or recovery** — how to disable, revert, or recover when relevant.
 10. **Review completion** — exact projection of the canonical assistant-review
     `final_summary` ref, producer version, result, `coverage_complete`, eligible

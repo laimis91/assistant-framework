@@ -111,7 +111,8 @@ Use the reuse-first ordering in the Build reference before creating code or help
    person's own and meets [every condition](references/phases.md#a-provided-plan). In an
    unattended run ([the plan](references/unattended-runs.md#the-plan)), unless a
    sentinel check blocks, follow a provided plan or your own reviewed one
-   without waiting; the plan, its identity and its review result go in the
+   without waiting; the plan, its identity and its review result (without unfixed
+   review points while the run goes on and a review round is still to come) go in the
    pull request description, or in the run report when there is none, as the plan
    of record.
 3. **Implement.** For selected checks with active TDD, obtain meaningful
@@ -173,7 +174,12 @@ Use the reuse-first ordering in the Build reference before creating code or help
    was skipped, anything the user must do, material limits, checks and results,
    changed files and purpose, then remaining work and who takes it and decisions
    owed later, with no part labels. Omit empty sections and internal routing
-   fields from ordinary human responses. Run the Handoff sentinel checks; for
+   fields from ordinary human responses. Pending decision or not, list each
+   reviewer remark that was not fixed in one line with the reason. An unattended
+   run does so in the pull request description, or in the run report when there is
+   none, but while it goes on and a review round is
+   [still to come](references/unattended-runs.md#the-plan) it leaves out both remarks
+   and decisions not to fix a finding. Run the Handoff sentinel checks; for
    user-facing work with a deploy or publish path, name assistant-release as
    the next step.
 

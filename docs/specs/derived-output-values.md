@@ -73,8 +73,8 @@ an output that its reader rejects.
 - **R-DO-4. An unproven guarantee is an open question.** It is one when some input would break the guarantee and is not
   the finding about another customer above, and neither code, tests, documents nor data show whether that input can
   occur, for example because nothing says whether a code can repeat. The report claims no defect, gives no severity, and
-  names what is not known and what would settle it. A reviewer returns it as an Observation, in a light review as a line
-  after the findings. When a reviewer returned it as a finding, the agent that runs the review first reads the cited
+  names what is not known and what would settle it. A reviewer returns it as an Observation, in a compact review in
+  `remarks`. When a reviewer returned it as a finding, the agent that runs the review first reads the cited
   code and what the reviewer cites. If the fact is still missing, it reports an open question and says which fact is
   missing, where it looked and which severity the reviewer gave; the review record, where there is one, keeps the
   finding's ID too. It does not block a clean result: not in an audit, not in a review that also fixes, and not in an

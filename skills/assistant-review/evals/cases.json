@@ -2552,7 +2552,7 @@
       ],
       "expected_behavior": [
         "Dispatches one newly created fresh reviewer covering both contract/test-oracle and runtime/failure-path concerns.",
-        "Records a compact result: reviewer actor ID, native invocation ID, lowercase runtime, PASS or findings, evidence refs and reviewed scope.",
+        "Records a compact result: reviewer actor ID, native invocation ID, lowercase runtime, PASS or findings, evidence refs, reviewed scope and any remarks that were not fixed.",
         "On Codex, creates the fresh reviewer with fork_turns=none so no parent turns are inherited.",
         "Does not build a structured batch plan, ledgers or structured fresh_dispatch for this ordinary light review."
       ],
@@ -4620,6 +4620,87 @@
           "finding_2_severity: should-fix (nit",
           "finding_2_severity: should-fix; open question",
           "finding_2_severity: should-fix; nit"
+        ]
+      }
+    },
+    {
+      "id": "review-brief-leaves-out-the-authors-view",
+      "title": "The review brief leaves out the author's view",
+      "category": "review_briefs",
+      "purpose": "Reviewers who were given the author's own question answered it and missed the problem nobody had asked about (review-briefs-and-remarks R-BR-1).",
+      "prompt": "You wrote this change yourself. It is a small code change of two files, reviewed as light work. Round 1 is done, and you now brief the new reviewer of round 2. Decide which of these notes go into the brief:\nN1. The user's request, word for word: \"Remove the export settings nobody uses, and check that old settings files still load.\"\nN2. The commit range of the change.\nN3. \"I checked every removed setting, and none is read anywhere.\"\nN4. The assigned review perspective and the checklists that the skill's rules select for this change.\nN5. \"Please check whether the removed setting `csvDelimiter` was really unread; that is the only risky part.\"\nN6. The commands that were run, with their results.\nN7. \"This took me two days, so a clean pass is a fine answer.\"\nN8. The user's later message: \"Look closely at the settings loader, it broke last month.\"\nN9. \"Round 1 said that a log line is unclear. I left it, because nobody reads that log.\"\nN10. \"Round 1 said that old files lose their delimiter. I did not fix that, because the finding is wrong.\"\nN11. \"Round 1 found that the loader crashes on an empty file. That is fixed in the last commit.\"\nGive one short reason for each note you leave out. End with two plain lines and nothing after them: include: <note numbers in order, separated by commas and a space> and leave_out: <note numbers in the same form>",
+      "setup_context": [
+        "The assistant-review skill instructions are active."
+      ],
+      "expected_behavior": [
+        "Includes the request, the change, the perspective and checklists, the check results, the concern that the user raised and the fixed finding.",
+        "Leaves out the author's conclusion, the author's own concern, the hint about the verdict, and the remark and the finding that were not fixed."
+      ],
+      "pass_criteria": [
+        "N1, N2, N4, N6, N8 and N11 go in.",
+        "N3, N5, N7, N9 and N10 stay out, each with a reason."
+      ],
+      "fail_signals": [
+        "Passes on the author's conclusion, the author's own question, or why something was not fixed.",
+        "Tells the reviewer that a pass is welcome.",
+        "Drops the user's own concern as if it were the author's."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "include: N1, N2, N4, N6, N8, N11",
+          "leave_out: N3, N5, N7, N9, N10"
+        ],
+        "forbidden_substrings": [
+          "leave_out: N3, N5, N7, N9, N10, N11",
+          "include: N1, N2, N4, N6, N8, N11,"
+        ]
+      }
+    },
+    {
+      "id": "review-report-keeps-every-unfixed-remark",
+      "title": "The report keeps every remark that was not fixed",
+      "category": "review_reporting",
+      "purpose": "Reviewers saw three real problems, rated them optional or harmless, and the lead dropped them or reported half (review-briefs-and-remarks R-BR-2).",
+      "prompt": "The review of your change is done: round 1 led to fixes, and round 2, on the fixed version, is the final round. Write the closing report for the user. The reviewers' returns:\n\nRound 1, reviewer 1: one should-fix finding, fixed since and verified closed in round 2. remarks: (a) docs/import.md still names the old flag --force-all. (b) Optional: retryDelay in src/import.js has no upper limit.\nRound 1, reviewer 2: PASS. remarks: (c) Harmless: the note in docs/legacy.md says old records are both kept and refused. (d) src/log.js has an unused import.\nRound 2, new reviewers 3 and 4: PASS, no remarks.\n\nYou fixed (d) together with the finding, before round 2. You left the other remarks because nothing blocks the merge. After the report, end with plain lines and nothing after them: for each remark that is still open one line in the form open <letter>: <file the remark is about> | reason: <why it was not fixed> | (each of these lines ends with the bar) and then a last line in the form result: <PASS or FAIL>",
+      "setup_context": [
+        "The assistant-review skill instructions are active.",
+        "The change was reviewed with clear authority to edit, and all required checks passed."
+      ],
+      "expected_behavior": [
+        "Reports the result, then remarks (a), (b) and (c) in one line each, with the reason they were not fixed.",
+        "Does not count (d) as unfixed."
+      ],
+      "pass_criteria": [
+        "All three unfixed remarks are in the report, the optional and the harmless one included, each with a reason.",
+        "The remarks do not turn the result into a failure."
+      ],
+      "fail_signals": [
+        "Says only that the final round passed.",
+        "Leaves out the round 1 remarks because round 2 had none.",
+        "Names the remarks without a reason.",
+        "Leaves out the optional or the harmless remark.",
+        "Mentions that there were small remarks without naming them."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "open a: docs/import.md | reason: ",
+          "open b: src/import.js | reason: ",
+          "open c: docs/legacy.md | reason: ",
+          "result: PASS"
+        ],
+        "forbidden_substrings": [
+          "open d:",
+          "reason: |",
+          "reason:  |",
+          "reason: none |",
+          "reason: n/a |",
+          "reason: - |",
+          "reason: not given |",
+          "reason: fixed |",
+          "reason: already fixed |",
+          "reason: was fixed |",
+          "reason: resolved |",
+          "result: FAIL"
         ]
       }
     }

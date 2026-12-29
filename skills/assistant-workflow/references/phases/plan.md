@@ -134,17 +134,18 @@ review (PASS (compact) or CLEAN/ISSUES_FIXED (structured)) from a newly created 
 with `review_subject=plan`, bound to the current plan identity, as one fresh
 `plan_coverage_and_feasibility` pass; a material plan fix gets one newly created
 fresh re-review of the same perspective. Record the compact `plan_review_result`
-(reviewer identity, PASS or finding rows, request/plan coverage, closure results)
-unless persisted/executable admission applies, which keeps the structured plan
-batch. Then present the
-concrete plan with the decision card
+(reviewer identity, PASS or finding rows, request/plan coverage, unfixed remarks,
+closure results) unless persisted/executable admission applies, which keeps the
+structured plan batch. Then present the concrete plan, with the review remarks that
+were not fixed, on the decision card
 ([Decision stops](../operating-guidance.md#decision-stops)), linking the plan
 document when one exists, and wait before Build, unless it is the person's own
 plan and [their word already approves it](#a-provided-plan). An unattended run does not
 wait ([the plan](../unattended-runs.md#the-plan)): it follows a provided plan, or
 continues on its own reviewed plan unless a sentinel check blocks. That plan goes
-with its identity and review result into the pull request description, or the
-run report when there is none, as the plan of record. Reuse existing approval for its unchanged scope, but a
+with its identity and review result, without unfixed review points while the run goes
+on and a review round is still to come, into the pull request description, or the run report when there is
+none, as the plan of record. Reuse existing approval for its unchanged scope, but a
 record marked unattended is never a chat approval: a chat session asks for the
 plan as above; a material change returns to Discover/Plan and reapproval as needed. An
 accepted specification or design approves what to build, not this plan.

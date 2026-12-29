@@ -39,7 +39,7 @@ and stop before reviewing or changing source until the user answers. In an
 unattended run that question is posted as
 [post format](unattended-runs.md#post-format) says, and review and acceptance
 handoffs state the mode and carry the decision record and the plan review
-result ([gates that wait for a person](unattended-runs.md#gates-that-wait-for-a-person)).
+result, both without unfixed review points ([gates that wait for a person](unattended-runs.md#gates-that-wait-for-a-person)).
 
 For light work, keep the review scope and evidence compact. A local self-check
 is useful preparation, but formal completion review always uses a newly created
@@ -71,7 +71,9 @@ the lead makes that edit itself rather than sending it to a writer.
 
 Ordinary light review and plan review record only a compact result: fresh
 reviewer identity (actor id, native invocation id, lowercase `runtime`,
-`fork_turns=none` on Codex), PASS or findings, evidence refs, and reviewed scope.
+`fork_turns=none` on Codex), PASS or findings, evidence refs, reviewed scope, and
+`remarks`: each reviewer remark that was not fixed, from every round, in one line with
+the reason, or an empty list when there is none.
 Light review of a change to a skill or other instructions that drive an agent also
 records `semantic_contract_checks`.
 Each compact finding carries a stable id (for example `light-1`) plus file/line and
@@ -289,6 +291,7 @@ for this. The summary says:
 - Code Review result: clean, issues fixed, or remaining should-fix items
 - QA Evaluation result when required: accepted, accepted with concerns,
   rejected, or blocked
+- Reviewer remarks that were not fixed, one line each with the reason
 - Known limitations
 - Do not create `final_handoff` here; Document is its sole owner and consumes
   the completed Review result and verification summary.

@@ -1,6 +1,6 @@
 # Task Journal Template
 
-Write to `{agent_state_dir}/task.md` in the project root when a local state directory is configured and policy allows. Before the first write, `git check-ignore` must confirm the path; if it does not, or the write is refused, put the content in the [plan file](workflow-controller.md#plan-file). If none is safe, keep the same content in the response/plan packet. This framework-owned ignored artifact is a freshness-checked persisted claim that survives compression/continuation when reconciled, and may be updated by the orchestrator. Before using it, load `references/task-state-reconciliation.md` and compare it with the newest user request and current repository evidence.
+Write to `{agent_state_dir}/task.md` in the project root when a local state directory is configured and policy allows. Before the first write, `git check-ignore` must confirm the path; if it does not, or the write is refused, put the content in the [plan file](workflow-controller.md#plan-file), except unfixed review points (remarks and findings that were not fixed, with the reasons) when that file is or will be committed: those go in a notes file that Git ignores or that lies outside the repository. If none is safe, keep the same content in the response/plan packet. This framework-owned ignored artifact is a freshness-checked persisted claim that survives compression/continuation when reconciled, and may be updated by the orchestrator. Before using it, load `references/task-state-reconciliation.md` and compare it with the newest user request and current repository evidence.
 
 ## When to create
 - When `workflow_state_mode=journal`: during Discover before the first strict,
@@ -260,6 +260,7 @@ alone is insufficient; all prerequisites must be current evidence-bound VERIFIED
 
 ## Review Log
 [Requested/required fresh plan reviews, including prepare_only readiness, reference canonical native evidence without duplicating it. Post-Build review applies only when `execution_intent != prepare_only`; preparation makes no implementation-review or final-handoff claim. Append entries from the one final acceptance review: its spec obligations (structured PASS/FAIL from `references/prompts/spec-review.md`) and its Quality Review (assistant-review quality loop); historical Stage 1 Spec Review entries stay readable; never overwrite previous entries]
+- Plan review points not fixed, every round, unless the plan file holds them: [one line each with the reason, or "none"]
 
 ### Spec Review #1
 - Result: PASS | FAIL
@@ -275,7 +276,7 @@ alone is insufficient; all prerequisites must be current evidence-bound VERIFIED
 ### Quality Review #1
 - Round: 1
 - Previously fixed: 0 items from prior rounds
-- Found this round: [count] must-fix, [count] should-fix, [count] nits (all fixed below)
+- Found this round: [count] must-fix, [count] should-fix, [count] remarks (nits and observations)
 - Rubric: correctness=[score] quality=[score] architecture=[score] security=[score] coverage=[score]
 - Weighted: [score]
 - Delta from previous: — (first round)
@@ -284,28 +285,30 @@ alone is insufficient; all prerequisites must be current evidence-bound VERIFIED
 - Complexity: [estimated / not needed] (advisory; see assistant-review references/cognitive-complexity.md)
   - [function (line N): about X from the counted lines — refactored to Y, or kept with reason]
 - Must-fix:
-  - [x] [file:line] — [issue] → [fix applied]
+  - [x] [file:line] — [issue] → [fix applied, or "refuted" or "unconfirmed" with the evidence and how to reverse it]
 - Should-fix:
-  - [x] [file:line] — [issue] → [fix applied or "deferred"]
+  - [x] [file:line] — [issue] → [fix applied, or "deferred", "refuted" or "unconfirmed" with the evidence and how to reverse it]
+- Remarks not fixed: [one line each with the reason, or "none"]
 - Re-test: PASS
 
 ### Quality Review #2 (autonomous re-review)
 - Round: 2
 - Previously fixed: [count] items from prior rounds
-- Found this round: [count] must-fix, [count] should-fix, [count] nits (all fixed below)
+- Found this round: [count] must-fix, [count] should-fix, [count] remarks (nits and observations)
 - Rubric: correctness=[score] quality=[score] architecture=[score] security=[score] coverage=[score]
 - Weighted: [score]
 - Delta from previous: [+/- amount]
 - Drift check: [GENUINE / SUSPICIOUS / DRIFT / REGRESSION / STAGNATION / NEUTRAL]
 - Pivot/Restart decision: [ref for evidenced shared guard stagnation or material change, including a domain pivot; otherwise N/A. Numeric score diagnostics alone do not require a decision]
 - Must-fix:
-  - [x] [file:line] — [issue] → [fix applied]
+  - [x] [file:line] — [issue] → [fix applied, or "refuted" or "unconfirmed" with the evidence and how to reverse it]
 - Should-fix:
-  - [x] [file:line] — [issue] → [fix applied or "deferred"]
+  - [x] [file:line] — [issue] → [fix applied, or "deferred", "refuted" or "unconfirmed" with the evidence and how to reverse it]
+- Remarks not fixed: [one line each with the reason, or "none"]
 - Re-test: PASS
 
 [Round 3+ only when `additional_round_reason` records new changed files, an unresolved finding, validation failure, regression/drift, a changed hypothesis, or the replacement of a batch that was incomplete or invalidated with none of its findings fixed (`incomplete_coverage`, also the reason for such a round 2); a low score alone is insufficient.]
-[Note: On test failure, skip this entry — write only "- Result: HAS_REMAINING_ITEMS" to Final result]
+[Note: On test failure, skip this entry except its unfixed review points — write only the findings that were not fixed and the "Remarks not fixed" line and, in Final result, "- Result: HAS_REMAINING_ITEMS" and the unfixed review points from every round]
 
 ### QA Evaluation
 - Mode: required | optional | not_required
@@ -328,8 +331,8 @@ alone is insufficient; all prerequisites must be current evidence-bound VERIFIED
 - Pivot/Restart decisions: [count and refs, or "none"]
 - Total must-fix resolved: [count across all rounds]
 - Total should-fix resolved: [count across all rounds]
-- Should-fix deferred: [list any remaining]
-- Nits noted: [count, not fixed]
+- Findings not fixed, from every round: [each deferred, refuted or unconfirmed one with its evidence and how to reverse it, or "none"]
+- Remarks not fixed, from every round: [one line each with the reason, or "none"]
 
 ## Review Notes
 [filled during user review / handoff]

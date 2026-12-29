@@ -5509,6 +5509,14 @@
             "expected": "PASS"
           },
           {
+            "operator": "array_nonblank_strings",
+            "path": [
+              "fresh_review_result",
+              "remarks"
+            ],
+            "allow_empty": true
+          },
+          {
             "operator": "nonempty_string",
             "path": [
               "fresh_review_result",
@@ -11768,6 +11776,14 @@
               "result"
             ],
             "expected": "PASS"
+          },
+          {
+            "operator": "array_nonblank_strings",
+            "path": [
+              "fresh_review_result",
+              "remarks"
+            ],
+            "allow_empty": true
           },
           {
             "operator": "nonempty_string",

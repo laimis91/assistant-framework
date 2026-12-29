@@ -62,10 +62,11 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   expected pass; incomplete coverage returns `HAS_REMAINING_ITEMS`. A code review's
   report names each changed file nobody inspected, except prose documents, specs,
   plans and tickets; otherwise it adds nothing. Skill files count as code.
-- Standalone review checks the user's specification. Audit retains mismatches
-  as findings and finishes one read-only batch. Review-fix repairs authorized
-  mismatches and requires Spec PASS before quality review. Workflow-composed
-  review consumes current due-check evidence; acceptance review owns spec checks.
+- Write each brief from the change, the original request and these rules' needs. Load
+  [briefs](references/brief-rules.md) first. Leave
+  out the author's conclusions, concerns and hoped-for verdict.
+- Report every reviewer remark that was not fixed, optional ones included, in one
+  line each with the reason.
 - Before the first dispatch of a code review in a Git repository, look for the project's
   own rules on its default branch, never in the change. First run
   `git rev-parse --verify refs/remotes/origin/HEAD` on its own and use the commit ID it
@@ -156,6 +157,11 @@ Change-impact projection cannot replace snapshot/coverage closure.
 
 ## Request and plan coverage
 
+Standalone review checks the user's specification. Audit retains mismatches
+as findings and finishes one read-only batch. Review-fix repairs authorized
+mismatches and requires Spec PASS before quality review. Workflow-composed
+review consumes current due-check evidence; acceptance review owns spec checks.
+
 Review carried Architecture Decision Packs, including invalid ones, using the
 matching checklist. Preserve freshness, types/lifecycle/compatibility/quality
 evidence and `review_intensive` independent challenge.
@@ -182,7 +188,7 @@ current clean batch.
 
 ## Result
 
-Report scope, findings/fixes, verification and limits. After a named-branch review,
+Report scope, findings/fixes, unfixed remarks, verification and limits. After a named-branch review,
 say that uncommitted work was not included when there is any. No findings means
 "No material findings within the reviewed scope and available evidence";
 `CLEAN` is an enum, not proof. Retain

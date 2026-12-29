@@ -27,6 +27,7 @@ Every handoff must separate **pinned context** from **compressible context** so 
 - Files changed or intentionally in scope.
 - Validation commands already run and exact pass/fail/blocker results.
 - Open blockers, unresolved questions, and assumptions still in force.
+- Unfixed review points of every review round: each remark that was not fixed and each decision not to fix a finding, with the reason. They stay out of a reviewer's brief.
 - Output contract/final deliverable expected by the user.
 
 ### Compressible context — summarize after extracting evidence
@@ -81,6 +82,7 @@ Include this section only when the active execution intent is `implement_only`; 
 ## Verification
 - Commands run:
 - Results:
+- Unfixed review points, every round, with reasons (not for reviewers):
 - Blockers:
 
 ## Context Hygiene

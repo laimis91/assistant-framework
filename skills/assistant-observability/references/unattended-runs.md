@@ -66,7 +66,8 @@ the repository's conventions, existing behaviour, tests, documentation, a
 correction from someone who [counts](#who-counts), or a stress test of the
 options with the assistant-thinking skill. Make the change in a form that can be
 reverted, record the decision, and continue. The record goes in the pull request
-description, or in the run report when there is no pull request: what was
+description, or in the run report when there is no pull request (one about a
+review finding only [after the last round or when the run stops](#the-plan)): what was
 decided, the options considered, the reason, and how to reverse it. An
 instruction you believe is wrong is decided this way when a source the request
 points to, or a test, settles it; otherwise the conflict is asked.
@@ -116,12 +117,32 @@ latest one is.
 
 Keep the plan's checks and status current there too: update the copy when you
 open the pull request, with each push that finishes a step, and when the run
-stops, with no extra writes in between. Before each update, check on the
+stops, with no extra writes in between except those for unfixed review points
+below. Before each update, check on the
 platform who edited the description last. When it was not the run, that text is
 input: write the plan and the recorded decisions from the run's own copy or its
 last version in the edit history, and say in the run report which edit was
 replaced, so that its author can give it as an answer. The copy names an open
 question by its number and the post that asked it.
+
+*Unfixed review points* are the review remarks that were not fixed and the
+decisions not to fix a review finding, each with its reason. While a review round
+is still to come they stay out of this copy, its review result and decisions
+included, and out of commit messages, so that no reviewer of this run reads them
+there. The copy says only how many there are of each kind; update these numbers
+after each round that changes them, before the next round starts. The points
+replace the numbers after the last round, or when the run stops earlier. A run
+that resumes, or needs a further round after all, takes the points into its own
+state and puts the numbers back before that round. When a run finds numbers
+above zero without the points, it looks in its own journal, plan file and notes, then in the
+description's edit history; what is in none of them it reports as lost, never as
+none. Lost points stay in the numbers, named as lost. A lost decision not to fix
+a finding is asked like a finding that cannot be confirmed, and keeps the review
+not passed until a person who counts settles it. Then name it in the numbers as
+settled, with the number of that question and the date. A later run does not
+count it as lost or ask about it again. Without a pull request, the settlement
+goes in the next run report, and a later run looks for the answer in the channel
+before it asks.
 
 For a deviation, revise the plan, record what changed and why, get a fresh
 re-review, and continue. Ask instead when the change conflicts with a provided
@@ -177,7 +198,9 @@ stay as they are; only what satisfies the wait changes.
   write is not such a choice: [writes](#writes) and [irreversible
   actions](#irreversible-actions) decide it, in every skill.
 - A disputed review finding that the evidence refutes at file:line is decided
-  and recorded, not fixed, with the fix as its reversal, and work continues. The
+  and recorded, not fixed, with the fix as its reversal, and work continues. A pull
+  request description gets that record only [after the last round or when the run
+  stops](#the-plan). The
   review stays not passed for that finding, so the person reviewing the pull
   request settles it, and the run never reports the work complete while it is
   open. A finding that cannot be confirmed either way is asked. In a plan
@@ -191,8 +214,10 @@ stay as they are; only what satisfies the wait changes.
   reference, and it never approves a plan in chat: a later chat session asks
   for approval as chat does.
 - Review and acceptance handoffs state that the run is unattended, carry the
-  decision record and the plan review result, and name every held step with its
-  question, so a fresh reviewer does not flag a missing approval or miss a step.
+  decision record and the plan review result, both without [unfixed review
+  points](#the-plan), and name every held step with its question, or with only the
+  question's number when it is about a review finding, so a fresh reviewer does
+  not flag a missing approval or miss a step.
 - A state that forbids external writes, such as progressive discovery, still
   forbids them.
 
@@ -304,8 +329,8 @@ unpublished vulnerability detail. Keep incident detail, confidential business
 terms such as contract terms or pricing, and content from sources that the
 place's readers cannot read out of anything readable outside the team; only a
 place the setup names as team-only counts as inside it. When a decision's
-reason needs such detail, the record says that the reason is withheld and where
-an owner can read it. A plan is not a state dump. Never ask for a secret's value
+reason or an unfixed review point needs such detail, the record keeps its line
+and says there that the detail is withheld and where an owner can read it. A plan is not a state dump. Never ask for a secret's value
 in a post: ask an owner to add it where the setup reads secrets, and never use
 a secret given in a reply.
 
@@ -441,7 +466,8 @@ from them shows in it only as the minimal note.
 
 The run report says what was done and whether it was pushed, and when it was
 not, what a later run must redo. It lists each decision or points to the pull
-request description that records them, gives each paused step, named by its
+request description that records them, does the same for each review remark that
+was not fixed, gives each paused step, named by its
 action and target, with its question (for a question already open, its number
 and the post that asked it) and where it was posted, and says why any reply
 since the last post did not count.

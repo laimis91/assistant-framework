@@ -110,7 +110,7 @@ fields:
         type: string
         required: false
         default: null
-        description: "Optional PR URL, task journal path, command, or user-provided label"
+        description: "Optional PR URL, task journal path, command, or user-provided label; a task journal path stays with the lead and is not passed to a reviewer"
       - name: review_snapshot_id
         type: string
         required: true
