@@ -685,7 +685,7 @@ artifacts:
         type: object[]
         required: false
         condition: "result == HAS_REMAINING_ITEMS"
-        description: "Items left at the end: every must-fix and should-fix finding of an audit, a should-fix deferred with a reason, unresolved items at shared semantic stagnation or an actual authority/resource blocker, or a finding disputed under FIX_STEP F_FINDING_CONFIRMATION (refuted or not confirmable against the code, so left unedited), or a remark that the lead raised where coverage is incomplete. A lost decision not to fix a finding, known only from its number, is one such item: severity must-fix because it is unknown, file 'unknown'. Once the user settles it, reason_unresolved names the settlement and its date, and it is not asked again"
+        description: "Items left at the end: every must-fix and should-fix finding of an audit, a should-fix deferred with a reason, unresolved items at shared semantic stagnation or an actual authority/resource blocker, a finding disputed under FIX_STEP F_FINDING_CONFIRMATION (refuted or not confirmable against the code, so left unedited), or a remark that the lead raised where coverage is incomplete. A lost decision not to fix a finding, known only from its number, is one such item: severity must-fix because it is unknown, file 'unknown'. Once the user settles it, reason_unresolved names the settlement and its date, and it is not asked again"
         object_fields:
           - name: severity
             type: enum

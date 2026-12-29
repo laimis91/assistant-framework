@@ -51,10 +51,13 @@ with the unfixed remarks. That pass's matching coverage entry, if it was
 `inspected_no_risk` or already `finding`, is then `finding` and lists the ID; a
 report-only review then lists the problem with its findings. A blocked or incomplete
 entry stays as it is, so the gap stays visible: put the raised problem in
-`remaining_items` instead of the aggregated findings, and check it again yourself in the
-batch that replaces this one. Until then it still counts as an unfixed remark wherever
-those are kept, counted or left out of what a reviewer reads, with its ID. If it still
-holds and no reviewer returned it, fix it where you may or keep it a remaining item.
+`remaining_items` instead of the aggregated findings, and nowhere else in the result. An
+audit or a sweep ends there: the problem is one of its confirmed findings.
+
+When another batch replaces the incomplete one, check the problem again yourself in it.
+Until then, keep it with its ID where the unfixed points are kept, count it there as an
+unfixed remark, and leave it out of what a reviewer reads. If it still holds and no
+reviewer returned it, fix it where you may or keep it a remaining item.
 
 ## Unfixed points between rounds
 
