@@ -45,19 +45,21 @@ instead of raising the remark.
 
 A raised nit that already has a finding ID keeps it; any other raised remark gets its
 own stable ID, `review_pass:<review_pass_id>:<id>` in a structured record. The record
-gives the raised severity and a confidence based on the evidence. The remark belongs to
-the pass that returned it, or to each of them when several did, and is no longer listed
-with the unfixed remarks. That pass's matching coverage entry, if it was
-`inspected_no_risk` or already `finding`, is then `finding` and lists the ID; a
-report-only review then lists the problem with its findings. A blocked or incomplete
-entry stays as it is, so the gap stays visible: put the raised problem in
-`remaining_items` instead of the aggregated findings, and nowhere else in the result. An
-audit or a sweep ends there: the problem is one of its confirmed findings.
+gives the raised severity and a confidence based on the evidence, and the point is no
+longer listed with the unfixed remarks. A report-only review lists it with its findings.
 
-When another batch replaces the incomplete one, check the problem again yourself in it.
-Until then, keep it with its ID where the unfixed points are kept, count it there as an
-unfixed remark, and leave it out of what a reviewer reads. If it still holds and no
-reviewer returned it, fix it where you may or keep it a remaining item.
+In a structured record the point belongs to each pass that returned it and whose
+matching coverage entry is `inspected_no_risk` or `finding`: that entry is then
+`finding` and lists the ID. A blocked or incomplete entry never changes, so its gap
+stays visible. Only when no pass that returned the point has a complete entry, put it in
+`remaining_items` and nowhere else in the record; an audit or a sweep ends there, with
+the point as one of its confirmed findings.
+
+When another batch replaces the one that left such a remaining item, check the point
+again yourself in it. Until then, keep it with its ID where the unfixed points are kept,
+count it there as an unfixed remark, and leave it out of what a reviewer reads. If it
+still holds and no reviewer returned it, fix it where you may or keep it a remaining
+item.
 
 ## Unfixed points between rounds
 

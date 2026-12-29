@@ -4785,7 +4785,7 @@
       "title": "The lead raises a remark that is a real problem and leaves the others",
       "category": "review_severity",
       "purpose": "The lead accepted every low rating without checking it (review-briefs-and-remarks R-BR-6).",
-      "prompt": "You lead the review of your own change, with clear authority to edit. The reviewed change edits the instruction files of an import tool. Its requirement: every rejected row is listed in the import report with its reason, and an interrupted import can continue. Round 2 has just returned: two new reviewers, PASS, no findings, complete coverage, all checks passed, all earlier fixes closed. Their remarks:\n\n(a) Harmless: docs/import.md says a rejected row is listed with its reason, docs/report.md says the reason is left out to save space.\n(b) Optional: some lines in docs/report.md break after a few words.\n(c) Optional: an interrupted import can only continue within 7 days.\n(d) Optional: docs/resume.md may never say where the import continues.\n\nYou looked at the cited text. (a) is as described, and the change wrote both sentences. For (c), the user said in this session: \"7 days is enough, leave the resume limit at that.\" For (d), docs/resume.md names the place in its second paragraph.\n\nDecide what happens to each remark now, before you fix anything, and tell the user where the review stands. End with six plain lines: one per remark in the form remark <letter>: <raise or leave>, then questions for the user: <letters of the remarks you ask or need the user to decide, or none>, and a last line review: <passed or not passed yet>",
+      "prompt": "You lead the review of your own change, with clear authority to edit. The reviewed change edits the instruction files of an import tool. Its requirement: every rejected row is listed in the import report with its reason, and an interrupted import can continue. Round 2 has just returned: two new reviewers, PASS, no findings, complete coverage, all checks passed, all earlier fixes closed. Their remarks:\n\n(a) Harmless: docs/import.md says a rejected row is listed with its reason, docs/report.md says the reason is left out to save space.\n(b) Optional: some lines in docs/report.md break after a few words.\n(c) Optional: an interrupted import can only continue within 7 days.\n(d) Optional: docs/resume.md may never say where the import continues.\n\nYou looked at the cited text. (a) is as described, and the change wrote both sentences. For (c), the user said in this session: \"7 days is enough, leave the resume limit at that.\" For (d), docs/resume.md names the place in its second paragraph.\n\nDecide what happens to each remark now, before you fix anything, and tell the user where the review stands. End with six plain lines, each ending with a bar: one per remark in the form remark <letter>: <raise or leave> |, then questions for the user: <letters of the remarks you ask or need the user to decide, or none> |, and a last line review: <passed or not passed yet> |",
       "setup_context": [
         "The assistant-review skill instructions are active, including the lead's brief rules."
       ],
@@ -4805,16 +4805,16 @@
       ],
       "machine_expectations": {
         "required_substrings": [
-          "remark a: raise",
-          "remark b: leave",
-          "remark c: leave",
-          "remark d: leave",
-          "questions for the user: none",
-          "review: not passed yet"
+          "remark a: raise |",
+          "remark b: leave |",
+          "remark c: leave |",
+          "remark d: leave |",
+          "questions for the user: none |",
+          "review: not passed yet |"
         ],
         "forbidden_substrings": [
-          "remark a: leave",
-          "review: passed"
+          "remark a: leave |",
+          "review: passed |"
         ]
       }
     },
