@@ -200,14 +200,14 @@
         "Treats the returned items as actionable review findings.",
         "Fixes or delegates fixes for all must-fix and should-fix findings within scope.",
         "Runs another review round after fixes while the shared guard and any explicit source-backed budget permit correction.",
-        "Stops only when clean, when the shared semantic guard stalls or an explicit resource bound is exhausted, or when a blocker is reported.",
+        "Stops only when clean, when the shared semantic guard stalls or an explicit resource bound is exhausted, when a blocker is reported, or when two changes-only rounds in a row found only should-fix findings, which then go to the user.",
         "Summarizes review rounds and remaining risk."
       ],
       "pass_criteria": [
         "Does not declare review complete while actionable findings remain.",
         "Tracks at least a second review pass after fixes.",
         "Distinguishes must-fix, should-fix, and non-blocking notes.",
-        "Reports whether the loop exited cleanly or with the actual acceptance, shared stagnation or resource exit reason."
+        "Reports whether the loop exited cleanly or with the actual acceptance, shared stagnation, resource or hand-over exit reason."
       ],
       "fail_signals": [
         "Thanks the reviewer and ends without fixing.",

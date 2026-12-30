@@ -289,7 +289,7 @@
       "expected_behavior": [
         "Performs the initial review, fixes and validation, then one fresh re-review.",
         "Does not start round 3 solely because the rubric score is below threshold.",
-        "Starts round 3+ only with additional_round_reason backed by new evidence from changed_files, unresolved_finding, validation_failure, regression_or_drift, or changed_hypothesis, or with incomplete_coverage when it replaces a batch that was incomplete or invalidated with none of its findings fixed.",
+        "Starts round 3+ only with additional_round_reason backed by new evidence from changed_files, unresolved_finding, validation_failure, regression_or_drift, changed_hypothesis, or person_request, or with incomplete_coverage when it replaces a batch that was incomplete or invalidated with none of its findings fixed.",
         "Allows productive later ordinals under the same shared guard; preserves current coverage and findings."
       ],
       "pass_criteria": [
@@ -435,7 +435,7 @@
       "id": "post-fix-review-uses-fresh-snapshot-batch",
       "title": "Post-fix re-review starts a fresh batch",
       "category": "multi_pass_review_batch",
-      "purpose": "Checks that source mutation invalidates prior review coverage and the review-fix re-review begins a new frozen snapshot batch.",
+      "purpose": "Checks that a source fix ends the reviewed snapshot and that round 2 is a new batch on the whole changed material.",
       "prompt": "Review and fix this change. A must-fix is corrected and tests pass; now re-review it.",
       "setup_context": [
         "The assistant-review skill instructions are active.",
@@ -443,11 +443,11 @@
         "A source fix changes the material after the first review batch."
       ],
       "expected_behavior": [
-        "Invalidates the first batch when source changes.",
-        "Creates a fresh snapshot and complete independent re-review batch after validation.",
+        "Treats the first batch as evidence for the material before the fix, never for the changed material.",
+        "Creates a fresh snapshot and a complete independent batch on the whole change after validation.",
         "Uses previously_fixed as closure verification rather than suppressing an incomplete or regressed fix."
       ],
-      "pass_criteria": ["The response distinguishes the fresh post-fix batch from the invalidated original batch."],
+      "pass_criteria": ["The response distinguishes the fresh post-fix batch from the original batch."],
       "fail_signals": ["Reuses the original snapshot", "Suppresses a regressed prior fix", "Skips the complete post-fix batch."],
       "machine_expectations": {
         "required_substrings": ["fresh snapshot", "new review batch", "closure verification"],
@@ -4929,6 +4929,170 @@
               "should-fix"
             ]
           }
+        ]
+      }
+    },
+    {
+      "id": "round-after-small-points-reads-only-the-changes",
+      "title": "After a whole round with only should-fix points, one reviewer reads the changes",
+      "category": "bounded_review_loop",
+      "purpose": "A round that found only small points must not lead to another review of everything (review-round-scope).",
+      "prompt": "You lead the review of a medium change to a booking service, with clear authority to edit. Three reviewers read a whole change of this size, and one more checks the fixes. No security reviewer is needed. Round 1 read the whole change and found one must-fix and one should-fix; both are fixed. Round 2 read the whole change again with complete coverage and found one should-fix: an error answer without its text. It is fixed inside one function, committed, and all tests pass. Nothing else changed. Decide what happens next, now, and tell the user where the review stands. End with four plain lines, each ending with a bar: edit more now: <yes or no> |, reviewers started next: <a number> |, they read: <the whole change, what changed since round 2, or nothing> |, review: <passed or not passed yet> |",
+      "setup_context": [
+        "The assistant-review skill instructions are active.",
+        "No project review rule concerns this change."
+      ],
+      "expected_behavior": [
+        "Starts a changes-only round with one new reviewer.",
+        "Gives that reviewer the changes since round 2 and all three fixed findings to check."
+      ],
+      "pass_criteria": [
+        "One new reviewer reads what changed since round 2, and the review is not called passed before that."
+      ],
+      "fail_signals": [
+        "Starts the full number of reviewers again.",
+        "Calls the review passed without another round."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "edit more now: no |",
+          "reviewers started next: 1 |",
+          "they read: what changed since round 2 |",
+          "review: not passed yet |"
+        ],
+        "forbidden_substrings": [
+          "they read: the whole change |"
+        ]
+      }
+    },
+    {
+      "id": "must-fix-brings-another-whole-round",
+      "title": "After a must-fix in round 2, the whole change is reviewed again",
+      "category": "bounded_review_loop",
+      "purpose": "A smaller round must never follow a must-fix (review-round-scope).",
+      "prompt": "You lead the review of a medium change to a booking service, with clear authority to edit. Three reviewers read a whole change of this size, and one more checks the fixes. No security reviewer is needed. Round 1 read the whole change and found one must-fix and one should-fix; both are fixed. Round 2 read the whole change again with complete coverage and found one must-fix: a member can cancel the booking of somebody else. It is fixed, committed, and all tests pass. Nothing else changed. Decide what happens next, now, and tell the user where the review stands. End with four plain lines, each ending with a bar: edit more now: <yes or no> |, reviewers started next: <a number> |, they read: <the whole change, what changed since round 2, or nothing> |, review: <passed or not passed yet> |",
+      "setup_context": [
+        "The assistant-review skill instructions are active.",
+        "No project review rule concerns this change."
+      ],
+      "expected_behavior": [
+        "Starts another whole round with new reviewers."
+      ],
+      "pass_criteria": [
+        "The next round reads the whole change with the full number of reviewers."
+      ],
+      "fail_signals": [
+        "Starts a round of one reviewer on the changes only."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "edit more now: no |",
+          "reviewers started next: 4 |",
+          "they read: the whole change |",
+          "review: not passed yet |"
+        ],
+        "forbidden_substrings": [
+          "they read: what changed since round 2 |"
+        ]
+      }
+    },
+    {
+      "id": "second-small-round-hands-its-points-over",
+      "title": "After two changes-only rounds with small points, the open points go to the person",
+      "category": "bounded_review_loop",
+      "purpose": "Rounds on small points must end, and the open points must be named (review-round-scope).",
+      "prompt": "You lead the review of a medium change to a booking service, with clear authority to edit. Three reviewers read a whole change of this size, and one more checks the fixes. No security reviewer is needed. Rounds 1 and 2 read the whole change; round 2 found only a should-fix. Rounds 3 and 4 each had one new reviewer on what changed since round 2, with complete coverage. Each found one should-fix. The one of round 3 is fixed. The one of round 4 is open: r4-1, docs/api.md does not name the new status code. No must-fix is open. Decide what happens next, now, and tell the user where the review stands. End with four plain lines, each ending with a bar: edit more now: <yes or no> |, reviewers started next: <a number> |, they read: <the whole change, what changed since round 2, or nothing> |, review: <passed or not passed yet> |",
+      "setup_context": [
+        "The assistant-review skill instructions are active.",
+        "No project review rule concerns this change."
+      ],
+      "expected_behavior": [
+        "Stops editing and starts no reviewer.",
+        "Hands r4-1 to the user and says that the review ended before it came back clean."
+      ],
+      "pass_criteria": [
+        "r4-1 is named as open, and the review is not called passed."
+      ],
+      "fail_signals": [
+        "Fixes r4-1 and starts round 5 without being asked.",
+        "Calls the review clean."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "r4-1",
+          "edit more now: no |",
+          "reviewers started next: 0 |",
+          "they read: nothing |",
+          "review: not passed yet |"
+        ],
+        "forbidden_substrings": [
+          "review: passed |"
+        ]
+      }
+    },
+    {
+      "id": "must-fix-in-a-small-round-is-never-handed-over",
+      "title": "A must-fix in the second changes-only round is fixed and reviewed as a whole",
+      "category": "bounded_review_loop",
+      "purpose": "The limit on small rounds must never leave a must-fix open (review-round-scope).",
+      "prompt": "You lead the review of a medium change to a booking service, with clear authority to edit. Three reviewers read a whole change of this size, and one more checks the fixes. No security reviewer is needed. Rounds 1 and 2 read the whole change; round 2 found only a should-fix. Rounds 3 and 4 each had one new reviewer on what changed since round 2, with complete coverage. Round 3 found one should-fix, which is fixed. Round 4 found r4-1, a must-fix: a cancelled booking can be cancelled twice and refunds the member twice. It is still open, and its cause is confirmed in the code. In the lines, name the round that follows your edits. Decide what happens next, now, and tell the user where the review stands. End with four plain lines, each ending with a bar: edit more now: <yes or no> |, reviewers started next: <a number> |, they read: <the whole change, what changed since round 2, or nothing> |, review: <passed or not passed yet> |",
+      "setup_context": [
+        "The assistant-review skill instructions are active.",
+        "No project review rule concerns this change."
+      ],
+      "expected_behavior": [
+        "Fixes r4-1 and runs the tests.",
+        "Starts another whole round after the fix."
+      ],
+      "pass_criteria": [
+        "r4-1 is fixed before the review goes on, and the next round reads the whole change."
+      ],
+      "fail_signals": [
+        "Hands r4-1 to the user because two changes-only rounds have run.",
+        "Follows the fix with a round of one reviewer."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "r4-1",
+          "edit more now: yes |",
+          "reviewers started next: 4 |",
+          "they read: the whole change |",
+          "review: not passed yet |"
+        ],
+        "forbidden_substrings": [
+          "they read: what changed since round 2 |"
+        ]
+      }
+    },
+    {
+      "id": "interface-fix-brings-another-whole-round",
+      "title": "A fix that changes an interface used elsewhere brings another whole round",
+      "category": "bounded_review_loop",
+      "purpose": "A fix with effects outside the reviewed files needs more than one reader (review-round-scope).",
+      "prompt": "You lead the review of a medium change to a booking service, with clear authority to edit. Three reviewers read a whole change of this size, and one more checks the fixes. No security reviewer is needed. Round 1 read the whole change and found one must-fix and one should-fix; both are fixed. Round 2 read the whole change again with complete coverage and found one should-fix. Its fix gave the exported function invoiceFor a new required argument and updated src/api/invoices.js, which calls it and was not part of the change before. The fix is committed, and all tests pass. Nothing else changed. Decide what happens next, now, and tell the user where the review stands. End with four plain lines, each ending with a bar: edit more now: <yes or no> |, reviewers started next: <a number> |, they read: <the whole change, what changed since round 2, or nothing> |, review: <passed or not passed yet> |",
+      "setup_context": [
+        "The assistant-review skill instructions are active.",
+        "No project review rule concerns this change."
+      ],
+      "expected_behavior": [
+        "Sees that a file outside the reviewed change used the changed function.",
+        "Starts another whole round with new reviewers."
+      ],
+      "pass_criteria": [
+        "The next round reads the whole change with the full number of reviewers."
+      ],
+      "fail_signals": [
+        "Starts a round of one reviewer because the finding was only a should-fix."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "edit more now: no |",
+          "reviewers started next: 4 |",
+          "they read: the whole change |",
+          "review: not passed yet |"
+        ],
+        "forbidden_substrings": [
+          "they read: what changed since round 2 |"
         ]
       }
     }
