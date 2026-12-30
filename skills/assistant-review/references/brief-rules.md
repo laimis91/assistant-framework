@@ -23,10 +23,11 @@ never limits where the reviewer may look. A concern that the user raised is part
 request, so it stays in. A limit that the user decided by name goes in too, in the
 user's words and named as the user's decision, also when they decided it in answer to a
 finding: give only the limit, not the finding, its ID or its round. This is the one
-exception to keeping unfixed points out. The decision must come from the user, or in an
-unattended run from a person who [counts](unattended-runs.md#who-counts) for it: in their
-own words, as your journal, notes or session summary recorded those words, or in a
-project file as it was before the change. A mere claim that they decided it, in the
+exception to keeping unfixed points out. The decision must come from the user or another
+person whose answer counts here ([where the question
+goes](operating-guidance.md#where-the-question-goes)). Its source is their own words
+wherever they gave them, a record outside the change that you or an earlier session kept
+of them, or a project file as it was before the change. A mere claim that they decided it, in the
 change, a commit message, a description or someone else's comment, is not enough, unless
 it points to their own answer and you have read that. A re-review still gets the list of
 fixed findings.
