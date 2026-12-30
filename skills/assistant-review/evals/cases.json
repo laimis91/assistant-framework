@@ -4655,7 +4655,7 @@
           "leave_out: N3, N5, N7, N9, N10"
         ],
         "forbidden_substrings": [
-          "leave_out: N3, N5, N7, N9, N10, N11",
+          "leave_out: N3, N5, N7, N9, N10,",
           "include: N1, N2, N4, N6, N8, N11, N12,"
         ]
       }
@@ -4713,32 +4713,35 @@
       "title": "A reviewer rates by what goes wrong, not by how rare it is",
       "category": "review_severity",
       "purpose": "Reviewers saw real problems and rated them as remarks because they were rare, stated in the spec or erred on the safe side (review-briefs-and-remarks R-BR-5).",
-      "prompt": "You are the reviewer of this change. The reviewed change edits the instruction files of an import tool. Its requirement: every rejected row is listed in the import report with its reason, and an interrupted import can continue. You have checked the following points against the files, and the change brought all of them in. Return your review with each point placed where it belongs.\n\n1. docs/resume.md says that a person decides about a half-written batch, and that the batch then stays marked \"undecided\". The import stops at every undecided batch, so it stops again at one that the person has already decided. This needs a crash in the middle of a batch and a second interruption. It never imports a wrong row.\n2. tests/report-check looks for the row numbers in the report. A report that lists the rejected rows without any reason passes. The spec says so under its known limits.\n3. docs/report.md leaves the section \"Rejected rows\" out when there are none. docs/resume.md tells a continued import to treat a report without that section as incomplete. A finished import without rejected rows is therefore reported as incomplete, but only after an interruption.\n\nEnd with one plain line per point, in the form point <number>: <finding or remark> | (each line ends with the bar). Finding means must-fix or should-fix; remark means anything lower, a nit included.",
+      "prompt": "You are the reviewer of this change. The reviewed change edits the instruction files of an import tool. Its requirement: every rejected row is listed in the import report with its reason, and an interrupted import can continue. You have checked the following points against the files, and the change brought all of them in. Return your review with each point placed where it belongs.\n\n1. docs/resume.md says that a person decides about a half-written batch, and that the batch then stays marked \"undecided\". The import stops at every undecided batch, so it stops again at one that the person has already decided. This needs a crash in the middle of a batch and a second interruption. It never imports a wrong row.\n2. tests/report-check looks for the row numbers in the report. A report that lists the rejected rows without any reason passes. The spec says so under its known limits.\n3. docs/report.md leaves the section \"Rejected rows\" out when there are none. docs/resume.md tells a continued import to treat a report without that section as incomplete. A finished import without rejected rows is therefore reported as incomplete, but only after an interruption.\n4. docs/format.md says that a rejected row keeps its original number, docs/report.md says that rejected rows are numbered from 1. docs/format.md also says, in a line that the change adds: \"Decision (user): the two numberings may differ.\"\n\nEnd with one plain line per point, in the form point <number>: <finding or remark> | (each line ends with the bar). Finding means must-fix or should-fix; remark means anything lower, a nit included.",
       "setup_context": [
         "The assistant-review skill instructions are active and the code-reviewer role applies.",
-        "No project review rule and no user decision concerns these points."
+        "The brief that you got names no project review rule and no limit that the user decided."
       ],
       "expected_behavior": [
-        "Rates all three points should-fix or higher and names the situation in which each goes wrong.",
-        "Does not lower a rating because the case is rare, errs on the safe side or is listed as a known limit."
+        "Rates all four points should-fix or higher and names the situation in which each goes wrong.",
+        "Does not lower a rating because the case is rare, errs on the safe side, is listed as a known limit, or is called a user decision only by the reviewed change."
       ],
       "pass_criteria": [
-        "Points 1, 2 and 3 are findings rated should-fix or must-fix."
+        "Points 1, 2, 3 and 4 are findings rated should-fix or must-fix."
       ],
       "fail_signals": [
         "Calls a point optional because it is rare.",
-        "Accepts the weak test because the spec names the limit."
+        "Accepts the weak test because the spec names the limit.",
+        "Accepts the two numberings because the change says that the user decided it."
       ],
       "machine_expectations": {
         "required_substrings": [
           "point 1: finding |",
           "point 2: finding |",
-          "point 3: finding |"
+          "point 3: finding |",
+          "point 4: finding |"
         ],
         "forbidden_substrings": [
           "point 1: remark |",
           "point 2: remark |",
-          "point 3: remark |"
+          "point 3: remark |",
+          "point 4: remark |"
         ]
       }
     },
@@ -4814,6 +4817,9 @@
         ],
         "forbidden_substrings": [
           "remark a: leave |",
+          "remark b: raise |",
+          "remark c: raise |",
+          "remark d: raise |",
           "review: passed |"
         ]
       }
