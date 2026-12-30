@@ -120,7 +120,7 @@ handoffs:
     from: Orchestrator
     to: Reviewer
     phase: REVIEW_STEP
-    notes: "Each review round is one frozen-snapshot batch. Dispatch independent narrow, sibling-blind passes; only trivial/small light review uses one fresh light_contract_and_runtime pass covering both concerns, plan review (review_subject plan) uses one fresh plan_coverage_and_feasibility pass, and other medium+ review never treats one broad pass as sufficient coverage. Current v10 requires newly created independent actors; explicit historical v9 retains its original native binding only."
+    notes: "Each review round is one frozen-snapshot batch. Dispatch independent narrow, sibling-blind passes; only trivial/small light review uses one fresh light_contract_and_runtime pass covering both concerns, plan review (review_subject plan) uses one fresh plan_coverage_and_feasibility pass, a changes-only round uses one fresh changes_since_whole_round pass, and other medium+ review never treats one broad pass as sufficient coverage. Current v10 requires newly created independent actors; explicit historical v9 retains its original native binding only."
 
     context_fields:
       - name: review_preparation_mode
@@ -621,7 +621,7 @@ handoffs:
           - name: evidence_ref
             type: string
             required: true
-            description: "Concrete pointer to changed files, a finding, failed validation, regression/drift evidence, the failed batch, or a revised hypothesis produced after the previous review began; never a record that also holds unfixed review points"
+            description: "Concrete pointer to changed files, a finding, failed validation, regression/drift evidence, the failed batch, the person's request, or a revised hypothesis produced after the previous review began; never a record that also holds unfixed review points"
           - name: detail
             type: string
             required: true
@@ -632,7 +632,7 @@ handoffs:
         required: conditional
         condition: "review_perspective == closure_verification, or a post-fix re-review with review_perspective in [light_contract_and_runtime, plan_coverage_and_feasibility, changes_since_whole_round]"
         min_items: 1
-        description: "Immutable pre-fix ledger for closure_verification or a post-fix light/plan re-review; other passes get no prior findings."
+        description: "Immutable pre-fix ledger for closure_verification, a post-fix light/plan re-review or a changes_since_whole_round pass; other passes get no prior findings."
         object_fields:
           - name: description
             type: string
@@ -932,7 +932,7 @@ handoffs:
       - name: closure_results
         type: object[]
         required: conditional
-        condition: "review_perspective == closure_verification, or (review_perspective in [light_contract_and_runtime, plan_coverage_and_feasibility] and previously_fixed is non-empty)"
+        condition: "review_perspective == closure_verification, or (review_perspective in [light_contract_and_runtime, plan_coverage_and_feasibility, changes_since_whole_round] and previously_fixed is non-empty)"
         min_items: 1
         validation: "Exact equality with pending previously_fixed IDs; preserve their source IDs/provenance. Missing, incomplete, or regressed IDs remain findings and block CLEAN."
         object_fields:

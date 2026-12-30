@@ -897,7 +897,7 @@ final report. Each stop, unlike the final report, leads with the decision and a
 recommendation, or says there is none.
 
 Workflow v16 validates/migrates original v14/v15 authority, retaining original and
-normalized digests, execution, actors, selected TDD and results. Review v11 and
+normalized digests, execution, actors, selected TDD and results. Review v12 and
 five-lens research v5 use the same
 [common task-level stagnation guard](tools/progress/operating-guidance.md).
 Research v5 needs five separate lens agents and a newly created peer reviewer;

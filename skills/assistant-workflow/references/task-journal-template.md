@@ -307,7 +307,7 @@ alone is insufficient; all prerequisites must be current evidence-bound VERIFIED
 - Remarks not fixed: [one line each with the reason, or "none"]
 - Re-test: PASS
 
-[Round 3+ only when `additional_round_reason` records new changed files, an unresolved finding, validation failure, regression/drift, a changed hypothesis, or the replacement of a batch that was incomplete or invalidated with none of its findings fixed (`incomplete_coverage`, also the reason for such a round 2); a low score alone is insufficient.]
+[Round 3+ only when `additional_round_reason` records new changed files, an unresolved finding, validation failure, regression/drift, a changed hypothesis, the person's request, or the replacement of a batch that was incomplete or invalidated with none of its findings fixed (`incomplete_coverage`, also the reason for such a round 2); a low score alone is insufficient.]
 [Note: On test failure, skip this entry except its unfixed review points — write only the findings that were not fixed and the "Remarks not fixed" line and, in Final result, "- Result: HAS_REMAINING_ITEMS" and the unfixed review points from every round]
 
 ### QA Evaluation

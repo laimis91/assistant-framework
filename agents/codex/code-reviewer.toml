@@ -46,7 +46,7 @@ Before first response, resolve `worker_return_schema`: from the active assistant
 
 Before first response, return the canonical Reviewer schema:
 - Always include: `status`, `round`, `batch_id`, `review_snapshot_id`, `snapshot_identity`, `review_pass_id`, `review_attempt_id`, `review_perspective`, `pass_completion_state`, `reviewed_scope`, `findings`, `coverage_entries`, `summary`, `evidence`, `reuse_search`, and `verdict`.
-- When `review_perspective=closure_verification`, include `closure_results`. Also include them for a `light_contract_and_runtime` re-review with non-empty `previously_fixed`. Also include them for a `plan_coverage_and_feasibility` re-review with non-empty `previously_fixed`.
+- When `review_perspective=closure_verification`, include `closure_results`. Also include them for a `light_contract_and_runtime` re-review with non-empty `previously_fixed`. Also include them for a `plan_coverage_and_feasibility` re-review with non-empty `previously_fixed` and for every `changes_since_whole_round` pass.
 - When selected, return `agentic_loop_safety_checks`, `behavioral_contract_checks`, `semantic_contract_checks`, and `architecture_decision_pack_checks`. For a skill or agent-instruction change, `semantic_contract_checks` always counts as selected.
 - When you noticed anything else, optional points included, return it in `observations`.
 - When quality principles apply, return `principle_checks`.

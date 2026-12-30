@@ -309,6 +309,7 @@ if ruby -ryaml -e '
     topology.fetch("validation").include?("trivial/small light review=1") && topology.fetch("validation").include?("historical two-pass trivial/small batches remain valid") && topology.fetch("validation").include?("medium=3") && topology.fetch("validation").include?("large=4") &&
     topology.fetch("validation").include?("maximum of 6") && topology.fetch("validation").include?("shared task guard") &&
     previous["required"] == "conditional" && previous["condition"] == "review_perspective == closure_verification, or a post-fix re-review with review_perspective in [light_contract_and_runtime, plan_coverage_and_feasibility, changes_since_whole_round]" &&
+    returns.fetch("closure_results").fetch("condition").include?("changes_since_whole_round") &&
     returns.fetch("verdict").fetch("description").include?("pass-level") &&
     final_fields.key?("batch_summaries") && final_fields.key?("aggregation_ledger") && final_fields.key?("aggregated_findings") &&
     audit_fields.include?("aggregate_finding_id") && audit_fields.include?("source_pass_ids") &&
