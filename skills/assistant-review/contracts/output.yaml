@@ -683,6 +683,7 @@ artifacts:
             type: enum
             required: true
             enum_values: [must-fix, should-fix, nit]
+            validation: "The highest severity that any report of this finding had."
           - name: file
             type: string
             required: true

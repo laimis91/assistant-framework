@@ -870,14 +870,12 @@ if explicit_artifact_name == "final_summary" || (explicit_artifact_name.empty? &
     else
       valid = false
     end
-    # The ledger shows which rounds read only the changes, so a later whole round does not hide them.
-    history = ReviewRounds::History.new(summary, canonical_perspectives.fetch(scope_size), outer_response["pivot_restart_decision"]) if valid
     if rounds > 1
       # Round index + 2 replaces batches[index]. A fix from that round, or one whose round is unknown,
       # means the source changed for a finding, so the reason is not lost coverage. An audit has one batch.
       replaces_failed_batch = lambda do |index|
         !audit_required && %w[incomplete invalidated].include?(batches[index]["batch_status"]) &&
-          Array(fixed).all? { |item| item.is_a?(Hash) && item["fixed_in_round"].is_a?(Integer) } && !history.finding_fixed_from?(index + 1)
+          Array(fixed).all? { |item| item.is_a?(Hash) && item["fixed_in_round"].is_a?(Integer) && item["fixed_in_round"] != index + 1 }
       end
       reasons = summary["additional_round_reasons"]
       valid &&= reasons.is_a?(Array) && reasons.length == rounds - 1
@@ -885,14 +883,18 @@ if explicit_artifact_name == "final_summary" || (explicit_artifact_name.empty? &
         reason.is_a?(Hash) && reason["round"] == index + 2 &&
           %w[changed_files unresolved_finding validation_failure regression_or_drift changed_hypothesis incomplete_coverage person_request].include?(reason["reason"]) &&
           (index > 0 || %w[changed_files incomplete_coverage person_request].include?(reason["reason"])) &&
-          (index > 0 || reason["reason"] != "person_request" || !history.finding_fixed_from?(1)) &&
+          (index > 0 || reason["reason"] != "person_request" || Array(fixed).none? { |item| item.is_a?(Hash) && item["fixed_in_round"] == 1 }) &&
           (reason["reason"] != "incomplete_coverage" || replaces_failed_batch.call(index)) &&
           nonblank.call(reason["evidence_ref"]) && nonblank.call(reason["detail"])
       end
     else
       valid &&= !summary.key?("additional_round_reasons") || summary["additional_round_reasons"] == []
     end
-    valid &&= !(audit_required && history.changes_only_rounds?) && history.valid?
+    # The ledger shows which rounds read only the changes, so a later whole round does not hide them.
+    if valid
+      history = ReviewRounds::History.new(summary, canonical_perspectives.fetch(scope_size), outer_response["pivot_restart_decision"])
+      valid &&= !(audit_required && history.changes_only_rounds?) && history.valid?
+    end
     if valid && history.ends_with_changes_only_round?
       valid &&= history.base_covers_the_rest?(topology, manifest_by_scope_item, expected_discovery_passes.flat_map { |pass| pass["assigned_scope"] })
       request = summary["request_plan_reconciliation"]

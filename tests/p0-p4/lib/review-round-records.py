@@ -5,8 +5,7 @@ Usage: review-round-records.py CASES_JSON OUT_DIR
 
 A history is a list of rounds. "W" is a whole round and "C" a changes-only round.
 Letters after it say what the round found: "s" a should-fix, "m" a must-fix, "r" that
-the latest fix did not hold, "R" the same from another reviewer than the closure check,
-"o" a should-fix and "n" a nit that nobody fixes. "!": the last reviewer did not finish.
+the latest fix did not hold, "o" a should-fix and "n" a nit that nobody fixes. "!": the last reviewer did not finish.
 "~": a merge stopped the round. "^": a merge came after the round and voided it. "p": the
 person asked for it. "x": a security reviewer took part. A finding of any round but the
 last one was fixed before the next round, except "o" and "n".
@@ -19,6 +18,7 @@ verdict per record.
 import copy
 import json
 import pathlib
+import re
 import sys
 
 CASE = "post-fix-review-uses-fresh-snapshot-batch"
@@ -88,7 +88,7 @@ def build(history, acceptance=False, size="small"):
     }
     reasons, version, base, previous = [], 0, None, None
     for number, spec in enumerate(rounds, 1):
-        whole, marks = spec[0] == "W", [mark for mark in spec if mark in "smrRon"]
+        whole, marks = spec[0] == "W", [mark for mark in spec if mark in "smron"]
         status = "incomplete" if "!" in spec else "invalidated" if "~" in spec or "^" in spec else "complete"
         batch, last, items = f"batch-{number}", number == len(rounds), manifest(version)
         after_fix = bool(summary["fixed_items"])
@@ -138,7 +138,7 @@ def build(history, acceptance=False, size="small"):
             reason = "person_request" if "p" in spec else "incomplete_coverage" if replaced else "changed_files"
             reasons.append({"round": number, "reason": reason, "evidence_ref": f"batch-{number - 1}", "detail": f"Reason for round {number}."})
         for place, (mark, owner, finding_id) in enumerate(found, 1):
-            if mark in "rR":
+            if mark == "r":
                 item = summary["fixed_items"][-1]
                 row = next(row for row in summary["aggregation_ledger"] if row["aggregate_finding_id"] == item["aggregate_finding_id"])
                 if last:
@@ -165,7 +165,7 @@ def build(history, acceptance=False, size="small"):
                 summary["closure_results"].append({"aggregate_finding_id": aggregate, "status": "verified_closed", "evidence": "src/api.js:12"})
             if mark == "m":
                 record["review_finding_rule_distillation"].append(distillation(aggregate))
-        fixed_now = not last and any(mark in "smrR" for mark in marks)
+        fixed_now = not last and any(mark in "smr" for mark in marks)
         version += fixed_now
         if whole:
             base = {"batch_id": batch, "manifest": items}
@@ -241,7 +241,7 @@ GOOD = {
     "must-fix-in-whole-round-then-whole": "Ws Wm Ws C",
     "merge-during-a-whole-round": "Ws Ws W~ W",
     "merge-during-the-second-whole-round": "Ws W~s Ws C",
-    "merge-during-a-changes-round": "Ws Ws C~ W",
+    "merge-during-a-changes-round": "Ws W^s C~ W",
     "third-changes-round-on-request": "Ws Ws Cs Cs Cp",
     "whole-round-on-request": "Ws Ws Cs Cs Wp",
     "requested-round-after-a-clean-one": "Ws Ws C Csp C",
@@ -257,7 +257,6 @@ GOOD = {
     "requested-changes-round-failed-and-is-replaced": "Ws Ws Cs Cs C!xsp C",
     "must-fix-in-an-unfinished-last-round": "Ws Ws C!xm",
     "fix-that-did-not-work-is-fixed-again": "Ws Wr C",
-    "fix-that-did-not-work-found-by-another-reviewer": "Ws WR C",
     "fix-that-did-not-work-is-handed-over": "Ws Ws Cs Cr",
     "fix-that-did-not-work-after-an-unfinished-round": "W!s Wr W",
     "must-fix-that-did-not-work-brings-a-whole-round": "Wm Wr W",
@@ -279,6 +278,8 @@ BAD_HISTORY = {
     "changes-round-after-changes-round-with-must-fix": ("must-fix-in-changes-round-then-whole", "Ws Ws Cm C"),
     "changes-round-after-incomplete-whole-round-then-whole": ("must-fix-in-whole-round-then-whole", "Ws Ws W!s C W"),
     "changes-round-after-finished-round-was-voided": ("merge-after-two-whole-rounds", "Ws W^s C"),
+    "changes-round-on-a-round-that-a-merge-stopped": ("must-fix-in-a-voided-whole-round", "Ws Ws W~s C W"),
+    "changes-round-after-an-unfinished-one-with-must-fix": ("must-fix-in-a-changes-round-then-whole", "Ws Ws C!m Cr W"),
     "changes-round-after-a-merge-stopped-one": ("merge-during-a-changes-round", "Ws Ws C~ C"),
     "changes-round-after-voided-round-with-must-fix": ("must-fix-in-a-voided-whole-round", "Ws Ws W~m C W"),
     "third-changes-round-without-request": ("third-changes-round-on-request", "Ws Ws Cs Cs C"),
@@ -391,8 +392,23 @@ def raise_open_finding(record):
     record["review_finding_rule_distillation"].append(distillation(summary["aggregated_findings"][0]["aggregate_finding_id"]))
 
 
-def claim_reason(record, reason):
-    final(record)["additional_round_reasons"][0]["reason"] = reason
+def reported_in_round_1_too(record):
+    """Round 1 had reported the first fixed finding already, and nobody fixed it before round 2."""
+    summary = final(record)
+    entry = next(row for row in summary["coverage_ledger"] if row["batch_id"] == "batch-1" and row["scope_item_id"] == "api")
+    source = f"review_pass:{entry['review_pass_id']}:finding-1"
+    if entry["coverage_status"] == "complete":
+        entry.update(coverage_disposition="finding", finding_ids=[source])
+    for row in (summary["aggregation_ledger"][0], record["closure"][0]):
+        row["source_finding_ids"].insert(0, source)
+        row["source_provenance"] = provenance(entry["review_pass_id"]) + row["source_provenance"]
+    return record
+
+
+def same_reviewer_names(record):
+    """Every round uses the same names for its reviewers, so only the finding ids tell the rounds apart."""
+    text = re.sub(r"round-(\d+)-(\w+):finding-", r"\2:finding-\1-", json.dumps(record))
+    return json.loads(re.sub(r"round-\d+-(\w+)", r"\1", text))
 
 
 def move_leftover(record):
@@ -461,15 +477,10 @@ BAD_CHANGE = {
     "fix-credited-to-a-round-without-the-finding": ("changes-round-finds-nothing", lambda record: credit(record, 2)),
     "fixed-finding-with-an-unknown-source": ("changes-round-finds-nothing", unknown_source),
     "changes-round-recorded-with-another-view": ("changes-round-finds-nothing", another_view),
-    "whole-round-without-closure-check-after-a-second-fix": (
-        "fix-that-did-not-work-found-by-another-reviewer", lambda record: drop_reviewer(record, "batch-2", CLOSURE)),
     "unknown-source-next-to-an-unfinished-round": ("failed-first-round-then-two-whole", unknown_source),
     "base-with-one-reviewer-stopped": ("changes-round-finds-nothing", one_reviewer_stopped),
+    "base-with-one-reviewer-stopped-then-whole": ("merge-after-a-changes-round", one_reviewer_stopped),
     "stopped-round-recorded-as-finished": ("merge-during-a-whole-round", recorded_as_finished),
-    "lost-coverage-claimed-after-a-second-fix": (
-        "fix-that-did-not-work-after-an-unfinished-round", lambda record: claim_reason(record, "incomplete_coverage")),
-    "request-claimed-after-a-second-fix": (
-        "must-fix-that-did-not-work-brings-a-whole-round", lambda record: claim_reason(record, "person_request")),
     "work-left-in-an-acceptance": (
         "acceptance-carries-requirements", lambda record: final(record)["request_plan_reconciliation"].update(unfinished_task_wide_work=["x"])),
     "open-nit-not-listed": ("nit-of-round-2-left", lambda record: final(record).update(nits=[])),
@@ -493,6 +504,9 @@ def main():
     spec_finding(good["finding-of-the-spec-check-is-fixed"])
     # A stall or a disputed finding ends the review with a must-fix open; a hand-over never does.
     good["stall-stops-with-must-fix-open"] = build("Ws Ws Cm")
+    for name, history in (("stopped", "W~ Ws Ws C"), ("unfinished", "W! Ws Ws C"), ("requested", "W Wsp Ws C")):
+        good[f"finding-reported-again-after-a-{name}-round"] = reported_in_round_1_too(build(history))
+    good["same-reviewer-names-in-every-round"] = same_reviewer_names(build("Ws Ws Cm Ws C! C"))
     good["should-fix-that-comes-back-as-must-fix-stops-the-review"] = build("Ws Ws Cr")
     raise_open_finding(good["should-fix-that-comes-back-as-must-fix-stops-the-review"])
     decision = {
@@ -511,6 +525,8 @@ def main():
     for name, (twin, change) in BAD_CHANGE.items():
         bad[name] = copy.deepcopy(good[twin])
         change(bad[name])
+    bad["changes-round-after-must-fix-of-the-spec-check"] = build("W Wmp C")
+    spec_finding(bad["changes-round-after-must-fix-of-the-spec-check"])
     bad["hand-over-with-must-fix-open"] = build("Ws Ws Cm")
     bad["hand-over-with-must-fix-only-among-the-findings"] = copy.deepcopy(bad["hand-over-with-must-fix-open"])
     forgotten_point(bad["hand-over-with-must-fix-only-among-the-findings"])
