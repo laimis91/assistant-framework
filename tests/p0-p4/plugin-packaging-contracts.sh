@@ -97,6 +97,9 @@ BEFORE_CUT = {
         "authorizes no production change",
     ],
     "assistant-workflow": [
+        "this text still applies in full",
+        "read the Standing rules in [the shared guidance](references/operating-guidance.md) again",
+        "open the reference for the step you are in",
         "Load assistant-security",
         "references/ai-usage-policy.md",
         "both this workflow and assistant-skill-creator",
