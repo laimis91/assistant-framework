@@ -4,11 +4,12 @@
 Usage: review-round-records.py CASES_JSON OUT_DIR
 
 A history is a list of rounds. "W" is a whole round and "C" a changes-only round.
-Letters after it say what the round found: "s" a should-fix, "m" a must-fix, "r" that
-the latest fix did not hold, "o" a should-fix and "n" a nit that nobody fixes. "!": the last reviewer did not finish.
-"~": a merge stopped the round. "^": a merge came after the round and voided it. "p": the
-person asked for it. "x": a security reviewer took part. A finding of any round but the
-last one was fixed before the next round, except "o" and "n".
+Letters after it say what the round found: "s" a should-fix, "m" a must-fix, "r" that the
+latest fix did not hold, "R" that the fix of the latest must-fix did not hold, "o" a
+should-fix and "n" a nit that nobody fixes. "!": the last reviewer did not finish. "~": a
+merge stopped the round. "^": a merge came after the round and voided it. "p": the person
+asked for it. "x": a security reviewer took part. A finding of any round but the last one
+was fixed before the next round, except "o" and "n".
 
 Each record gets NAME.json (the response) and NAME.cases.json (the eval fixture with
 its frozen expectations). The expectations follow every change that makes a record
@@ -88,7 +89,7 @@ def build(history, acceptance=False, size="small"):
     }
     reasons, version, base, previous = [], 0, None, None
     for number, spec in enumerate(rounds, 1):
-        whole, marks = spec[0] == "W", [mark for mark in spec if mark in "smron"]
+        whole, marks = spec[0] == "W", [mark for mark in spec if mark in "smrRon"]
         status = "incomplete" if "!" in spec else "invalidated" if "~" in spec or "^" in spec else "complete"
         batch, last, items = f"batch-{number}", number == len(rounds), manifest(version)
         after_fix = bool(summary["fixed_items"])
@@ -105,7 +106,7 @@ def build(history, acceptance=False, size="small"):
         } for view in views]
         # The closure check reports a fix that did not work; the first reviewer reports everything else.
         first, closing = passes[0]["review_pass_id"], next((row["review_pass_id"] for row in passes if row["perspective"] in (CLOSURE, CHANGES)), None)
-        found = [(mark, closing if mark == "r" else first, f"review_pass:{closing if mark == 'r' else first}:finding-{place}")
+        found = [(mark, closing if mark in "rR" else first, f"review_pass:{closing if mark in 'rR' else first}:finding-{place}")
                  for place, mark in enumerate(marks, 1)]
         tuples = []
         for index, review_pass in enumerate(passes):
@@ -138,8 +139,8 @@ def build(history, acceptance=False, size="small"):
             reason = "person_request" if "p" in spec else "incomplete_coverage" if replaced else "changed_files"
             reasons.append({"round": number, "reason": reason, "evidence_ref": f"batch-{number - 1}", "detail": f"Reason for round {number}."})
         for place, (mark, owner, finding_id) in enumerate(found, 1):
-            if mark == "r":
-                item = summary["fixed_items"][-1]
+            if mark in "rR":
+                item = [item for item in summary["fixed_items"] if mark == "r" or item["severity"] == "must-fix"][-1]
                 row = next(row for row in summary["aggregation_ledger"] if row["aggregate_finding_id"] == item["aggregate_finding_id"])
                 if last:
                     open_again(summary, item, finding_id, owner)
@@ -165,7 +166,7 @@ def build(history, acceptance=False, size="small"):
                 summary["closure_results"].append({"aggregate_finding_id": aggregate, "status": "verified_closed", "evidence": "src/api.js:12"})
             if mark == "m":
                 record["review_finding_rule_distillation"].append(distillation(aggregate))
-        fixed_now = not last and any(mark in "smr" for mark in marks)
+        fixed_now = not last and any(mark in "smrR" for mark in marks)
         version += fixed_now
         if whole:
             base = {"batch_id": batch, "manifest": items}
@@ -245,6 +246,7 @@ GOOD = {
     "third-changes-round-on-request": "Ws Ws Cs Cs Cp",
     "whole-round-on-request": "Ws Ws Cs Cs Wp",
     "requested-round-after-a-clean-one": "Ws Ws C Csp C",
+    "clean-changes-round-starts-the-count-again": "Ws Ws Cs C Csp C",
     "earlier-whole-round-stays-complete": "Wm W",
     "second-round-on-request": "W Wp",
     "merge-after-two-whole-rounds": "Ws W^s Ws C",
@@ -285,6 +287,8 @@ BAD_HISTORY = {
     "third-changes-round-without-request": ("third-changes-round-on-request", "Ws Ws Cs Cs C"),
     "third-changes-round-with-an-unfinished-one-between": ("third-changes-round-on-request", "Ws Ws Cs C! Cs C"),
     "third-changes-round-with-a-point-deferred": ("third-changes-round-on-request", "Ws Ws Cs Co C"),
+    "third-changes-round-with-a-nit-next-to-the-point": ("third-changes-round-on-request", "Ws Ws Cs Csn C"),
+    "changes-round-after-a-requested-one-with-a-point": ("third-changes-round-on-request", "Ws Ws Cs Cs Csp C"),
     "third-changes-round-before-a-merge": ("merge-after-the-second-changes-round", "Ws W^s Cs Cs C W"),
     "whole-round-after-the-limit-without-request": ("whole-round-on-request", "Ws Ws Cs Cs W"),
     "request-named-although-something-was-fixed": ("second-round-on-request", "Ws Wp"),
@@ -343,8 +347,8 @@ def unread_in_base(record):
     summary["coverage_ledger"] = [row for row in summary["coverage_ledger"] if (row["batch_id"], row["scope_item_id"]) != ("batch-2", "rules")]
 
 
-def credit(record, number):
-    final(record)["fixed_items"][0]["fixed_in_round"] = number
+def credit(record, number, place=0):
+    final(record)["fixed_items"][place]["fixed_in_round"] = number
 
 
 def unknown_source(record):
@@ -409,6 +413,15 @@ def same_reviewer_names(record):
     """Every round uses the same names for its reviewers, so only the finding ids tell the rounds apart."""
     text = re.sub(r"round-(\d+)-(\w+):finding-", r"\2:finding-\1-", json.dumps(record))
     return json.loads(re.sub(r"round-\d+-(\w+)", r"\1", text))
+
+
+def same_id_again(record):
+    """The finding that came back has the id of its first report."""
+    first, again = next(row["source_finding_ids"] for row in final(record)["aggregation_ledger"] if len(row["source_finding_ids"]) == 2)
+    record = json.loads(json.dumps(record).replace(again, first))
+    for row in final(record)["aggregation_ledger"] + record["closure"]:
+        row["source_finding_ids"] = list(dict.fromkeys(row["source_finding_ids"]))
+    return record
 
 
 def move_leftover(record):
@@ -506,7 +519,10 @@ def main():
     good["stall-stops-with-must-fix-open"] = build("Ws Ws Cm")
     for name, history in (("stopped", "W~ Ws Ws C"), ("unfinished", "W! Ws Ws C"), ("requested", "W Wsp Ws C")):
         good[f"finding-reported-again-after-a-{name}-round"] = reported_in_round_1_too(build(history))
-    good["same-reviewer-names-in-every-round"] = same_reviewer_names(build("Ws Ws Cm Ws C! C"))
+    # With the same names in every round, a finding that an unfinished reviewer lost fits several unfinished rounds.
+    for name, history in (("in-every-round", "Ws Ws Cm Ws C! C"), ("and-a-lost-must-fix", "Ws Ws C!m Ws C! C"),
+                          ("and-a-lost-must-fix-that-comes-back", "Ws Ws C!m Ws C! CR W")):
+        good[f"same-reviewer-names-{name}"] = same_reviewer_names(build(history))
     good["should-fix-that-comes-back-as-must-fix-stops-the-review"] = build("Ws Ws Cr")
     raise_open_finding(good["should-fix-that-comes-back-as-must-fix-stops-the-review"])
     decision = {
@@ -527,6 +543,10 @@ def main():
         change(bad[name])
     bad["changes-round-after-must-fix-of-the-spec-check"] = build("W Wmp C")
     spec_finding(bad["changes-round-after-must-fix-of-the-spec-check"])
+    bad["changes-round-after-a-lost-must-fix-with-the-same-names"] = same_reviewer_names(build("Ws Ws C!m Cr Ws C! C"))
+    bad["changes-round-after-a-must-fix-that-comes-back-under-its-id"] = same_id_again(same_reviewer_names(build("Ws Ws Cm Cr W")))
+    bad["fix-credited-to-an-unfinished-round-of-the-same-reviewer"] = same_reviewer_names(build("Ws Ws Cs C!s C"))
+    credit(bad["fix-credited-to-an-unfinished-round-of-the-same-reviewer"], 4, place=2)
     bad["hand-over-with-must-fix-open"] = build("Ws Ws Cm")
     bad["hand-over-with-must-fix-only-among-the-findings"] = copy.deepcopy(bad["hand-over-with-must-fix-open"])
     forgotten_point(bad["hand-over-with-must-fix-only-among-the-findings"])

@@ -180,7 +180,14 @@ module ReviewRounds
     end
 
     def found_in?(finding, round)
-      finding.fixed_in == round.number || finding.ledger_ids.any? { |id| reported?(id, round) }
+      finding.fixed_in == round.number || finding.ledger_ids.any? do |id|
+        round.finding_ids.include?(id) || rounds_that_may_have_reported(id, finding.fixed_in) == [round]
+      end
+    end
+
+    # With the same reviewer names in every round a lost id fits several rounds, and the record does not say which one.
+    def rounds_that_may_have_reported(finding_id, last_number)
+      @rounds.first(last_number || @rounds.length).select { |round| reported?(finding_id, round) }
     end
 
     # A finding that had to be fixed twice has source ids from more than one round.

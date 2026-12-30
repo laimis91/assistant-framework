@@ -163,7 +163,7 @@ handoffs:
         type: object
         required: true
         description: "The material available to review, captured as a scope snapshot rather than assuming a diff"
-        validation: "Includes the reviewed source-bound reduced-testing criteria and evidence refs when applicable. Non-empty and immutable for one batch; recompute the current scope-manifest/content identity at the response barrier and immediately before final exit. Any mismatch while the batch runs invalidates it. The review's own fixes leave a finished batch as it is; any other later change, such as a merge or new work, invalidates the last whole round, and every other finished batch keeps its status. Every mismatch blocks CLEAN or ISSUES_FIXED until a later batch covers the new content."
+        validation: "Includes the reviewed source-bound reduced-testing criteria and evidence refs when applicable. Non-empty and immutable for one batch; recompute the current scope-manifest/content identity at the response barrier and immediately before final exit. Any mismatch while the batch runs invalidates it. The review's own fixes leave a finished batch as it is; any other later change, such as a merge or new work, invalidates the last whole round when that one finished, and every other batch keeps its status. Every mismatch blocks CLEAN or ISSUES_FIXED until a later batch covers the new content."
         object_fields:
           - name: kind
             type: enum
