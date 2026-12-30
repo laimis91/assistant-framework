@@ -56,7 +56,8 @@ new, and then to report once.
   of `reviewed_scope`. The sweep is then incomplete and its findings are kept. The orchestrator states this in each
   reviewer's dispatch, because reviewers do not load the exhaustive-review reference.
 - **R-EX-5. Confirm.** After each sweep the orchestrator checks every finding in the code at file:line. It is confirmed,
-  refuted with counter-evidence, or not confirmed with the missing fact. Only confirmed findings count for R-EX-6.
+  refuted with counter-evidence, or not confirmed with the missing fact. Only confirmed findings count for R-EX-6,
+  a remark that the lead raised to a finding ([R-BR-6](review-briefs-and-remarks.md)) included.
 - **R-EX-6. Stop.** A finding is new when no finding confirmed before this sweep has the same place and the same
   failure, also when an earlier sweep mentioned it only as an Observation or as a remark inside another finding. The
   orchestrator matches every confirmed must-fix and should-fix finding of the sweep one by one before it decides. The

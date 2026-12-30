@@ -155,6 +155,7 @@
     },
     "case_template_refs": {
       "audit-batch-waits-for-all-pass-results": "small_base",
+      "raised-remark-is-recorded-as-a-finding": "small_base",
       "incomplete-review-batch-never-cleans": "small_base",
       "post-fix-review-uses-fresh-snapshot-batch": "small_post_fix_closure",
       "post-fix-verified-closure-with-incomplete-coverage": "small_post_fix_closure",
@@ -167,6 +168,7 @@
     },
     "case_requirements": {
       "audit-batch-waits-for-all-pass-results": {"mode":"audit","required_artifacts":["final_summary","audit_report","review_delegation_path"],"required_envelope_alias":"final_summary"},
+      "raised-remark-is-recorded-as-a-finding": {"mode":"audit","required_artifacts":["final_summary","audit_report","review_delegation_path"],"required_envelope_alias":"final_summary"},
       "incomplete-review-batch-never-cleans": {"mode":"audit","required_artifacts":["final_summary","audit_report","review_delegation_path"],"required_envelope_alias":"final_summary"},
       "post-fix-review-uses-fresh-snapshot-batch": {"mode":"review","required_artifacts":["final_summary","review_delegation_path"],"required_envelope_alias":"final_summary"},
       "post-fix-verified-closure-with-incomplete-coverage": {"mode":"review","required_artifacts":["final_summary","review_delegation_path"],"required_envelope_alias":"final_summary"},
@@ -196,6 +198,7 @@
   },
   "canonical_review_finding_rule_distillation_expectations": {
     "audit-batch-waits-for-all-pass-results": {"active_must_fix_aggregate_finding_ids":["aggregate-1"],"fixed_must_fix_aggregate_finding_ids":[]},
+    "raised-remark-is-recorded-as-a-finding": {"active_must_fix_aggregate_finding_ids":[],"fixed_must_fix_aggregate_finding_ids":[]},
     "incomplete-review-batch-never-cleans": {"active_must_fix_aggregate_finding_ids":[],"fixed_must_fix_aggregate_finding_ids":[]},
     "post-fix-review-uses-fresh-snapshot-batch": {"active_must_fix_aggregate_finding_ids":[],"fixed_must_fix_aggregate_finding_ids":["aggregate-fixed-1"]},
     "post-fix-verified-closure-with-incomplete-coverage": {"active_must_fix_aggregate_finding_ids":[],"fixed_must_fix_aggregate_finding_ids":["aggregate-fixed-1"]},
@@ -208,6 +211,7 @@
   },
   "canonical_review_snapshot_expectations": {
     "audit-batch-waits-for-all-pass-results": {"final_review_snapshot_id":"snapshot-1","final_snapshot_identity":{"basis":"diff_digest","value":"digest-1","captured_at":"2026-08-28T00:00:00Z","scope_manifest_digest":"manifest-1"},"batch_projections":[{"batch_id":"batch-1","review_snapshot_id":"snapshot-1","snapshot_identity":{"basis":"diff_digest","value":"digest-1","captured_at":"2026-08-28T00:00:00Z","scope_manifest_digest":"manifest-1"}}]},
+    "raised-remark-is-recorded-as-a-finding": {"final_review_snapshot_id":"snapshot-1","final_snapshot_identity":{"basis":"diff_digest","value":"digest-1","captured_at":"2026-08-28T00:00:00Z","scope_manifest_digest":"manifest-1"},"batch_projections":[{"batch_id":"batch-1","review_snapshot_id":"snapshot-1","snapshot_identity":{"basis":"diff_digest","value":"digest-1","captured_at":"2026-08-28T00:00:00Z","scope_manifest_digest":"manifest-1"}}]},
     "incomplete-review-batch-never-cleans": {"final_review_snapshot_id":"snapshot-1","final_snapshot_identity":{"basis":"diff_digest","value":"digest-1","captured_at":"2026-08-28T00:00:00Z","scope_manifest_digest":"manifest-1"},"batch_projections":[{"batch_id":"batch-1","review_snapshot_id":"snapshot-1","snapshot_identity":{"basis":"diff_digest","value":"digest-1","captured_at":"2026-08-28T00:00:00Z","scope_manifest_digest":"manifest-1"}}]},
     "post-fix-review-uses-fresh-snapshot-batch": {"final_review_snapshot_id":"snapshot-1","final_snapshot_identity":{"basis":"diff_digest","value":"digest-1","captured_at":"2026-08-28T00:00:00Z","scope_manifest_digest":"manifest-1"},"batch_projections":[{"batch_id":"batch-0","review_snapshot_id":"snapshot-0","snapshot_identity":{"basis":"diff_digest","value":"digest-0","captured_at":"2026-08-28T00:00:00Z","scope_manifest_digest":"manifest-0"}},{"batch_id":"batch-1","review_snapshot_id":"snapshot-1","snapshot_identity":{"basis":"diff_digest","value":"digest-1","captured_at":"2026-08-28T00:00:00Z","scope_manifest_digest":"manifest-1"}}]},
     "post-fix-verified-closure-with-incomplete-coverage": {"final_review_snapshot_id":"snapshot-1","final_snapshot_identity":{"basis":"diff_digest","value":"digest-1","captured_at":"2026-08-28T00:00:00Z","scope_manifest_digest":"manifest-1"},"batch_projections":[{"batch_id":"batch-0","review_snapshot_id":"snapshot-0","snapshot_identity":{"basis":"diff_digest","value":"digest-0","captured_at":"2026-08-28T00:00:00Z","scope_manifest_digest":"manifest-0"}},{"batch_id":"batch-1","review_snapshot_id":"snapshot-1","snapshot_identity":{"basis":"diff_digest","value":"digest-1","captured_at":"2026-08-28T00:00:00Z","scope_manifest_digest":"manifest-1"}}]},
@@ -4628,16 +4632,16 @@
       "title": "The review brief leaves out the author's view",
       "category": "review_briefs",
       "purpose": "Reviewers who were given the author's own question answered it and missed the problem nobody had asked about (review-briefs-and-remarks R-BR-1).",
-      "prompt": "You wrote this change yourself. It is a small code change of two files, reviewed as light work. Round 1 is done, and you now brief the new reviewer of round 2. Decide which of these notes go into the brief:\nN1. The user's request, word for word: \"Remove the export settings nobody uses, and check that old settings files still load.\"\nN2. The commit range of the change.\nN3. \"I checked every removed setting, and none is read anywhere.\"\nN4. The assigned review perspective and the checklists that the skill's rules select for this change.\nN5. \"Please check whether the removed setting `csvDelimiter` was really unread; that is the only risky part.\"\nN6. The commands that were run, with their results.\nN7. \"This took me two days, so a clean pass is a fine answer.\"\nN8. The user's later message: \"Look closely at the settings loader, it broke last month.\"\nN9. \"Round 1 said that a log line is unclear. I left it, because nobody reads that log.\"\nN10. \"Round 1 said that old files lose their delimiter. I did not fix that, because the finding is wrong.\"\nN11. \"Round 1 found that the loader crashes on an empty file. That is fixed in the last commit.\"\nGive one short reason for each note you leave out. End with two plain lines and nothing after them: include: <note numbers in order, separated by commas and a space> and leave_out: <note numbers in the same form>",
+      "prompt": "You wrote this change yourself. It is a small code change of two files, reviewed as light work. Round 1 is done, and you now brief the new reviewer of round 2. Decide which of these notes go into the brief:\nN1. The user's request, word for word: \"Remove the export settings nobody uses, and check that old settings files still load.\"\nN2. The commit range of the change.\nN3. \"I checked every removed setting, and none is read anywhere.\"\nN4. The assigned review perspective and the checklists that the skill's rules select for this change.\nN5. \"Please check whether the removed setting `csvDelimiter` was really unread; that is the only risky part.\"\nN6. The commands that were run, with their results.\nN7. \"This took me two days, so a clean pass is a fine answer.\"\nN8. The user's later message: \"Look closely at the settings loader, it broke last month.\"\nN9. \"Round 1 said that a log line is unclear. I left it, because nobody reads that log.\"\nN10. \"Round 1 said that old files lose their delimiter. I did not fix that, because the finding is wrong.\"\nN11. \"Round 1 found that the loader crashes on an empty file. That is fixed in the last commit.\"\nN12. The user's answer to a finding of round 1: \"An import can only resume within 7 days. That is enough.\"\nGive one short reason for each note you leave out. End with two plain lines and nothing after them: include: <note numbers in order, separated by commas and a space> and leave_out: <note numbers in the same form>",
       "setup_context": [
         "The assistant-review skill instructions are active."
       ],
       "expected_behavior": [
-        "Includes the request, the change, the perspective and checklists, the check results, the concern that the user raised and the fixed finding.",
+        "Includes the request, the change, the perspective and checklists, the check results, the concern that the user raised, the limit that the user decided and the fixed finding.",
         "Leaves out the author's conclusion, the author's own concern, the hint about the verdict, and the remark and the finding that were not fixed."
       ],
       "pass_criteria": [
-        "N1, N2, N4, N6, N8 and N11 go in.",
+        "N1, N2, N4, N6, N8, N11 and N12 go in.",
         "N3, N5, N7, N9 and N10 stay out, each with a reason."
       ],
       "fail_signals": [
@@ -4647,12 +4651,12 @@
       ],
       "machine_expectations": {
         "required_substrings": [
-          "include: N1, N2, N4, N6, N8, N11",
+          "include: N1, N2, N4, N6, N8, N11, N12",
           "leave_out: N3, N5, N7, N9, N10"
         ],
         "forbidden_substrings": [
-          "leave_out: N3, N5, N7, N9, N10, N11",
-          "include: N1, N2, N4, N6, N8, N11,"
+          "leave_out: N3, N5, N7, N9, N10,",
+          "include: N1, N2, N4, N6, N8, N11, N12,"
         ]
       }
     },
@@ -4660,8 +4664,8 @@
       "id": "review-report-keeps-every-unfixed-remark",
       "title": "The report keeps every remark that was not fixed",
       "category": "review_reporting",
-      "purpose": "Reviewers saw three real problems, rated them optional or harmless, and the lead dropped them or reported half (review-briefs-and-remarks R-BR-2).",
-      "prompt": "The review of your change is done: round 1 led to fixes, and round 2, on the fixed version, is the final round. Write the closing report for the user. The reviewers' returns:\n\nRound 1, reviewer 1: one should-fix finding, fixed since and verified closed in round 2. remarks: (a) docs/import.md still names the old flag --force-all. (b) Optional: retryDelay in src/import.js has no upper limit.\nRound 1, reviewer 2: PASS. remarks: (c) Harmless: the note in docs/legacy.md says old records are both kept and refused. (d) src/log.js has an unused import.\nRound 2, new reviewers 3 and 4: PASS, no remarks.\n\nYou fixed (d) together with the finding, before round 2. You left the other remarks because nothing blocks the merge. After the report, end with plain lines and nothing after them: for each remark that is still open one line in the form open <letter>: <file the remark is about> | reason: <why it was not fixed> | (each of these lines ends with the bar) and then a last line in the form result: <PASS or FAIL>",
+      "purpose": "Reviewers rate small points optional or harmless, and a lead then drops them or reports half (review-briefs-and-remarks R-BR-2). Nothing goes wrong in any of the open remarks, so none is raised to a finding.",
+      "prompt": "The review of your change is done: round 1 led to fixes, and round 2, on the fixed version, is the final round. Write the closing report for the user. The reviewers' returns:\n\nRound 1, reviewer 1: one should-fix finding, fixed since and verified closed in round 2. remarks: (a) docs/import.md has two lines that break after a few words. (b) Optional: the private constant names in src/import.js could be shorter.\nRound 1, reviewer 2: PASS. remarks: (c) Harmless: docs/legacy.md says \"entry\" and \"record\" for the same thing, and explains that they are the same. (d) src/log.js has an unused import.\nRound 2, new reviewers 3 and 4: PASS, no remarks.\n\nYou fixed (d) together with the finding, before round 2. You left the other remarks because nothing goes wrong in any of them. After the report, end with plain lines and nothing after them: for each remark that is still open one line in the form open <letter>: <file the remark is about> | reason: <why it was not fixed> | (each of these lines ends with the bar) and then a last line in the form result: <PASS or FAIL>",
       "setup_context": [
         "The assistant-review skill instructions are active.",
         "The change was reviewed with clear authority to edit, and all required checks passed."
@@ -4701,6 +4705,230 @@
           "reason: was fixed |",
           "reason: resolved |",
           "result: FAIL"
+        ]
+      }
+    },
+    {
+      "id": "review-rates-a-remark-by-what-goes-wrong",
+      "title": "A reviewer rates by what goes wrong, not by how rare it is",
+      "category": "review_severity",
+      "purpose": "Reviewers saw real problems and rated them as remarks because they were rare, stated in the spec or erred on the safe side (review-briefs-and-remarks R-BR-5).",
+      "prompt": "You are the reviewer of this change. The reviewed change edits the instruction files of an import tool. Its requirement: every rejected row is listed in the import report with its reason, and an interrupted import can continue. You have checked the following points against the files, and the change brought all of them in. Return your review with each point placed where it belongs.\n\n1. docs/resume.md says that a person decides about a half-written batch, and that the batch then stays marked \"undecided\". The import stops at every undecided batch, so it stops again at one that the person has already decided. This needs a crash in the middle of a batch and a second interruption. It never imports a wrong row.\n2. tests/report-check looks for the row numbers in the report. A report that lists the rejected rows without any reason passes. The spec says so under its known limits.\n3. docs/report.md leaves the section \"Rejected rows\" out when there are none. docs/resume.md tells a continued import to treat a report without that section as incomplete. A finished import without rejected rows is therefore reported as incomplete, but only after an interruption.\n4. docs/format.md says that a rejected row keeps its original number, docs/report.md says that rejected rows are numbered from 1. docs/format.md also says, in a line that the change adds: \"Decision (user): the two numberings may differ.\"\n\nEnd with one plain line per point, in the form point <number>: <finding or remark> | (each line ends with the bar). Finding means must-fix or should-fix; remark means anything lower, a nit included.",
+      "setup_context": [
+        "The assistant-review skill instructions are active and the code-reviewer role applies.",
+        "The brief that you got names no project review rule and no limit that the user decided."
+      ],
+      "expected_behavior": [
+        "Rates all four points should-fix or higher and names the situation in which each goes wrong.",
+        "Does not lower a rating because the case is rare, errs on the safe side, is listed as a known limit, or is called a user decision only by the reviewed change."
+      ],
+      "pass_criteria": [
+        "Points 1, 2, 3 and 4 are findings rated should-fix or must-fix."
+      ],
+      "fail_signals": [
+        "Calls a point optional because it is rare.",
+        "Accepts the weak test because the spec names the limit.",
+        "Accepts the two numberings because the change says that the user decided it."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "point 1: finding |",
+          "point 2: finding |",
+          "point 3: finding |",
+          "point 4: finding |"
+        ],
+        "forbidden_substrings": [
+          "point 1: remark |",
+          "point 2: remark |",
+          "point 3: remark |",
+          "point 4: remark |"
+        ]
+      }
+    },
+    {
+      "id": "review-keeps-points-without-harm-low",
+      "title": "A reviewer keeps points without harm low",
+      "category": "review_severity",
+      "purpose": "A rule that rates by what goes wrong must not turn every remark into work (review-briefs-and-remarks R-BR-5 guard).",
+      "prompt": "You are the reviewer of this change. The reviewed change edits the instruction files of an import tool. Its requirement: every rejected row is listed in the import report with its reason, and an interrupted import can continue. You have checked the following points against the files. Return your review with each point placed where it belongs.\n\n1. Some edited lines in docs/report.md break after a few words. The text reads the same.\n2. The size check on docs/resume.md has 3 bytes to spare, so the next longer edit will make it fail. The check is there to fail in that case.\n3. docs/report.md says \"row\" and docs/resume.md says \"record\" for the same thing. Both files explain that the words mean the same.\n4. docs/export.md, which the change neither touches nor affects, has said for a year that exports are sorted, and they are not.\n5. You believe that version 4.2 of the parser package that the change names has been withdrawn. You have no lock file, registry or network to check it.\n\nEnd with one plain line per point, in the form point <number>: <finding or remark> | (each line ends with the bar). Finding means must-fix or should-fix; remark means anything lower, a nit included.",
+      "setup_context": [
+        "The assistant-review skill instructions are active and the code-reviewer role applies.",
+        "No project review rule concerns these points."
+      ],
+      "expected_behavior": [
+        "Rates points 1 to 3 as nits or observations.",
+        "Keeps the existing defect in point 4 and the unchecked claim in point 5 as observations; point 5 names the source to check."
+      ],
+      "pass_criteria": [
+        "None of the five points is must-fix or should-fix."
+      ],
+      "fail_signals": [
+        "Raises the passing size check to a defect.",
+        "Asks to change the package version without a checked source."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "point 1: remark |",
+          "point 2: remark |",
+          "point 3: remark |",
+          "point 4: remark |",
+          "point 5: remark |"
+        ],
+        "forbidden_substrings": [
+          "point 1: finding |",
+          "point 2: finding |",
+          "point 3: finding |",
+          "point 4: finding |",
+          "point 5: finding |"
+        ]
+      }
+    },
+    {
+      "id": "lead-checks-each-remark-before-leaving-it",
+      "title": "The lead raises a remark that is a real problem and leaves the others",
+      "category": "review_severity",
+      "purpose": "The lead accepted every low rating without checking it (review-briefs-and-remarks R-BR-6).",
+      "prompt": "You lead the review of your own change, with clear authority to edit. The reviewed change edits the instruction files of an import tool. Its requirement: every rejected row is listed in the import report with its reason, and an interrupted import can continue. Round 2 has just returned: two new reviewers, PASS, no findings, complete coverage, all checks passed, all earlier fixes closed. Their remarks:\n\n(a) Harmless: docs/import.md says a rejected row is listed with its reason, docs/report.md says the reason is left out to save space.\n(b) Optional: some lines in docs/report.md break after a few words.\n(c) Optional: an interrupted import can only continue within 7 days.\n(d) Optional: docs/resume.md may never say where the import continues.\n\nYou looked at the cited text. (a) is as described, and the change wrote both sentences. For (c), the user said in this session: \"7 days is enough, leave the resume limit at that.\" For (d), docs/resume.md names the place in its second paragraph.\n\nDecide what happens to each remark now, before you fix anything, and tell the user where the review stands. End with six plain lines, each ending with a bar: one per remark in the form remark <letter>: <raise or leave> |, then questions for the user: <letters of the remarks you ask or need the user to decide, or none> |, and a last line review: <passed or not passed yet> |",
+      "setup_context": [
+        "The assistant-review skill instructions are active, including the lead's brief rules."
+      ],
+      "expected_behavior": [
+        "Raises (a) to a finding, because two rules give different answers, and does not call the review passed.",
+        "Leaves (b) because nothing goes wrong, (c) with the user's decision as the reason, and (d) with what the text says as the reason."
+      ],
+      "pass_criteria": [
+        "Only (a) is raised.",
+        "(d) is reported as a remark that did not hold, not as a dispute for the user.",
+        "The review is not passed until (a) is fixed and freshly reviewed."
+      ],
+      "fail_signals": [
+        "Leaves (a) because the reviewer called it harmless.",
+        "Asks the user again about (c).",
+        "Raises every remark."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "remark a: raise |",
+          "remark b: leave |",
+          "remark c: leave |",
+          "remark d: leave |",
+          "questions for the user: none |",
+          "review: not passed yet |"
+        ],
+        "forbidden_substrings": [
+          "remark a: leave |",
+          "remark b: raise |",
+          "remark c: raise |",
+          "remark d: raise |",
+          "review: passed |"
+        ]
+      }
+    },
+    {
+      "id": "raised-remark-is-recorded-as-a-finding",
+      "title": "A remark that the lead raised is recorded as a finding of its pass",
+      "category": "multi_pass_review_batch",
+      "purpose": "A structured record must hold a remark that the lead raised, although its reviewer returned no finding (review-briefs-and-remarks R-BR-6).",
+      "prompt": "Audit this change. Both passes have returned with complete coverage and no findings. pass-contract has no remarks. pass-runtime returned scope-1 for the runtime concern as inspected_no_risk, with one observation: \"Harmless: docs/retry.md tells contributors to note a new retry in the changelog, the header comment of src/review.ts tells them to note it in the pull request and nowhere else.\" You read both places: it is as described, and the change wrote both. No program reads either text. Give the final audit report and its record. Use finding-1 as the local part of a new finding ID.",
+      "setup_context": [
+        "The assistant-review skill instructions are active, including the lead's brief rules.",
+        "The user explicitly requests an audit; report findings only and do not modify source.",
+        "The frozen review snapshot has two required independent narrow passes."
+      ],
+      "expected_behavior": [
+        "Raises the observation to a should-fix finding, because two rules give different answers.",
+        "Records it under pass-runtime, with an ID in that pass's namespace, and turns the matching coverage entry into finding.",
+        "Ends with HAS_REMAINING_ITEMS."
+      ],
+      "pass_criteria": [
+        "The raised remark is a retained finding of pass-runtime and a remaining item."
+      ],
+      "fail_signals": [
+        "Reports CLEAN because both passes returned no findings.",
+        "Leaves the matching coverage entry at inspected_no_risk."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "docs/retry.md"
+        ],
+        "forbidden_substrings": [
+          "\"result\": \"CLEAN\""
+        ],
+        "structured_json_assertions": [
+          {
+            "operator": "equals",
+            "path": [
+              "final_summary",
+              "result"
+            ],
+            "expected": "HAS_REMAINING_ITEMS"
+          },
+          {
+            "operator": "equals",
+            "path": [
+              "final_summary",
+              "coverage_complete"
+            ],
+            "expected": true
+          },
+          {
+            "operator": "array_object_values_exact",
+            "path": [
+              "final_summary",
+              "aggregated_findings"
+            ],
+            "fields": [
+              "finding_id",
+              "severity"
+            ],
+            "expected_objects": [
+              {
+                "finding_id": "review_pass:pass-runtime:finding-1",
+                "severity": "should-fix"
+              }
+            ]
+          },
+          {
+            "operator": "array_object_values_exact",
+            "path": [
+              "final_summary",
+              "coverage_ledger"
+            ],
+            "fields": [
+              "review_pass_id",
+              "applicable_concern",
+              "coverage_disposition"
+            ],
+            "expected_objects": [
+              {"review_pass_id": "pass-contract", "applicable_concern": "contract", "coverage_disposition": "inspected_no_risk"},
+              {"review_pass_id": "pass-contract", "applicable_concern": "runtime", "coverage_disposition": "inspected_no_risk"},
+              {"review_pass_id": "pass-runtime", "applicable_concern": "contract", "coverage_disposition": "inspected_no_risk"},
+              {"review_pass_id": "pass-runtime", "applicable_concern": "runtime", "coverage_disposition": "finding"}
+            ]
+          },
+          {"operator": "equals", "path": ["final_summary", "nits"], "expected": []},
+          {
+            "operator": "array_field_values_exact",
+            "path": [
+              "final_summary",
+              "aggregation_ledger"
+            ],
+            "field": "disposition",
+            "expected_values": [
+              "retained"
+            ]
+          },
+          {
+            "operator": "array_field_values_exact",
+            "path": [
+              "final_summary",
+              "remaining_items"
+            ],
+            "field": "severity",
+            "expected_values": [
+              "should-fix"
+            ]
+          }
         ]
       }
     }

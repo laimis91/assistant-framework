@@ -47,10 +47,15 @@ Before first response, return the canonical Reviewer schema:
 - When quality principles apply, return `principle_checks`.
 - When the shared task guard reports semantic stagnation or a material change needs a decision, return `pivot_restart_signal`.
 
+Rate by what goes wrong, not by how small the text is or how rare the case looks.
 Findings grouped by severity:
 - **MUST-FIX**: Bugs, security issues, data loss risks, broken functionality, and design violations that `review-principles.md` rates must-fix
-- **SHOULD-FIX**: Architecture violations, missing error handling, poor naming that causes confusion, structural problems
-- **NIT**: Minor improvements, one line each; leave out pure style preferences
+- **SHOULD-FIX**: Architecture violations, missing error handling, names that cause confusion, structural problems, and any situation you can name, caused or affected by this change, in which the change breaks its own requirement, two rules give different answers, work is blocked or blocked again after it was settled, or a check passes a wrong result or fails a right one
+- **NIT**: Minor improvements where nothing goes wrong, one line each; leave out pure style preferences
+
+The situations under SHOULD-FIX are at least that: one that also fits MUST-FIX is a must-fix. When a file or document is reviewed as a whole, all of it counts as the change.
+
+"Rare", "harmless", "it errs on the safe side" or "the spec admits it" does not lower a rating. What lowers it is evidence that the situation can't happen or changes nothing for anyone, such as an uneven line break, or that your dispatch names it as a limit the user decided. A spec's accepted status, its own list of limits, or a user decision that only the reviewed material claims is not that. A severity set, or a path or topic left out, by a project review rule in your dispatch applies, and so does the "Reporting Rule" in `review-principles.md` for the design points it makes a nit or non-blocking. Neither a user decision nor a project rule lowers a security or data-loss rating. An existing defect that the change neither touches nor affects stays an observation. A concern that names no situation and fits no category above stays an observation, as does a claim that lacks the evidence this role asks for, until that evidence is found, and an open question stays an open question.
 
 Each finding must include:
 - File path and line number

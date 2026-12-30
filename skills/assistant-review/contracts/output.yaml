@@ -229,7 +229,7 @@ artifacts:
     required: true
     condition: "structured review path; an ordinary compact light review records only its compact result"
     description: "The single summary presented to the user after the loop completes"
-    validation: "Must include rounds (positive integer), current final snapshot, the exact final_batch_plan, started batch summaries, obligation-level coverage ledger, aggregation ledger, aggregated findings, aggregate result, the evidence-bounded no-finding claim only when coverage is complete, additional-round evidence when rounds >= 2, fixed_items, remaining_items or coverage gaps when applicable, and nits, with every returned observation or nit of every round that was not fixed, before presenting review results. The current final batch snapshot_identity exactly equals final_snapshot_identity and its review_snapshot_id exactly equals final_review_snapshot_id. final_batch_plan exactly equals the current final review_batch topology and expected_passes, so required integration, architecture, security, and closure passes cannot be omitted before CLEAN. Recompute the result and rubric from the complete aggregated union after the response barrier, never from an early pass result. Historical batches remain accountable but only the current final snapshot requires complete replacement coverage for CLEAN or ISSUES_FIXED."
+    validation: "Must include rounds (positive integer), current final snapshot, the exact final_batch_plan, started batch summaries, obligation-level coverage ledger, aggregation ledger, aggregated findings, aggregate result, the evidence-bounded no-finding claim only when coverage is complete, additional-round evidence when rounds >= 2, fixed_items, remaining_items or coverage gaps when applicable, and nits, with every returned observation or nit of every round that was not fixed or raised to a finding by the lead, before presenting review results. The current final batch snapshot_identity exactly equals final_snapshot_identity and its review_snapshot_id exactly equals final_review_snapshot_id. final_batch_plan exactly equals the current final review_batch topology and expected_passes, so required integration, architecture, security, and closure passes cannot be omitted before CLEAN. Recompute the result and rubric from the complete aggregated union after the response barrier, never from an early pass result. Historical batches remain accountable but only the current final snapshot requires complete replacement coverage for CLEAN or ISSUES_FIXED."
     object_fields:
       - name: reviewed_scope
         type: string[]
@@ -418,13 +418,13 @@ artifacts:
             type: enum
             required: true
             enum_values: [inspected_no_risk, finding, incomplete]
-            validation: "Preserves the Reviewer coverage outcome. Only the id of an open question leaves the entry; an entry with no other finding becomes inspected_no_risk. coverage_status=complete requires inspected_no_risk or finding; incomplete or invalidated requires incomplete."
+            validation: "Preserves the Reviewer coverage outcome. Only the id of an open question leaves the entry; an entry with no other finding becomes inspected_no_risk. A remark that the lead raised to a finding turns its matching inspected_no_risk entry into finding; an incomplete entry stays incomplete. coverage_status=complete requires inspected_no_risk or finding; incomplete or invalidated requires incomplete."
           - name: finding_ids
             type: string[]
             required: conditional
             condition: "coverage_disposition == finding"
             min_items: 1
-            validation: "Exact Reviewer coverage_entries.finding_ids for this tuple, without the id of an open question; every id is retained in aggregation provenance or an aggregate finding. Absent unless coverage_disposition=finding."
+            validation: "Exact Reviewer coverage_entries.finding_ids for this tuple, without the id of an open question and with the id of a remark that the lead raised to a finding; every id is retained in aggregation provenance or an aggregate finding. Absent unless coverage_disposition=finding."
           - name: coverage_gap_id
             type: string
             required: conditional
@@ -486,7 +486,7 @@ artifacts:
       - name: aggregation_ledger
         type: object[]
         required: true
-        description: "Post-barrier disposition for every pass finding, coverage gap, and historically aggregated finding fixed during this session; empty for a genuinely clean complete batch with no session fixes and no finding at all, whether returned or from pre_batch_findings. A nit, or a returned finding that is recorded as an open question, leaves an entry."
+        description: "Post-barrier disposition for every pass finding, every remark the lead raised to a finding (except one for which no pass of the batch has a complete matching coverage entry, which goes in remaining_items), coverage gap, and historically aggregated finding fixed during this session; empty for a genuinely clean complete batch with no session fixes and no finding at all, whether returned or from pre_batch_findings. A nit, or a returned finding that is recorded as an open question, leaves an entry."
         object_fields:
           - name: source_provenance
             type: object[]
@@ -583,7 +583,7 @@ artifacts:
             type: enum
             required: true
             enum_values: [must-fix, should-fix, nit]
-            validation: "For a conservative merge, use the strongest source severity: must-fix > should-fix > nit."
+            validation: "For a conservative merge, use the strongest source severity: must-fix > should-fix > nit. A remark that the lead raised has the raised severity."
           - name: description
             type: string
             required: true
@@ -685,7 +685,7 @@ artifacts:
         type: object[]
         required: false
         condition: "result == HAS_REMAINING_ITEMS"
-        description: "Items left at the end: every must-fix and should-fix finding of an audit, a should-fix deferred with a reason, unresolved items at shared semantic stagnation or an actual authority/resource blocker, or a finding disputed under FIX_STEP F_FINDING_CONFIRMATION (refuted or not confirmable against the code, so left unedited). A lost decision not to fix a finding, known only from its number, is one such item: severity must-fix because it is unknown, file 'unknown'. Once the user settles it, reason_unresolved names the settlement and its date, and it is not asked again"
+        description: "Items left at the end: every must-fix and should-fix finding of an audit, a should-fix deferred with a reason, unresolved items at shared semantic stagnation or an actual authority/resource blocker, a finding disputed under FIX_STEP F_FINDING_CONFIRMATION (refuted or not confirmable against the code, so left unedited), or a remark that the lead raised and for which no pass of the batch has a complete matching coverage entry. A lost decision not to fix a finding, known only from its number, is one such item: severity must-fix because it is unknown, file 'unknown'. Once the user settles it, reason_unresolved names the settlement and its date, and it is not asked again"
         object_fields:
           - name: severity
             type: enum
@@ -709,7 +709,7 @@ artifacts:
       - name: nits
         type: object[]
         required: true
-        description: "Reviewer remarks that were not fixed, from every round, optional ones and observations included; each description ends with the reason. When those of an earlier round are unknown, one entry with file 'none' says so"
+        description: "Reviewer remarks that were not fixed, from every round, optional ones and observations included, except one that the lead raised to a finding; each description ends with the reason. When those of an earlier round are unknown, one entry with file 'none' says so"
         object_fields:
           - name: file
             type: string

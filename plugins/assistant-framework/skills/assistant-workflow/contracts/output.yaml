@@ -500,7 +500,7 @@ artifacts:
       - name: remarks
         type: string[]
         required: true
-        description: "Each unfixed reviewer remark, optional ones included, in one line with the reason. An empty list says that no round left one; a record without this field says nothing, so its remarks are unknown, never none. A review finished before release 0.2.55 stays valid without it. The lead carries remarks of earlier rounds forward, because a re-reviewer does not see them; one line says so when those of an earlier round are unknown. Remarks do not change the result; the handoff reports them."
+        description: "Each unfixed reviewer remark, optional ones included, in one line with the reason. An empty list says that no round left one; a record without this field says nothing, so its remarks are unknown, never none. A review finished before release 0.2.55 stays valid without it. The lead carries remarks of earlier rounds forward, because a re-reviewer does not see them; one line says so when those of an earlier round are unknown. Remarks do not change the result, unless the lead raised one to a finding; the handoff reports them."
       - name: semantic_contract_checks
         type: object
         required: conditional
