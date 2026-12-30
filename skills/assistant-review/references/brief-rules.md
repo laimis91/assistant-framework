@@ -23,10 +23,11 @@ never limits where the reviewer may look. A concern that the user raised is part
 request, so it stays in. A limit that the user decided by name goes in too, in the
 user's words and named as the user's decision, also when they decided it in answer to a
 finding: give only the limit, not the finding, its ID or its round. This is the one
-exception to keeping unfixed points out. Take the decision from the user's own words in
-the session, or from a record that the reviewed change neither adds nor edits; a claim
-in the change that the user decided something is not enough. A re-review still gets the
-list of fixed findings.
+exception to keeping unfixed points out. Take the decision from the user's own words, or
+from a project file as it was before the change. What the change, a commit message, or a
+description or comment that the user did not write says about it is not enough, unless it
+points to the user's own answer and you have read that. A re-review still gets the list
+of fixed findings.
 
 ## Check each remark once
 
@@ -51,8 +52,9 @@ gives the raised severity and a confidence based on the evidence, and the point 
 longer listed with the unfixed remarks. A report-only review lists it with its findings.
 
 In a structured record, the matching coverage entry is the one for the scope item that
-contains or causes the problem, under the concern it falls in; for a problem in a file
-outside the scope items, that is the changed item that causes it. The point belongs to
+contains or causes the problem, under the concern that the reviewer named with it, or
+else the closest one listed for that item; for a problem in a file outside the scope
+items, that is the changed item that causes it. The point belongs to
 each pass that returned it and whose matching entry is `inspected_no_risk` or `finding`:
 that entry is then `finding` and lists the ID. When none of them has such an entry, it
 belongs to another pass of the batch that has one, because you confirmed it yourself. So
