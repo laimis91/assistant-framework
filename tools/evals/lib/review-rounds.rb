@@ -25,7 +25,7 @@ module ReviewRounds
       found = []
       found << "#{flag} true requires #{@scope_sizes.join('/')} scope_size" unless @scope_sizes.include?(scope_size)
       found << "#{flag} true requires discovery_pass_count 1" unless topology["discovery_pass_count"] == 1
-      found << "closure_verification_required must be false when #{flag} is true" unless topology["closure_verification_required"] == false
+      found << "closure_verification_required must be false for #{flag.tr('_', ' ')}" unless topology["closure_verification_required"] == false
       found
     end
 
@@ -62,11 +62,12 @@ module ReviewRounds
       own ? own.prior_finding_visibility : ["none"]
     end
 
+    # Each message starts with the topology field that is wrong.
     def problems
       kinds = SinglePassKind::ALL
       found = kinds.select { |kind| @topology.key?(kind.flag) && ![true, false].include?(@topology[kind.flag]) }
         .map { |kind| "#{kind.flag} must be boolean when present" }
-      found << "only one of #{kinds.map(&:flag).join(', ')} can be true" if @selected.length > 1
+      found << "#{@selected.map(&:flag).join(' and ')} cannot be true together" if @selected.length > 1
       @selected.each { |kind| found.concat(kind.problems(@topology, @scope_size)) }
       kinds.each do |kind|
         next if kind.base_fields.all? { |field| @topology.key?(field) == @selected.include?(kind) }

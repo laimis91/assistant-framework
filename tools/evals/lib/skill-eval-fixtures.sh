@@ -680,7 +680,7 @@ templates.each do |template_ref, template|
   # historical two-pass trivial/small batches and multi-pass plan reviews stay valid.
   discovery_key = %w[trivial small].include?(template["scope_size"]) ? "trivial_small" : template["scope_size"]
   round_plan = ReviewRounds::Plan.new(topology, template["scope_size"], canonical_perspectives.fetch(discovery_key))
-  round_plan.problems.each { |problem| fail_with.call("templates.#{template_ref}.topology: #{problem}") }
+  round_plan.problems.each { |problem| fail_with.call("templates.#{template_ref}.topology.#{problem}") }
   base_items = topology.fetch("base_scope_manifest", [])
   fail_with.call("templates.#{template_ref}.topology needs a nonblank base_batch_id and base_scope_manifest items with exactly scope_item_id, locator, content_digest, applicable_concerns") if topology.key?("base_batch_id") && !(nonblank.call(topology["base_batch_id"]) && base_items.is_a?(Array) && !base_items.empty? && base_items.all? { |item| item.is_a?(Hash) && item.keys.sort == %w[applicable_concerns content_digest locator scope_item_id] && %w[scope_item_id locator content_digest].all? { |field| nonblank.call(item[field]) } && nonblank_strings.call(item["applicable_concerns"]) } && base_items.map { |item| item["scope_item_id"] }.uniq.length == base_items.length)
   min_passes = round_plan.minimum_passes
