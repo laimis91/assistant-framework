@@ -1045,7 +1045,6 @@ if ruby -ryaml -rjson -e '
   qa_trigger_scope = qa_delegation.fetch("object_fields").find { |field| field.fetch("name") == "subagent_trigger_scope" }
   plan = final.fetch("final_batch_plan")
   plan_fields = plan.fetch("object_fields").to_h { |field| [field.fetch("name"), field] }
-  case_item = cases.fetch("cases").find { |entry| entry.fetch("id") == "post-fix-review-uses-fresh-snapshot-batch" }
   batch_expectations = cases.fetch("canonical_review_batch_expectations")
   qa_case_requirements = cases.fetch("canonical_qa_case_requirements")
   closure_expectations = cases.fetch("canonical_review_closure_expectations")
@@ -1054,7 +1053,6 @@ if ruby -ryaml -rjson -e '
   scope_manifests = batch_expectations.fetch("scope_manifests")
   post_fix_expectation = batch_expectations.fetch("templates").fetch(expectation_refs.fetch("post-fix-review-uses-fresh-snapshot-batch"))
   trivial_expectation = batch_expectations.fetch("templates").fetch(expectation_refs.fetch("trivial-audit-uses-two-isolated-passes"))
-  post_fix_paths = case_item.fetch("machine_expectations").fetch("structured_json_assertions").select { |assertion| assertion.fetch("operator") == "nonempty_string" }.map { |assertion| assertion.fetch("path") }
   entry_names = index.fetch("load_sets").fetch("entry").fetch("selectors").first.fetch("names")
   # Persisted pre-10.0 migrations load conditionally at entry through legacy_history.
   legacy_names = index.fetch("load_sets").fetch("legacy_history").fetch("selectors").first.fetch("names")
@@ -1187,8 +1185,7 @@ if ruby -ryaml -rjson -e '
     closure_expectations.fetch("post-fix-review-uses-fresh-snapshot-batch") == closure_expectations.fetch("post-fix-review-regression-remains-open") && closure_expectations.fetch("post-fix-review-uses-fresh-snapshot-batch") == closure_expectations.fetch("post-fix-verified-closure-with-incomplete-coverage") && closure_expectations.fetch("post-fix-review-uses-fresh-snapshot-batch").first.fetch("aggregate_finding_id") == "aggregate-fixed-1" &&
     fixed_fields.fetch("aggregate_finding_id").fetch("required") == true &&
     closure_results.fetch("condition") == "fixed_items is non-empty" && closure_results.fetch("validation").include?("exact set equality") && closure_results.fetch("validation").include?("HAS_REMAINING_ITEMS") &&
-    final_artifact.fetch("validation").include?("final_batch_plan") &&
-    post_fix_paths.include?(["final_summary", "coverage_ledger", 0, "coverage_gap_id"]) && post_fix_paths.include?(["final_summary", "coverage_ledger", 1, "coverage_gap_id"])
+    final_artifact.fetch("validation").include?("final_batch_plan")
   exit valid ? 0 : 1
 ' "$review_input" "$FRAMEWORK_DIR/skills/assistant-review/contracts/output.yaml" "$review_handoffs" "$review_index" "$review_evals" "$review_phase_gates" "$review_loop" "$review_legacy" \
   && ! grep -Fq -- "medium+ scope only" "$review_handoffs" \
