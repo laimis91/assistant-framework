@@ -884,7 +884,7 @@ artifacts:
       request/plan items are owned by that review's request_plan_reconciliation and
       are referenced, not restated. At completion, status must be PASS and
       required_fixes must be empty or fully resolved.
-    on_fail: "Cover the spec obligations in a fresh complete acceptance batch until status is PASS and required fixes are empty or resolved"
+    on_fail: "Cover the spec obligations in a fresh acceptance batch, whole or changes-only as assistant-review decides, until status is PASS and required fixes are empty or resolved"
     object_fields:
       - name: status
         type: enum

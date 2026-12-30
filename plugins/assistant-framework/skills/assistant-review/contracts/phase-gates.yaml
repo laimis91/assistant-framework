@@ -92,11 +92,11 @@ gates:
       - id: RS1
         check: "For every delegated scope: fresh Reviewer subagents were dispatched for every planned independent narrow pass (not reusing prior context)"
         condition: "subagent_execution_mode == delegated"
-        on_fail: "Plan a batch with at least two independent narrow passes (one light_contract_and_runtime pass for trivial/small light review, one plan_coverage_and_feasibility pass for plan review), then dispatch a new Reviewer subagent for every expected pass with the frozen snapshot and closure-verification list"
+        on_fail: "Plan a batch with at least two independent narrow passes (one light_contract_and_runtime pass for trivial/small light review, one plan_coverage_and_feasibility pass for plan review, one changes_since_whole_round pass for a changes-only round), then dispatch a new Reviewer subagent for every expected pass with the frozen snapshot and closure-verification list"
 
       - id: RS_BATCH_PLAN
-        check: "Every review round has one frozen-snapshot review_batch with canonical distinct discovery perspectives for scope_size (one assigned pass for trivial/small light review or plan review), matching discovery_pass_count and expected_passes, unique pass identifiers, non-empty assigned scope/coverage obligations, sibling-blind dispatch, and an orchestrator-owned pass_attempt_ledger"
-        on_fail: "Freeze the snapshot, derive expected_passes from canonical_discovery_perspectives rather than count alone, then withhold sibling findings. Outside trivial/small light review and plan review, a single broad model pass is not sufficient coverage."
+        check: "Every review round has one frozen-snapshot review_batch with canonical distinct discovery perspectives for scope_size (one assigned pass for trivial/small light review, plan review or a changes-only round), matching discovery_pass_count and expected_passes, unique pass identifiers, non-empty assigned scope/coverage obligations, sibling-blind dispatch, and an orchestrator-owned pass_attempt_ledger"
+        on_fail: "Freeze the snapshot, derive expected_passes from canonical_discovery_perspectives rather than count alone, then withhold sibling findings. Outside trivial/small light review, plan review and a changes-only round, a single broad model pass is not sufficient coverage."
 
       - id: RS1A
         check: "Every current Review v10 pass resolves fresh native creation, actor, handoff/source and context authority, disjoint from root/authors/prior reviewers; Codex fork_turns=none"
@@ -112,7 +112,7 @@ gates:
         on_fail: "Resolve reviewer_context only at pass start, rebuild the bounded bundle from dispatch_context_bundles, exclude untriggered checklist sections, and use the shared task guard for allowed transient/schema correction before terminal incomplete coverage."
 
       - id: RS2A
-        check: "Workflow-composed evidence_ref binds the canonical decision, current assessment, every due selected check and applicable due/executable binding result, exclusions, and source. Require it with passed results for due checks and after every source fix; source fixes invalidate the batch and forbid not_applicable. no_build_scope requires no required/occurred fix and no due selected or applicable due/executable binding check. Standalone review-fix requires build/tests, unless the reviewed material and every file the fixes changed are plain documents that cannot be built or tested (prose, specs, plans, tickets; never code, configuration or skill files); evidence_ref then points to the passed check that fits the document."
+        check: "Workflow-composed evidence_ref binds the canonical decision, current assessment, every due selected check and applicable due/executable binding result, exclusions, and source. Require it with passed results for due checks and after every source fix; a source fix ends the snapshot, needs a new batch and forbids not_applicable. no_build_scope requires no required/occurred fix and no due selected or applicable due/executable binding check. Standalone review-fix requires build/tests, unless the reviewed material and every file the fixes changed are plain documents that cannot be built or tested (prose, specs, plans, tickets; never code, configuration or skill files); evidence_ref then points to the passed check that fits the document."
         on_fail: "Block Reviewer dispatch. Resolve the carried selection and applicable binding constraints, run or reuse current successful evidence for every due check, and require a current evidence_ref after source fixes; use no_build_scope only under its exact workflow-composed condition."
 
       - id: RS2B
@@ -191,11 +191,11 @@ gates:
     exit_assertions:
 
       - id: EV1
-        check: "Decision is EXIT_CLEAN, EXIT_ISSUES_FIXED, EXIT_REMAINING_FINDINGS, EXIT_INCOMPLETE_COVERAGE, ESCALATE_PIVOT_RESTART, or CONTINUE. EXIT_REMAINING_FINDINGS is for complete coverage with must-fix or should-fix findings left, and its result is HAS_REMAINING_ITEMS; it is allowed only in audit, or in review-fix when each of them is a should-fix explicitly deferred with a reason. Nits do not affect it. An unfixed must-fix in review-fix is never a reason to select it. Escalation requires the shared task guard, an applicable material-change decision, or a finding disputed under FIX_STEP F_FINDING_CONFIRMATION; a dispute selects ESCALATE_PIVOT_RESTART only after the confirmed findings of its round are closure-checked, and the result is HAS_REMAINING_ITEMS; on the compact light workflow path the dispute stops the fix loop and the handoff asks the user, without that packet. Positive round ordinals have no cumulative ceiling."
+        check: "Decision is EXIT_CLEAN, EXIT_ISSUES_FIXED, EXIT_REMAINING_FINDINGS, EXIT_INCOMPLETE_COVERAGE, ESCALATE_PIVOT_RESTART, or CONTINUE. EXIT_REMAINING_FINDINGS is for complete coverage with must-fix or should-fix findings left, and its result is HAS_REMAINING_ITEMS; it is allowed only in audit, or in review-fix when each of them is a should-fix explicitly deferred with a reason or left by the second complete changes-only round in a row that found only should-fix points. Nits do not affect it. An unfixed must-fix in review-fix is never a reason to select it. Escalation requires the shared task guard, an applicable material-change decision, or a finding disputed under FIX_STEP F_FINDING_CONFIRMATION; a dispute selects ESCALATE_PIVOT_RESTART only after the confirmed findings of its round are closure-checked, and the result is HAS_REMAINING_ITEMS; on the compact light workflow path the dispute stops the fix loop and the handoff asks the user, without that packet. Positive round ordinals have no cumulative ceiling; only the two changes-only rounds in a row limit further should-fix work, never must-fix work."
         on_fail: "Select a supported decision using the common task guard in references/operating-guidance.md. Retain completed checkpoints before later blockers; preserve authority, coverage and acceptance gates."
 
       - id: EV2
-        check: "EXIT_CLEAN or EXIT_ISSUES_FIXED only if the current final snapshot recomputed scope-manifest/content identity still matches, the complete aggregated union has exact manifest-derived tuple closure and zero must-fix and zero should-fix findings remain, including any finding disputed under FIX_STEP F_FINDING_CONFIRMATION; prior incomplete or invalidated batches require terminal accounting in history but do not permanently block a later complete replacement batch; needs_context, blocked, timed_out, failed, or invalidated current expected pass forces coverage_complete=false and HAS_REMAINING_ITEMS, never CLEAN or ISSUES_FIXED; any below-threshold aggregate rubric score is recorded as residual risk with the evidence-bounded claim"
+        check: "EXIT_CLEAN or EXIT_ISSUES_FIXED only if the current final snapshot recomputed scope-manifest/content identity still matches, the complete aggregated union has exact manifest-derived tuple closure and zero must-fix and zero should-fix findings remain, including any finding disputed under FIX_STEP F_FINDING_CONFIRMATION; a changes-only batch supports a clean exit only when two whole rounds were complete, its base whole round is complete, no must-fix was found in that round or in any batch since, and nothing but the review's own fixes changed since; prior incomplete or invalidated batches require terminal accounting in history but do not permanently block a later complete replacement batch; needs_context, blocked, timed_out, failed, or invalidated current expected pass forces coverage_complete=false and HAS_REMAINING_ITEMS, never CLEAN or ISSUES_FIXED; any below-threshold aggregate rubric score is recorded as residual risk with the evidence-bounded claim"
         on_fail: "Address or explicitly defer evidence-backed findings and record coverage gaps. Do not manufacture a finding or another round solely to raise a score."
 
       - id: EV3
@@ -228,12 +228,12 @@ gates:
         on_fail: "Wait for every expected pass result, aggregate once, then stop after round 1 and present the evidence-backed audit findings."
 
       - id: EV9
-        check: "The normal review-fix path is round 1 complete review batch, fixes and validation when needed, then one fresh round 2 re-review batch on a new snapshot. A batch that ends incomplete or invalidated with none of its findings fixed may be replaced; the replacement takes the next round number with reason incomplete_coverage"
+        check: "The normal review-fix path is round 1 complete review batch, fixes and validation when needed, then one fresh round 2 re-review batch of the whole change on a new snapshot. When round 2 leaves something to fix, SKILL.md (QA and stopping) decides between another whole round, a changes-only round and handing should-fix points over. A batch that ends incomplete or invalidated with none of its findings fixed may be replaced; the replacement takes the next round number with reason incomplete_coverage"
         condition: "mode == review-fix"
-        on_fail: "After round 1 fixes, invalidate the old batch, validate, freeze a new snapshot, and perform one fresh complete round 2 re-review batch; do not schedule more rounds by default."
+        on_fail: "After round 1 fixes, validate, freeze a new snapshot, and perform one fresh complete round 2 re-review batch; do not schedule more rounds by default."
 
       - id: EV10
-        check: "Round 3+ has a recorded additional_round_reason backed by new evidence from changed_files, unresolved_finding, validation_failure, regression_or_drift, or changed_hypothesis, or by incomplete_coverage when the round replaces a batch that was incomplete or invalidated with none of its findings fixed. A round 2 that replaces such a batch also records incomplete_coverage. Score below threshold alone is insufficient."
+        check: "Round 3+ has a recorded additional_round_reason backed by new evidence from changed_files, unresolved_finding, validation_failure, regression_or_drift, changed_hypothesis, or person_request, or by incomplete_coverage when the round replaces a batch that was incomplete or invalidated with none of its findings fixed. A round 2 that replaces such a batch also records incomplete_coverage. Score below threshold alone is insufficient."
         condition: "round >= 3, or round 2 replaces a batch that was incomplete or invalidated with none of its findings fixed"
         on_fail: "Do not start or continue the additional round. Exit with the available evidence and residual risk, or record one allowed reason with a concrete evidence pointer created after the prior review began."
 
@@ -302,8 +302,8 @@ gates:
         on_fail: "Fix failing tests before incrementing round"
 
       - id: V4
-        check: "After any source fix, invalidate the current batch and refresh build_test_verification_ref.evidence_ref to current passed selected/binding verification with canonical decision, assessment, results, exclusions, and source binding before every pass in the next frozen-snapshot batch; not_applicable is absent. For active TDD, require the actual complete current assistant-tdd cycle_log for the same decision and selected/applicable ID, including right-reason authorizing RED and passing GREEN and REFACTOR invocations, before that batch."
-        on_fail: "After any source fix, invalidate the current batch; run or reuse current successful results for each due selected or resolved-binding check, running build/tests only when required. For active TDD, an absent or incomplete cycle_log also blocks re-review. Refresh build_test_verification_ref.evidence_ref with the canonical decision, assessment, results, exclusions, and source binding, then freeze a new snapshot/batch and block the next review round until fresh evidence is available."
+        check: "After any source fix, treat the current batch as history and refresh build_test_verification_ref.evidence_ref to current passed selected/binding verification with canonical decision, assessment, results, exclusions, and source binding before every pass in the next frozen-snapshot batch; not_applicable is absent. For active TDD, require the actual complete current assistant-tdd cycle_log for the same decision and selected/applicable ID, including right-reason authorizing RED and passing GREEN and REFACTOR invocations, before that batch."
+        on_fail: "After any source fix, treat the current batch as history; run or reuse current successful results for each due selected or resolved-binding check, running build/tests only when required. For active TDD, an absent or incomplete cycle_log also blocks re-review. Refresh build_test_verification_ref.evidence_ref with the canonical decision, assessment, results, exclusions, and source binding, then freeze a new snapshot/batch and block the next review round until fresh evidence is available."
 
   # ─────────────────────────────────────────────
   # QA EVALUATION step — after code review/build evidence
@@ -405,7 +405,7 @@ invariants:
     on_fail: "Rebuild finding_filter_policy from file/line evidence, concrete impact and the smallest useful fix; speculative concerns remain non-blocking Observations and the shared task guard governs continuation before dispatching review."
 
   - id: INV3
-    check: "The agent does not pause between rounds for routine confirmation — the loop is autonomous. It stops for the user only where a gate requires it: a pivot_restart_decision, a required reapproval, or a decision only the user can make"
+    check: "The agent does not pause between rounds for routine confirmation — the loop is autonomous. It stops for the user only where a gate requires it: a pivot_restart_decision, a required reapproval, or a decision only the user can make. Handing over the should-fix points of the second changes-only round in a row is the end of the review, not a pause"
     scope: all_rounds
     on_fail: "This is the core violation of this skill. Continue the loop without waiting, unless one of those required decisions is pending."
 
@@ -453,7 +453,7 @@ invariants:
     check: "Every round 3+ dispatch, and every round 2 that replaces a batch that was incomplete or invalidated with none of its findings fixed (reason incomplete_coverage), carries one allowed additional_round_reason and its evidence; score below threshold alone never authorizes another round"
     scope: all_rounds
     condition: "round >= 3, or round 2 replaces a batch that was incomplete or invalidated with none of its findings fixed"
-    on_fail: "Stop before dispatch and either record allowed new evidence from changed files, an unresolved finding, validation failure, regression/drift, or a changed hypothesis, or record incomplete_coverage with the failed batch it replaces, or exit with residual risk."
+    on_fail: "Stop before dispatch and either record allowed new evidence from changed files, an unresolved finding, validation failure, regression/drift, a changed hypothesis, or the person's request, or record incomplete_coverage with the failed batch it replaces, or exit with residual risk."
 
   - id: INV11
     check: "An applicable Architecture Decision Pack is reviewed as a fresh, falsifiable decision record rather than generic architecture advice or a permanent global memory"

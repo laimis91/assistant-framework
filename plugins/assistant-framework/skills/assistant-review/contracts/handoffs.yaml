@@ -145,7 +145,7 @@ handoffs:
         type: object
         required: true
         description: "Current selected/binding verification evidence or a permitted no-check reason"
-        validation: "Workflow-composed evidence_ref resolves to the carried verification_decision, current evidence_assessment, every due selected check and applicable due/executable binding result, exclusions, and source binding. Each due check and every source fix require current passed evidence; a source fix invalidates the batch and forbids not_applicable. Standalone review-fix requires build/tests, unless the reviewed material and every file the fixes changed are plain documents that cannot be built or tested (prose, specs, plans, tickets; never code, configuration or skill files); evidence_ref then points to the passed check that fits the document. no_build_scope is allowed only when no fix is required/occurred and no due selected or applicable due/executable binding check applies. Retain source-bound reduced-testing scope, additions rationale/exclusions, omissions and stop rule; scores or generic coverage advice cannot expand it without a distinct important gap and existing selection/approval. When an explicit reduced-testing instruction applies, preserve its unchanged exact scope_and_evidence_refs instruction row and reconcile missing/stale applicable provenance. Otherwise ordinary assessments, including empty scope_and_evidence_refs, require no instruction row. The row claims no execution/check closure."
+        validation: "Workflow-composed evidence_ref resolves to the carried verification_decision, current evidence_assessment, every due selected check and applicable due/executable binding result, exclusions, and source binding. Each due check and every source fix require current passed evidence; a source fix ends the snapshot, needs a new batch and forbids not_applicable. Standalone review-fix requires build/tests, unless the reviewed material and every file the fixes changed are plain documents that cannot be built or tested (prose, specs, plans, tickets; never code, configuration or skill files); evidence_ref then points to the passed check that fits the document. no_build_scope is allowed only when no fix is required/occurred and no due selected or applicable due/executable binding check applies. Retain source-bound reduced-testing scope, additions rationale/exclusions, omissions and stop rule; scores or generic coverage advice cannot expand it without a distinct important gap and existing selection/approval. When an explicit reduced-testing instruction applies, preserve its unchanged exact scope_and_evidence_refs instruction row and reconcile missing/stale applicable provenance. Otherwise ordinary assessments, including empty scope_and_evidence_refs, require no instruction row. The row claims no execution/check closure."
         object_fields:
           - name: evidence_ref
             type: string
@@ -163,7 +163,7 @@ handoffs:
         type: object
         required: true
         description: "The material available to review, captured as a scope snapshot rather than assuming a diff"
-        validation: "Includes the reviewed source-bound reduced-testing criteria and evidence refs when applicable. Non-empty and immutable for one batch; recompute the current scope-manifest/content identity at the response barrier and immediately before final exit. Any mismatch invalidates the batch and blocks CLEAN or ISSUES_FIXED."
+        validation: "Includes the reviewed source-bound reduced-testing criteria and evidence refs when applicable. Non-empty and immutable for one batch; recompute the current scope-manifest/content identity at the response barrier and immediately before final exit. Any mismatch while the batch runs, or later through anything but the review's own fixes, invalidates the batch; every mismatch blocks CLEAN or ISSUES_FIXED until a later batch covers the new content."
         object_fields:
           - name: kind
             type: enum
@@ -263,7 +263,7 @@ handoffs:
               - name: discovery_pass_count
                 type: int
                 required: true
-                validation: "Must equal the length of topology.canonical_discovery_perspectives for scope_size, except that trivial/small light review (light_review true) and plan review (plan_review true) use 1."
+                validation: "Must equal the length of topology.canonical_discovery_perspectives for scope_size, except that trivial/small light review (light_review true), plan review (plan_review true) and a changes-only round (fix_review true) use 1."
               - name: canonical_discovery_perspectives
                 type: object
                 required: true
@@ -297,7 +297,7 @@ handoffs:
               - name: closure_verification_required
                 type: boolean
                 required: true
-                validation: "True only for a post-fix batch with previously_fixed items pending verification; always false for trivial/small light review and plan review, whose single fresh re-review receives the closure ledger."
+                validation: "True only for a post-fix batch with previously_fixed items pending verification; always false for trivial/small light review, plan review and a changes-only round, whose single fresh reviewer receives the closure ledger."
               - name: max_required_responses
                 type: int
                 required: true
@@ -312,12 +312,17 @@ handoffs:
                 required: false
                 description: "Explicit indicator for the one-pass plan review topology"
                 validation: "true only when review_subject is plan; required true for a plan_coverage_and_feasibility pass. True requires exactly one plan_coverage_and_feasibility discovery pass, discovery_pass_count 1 and closure_verification_required false. Absent or false keeps the canonical topology; historical multi-pass plan reviews stay readable; new plan reviews use exactly one pass."
+              - name: fix_review
+                type: boolean
+                required: false
+                description: "Explicit indicator for a changes-only round: one new reviewer reads what the review's own fixes changed since the last whole round"
+                validation: "true only in review-fix after two complete whole rounds, when the last round found no must-fix; required true for a changes_since_whole_round pass. True requires exactly one changes_since_whole_round discovery pass that also receives the closure ledger, discovery_pass_count 1 and closure_verification_required false; a triggered security specialist is added. Never for light review, plan review or audit."
           - name: expected_passes
             type: object[]
             required: true
             min_items: 1
             max_items: 6
-            validation: "Only trivial/small light review and plan review (plan_review true) have one discovery pass; every other batch has at least two. Otherwise, for discovery perspectives, exactly one pass exists for each canonical_discovery_perspectives value for scope_size, with no duplicate, missing, or extra discovery perspective; discovery_pass_count equals that canonical set cardinality. security_specialist_triggered requires exactly one risk_selected_specialist pass dispatched through Code Reviewer with review_focus=[security] and the assistant-security checklist/perspective; false forbids it. closure_verification_required likewise requires exactly one closure_verification pass; false forbids it."
+            validation: "Only trivial/small light review, plan review (plan_review true) and a changes-only round (fix_review true) have one discovery pass; every other batch has at least two. Otherwise, for discovery perspectives, exactly one pass exists for each canonical_discovery_perspectives value for scope_size, with no duplicate, missing, or extra discovery perspective; discovery_pass_count equals that canonical set cardinality. security_specialist_triggered requires exactly one risk_selected_specialist pass dispatched through Code Reviewer with review_focus=[security] and the assistant-security checklist/perspective; false forbids it. closure_verification_required likewise requires exactly one closure_verification pass; false forbids it."
             object_fields:
               - name: review_pass_id
                 type: string
@@ -326,7 +331,7 @@ handoffs:
               - name: perspective
                 type: enum
                 required: true
-                enum_values: [contract_and_test_oracle, runtime_lifecycle_and_failure_paths, integration_compatibility_and_consumers, architecture_maintainability_and_reuse, risk_selected_specialist, closure_verification, light_contract_and_runtime, plan_coverage_and_feasibility]
+                enum_values: [contract_and_test_oracle, runtime_lifecycle_and_failure_paths, integration_compatibility_and_consumers, architecture_maintainability_and_reuse, risk_selected_specialist, closure_verification, light_contract_and_runtime, plan_coverage_and_feasibility, changes_since_whole_round]
               - name: assigned_scope
                 type: string[]
                 required: true
@@ -341,7 +346,7 @@ handoffs:
                 type: enum
                 required: true
                 enum_values: [none, closure_ledger]
-                validation: "closure_ledger when perspective == closure_verification, or for the light_contract_and_runtime or plan_coverage_and_feasibility pass of a post-fix light or plan re-review; other discovery perspectives are sibling-blind and prior-finding-blind"
+                validation: "closure_ledger when perspective == closure_verification, or for the light_contract_and_runtime or plan_coverage_and_feasibility pass of a post-fix light or plan re-review, or for a changes_since_whole_round pass; other discovery perspectives are sibling-blind and prior-finding-blind"
           - name: required_coverage_tuples
             type: object[]
             required: true
@@ -584,7 +589,7 @@ handoffs:
           - name: reason
             type: enum
             required: true
-            enum_values: [changed_files, unresolved_finding, validation_failure, regression_or_drift, changed_hypothesis, incomplete_coverage]
+            enum_values: [changed_files, unresolved_finding, validation_failure, regression_or_drift, changed_hypothesis, incomplete_coverage, person_request]
             description: "The new evidence class that justifies another review pass"
           - name: evidence_ref
             type: string
@@ -598,7 +603,7 @@ handoffs:
       - name: previously_fixed
         type: object[]
         required: conditional
-        condition: "review_perspective == closure_verification, or a post-fix re-review with review_perspective in [light_contract_and_runtime, plan_coverage_and_feasibility]"
+        condition: "review_perspective == closure_verification, or a post-fix re-review with review_perspective in [light_contract_and_runtime, plan_coverage_and_feasibility, changes_since_whole_round]"
         min_items: 1
         description: "Immutable pre-fix ledger for closure_verification or a post-fix light/plan re-review; other passes get no prior findings."
         object_fields:

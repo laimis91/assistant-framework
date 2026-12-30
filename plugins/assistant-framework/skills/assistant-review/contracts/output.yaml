@@ -244,7 +244,7 @@ artifacts:
       - name: final_review_snapshot_id
         type: string
         required: true
-        description: "Current final snapshot whose complete replacement coverage governs the final result"
+        description: "Current final snapshot whose complete coverage, by a whole round or by a changes-only round on its base whole round, governs the final result"
         validation: "Exactly equals current review_snapshot_id from the current complete final review batch."
       - name: final_snapshot_identity
         type: object
@@ -633,7 +633,7 @@ artifacts:
             type: enum
             required: true
             enum_values: [changed_files, unresolved_finding, validation_failure, regression_or_drift, changed_hypothesis, incomplete_coverage]
-            validation: "After a fix, round 2 is changed_files and cites the source fix plus refreshed build/test evidence. incomplete_coverage is for any round from 2 that replaces a batch that was incomplete or invalidated with none of its findings fixed, and cites that batch; it is invalid after a complete batch, once a finding of the replaced batch was fixed, whoever fixed it, and in audit, which starts no replacement. The other reasons are available only for round 3 or later."
+            validation: "After a fix, round 2 is changed_files and cites the source fix plus refreshed build/test evidence. incomplete_coverage is for any round from 2 that replaces a batch that was incomplete or invalidated with none of its findings fixed, and cites that batch; it is invalid after a complete batch, once a finding of the replaced batch was fixed, whoever fixed it, and in audit, which starts no replacement. person_request is for a round that the person asked for. The other reasons are available only for round 3 or later."
           - name: evidence_ref
             type: string
             required: true

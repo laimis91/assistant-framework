@@ -45,7 +45,8 @@ For light work, keep the review scope and evidence compact. A local self-check
 is useful preparation, but formal completion review always uses a newly created
 independent reviewer with fresh context. Trivial/small light work uses one such
 reviewer covering spec obligations and quality, plus one fresh re-review after a
-fix; medium+ code/acceptance review keeps at least two sibling-blind passes, with no
+fix; medium+ code/acceptance review keeps at least two sibling-blind passes, except in
+assistant-review's changes-only rounds, with no
 direct author fallback. Plan review is one fresh `plan_coverage_and_feasibility`
 pass plus a fresh re-review after a material plan fix.
 
@@ -192,7 +193,9 @@ batch with its spec obligations; medium+ also requires its one-pass plan review.
 
 If code review reports shared semantic guard stagnation or a material scope/authority change, pause the loop and create an orchestrator-owned
 `pivot_restart_decision` before another fix/review dispatch. The autonomous
-quality loop uses the shared semantic progress guard, without a round ceiling.
+quality loop uses the shared semantic progress guard, without a round ceiling;
+assistant-review hands should-fix points over after two changes-only rounds in a
+row (its "QA and stopping").
 Numeric score diagnostics alone do not require a decision.
 
 ## Stage 3 - QA Evaluation

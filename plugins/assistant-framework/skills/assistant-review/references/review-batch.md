@@ -3,7 +3,7 @@
 Audit/read-only: frozen batches.
 
 1. Capture identity; mutation invalidates. Rebuild persisted 6.0 or incompatible 7.0/7.1/7.2/8.0 under 10.0 from a fresh snapshot before `CLEAN`/`ISSUES_FIXED`; retain raw history and complete closure tuples as historical evidence, and normalize only missing v6/7.0 closure identity fields before closure dispatch.
-2. Plan trivial/small light review (`controller_intensity` light, `topology.light_review` true) as one `light_contract_and_runtime` pass covering both concerns (post-fix: one new pass with the closure ledger; historical two-pass batches stay readable); structured plan review (`topology.plan_review` true) is one `plan_coverage_and_feasibility` pass (post-fix: one new pass with the closure ledger); medium+ plans at least two independent narrow passes, medium adds integration, large architecture; max six. Each pass is newly created with fresh self-contained context (Codex fork_turns=none). Security uses Code Reviewer `assistant-security`; Reviewer schema authoritative.
+2. Plan trivial/small light review (`controller_intensity` light, `topology.light_review` true) as one `light_contract_and_runtime` pass covering both concerns (post-fix: one new pass with the closure ledger; historical two-pass batches stay readable); structured plan review (`topology.plan_review` true) is one `plan_coverage_and_feasibility` pass (post-fix: one new pass with the closure ledger); a changes-only round (`topology.fix_review` true) is one `changes_since_whole_round` pass with the closure ledger, plus security when triggered; a medium+ whole round plans at least two independent narrow passes, medium adds integration, large architecture; max six. Each pass is newly created with fresh self-contained context (Codex fork_turns=none). Security uses Code Reviewer `assistant-security`; Reviewer schema authoritative.
 3. Unique IDs/scopes/obligations/concerns; exact tuples; sibling-blind; aggregate ledger.
 4. Returns carry tuple/status/evidence; only `inspected_no_risk`/`finding` completes. Source IDs: `review_pass_id`; closure: `aggregate_finding_id`.
 5. Response correction uses the shared task guard. `completed`/`needs_context`/`blocked` need one response; lifecycle failures need typed evidence. Retain stable `coverage_gap_id` per incomplete/invalid tuple. Audit: one batch. Do not aggregate, fix, exit, or report a clean result before the barrier.
@@ -12,7 +12,9 @@ Audit/read-only: frozen batches.
 
 Observe all started batches, including incomplete/invalidated, under the same
 task guard. Ordinals count batches, never sibling passes. Retain historical
-batches; only a complete replacement current final snapshot supports clean.
+batches; only a complete batch on the current final snapshot supports clean: a whole
+round, or a changes-only round on top of a complete whole round without a must-fix
+in either or in between.
 Every active expected response and assigned coverage tuple requires exact closure.
 
 Bind every current return to its retained native creation, actor, context, handoff

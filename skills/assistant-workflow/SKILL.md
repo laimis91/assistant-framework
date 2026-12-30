@@ -143,6 +143,9 @@ Use the reuse-first ordering in the Build reference before creating code or help
    rounds: light trivial or small work gets one fresh pass, standard or strict
    trivial or small work two sibling-blind fresh passes, medium work three and
    large or mega work four, and any size gets a fresh complete round 2 after fixes.
+   What follows round 2 is decided by assistant-review's "QA and stopping": another
+   whole round, a round of one new reviewer on the changes only, or handing the
+   should-fix points that are left to the person.
    A local self-check, with the Review sentinel checks, prepares review. Every formal completion review pass uses a newly created
    independent agent with fresh context after verification; expanded
    change impact also retains its canonical review evidence. QA runs only when
