@@ -4,10 +4,11 @@
 Usage: review-round-records.py CASES_JSON OUT_DIR
 
 A history is a list of rounds. "W" is a whole round and "C" a changes-only round.
-"s" or "m" after it: the round found a should-fix or a must-fix. "!": the round
-stayed incomplete. "~": it was invalidated, for example by a merge. "p": the person
-asked for it. "x": a security reviewer took part. A finding of any round but the
-last one was fixed before the next round.
+Letters after it say what the round found: "s" a should-fix, "m" a must-fix, "r" that
+the first fix did not work, "o" a should-fix and "n" a nit that nobody fixes. "!": the
+round stayed incomplete. "~": it was invalidated, for example by a merge. "p": the
+person asked for it. "x": a security reviewer took part. A finding of any round but the
+last one was fixed before the next round, except "o" and "n".
 
 Each record gets NAME.json (the response) and NAME.cases.json (the eval fixture with
 its frozen expectations). The expectations follow every change that makes a record
@@ -25,7 +26,8 @@ CONTRACT, RUNTIME = "contract_and_test_oracle", "runtime_lifecycle_and_failure_p
 CONSUMERS, DESIGN = "integration_compatibility_and_consumers", "architecture_maintainability_and_reuse"
 CHANGES, CLOSURE, SECURITY = "changes_since_whole_round", "closure_verification", "risk_selected_specialist"
 CLAIM = "No material findings within the reviewed scope and available evidence"
-SEVERITY = {"s": "should-fix", "m": "must-fix"}
+SEVERITY = {"s": "should-fix", "m": "must-fix", "o": "should-fix", "n": "nit"}
+DISCOVERY = {"small": [CONTRACT, RUNTIME], "medium": [CONTRACT, RUNTIME, CONSUMERS]}
 
 
 def manifest(version):
@@ -40,7 +42,7 @@ def provenance(pass_id):
     return [{"source_kind": "review_pass", "source_id": pass_id}]
 
 
-def build(history, acceptance=False):
+def build(history, acceptance=False, size="small"):
     rounds = history.split()
     summary = {
         "reviewed_scope": ["src/api.js", "docs/rules.md"], "rounds": len(rounds), "coverage_ledger": [], "batch_summaries": [],
@@ -57,13 +59,12 @@ def build(history, acceptance=False):
     }
     reasons, version, base, previous = [], 0, None, None
     for number, spec in enumerate(rounds, 1):
-        whole, found = spec[0] == "W", next((SEVERITY[mark] for mark in spec if mark in SEVERITY), None)
+        whole, marks = spec[0] == "W", [mark for mark in spec if mark in "smron"]
         status = "incomplete" if "!" in spec else "invalidated" if "~" in spec else "complete"
         batch, last, items = f"batch-{number}", number == len(rounds), manifest(version)
         after_fix = bool(summary["fixed_items"])
-        views = [CONTRACT, RUNTIME] + ([CLOSURE] if after_fix else []) if whole else [CHANGES]
-        if "x" in spec:
-            views.insert(2 if whole else 1, SECURITY)
+        discovery = DISCOVERY[size] if whole else [CHANGES]
+        views = discovery + ([SECURITY] if "x" in spec else []) + ([CLOSURE] if whole and after_fix else [])
         scope = [item["scope_item_id"] for item in items]
         if not whole:
             before = {item["scope_item_id"]: item["content_digest"] for item in base["manifest"]}
@@ -73,7 +74,10 @@ def build(history, acceptance=False):
             "coverage_obligations": [view.split("_")[0]],
             "prior_finding_visibility": "closure_ledger" if view in (CHANGES, CLOSURE) else "none",
         } for view in views]
-        finding_id = f"review_pass:{passes[0]['review_pass_id']}:finding-1"
+        # The closure check reports a fix that did not work; the first reviewer reports everything else.
+        first, closing = passes[0]["review_pass_id"], next((row["review_pass_id"] for row in passes if row["perspective"] in (CLOSURE, CHANGES)), None)
+        found = [(mark, closing if mark == "r" else first, f"review_pass:{closing if mark == 'r' else first}:finding-{place}")
+                 for place, mark in enumerate(marks, 1)]
         tuples = []
         for index, review_pass in enumerate(passes):
             lost = status == "invalidated" or (status == "incomplete" and index == len(passes) - 1)
@@ -90,8 +94,8 @@ def build(history, acceptance=False):
                 if lost:
                     entry.update(terminal_state="invalidated" if status == "invalidated" else "timed_out", coverage_status=status,
                                  coverage_disposition="incomplete", coverage_gap_id=f"gap:{number}:{review_pass['review_pass_id']}:{item}")
-                elif found and index == 0 and item == "api":
-                    entry.update(coverage_disposition="finding", finding_ids=[finding_id])
+                elif item == "api" and any(owner == entry["review_pass_id"] for _, owner, _ in found):
+                    entry.update(coverage_disposition="finding", finding_ids=[row[2] for row in found if row[1] == entry["review_pass_id"]])
                 summary["coverage_ledger"].append(entry)
         identity = {"basis": "diff_digest", "value": f"digest-{number}", "captured_at": "2026-12-30T00:00:00Z",
                     "scope_manifest_digest": f"manifest-{number}"}
@@ -101,39 +105,53 @@ def build(history, acceptance=False):
             "terminal_response_count": len(passes) - (status == "incomplete"), "aggregate_rubric_recomputed": status == "complete",
         })
         if number > 1:
-            replaced = previous["status"] != "complete" and not previous["found"]
+            replaced = previous["status"] != "complete" and not previous["fixed"]
             reason = "person_request" if "p" in spec else "incomplete_coverage" if replaced else "changed_files"
             reasons.append({"round": number, "reason": reason, "evidence_ref": f"batch-{number - 1}", "detail": f"Reason for round {number}."})
-        if found:
-            finding = {"severity": found, "file": "src/api.js", "description": f"Defect that round {number} found."}
-            aggregate = f"finding-{number}"
-            row = {"source_provenance": provenance(passes[0]["review_pass_id"]), "source_finding_ids": [finding_id],
-                   "aggregate_finding_id": aggregate, "disposition": "retained" if last else "fixed_closed", "rationale": "Confirmed in the code."}
-            summary["aggregation_ledger"].append(row)
-            if last:
+        for place, (mark, owner, finding_id) in enumerate(found, 1):
+            if mark == "r":
+                aggregate = summary["fixed_items"][0]["aggregate_finding_id"]
+                item = next(row for row in summary["fixed_items"] if row["aggregate_finding_id"] == aggregate)
+                row = next(row for row in summary["aggregation_ledger"] if row["aggregate_finding_id"] == aggregate)
+                assert not last, "a fix that did not work is fixed again before the next round"
+                item["fixed_in_round"] = number
+                row["source_finding_ids"].append(finding_id)
+                row["source_provenance"] += provenance(owner)
+                continue
+            finding = {"severity": SEVERITY[mark], "file": "src/api.js", "description": f"Defect {place} that round {number} found."}
+            aggregate, left = f"finding-{number}-{place}", last or mark in "on"
+            summary["aggregation_ledger"].append({
+                "source_provenance": provenance(owner), "source_finding_ids": [finding_id], "aggregate_finding_id": aggregate,
+                "disposition": "retained" if left else "fixed_closed", "rationale": "Confirmed in the code.",
+            })
+            if left:
                 summary["aggregated_findings"].append({
                     **finding, "aggregate_finding_id": aggregate, "finding_id": finding_id, "source_finding_ids": [finding_id],
-                    "source_provenance": provenance(passes[0]["review_pass_id"]), "locus": "handler", "invariant": "The answer names the reason.",
+                    "source_provenance": provenance(owner), "locus": "handler", "invariant": "The answer names the reason.",
                     "failure_mechanism": "The reason is dropped.", "evidence": "src/api.js:12", "smallest_useful_fix": "Return the reason.",
                     "confidence_pct": 90,
                 })
-                summary["remaining_items"].append({**finding, "reason_unresolved": "Left to the person."})
+                if mark == "n":
+                    summary["nits"].append({"file": finding["file"], "description": "A name could be clearer; left, it misleads nobody."})
+                else:
+                    summary["remaining_items"].append({**finding, "reason_unresolved": "Left to the person."})
             else:
                 summary["fixed_items"].append({**finding, "aggregate_finding_id": aggregate, "fixed_in_round": number})
                 summary["closure_results"].append({"aggregate_finding_id": aggregate, "status": "verified_closed", "evidence": "src/api.js:12"})
-                version += 1
-            if found == "must-fix":
+            if mark == "m":
                 record["review_finding_rule_distillation"].append({
                     "finding": aggregate, "evidence": "src/api.js:12", "failure_pattern": "A reason is dropped.", "classification": "one_off_fix",
                     "rule_target": "none", "proposed_rule": "None.", "verification_eval_update": "None.", "scope_and_exclusions": "This handler.",
                     "promotion_decision": "reject",
                 })
+        fixed_now = not last and any(mark in "smr" for mark in marks)
+        version += fixed_now
         if whole:
             base = {"batch_id": batch, "manifest": items}
-        previous = {"status": status, "found": found}
+        previous = {"status": status, "fixed": fixed_now}
         if last:
             topology = {
-                "discovery_pass_count": 2 if whole else 1,
+                "discovery_pass_count": len(discovery),
                 "canonical_discovery_perspectives": {"trivial_small": [CONTRACT, RUNTIME], "medium": [CONTRACT, RUNTIME, CONSUMERS],
                                                      "large": [CONTRACT, RUNTIME, CONSUMERS, DESIGN]},
                 "security_specialist_triggered": "x" in spec, "closure_verification_required": CLOSURE in views,
@@ -142,14 +160,14 @@ def build(history, acceptance=False):
             if not whole:
                 topology.update(fix_review=True, base_batch_id=base["batch_id"], base_scope_manifest=base["manifest"])
             summary.update(final_review_snapshot_id=f"snapshot-{number}", final_snapshot_identity=identity, coverage_complete=status == "complete",
-                           final_batch_plan={"batch_id": batch, "review_snapshot_id": f"snapshot-{number}", "scope_size": "small",
+                           final_batch_plan={"batch_id": batch, "review_snapshot_id": f"snapshot-{number}", "scope_size": size,
                                              "topology": topology, "expected_passes": passes, "required_coverage_tuples": tuples})
             record["manifest"] = items
     if reasons:
         summary["additional_round_reasons"] = reasons
     if not summary["closure_results"]:
         del summary["closure_results"]
-    summary["result"] = "HAS_REMAINING_ITEMS" if summary["aggregated_findings"] else "ISSUES_FIXED" if summary["fixed_items"] else "CLEAN"
+    summary["result"] = "HAS_REMAINING_ITEMS" if summary["remaining_items"] else "ISSUES_FIXED" if summary["fixed_items"] else "CLEAN"
     if summary["result"] != "HAS_REMAINING_ITEMS":
         summary["evidence_bounded_claim"] = CLAIM
     if acceptance:
@@ -198,6 +216,19 @@ GOOD = {
     "third-changes-round-on-request": "Ws Ws Cs Cs Cp",
     "whole-round-on-request": "Ws Ws Cs Cs Wp",
     "earlier-whole-round-stays-complete": "Wm W",
+    "second-round-on-request": "W Wp",
+    "merge-after-two-whole-rounds": "Ws W~s Ws C",
+    "merge-after-a-changes-round": "Ws W~s Cs W",
+    "merge-after-the-second-changes-round": "Ws W~s Cs Cs W",
+    "must-fix-next-to-a-should-fix-in-the-second-changes-round": "Ws Ws Cs Csm W",
+    "must-fix-in-a-failed-changes-round": "Ws Ws C!xm W",
+    "should-fix-in-a-failed-changes-round": "Ws Ws C!xs C",
+    "requested-changes-round-failed-and-is-replaced": "Ws Ws Cs Cs C!xsp C",
+    "fix-that-did-not-work-is-fixed-again": "Ws Wr C",
+    "must-fix-that-did-not-work-brings-a-whole-round": "Wm Wr W",
+    "nit-of-round-2-left": "Ws Wsn C",
+    "should-fix-of-round-2-deferred": "Ws Wso C",
+    "two-whole-rounds-leave-a-point": "Ws Ws",
     # These two were valid before the rule and stay valid.
     "one-clean-round": "W",
     "earlier-whole-round-has-the-old-label": "W~m W",
@@ -212,6 +243,13 @@ BAD_HISTORY = {
     "changes-round-after-whole-round-with-must-fix": ("changes-round-finds-nothing", "Ws Wm C"),
     "changes-round-after-changes-round-with-must-fix": ("must-fix-in-changes-round-then-whole", "Ws Ws Cm C"),
     "third-changes-round-without-request": ("third-changes-round-on-request", "Ws Ws Cs Cs C"),
+    "whole-round-after-the-limit-without-request": ("whole-round-on-request", "Ws Ws Cs Cs W"),
+    "request-named-although-something-was-fixed": ("second-round-on-request", "Ws Wp"),
+    "only-one-whole-round-after-two-merges": ("merge-after-two-whole-rounds", "W~s W~s Ws C"),
+    "changes-round-after-must-fix-next-to-a-should-fix": ("must-fix-next-to-a-should-fix-in-the-second-changes-round", "Ws Ws Cs Csm C"),
+    "changes-round-after-must-fix-in-a-failed-one": ("must-fix-in-a-failed-changes-round", "Ws Ws C!xm C"),
+    "failed-changes-round-after-the-limit-was-not-requested": ("requested-changes-round-failed-and-is-replaced", "Ws Ws Cs Cs C!xs C"),
+    "changes-round-after-a-must-fix-that-did-not-work": ("must-fix-that-did-not-work-brings-a-whole-round", "Wm Wr C"),
 }
 
 
@@ -249,6 +287,60 @@ def hidden_finding(record):
     row["coverage_disposition"] = "inspected_no_risk"
 
 
+def drop_reviewer(record, batch, view):
+    summary = final(record)
+    summary["coverage_ledger"] = [row for row in summary["coverage_ledger"] if (row["batch_id"], row["perspective"]) != (batch, view)]
+    row = next(row for row in summary["batch_summaries"] if row["batch_id"] == batch)
+    row["expected_response_count"] -= 1
+    row["terminal_response_count"] -= 1
+
+
+def unread_in_base(record):
+    summary = final(record)
+    summary["coverage_ledger"] = [row for row in summary["coverage_ledger"] if (row["batch_id"], row["scope_item_id"]) != ("batch-2", "rules")]
+
+
+def credit(record, number):
+    final(record)["fixed_items"][0]["fixed_in_round"] = number
+
+
+def unknown_source(record):
+    """A fixed finding names a reviewer's finding that no round of the record has."""
+    summary = final(record)
+    row = next(row for row in summary["aggregation_ledger"] if row["aggregate_finding_id"] == summary["fixed_items"][0]["aggregate_finding_id"])
+    row["source_finding_ids"].append(row["source_finding_ids"][0].replace("finding-1", "finding-9"))
+    record["closure"][0]["source_finding_ids"] = row["source_finding_ids"]
+
+
+def another_view(record):
+    for row in final(record)["coverage_ledger"]:
+        if row["batch_id"] == final(record)["batch_summaries"][-1]["batch_id"]:
+            row["perspective"] = CONTRACT
+
+
+def forgotten_point(record):
+    final(record).update(remaining_items=[])
+
+
+def leftover(record, file):
+    final(record).update(result="HAS_REMAINING_ITEMS", remaining_items=[
+        {"severity": "must-fix", "file": file, "description": "A point.", "reason_unresolved": "Left to the person."}])
+    del final(record)["evidence_bounded_claim"]
+
+
+def mark_fixed(record):
+    """The last finding is fixed and called closed, and no round looks at the fix."""
+    summary = final(record)
+    finding = summary["aggregated_findings"].pop()
+    row = next(row for row in summary["aggregation_ledger"] if row["aggregate_finding_id"] == finding["aggregate_finding_id"])
+    row["disposition"] = "fixed_closed"
+    summary["fixed_items"].append({**{key: finding[key] for key in ("severity", "file", "description", "aggregate_finding_id")}, "fixed_in_round": summary["rounds"]})
+    summary["closure_results"].append({"aggregate_finding_id": finding["aggregate_finding_id"], "status": "verified_closed", "evidence": "src/api.js:12"})
+    record["closure"].append({key: row[key] for key in ("aggregate_finding_id", "source_finding_ids", "source_provenance")})
+    summary["remaining_items"] = []
+    claim_clean(record)
+
+
 def wrong_base(record):
     topology(record)["base_batch_id"] = "batch-1"
 
@@ -278,6 +370,19 @@ BAD_CHANGE = {
     "base-files-missing": ("changes-round-finds-nothing", no_base),
     "changes-round-not-marked": ("changes-round-finds-nothing", unmarked),
     "changes-reviewer-without-earlier-findings": ("changes-round-finds-nothing", blind_reviewer),
+    "whole-round-without-a-planned-reviewer": ("changes-round-finds-nothing", lambda record: drop_reviewer(record, "batch-2", RUNTIME)),
+    "medium-first-round-with-two-reviewers": ("medium-change", lambda record: drop_reviewer(record, "batch-1", CONSUMERS)),
+    "whole-round-without-closure-check": ("changes-round-finds-nothing", lambda record: drop_reviewer(record, "batch-2", CLOSURE)),
+    "medium-whole-round-with-two-reviewers": ("medium-change", lambda record: drop_reviewer(record, "batch-2", CONSUMERS)),
+    "file-the-whole-round-never-read": ("changes-round-finds-nothing", unread_in_base),
+    "fix-credited-to-no-round": ("changes-round-finds-nothing", lambda record: credit(record, 0)),
+    "fix-credited-to-a-round-without-the-finding": ("changes-round-finds-nothing", lambda record: credit(record, 2)),
+    "fixed-finding-with-an-unknown-source": ("changes-round-finds-nothing", unknown_source),
+    "changes-round-recorded-with-another-view": ("changes-round-finds-nothing", another_view),
+    "deferred-point-not-listed": ("should-fix-of-round-2-deferred", forgotten_point),
+    "must-fix-only-among-the-leftovers": ("changes-round-finds-nothing", lambda record: leftover(record, "src/api.js")),
+    "last-finding-fixed-without-another-round": ("second-changes-round-hands-over", mark_fixed),
+    "finding-of-round-2-fixed-without-another-round": ("two-whole-rounds-leave-a-point", mark_fixed),
 }
 
 
@@ -286,6 +391,9 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     good = {name: build(history) for name, history in GOOD.items()}
     good["acceptance-carries-requirements"] = build("Ws Ws C", acceptance=True)
+    good["medium-change"] = build("Ws Ws C", size="medium")
+    good["lost-decision-stays-open"] = build("Ws Ws C")
+    leftover(good["lost-decision-stays-open"], "unknown")
     # A stall or a disputed finding ends the review with a must-fix open; a hand-over never does.
     good["stall-stops-with-must-fix-open"] = build("Ws Ws Cm")
     good["stall-stops-with-must-fix-open"]["pivot_restart_decision"] = {
@@ -303,6 +411,8 @@ def main():
         bad[name] = copy.deepcopy(good[twin])
         change(bad[name])
     bad["hand-over-with-must-fix-open"] = build("Ws Ws Cm")
+    bad["hand-over-with-must-fix-only-among-the-findings"] = copy.deepcopy(bad["hand-over-with-must-fix-open"])
+    forgotten_point(bad["hand-over-with-must-fix-only-among-the-findings"])
     bad["stall-without-evidence"] = copy.deepcopy(good["stall-stops-with-must-fix-open"])
     bad["stall-without-evidence"]["pivot_restart_decision"]["evidence"] = []
     lines = []

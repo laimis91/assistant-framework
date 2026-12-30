@@ -2,7 +2,7 @@
 
 Audit/read-only: frozen batches.
 
-1. Capture identity; mutation invalidates. Rebuild persisted 6.0 or incompatible 7.0/7.1/7.2/8.0 under 10.0 from a fresh snapshot before `CLEAN`/`ISSUES_FIXED`; retain raw history and complete closure tuples as historical evidence, and normalize only missing v6/7.0 closure identity fields before closure dispatch.
+1. Capture identity; a change while the batch runs invalidates it. Rebuild persisted 6.0 or incompatible 7.0/7.1/7.2/8.0 under 10.0 from a fresh snapshot before `CLEAN`/`ISSUES_FIXED`; retain raw history and complete closure tuples as historical evidence, and normalize only missing v6/7.0 closure identity fields before closure dispatch.
 2. Plan trivial/small light review (`controller_intensity` light, `topology.light_review` true) as one `light_contract_and_runtime` pass covering both concerns (post-fix: one new pass with the closure ledger; historical two-pass batches stay readable); structured plan review (`topology.plan_review` true) is one `plan_coverage_and_feasibility` pass (post-fix: one new pass with the closure ledger); a changes-only round (`topology.fix_review` true) is one `changes_since_whole_round` pass with the closure ledger, plus security when triggered; a medium+ whole round plans at least two independent narrow passes, medium adds integration, large architecture; max six. Each pass is newly created with fresh self-contained context (Codex fork_turns=none). Security uses Code Reviewer `assistant-security`; Reviewer schema authoritative.
 3. Unique IDs/scopes/obligations/concerns; exact tuples; sibling-blind; aggregate ledger.
 4. Returns carry tuple/status/evidence; only `inspected_no_risk`/`finding` completes. Source IDs: `review_pass_id`; closure: `aggregate_finding_id`.

@@ -561,7 +561,7 @@ artifacts:
       - name: aggregated_findings
         type: object[]
         required: true
-        description: "Stable aggregate union of validated pass findings after the response barrier."
+        description: "Stable aggregate union of validated pass findings after the response barrier. A finding that an earlier round reported and that was not fixed keeps its entry with that round's source ids: a must-fix or should-fix also stands in remaining_items, a nit in nits."
         object_fields:
           - name: aggregate_finding_id
             type: string
@@ -651,8 +651,8 @@ artifacts:
         required: conditional
         condition: "rounds >= 2"
         description: "Historical evidence for every review round after round 1"
-        validation: "Contains one entry for every round from 2 through rounds; round 2 records changed-files/fix evidence retrospectively, or incomplete_coverage when it replaces a failed batch, and score below threshold alone is not an allowed entry."
-        on_fail: "Record changed-files/fix evidence for round 2, or incomplete_coverage when it replaces a failed batch, and one allowed reason for every round 3+."
+        validation: "Contains one entry for every round from 2 through rounds; round 2 records changed-files/fix evidence retrospectively, incomplete_coverage when it replaces a failed batch, or person_request when the person asked for it with nothing fixed after round 1, and score below threshold alone is not an allowed entry."
+        on_fail: "Record changed-files/fix evidence for round 2, incomplete_coverage when it replaces a failed batch, or person_request when the person asked for it with nothing fixed after round 1, and one allowed reason for every round 3+."
         object_fields:
           - name: round
             type: int
@@ -662,7 +662,7 @@ artifacts:
             type: enum
             required: true
             enum_values: [changed_files, unresolved_finding, validation_failure, regression_or_drift, changed_hypothesis, incomplete_coverage, person_request]
-            validation: "After a fix, round 2 is changed_files and cites the source fix plus refreshed build/test evidence. incomplete_coverage is for any round from 2 that replaces a batch that was incomplete or invalidated with none of its findings fixed, and cites that batch; it is invalid after a complete batch, once a finding of the replaced batch was fixed, whoever fixed it, and in audit, which starts no replacement. person_request is for a round that the person asked for. The other reasons are available only for round 3 or later."
+            validation: "After a fix, round 2 is changed_files and cites the source fix plus refreshed build/test evidence. incomplete_coverage is for any round from 2 that replaces a batch that was incomplete or invalidated with none of its findings fixed, and cites that batch; it is invalid after a complete batch, once a finding of the replaced batch was fixed, whoever fixed it, and in audit, which starts no replacement. person_request is for a round that the person asked for, round 2 included when nothing was fixed after round 1. The other reasons are available only for round 3 or later."
           - name: evidence_ref
             type: string
             required: true
@@ -691,7 +691,7 @@ artifacts:
           - name: fixed_in_round
             type: int
             required: true
-            validation: "Positive integer; no ordinal ceiling"
+            validation: "The round whose finding led to the last fix: after a second fix, the round that reported the first one as regressed or incomplete. Positive integer; no ordinal ceiling"
       - name: closure_results
         type: object[]
         required: conditional
@@ -714,7 +714,7 @@ artifacts:
         type: object[]
         required: false
         condition: "result == HAS_REMAINING_ITEMS"
-        description: "Items left at the end: every must-fix and should-fix finding of an audit, a should-fix deferred with a reason, unresolved items at shared semantic stagnation or an actual authority/resource blocker, a finding disputed under FIX_STEP F_FINDING_CONFIRMATION (refuted or not confirmable against the code, so left unedited), or a remark that the lead raised and for which no pass of the batch has a complete matching coverage entry. A lost decision not to fix a finding, known only from its number, is one such item: severity must-fix because it is unknown, file 'unknown'. Once the user settles it, reason_unresolved names the settlement and its date, and it is not asked again"
+        description: "Items left at the end: every must-fix and should-fix finding of an audit, a should-fix deferred with a reason, a should-fix left by the second changes-only round in a row (reason_unresolved says that the review ended before it came back clean), unresolved items at shared semantic stagnation or an actual authority/resource blocker, a finding disputed under FIX_STEP F_FINDING_CONFIRMATION (refuted or not confirmable against the code, so left unedited), or a remark that the lead raised and for which no pass of the batch has a complete matching coverage entry. A lost decision not to fix a finding, known only from its number, is one such item: severity must-fix because it is unknown, file 'unknown'. Once the user settles it, reason_unresolved names the settlement and its date, and it is not asked again"
         object_fields:
           - name: severity
             type: enum

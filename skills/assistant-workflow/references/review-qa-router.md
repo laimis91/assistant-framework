@@ -97,7 +97,7 @@ path; a Pack or expanded impact retains its existing canonical
 always passes its triage `controller_intensity` to assistant-review; a one-pass
 light topology requires `controller_intensity=light` and
 `topology.light_review=true`, while small standard/strict work keeps at least
-two passes. Unavailable isolation is incomplete.
+two passes, except in assistant-review's changes-only rounds. Unavailable isolation is incomplete.
 
 Admission's `review_authorities` entry projects a structured review:
 `canonical_review_ref` refs Review's `final_summary`; `result`,
@@ -190,7 +190,7 @@ that expands scope, requirements, architecture, files, risk, verification, or
 acceptance criteria returns to planning or approval before any mutation. Light
 small tasks use one compact fresh review covering spec obligations and quality.
 Small strict/required-QA work and medium+ tasks require the full acceptance
-batch with its spec obligations; medium+ also requires its one-pass plan review.
+batch with its spec obligations, or a changes-only batch on top of one; medium+ also requires its one-pass plan review.
 
 If code review reports shared semantic guard stagnation or a material scope/authority change, pause the loop and create an orchestrator-owned
 `pivot_restart_decision` before another fix/review dispatch. The autonomous

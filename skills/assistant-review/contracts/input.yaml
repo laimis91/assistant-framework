@@ -154,7 +154,7 @@ fields:
     required: false
     enum_values: [light, standard, strict]
     description: "Caller controller intensity; Workflow passes its triage controller_intensity unchanged; structured review reads it from terminal/aggregate authority."
-    validation: "Only light permits light review. The structured one-pass topology needs topology.light_review true, trivial/small scope and light; small standard/strict keeps at least two passes."
+    validation: "Only light permits light review. Its structured one-pass topology needs topology.light_review true, trivial/small scope and light; a small standard/strict whole round keeps at least two passes. A changes-only round has one pass at any size (topology.fix_review true)."
     on_missing: infer
     infer_from: "Workflow-composed review uses the carried value. Standalone review infers light only for trivial/small scope without an Architecture Pack, expanded impact or elevated risk; otherwise standard. Absent from structured review authority is not light."
 

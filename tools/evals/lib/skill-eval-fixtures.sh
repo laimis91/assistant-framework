@@ -1,3 +1,6 @@
+# The fixture validator and the grader read the same rules for review rounds.
+skill_eval_review_rounds_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 # Emit the fixed tool-owned companion schema policy for fixture and grade readers.
 skill_eval_companion_contracts_ruby() {
     cat <<'RUBY'
@@ -528,7 +531,7 @@ validate_canonical_review_batch_authority() {
         *) return 0 ;;
     esac
 
-    authority_error="$(ruby -rjson - "$fixture_file" "$skill_name" 2>&1 <<'RUBY'
+    authority_error="$(ruby -rjson -r "$skill_eval_review_rounds_dir/review-rounds.rb" - "$fixture_file" "$skill_name" 2>&1 <<'RUBY'
 fixture = JSON.parse(File.read(ARGV.fetch(0)))
 skill_name = ARGV.fetch(1)
 expectations = fixture["canonical_review_batch_expectations"]
@@ -575,9 +578,8 @@ closure_authority_valid = lambda do |authority|
     end
   end && authority.map { |entry| entry["aggregate_finding_id"] }.uniq.length == authority.length
 end
-# light_contract_and_runtime (trivial/small light) and plan_coverage_and_feasibility
-# (plan review) are single fresh passes outside the canonical discovery matrix (take(n) below).
-perspectives = %w[contract_and_test_oracle runtime_lifecycle_and_failure_paths integration_compatibility_and_consumers architecture_maintainability_and_reuse risk_selected_specialist closure_verification light_contract_and_runtime plan_coverage_and_feasibility changes_since_whole_round]
+# The kinds of a round with one discovery pass stay outside the canonical discovery matrix (take(n) below).
+perspectives = %w[contract_and_test_oracle runtime_lifecycle_and_failure_paths integration_compatibility_and_consumers architecture_maintainability_and_reuse risk_selected_specialist closure_verification] + ReviewRounds::SinglePassKind::PERSPECTIVES
 canonical_perspectives = {
   "trivial_small" => perspectives.take(2),
   "medium" => perspectives.take(3),
@@ -671,34 +673,18 @@ templates.each do |template_ref, template|
   fail_with.call("templates.#{template_ref}.scope_size must be trivial, small, medium, or large") unless %w[trivial small medium large].include?(template["scope_size"])
   topology = template["topology"]
   topology_fields = %w[canonical_discovery_perspectives closure_verification_required discovery_pass_count max_required_responses security_specialist_triggered]
-  fail_with.call("templates.#{template_ref}.topology must contain exactly #{topology_fields.join(', ')} plus optional light_review, plan_review, fix_review, base_batch_id and base_scope_manifest") unless topology.is_a?(Hash) && (topology.keys - %w[light_review plan_review fix_review base_batch_id base_scope_manifest]).sort == topology_fields
-  # Light trivial/small review: one fresh light_contract_and_runtime pass, no separate
-  # closure pass, selected only by explicit topology.light_review true. Absent/false
-  # keeps the canonical >=2-pass topology (historical two-pass trivial/small stays valid).
-  fail_with.call("templates.#{template_ref}.topology.light_review must be boolean when present") if topology.key?("light_review") && ![true, false].include?(topology["light_review"])
-  light = topology["light_review"] == true
-  fail_with.call("templates.#{template_ref}.topology.light_review true requires trivial/small scope_size and discovery_pass_count 1") if light && !(%w[trivial small].include?(template["scope_size"]) && topology["discovery_pass_count"] == 1)
-  # Plan review (U4): one fresh plan_coverage_and_feasibility pass at any scope size, no
-  # closure pass, selected only by topology.plan_review true. Templates carry no
-  # review_subject, so plan_review true is accepted only on that one-pass plan shape and
-  # absent/false keeps multi-pass plan review acceptable.
-  fail_with.call("templates.#{template_ref}.topology.plan_review must be boolean when present") if topology.key?("plan_review") && ![true, false].include?(topology["plan_review"])
-  plan_review = topology["plan_review"] == true
-  fail_with.call("templates.#{template_ref}.topology.plan_review true requires discovery_pass_count 1 and no light_review") if plan_review && (light || topology["discovery_pass_count"] != 1)
-  fail_with.call("templates.#{template_ref}.topology.closure_verification_required must be false for plan review") if plan_review && topology["closure_verification_required"] != false
-  # Changes-only round: one fresh changes_since_whole_round pass that also does the closure
-  # check. It names the last whole batch and the files of that batch.
-  fail_with.call("templates.#{template_ref}.topology.fix_review must be boolean when present") if topology.key?("fix_review") && ![true, false].include?(topology["fix_review"])
-  fix_review = topology["fix_review"] == true
-  fail_with.call("templates.#{template_ref}.topology.fix_review true requires discovery_pass_count 1, no closure pass and no light_review or plan_review") if fix_review && (light || plan_review || topology["discovery_pass_count"] != 1 || topology["closure_verification_required"] != false)
-  fail_with.call("templates.#{template_ref}.topology must name base_batch_id and base_scope_manifest exactly when fix_review is true") unless [topology.key?("base_batch_id"), topology.key?("base_scope_manifest")] == [fix_review, fix_review]
-  base_items = fix_review ? topology["base_scope_manifest"] : []
-  fail_with.call("templates.#{template_ref}.topology needs a nonblank base_batch_id and base_scope_manifest items with exactly scope_item_id, locator, content_digest, applicable_concerns") if fix_review && !(nonblank.call(topology["base_batch_id"]) && base_items.is_a?(Array) && !base_items.empty? && base_items.all? { |item| item.is_a?(Hash) && item.keys.sort == %w[applicable_concerns content_digest locator scope_item_id] && %w[scope_item_id locator content_digest].all? { |field| nonblank.call(item[field]) } && nonblank_strings.call(item["applicable_concerns"]) } && base_items.map { |item| item["scope_item_id"] }.uniq.length == base_items.length)
-  single_pass = light || plan_review || fix_review
-  min_passes = single_pass ? 1 : 2
-  fail_with.call("templates.#{template_ref}.topology.discovery_pass_count must be 1 for light_review trivial/small, plan_review or fix_review, or an integer from 2 through 4") unless topology["discovery_pass_count"].is_a?(Integer) && (single_pass || (2..4).cover?(topology["discovery_pass_count"]))
+  kind_fields = ReviewRounds::SinglePassKind::ALL.flat_map { |kind| [kind.flag] + kind.base_fields }
+  fail_with.call("templates.#{template_ref}.topology must contain exactly #{topology_fields.join(', ')} plus optional #{kind_fields.join(', ')}") unless topology.is_a?(Hash) && (topology.keys - kind_fields).sort == topology_fields
+  # A light review, a plan review and a changes-only round have one discovery pass, selected only by
+  # their explicit flag. An absent or false flag keeps the canonical topology of 2 or more passes, so
+  # historical two-pass trivial/small batches and multi-pass plan reviews stay valid.
+  discovery_key = %w[trivial small].include?(template["scope_size"]) ? "trivial_small" : template["scope_size"]
+  round_plan = ReviewRounds::Plan.new(topology, template["scope_size"], canonical_perspectives.fetch(discovery_key))
+  round_plan.problems.each { |problem| fail_with.call("templates.#{template_ref}.topology: #{problem}") }
+  base_items = topology.fetch("base_scope_manifest", [])
+  fail_with.call("templates.#{template_ref}.topology needs a nonblank base_batch_id and base_scope_manifest items with exactly scope_item_id, locator, content_digest, applicable_concerns") if topology.key?("base_batch_id") && !(nonblank.call(topology["base_batch_id"]) && base_items.is_a?(Array) && !base_items.empty? && base_items.all? { |item| item.is_a?(Hash) && item.keys.sort == %w[applicable_concerns content_digest locator scope_item_id] && %w[scope_item_id locator content_digest].all? { |field| nonblank.call(item[field]) } && nonblank_strings.call(item["applicable_concerns"]) } && base_items.map { |item| item["scope_item_id"] }.uniq.length == base_items.length)
+  min_passes = round_plan.minimum_passes
   fail_with.call("templates.#{template_ref}.topology.max_required_responses must be an integer from #{min_passes} through 6") unless topology["max_required_responses"].is_a?(Integer) && (min_passes..6).cover?(topology["max_required_responses"])
-  fail_with.call("templates.#{template_ref}.topology.closure_verification_required must be false for light trivial/small review") if light && topology["closure_verification_required"] != false
   %w[security_specialist_triggered closure_verification_required].each { |field| fail_with.call("templates.#{template_ref}.topology.#{field} must be boolean") unless [true, false].include?(topology[field]) }
   fail_with.call("templates.#{template_ref}.topology.canonical_discovery_perspectives must exactly match the canonical perspective matrix") unless topology["canonical_discovery_perspectives"] == canonical_perspectives
   passes, tuples = template.values_at("expected_passes", "required_coverage_tuples")
@@ -706,8 +692,7 @@ templates.each do |template_ref, template|
   fail_with.call("templates.#{template_ref}.expected_passes must contain #{min_passes} through 6 records") unless (min_passes..6).cover?(passes.length)
   fail_with.call("templates.#{template_ref}.topology.max_required_responses must equal expected_passes length") unless topology["max_required_responses"] == passes.length
   fail_with.call("templates.#{template_ref}.required_coverage_tuples must be a non-empty array") unless tuples.is_a?(Array) && !tuples.empty?
-  discovery_key = %w[trivial small].include?(template["scope_size"]) ? "trivial_small" : template["scope_size"]
-  required_discovery_perspectives = fix_review ? %w[changes_since_whole_round] : plan_review ? %w[plan_coverage_and_feasibility] : light ? %w[light_contract_and_runtime] : canonical_perspectives.fetch(discovery_key)
+  required_discovery_perspectives = round_plan.discovery
   fail_with.call("templates.#{template_ref}.topology.discovery_pass_count must match scope_size canonical discovery count") unless topology["discovery_pass_count"] == required_discovery_perspectives.length
   pass_perspectives = passes.map { |review_pass| review_pass.is_a?(Hash) ? review_pass["perspective"] : nil }
   expected_perspectives = required_discovery_perspectives.dup
@@ -721,12 +706,7 @@ templates.each do |template_ref, template|
     required_fields = %w[assigned_scope coverage_obligations perspective prior_finding_visibility review_pass_id]
     fail_with.call("templates.#{template_ref}.expected_passes[#{index}] must contain exactly #{required_fields.join(', ')}") unless review_pass.is_a?(Hash) && review_pass.keys.sort == required_fields
     fail_with.call("templates.#{template_ref}.expected_passes[#{index}] is malformed") unless nonblank.call(review_pass["review_pass_id"]) && perspectives.include?(review_pass["perspective"]) && nonblank_strings.call(review_pass["assigned_scope"]) && nonblank_strings.call(review_pass["coverage_obligations"]) && %w[none closure_ledger].include?(review_pass["prior_finding_visibility"])
-    allowed_visibility = case review_pass["perspective"]
-                         when "closure_verification", "changes_since_whole_round" then %w[closure_ledger]
-                         when "light_contract_and_runtime", "plan_coverage_and_feasibility" then %w[none closure_ledger]
-                         else %w[none]
-                         end
-    fail_with.call("templates.#{template_ref}.expected_passes[#{index}].prior_finding_visibility must match its perspective") unless allowed_visibility.include?(review_pass["prior_finding_visibility"])
+    fail_with.call("templates.#{template_ref}.expected_passes[#{index}].prior_finding_visibility must match its perspective") unless round_plan.prior_finding_visibility(review_pass["perspective"]).include?(review_pass["prior_finding_visibility"])
     fail_with.call("templates.#{template_ref}.expected_passes[#{index}] references scope outside its manifest") unless review_pass["assigned_scope"].all? { |scope_item_id| manifest_by_id.key?(scope_item_id) }
     pass_ids << review_pass["review_pass_id"]
     assigned_scope_ids.concat(review_pass["assigned_scope"])
@@ -752,7 +732,8 @@ templates.each do |template_ref, template|
 end
 
 closure_case_ids = case_refs.select do |_case_id, template_ref|
-  templates.fetch(template_ref).fetch("topology").values_at("closure_verification_required", "fix_review").include?(true)
+  topology = templates.fetch(template_ref).fetch("topology")
+  topology["closure_verification_required"] || ReviewRounds::SinglePassKind::ALL.any? { |kind| kind.closes_findings? && topology[kind.flag] == true }
 end.keys
 closure_expectations = fixture["canonical_review_closure_expectations"]
 fail_with.call("canonical_review_closure_expectations must be an object keyed exactly to mapped cases with a closure pass or a changes-only round") unless closure_expectations.is_a?(Hash) && closure_expectations.keys.sort == closure_case_ids.sort

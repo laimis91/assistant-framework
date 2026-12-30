@@ -331,7 +331,7 @@ alone is insufficient; all prerequisites must be current evidence-bound VERIFIED
 - Pivot/Restart decisions: [count and refs, or "none"]
 - Total must-fix resolved: [count across all rounds]
 - Total should-fix resolved: [count across all rounds]
-- Findings not fixed, from every round: [each deferred, refuted or unconfirmed one with its evidence and how to reverse it, or "none"]
+- Findings not fixed, from every round: [each deferred, refuted or unconfirmed one with its evidence and how to reverse it, each should-fix left by the second changes-only round in a row, or "none"]
 - Remarks not fixed, from every round: [one line each with the reason, or "none"]
 
 ## Review Notes

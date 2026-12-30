@@ -119,7 +119,8 @@ judgment uses a fresh review without requiring an extra execution-only worker.
 
 Discovery reviewers receive original requirements, full current change, relevant
 sources and actual verification, with no implementation rationale, sibling verdicts
-or prior findings. A distinct closure reviewer receives its finding ledger. Required
+or prior findings. A distinct closure reviewer receives its finding ledger. In a changes-only round
+the one new reviewer does both and receives the ledger. Required
 facts and adverse results remain visible. Every review pass has fresh native creation
 and source/context/handoff authority; a new task name on an old actor is insufficient.
 Reviewers are disjoint from authors and prior reviewers. QA responsibilities remain

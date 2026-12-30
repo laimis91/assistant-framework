@@ -163,7 +163,7 @@ handoffs:
         type: object
         required: true
         description: "The material available to review, captured as a scope snapshot rather than assuming a diff"
-        validation: "Includes the reviewed source-bound reduced-testing criteria and evidence refs when applicable. Non-empty and immutable for one batch; recompute the current scope-manifest/content identity at the response barrier and immediately before final exit. Any mismatch while the batch runs, or later through anything but the review's own fixes, invalidates the batch; every mismatch blocks CLEAN or ISSUES_FIXED until a later batch covers the new content."
+        validation: "Includes the reviewed source-bound reduced-testing criteria and evidence refs when applicable. Non-empty and immutable for one batch; recompute the current scope-manifest/content identity at the response barrier and immediately before final exit. Any mismatch while the batch runs invalidates it. The review's own fixes leave a finished batch as it is; any other later change, such as a merge or new work, invalidates the last whole round, and every other finished batch keeps its status. Every mismatch blocks CLEAN or ISSUES_FIXED until a later batch covers the new content."
         object_fields:
           - name: kind
             type: enum
@@ -609,9 +609,9 @@ handoffs:
       - name: additional_round_reason
         type: object
         required: conditional
-        condition: "round >= 3, or round 2 replaces a batch that was incomplete or invalidated with none of its findings fixed"
-        description: "Why an exceptional third or later review pass, or the replacement of a failed batch, is justified by evidence created after the previous review began"
-        validation: "Uses exactly one allowed reason with a concrete new evidence pointer. A round 2 that replaces a failed batch uses incomplete_coverage; that reason is invalid after a complete batch or once a finding of the replaced batch was fixed, whoever fixed it. A score below threshold alone is invalid."
+        condition: "round >= 3, round 2 replaces a batch that was incomplete or invalidated with none of its findings fixed, or the person asked for round 2 and nothing was fixed after round 1"
+        description: "Why an exceptional third or later review pass, the replacement of a failed batch, or a second round without a fix is justified by evidence created after the previous review began"
+        validation: "Uses exactly one allowed reason with a concrete new evidence pointer. A round 2 that replaces a failed batch uses incomplete_coverage; that reason is invalid after a complete batch or once a finding of the replaced batch was fixed, whoever fixed it. A round 2 that the person asked for with nothing fixed after round 1 uses person_request. A score below threshold alone is invalid."
         object_fields:
           - name: reason
             type: enum
@@ -1799,7 +1799,7 @@ handoffs:
 # 7. If rubric_required: verify weighted_score matches the dimension * weight calculation, or the cap named in critical_override
 # 8. If quality_principles_required: verify the Reviewer applied references/review-principles.md
 # 9. If pivot_restart_signal is present, stop the current loop path until the orchestrator records pivot_restart_decision; do not silently continue.
-# 10. If round >= 3, or round 2 replaces a failed batch (incomplete_coverage), require additional_round_reason backed by new evidence; score below threshold alone is invalid
+# 10. If round >= 3, or round 2 replaces a failed batch (incomplete_coverage) or was asked for by the person without a fix (person_request), require additional_round_reason backed by new evidence; score below threshold alone is invalid
 # 11. Wait until every expected review pass reaches terminal accounting: completed, needs_context, and blocked are response-backed; timed_out, failed, and invalidated may have zero response only with typed failure evidence. Current incomplete or invalidated coverage maps to HAS_REMAINING_ITEMS, never CLEAN or ISSUES_FIXED.
 # 12. Apply the same shared semantic progress guard; productive work may continue beyond round 10, but two changes-only rounds in a row that found only should-fix points end the review. Keep complete-coverage exit gates.
 # 12. If a fresh replacement dispatch is needed: include explicit note about what was missing; retain incomplete coverage

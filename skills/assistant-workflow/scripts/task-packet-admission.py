@@ -1550,7 +1550,7 @@ def require_builder_actors_resolved(context, path):
 
 
 def require_distinct_review_authorities(facts, path):
-    """Each current v10/v11 review authority is a different native actor/invocation/dispatch."""
+    """Each current v10 to v12 review authority is a different native actor/invocation/dispatch."""
     for ref, fact in facts.items():
         if fact.get("producer_version") not in CURRENT_REVIEW_PRODUCERS:
             continue
