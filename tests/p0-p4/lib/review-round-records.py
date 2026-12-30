@@ -290,13 +290,21 @@ def main():
     good["stall-stops-with-must-fix-open"] = build("Ws Ws Cm")
     good["stall-stops-with-must-fix-open"]["pivot_restart_decision"] = {
         "trigger": "STAGNATION", "evidence": [{"source": "round 3", "detail": "Three cycles brought nothing new."}],
-        "affected_slice_or_round": "round 3", "selected_action": "ask_user", "reapproval_required": True, "exact_next_action": "Ask the person.",
+        "affected_slice_or_round": "round 3",
+        "options_considered": [
+            {"option": "Ask the person.", "tradeoff": "Waits for an answer.", "disposition": "selected"},
+            {"option": "Try the same fix again.", "tradeoff": "It failed three times.", "disposition": "rejected"},
+        ],
+        "selected_action": "block_for_user", "reapproval_required": True, "next_agent": "orchestrator",
+        "recovery_pointer": "round 3", "exact_next_action": "Ask the person.",
     }
     bad = {name: build(history) for name, (_, history) in BAD_HISTORY.items()}
     for name, (twin, change) in BAD_CHANGE.items():
         bad[name] = copy.deepcopy(good[twin])
         change(bad[name])
     bad["hand-over-with-must-fix-open"] = build("Ws Ws Cm")
+    bad["stall-without-evidence"] = copy.deepcopy(good["stall-stops-with-must-fix-open"])
+    bad["stall-without-evidence"]["pivot_restart_decision"]["evidence"] = []
     lines = []
     for verdict, records in (("accept", good), ("reject", bad)):
         for name, record in records.items():

@@ -45,4 +45,6 @@ Migration 11.0 to 12.0: a later round can be a changes-only one
 `base_batch_id` and `base_scope_manifest`, the perspective
 `changes_since_whole_round` and the round reason `person_request`; only a 12.0 record
 carries them. A complete earlier batch keeps the findings that were fixed after it. An
-11.0 record stays valid as written, and nothing in it is checked again.
+11.0 record stays valid as written, and nothing in it is checked again. That is about
+the record. A Workflow task that resumes with a saved 11.0 result still runs the review
+again, by its own rule for a changed review version.

@@ -948,7 +948,9 @@ if explicit_artifact_name == "final_summary" || (explicit_artifact_name.empty? &
       end
       # Only a stall or a disputed finding ends such a review with a must-fix open.
       open_must_fix = findings.any? { |finding| finding["severity"] == "must-fix" }
-      valid &&= !open_must_fix || summary["coverage_complete"] != true || outer_response["pivot_restart_decision"].is_a?(Hash)
+      stop = outer_response["pivot_restart_decision"]
+      stopped = stop.is_a?(Hash) && %w[STAGNATION repeated_DRIFT repeated_REGRESSION pivot].include?(stop["trigger"]) && stop["evidence"].is_a?(Array) && !stop["evidence"].empty?
+      valid &&= !open_must_fix || summary["coverage_complete"] != true || stopped
     end
     if valid && fix_review
       base = batches[0...-1].each_index.select { |index| !changes_only_rounds.include?(index) }.last

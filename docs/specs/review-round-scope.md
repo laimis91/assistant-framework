@@ -44,16 +44,16 @@ flowchart TD
 - **R-RR-1. Two whole rounds first.** A review-fix starts with two complete whole rounds, one of the change and one after its fixes, unless the first finds nothing to fix. A whole round has every reviewer planned for the size of the change, and a closure check after a fix. Light reviews, plan reviews and audits keep their own rules.
 - **R-RR-2. What brings a whole round.** The whole change is reviewed again when the last round, of either kind, found a must-fix; when the last whole round was incomplete; when a fix changed an interface that something outside the change uses, needed a newly approved plan or came from QA; when anything else changed the source; or when the person asks for it. "Outside the change" means a file that the last whole round did not list and that used the interface before the fix.
 - **R-RR-3. The changes-only round.** When only should-fix points were found, one newly created reviewer checks that every finding fixed so far is closed, and reviews what changed since the last whole round and what that touches. The security reviewer joins when one is needed. The round does not count when it ends incomplete; another one replaces it.
-- **R-RR-4. The end.** After two complete changes-only rounds in a row that found only should-fix points, editing stops. The points of the second one go to the person, with the statement that the review ended before it came back clean. The person can have them fixed, ask for a whole round, or accept them. In an unattended run the points go in the pull request description.
+- **R-RR-4. The end.** After two complete changes-only rounds in a row that found only should-fix points, editing stops. The points of the second one go to the person, with the statement that the review ended before it came back clean. The person can have them fixed, ask for a whole round, or accept them. In an unattended run the points go in the pull request description, which says that the review did not pass. The result is `HAS_REMAINING_ITEMS`, also after the person accepts the points, so a Workflow task ends with remaining items and not as complete. A should-fix that was put off with a reason already ended that way before.
 - **R-RR-5. Never with a must-fix open.** This limit never ends a review while a must-fix is open. The shared guard against repeated work without progress and the stop for a disputed finding are unchanged, and can still end one.
 - **R-RR-6. The record shows it.** A changes-only round declares `topology.fix_review`, names the whole round it stands on (`base_batch_id`) and lists that round's files (`base_scope_manifest`). A file that did not change since keeps the coverage of the whole round; every other one is assigned to the new reviewer. The review's own fixes leave a complete whole round valid as that base; any other change voids it. The eval grader rejects a record in which a changes-only round had no right to run, a changed file was not read, or a finding of an earlier round is missing from its coverage.
 - **R-RR-7. The rule survives a cut.** It stands in `assistant-review`'s `SKILL.md` before byte 8,000, and the packaging check names it (R-MP-26 in [plugin marketplace packaging](plugin-marketplace-packaging.md)).
 
-This loosens what a complete review needs, so the review contract is 12.0 and the workflow contract 20.0, each with a migration note. Records of 10.0 and 11.0 stay valid. A Workflow task that is resumed with a review result saved under 11.0 runs that review again, as after every change of the review version.
+This loosens what a complete review needs, so the review contract is 12.0 and the workflow contract 20.0, each with a migration note. Records of 10.0 and 11.0 stay valid as records. A Workflow task that is resumed with a review result saved under 11.0 runs that review again, as after every change of the review version.
 
 ## Evidence
 
-The three pull requests with the most review rounds were #209, #211 and #212, all changes to skill text. An agent that was not told the expected answer classified the 107 defects that their rounds from the third on led to fixing:
+The late rounds of three pull requests were replayed: #209, #211 and #212, all changes to skill text. An agent that was not told the expected answer classified the 107 defects that rounds from the third on led to fixing:
 
 | | Defects | With this rule, if the same ones had come up |
 |---|---|---|
@@ -84,7 +84,7 @@ The three pull requests with the most review rounds were #209, #211 and #212, al
 
 ## Verification
 
-- Records of 17 allowed and 19 forbidden review histories, built by `tests/p0-p4/lib/review-round-records.py` and graded in `tests/p0-p4/review-loop-cap-contracts.sh`. Switching off any one of the grader's ten rules lets at least one forbidden history through.
+- Records of 17 allowed and 20 forbidden review histories, built by `tests/p0-p4/lib/review-round-records.py` and graded in `tests/p0-p4/review-loop-cap-contracts.sh`. During the build each of the grader's ten rules for these rounds was switched off once, and each time at least one forbidden history got through.
 - The same suite checks that the eval fixtures accept a sound plan of a changes-only round and reject eight unsound ones.
 - Five cases in the [review evals](../../skills/assistant-review/evals/cases.json), one per tested state, graded offline and not run on a model in this form.
 
