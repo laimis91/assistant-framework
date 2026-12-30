@@ -504,7 +504,7 @@ artifacts:
           - name: expected_response_count
             type: int
             required: true
-            validation: "1 to 6; 1 only for trivial/small light review plan review (topology.plan_review true) or a changes-only round (topology.fix_review true)"
+            validation: "1 to 6; 1 only for trivial/small light review, plan review (topology.plan_review true) or a changes-only round (topology.fix_review true)"
           - name: terminal_response_count
             type: int
             required: true
