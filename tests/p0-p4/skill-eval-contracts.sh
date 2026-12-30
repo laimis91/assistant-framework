@@ -894,7 +894,7 @@ p0p4_write_skill_eval_responses() {
                         p0p4_write_assistant_review_batch_response "$response_path" "$required_summary" "ISSUES_FIXED" true complete false
                         jq '.final_summary.rounds = 2
                             | .final_summary.batch_summaries = [
-                                {started_batch_ordinal: 1, batch_id: "batch-0", review_snapshot_id: "snapshot-0", snapshot_identity: {basis: "diff_digest", value: "digest-0", captured_at: "2026-08-28T00:00:00Z", scope_manifest_digest: "manifest-0"}, batch_status: "invalidated", expected_response_count: 2, terminal_response_count: 1, aggregate_rubric_recomputed: false},
+                                {started_batch_ordinal: 1, batch_id: "batch-0", review_snapshot_id: "snapshot-0", snapshot_identity: {basis: "diff_digest", value: "digest-0", captured_at: "2026-08-28T00:00:00Z", scope_manifest_digest: "manifest-0"}, batch_status: "complete", expected_response_count: 2, terminal_response_count: 2, aggregate_rubric_recomputed: true},
                                 (.final_summary.batch_summaries[0]
                                   | .started_batch_ordinal = 2
                                   | .expected_response_count = 3
@@ -921,7 +921,7 @@ p0p4_write_skill_eval_responses() {
                             | .final_summary.fixed_items = [{aggregate_finding_id: "aggregate-fixed-1", severity: "must-fix", file: "src/review.ts", description: "The original finding was fixed before the fresh batch.", fixed_in_round: 1}]
                             | .final_summary.closure_results = [{aggregate_finding_id: "aggregate-fixed-1", status: "verified_closed", evidence: "The closure pass re-inspected the original finding on the fresh snapshot."}]
                             | .final_summary.aggregation_ledger = [{source_provenance: [{source_kind: "review_pass", source_id: "pass-runtime"}], source_finding_ids: ["review_pass:pass-runtime:finding-fixed-1"], aggregate_finding_id: "aggregate-fixed-1", disposition: "fixed_closed", rationale: "The original aggregate finding was fixed and independently verified closed."}]
-                            | .final_summary.coverage_ledger = ((.final_summary.coverage_ledger | map(.batch_id = "batch-0" | .review_snapshot_id = "snapshot-0" | .terminal_state = "invalidated" | .coverage_status = "invalidated" | .coverage_disposition = "incomplete" | del(.finding_ids) | .coverage_gap_id = ("coverage-gap:batch-0:" + .review_pass_id + ":" + .applicable_concern) | .evidence = "Invalidated by source mutation.")) + .final_summary.coverage_ledger + [
+                            | .final_summary.coverage_ledger = ((.final_summary.coverage_ledger | map(.batch_id = "batch-0" | .review_snapshot_id = "snapshot-0" | .evidence = "Read before the fix." | if .review_pass_id == "pass-runtime" and .applicable_concern == "runtime" then .coverage_disposition = "finding" | .finding_ids = ["review_pass:pass-runtime:finding-fixed-1"] else . end)) + .final_summary.coverage_ledger + [
                               {batch_id:"batch-1",review_snapshot_id:"snapshot-1",review_pass_id:"pass-contract",perspective:"contract_and_test_oracle",coverage_obligation:"contract",assigned_scope:["scope-1"],scope_item_id:"scope-1",applicable_concern:"previously_fixed",terminal_state:"completed",coverage_status:"complete",coverage_disposition:"inspected_no_risk",evidence:"Contract pass rechecked the fixed item."},
                               {batch_id:"batch-1",review_snapshot_id:"snapshot-1",review_pass_id:"pass-runtime",perspective:"runtime_lifecycle_and_failure_paths",coverage_obligation:"runtime",assigned_scope:["scope-1"],scope_item_id:"scope-1",applicable_concern:"previously_fixed",terminal_state:"completed",coverage_status:"complete",coverage_disposition:"inspected_no_risk",evidence:"Runtime pass rechecked the fixed item."},
                               {batch_id:"batch-1",review_snapshot_id:"snapshot-1",review_pass_id:"pass-closure",perspective:"closure_verification",coverage_obligation:"verify previously fixed finding",assigned_scope:["scope-1"],scope_item_id:"scope-1",applicable_concern:"contract",terminal_state:"completed",coverage_status:"complete",coverage_disposition:"inspected_no_risk",evidence:"Closure pass checked the contract concern."},
@@ -2598,8 +2598,6 @@ raised-remark-coverage-not-updated|raised-remark-is-recorded-as-a-finding|.final
 raised-remark-on-other-coverage-entry|raised-remark-is-recorded-as-a-finding|.final_summary.coverage_ledger[2].coverage_disposition = "finding" | .final_summary.coverage_ledger[2].finding_ids = .final_summary.coverage_ledger[3].finding_ids | .final_summary.coverage_ledger[3].coverage_disposition = "inspected_no_risk" | del(.final_summary.coverage_ledger[3].finding_ids)
 raised-remark-still-a-remark|raised-remark-is-recorded-as-a-finding|.final_summary.nits = [{file:"docs/retry.md",description:"Harmless: two places for a retry note. Reason: optional."}]
 coverage-finding-ids|audit-batch-waits-for-all-pass-results|del(.final_summary.coverage_ledger[3].finding_ids)
-historical-gap-id|post-fix-review-uses-fresh-snapshot-batch|del(.final_summary.coverage_ledger[0].coverage_gap_id)
-historical-gap-id-duplicate|post-fix-review-uses-fresh-snapshot-batch|.final_summary.coverage_ledger[0].coverage_gap_id = .final_summary.coverage_ledger[1].coverage_gap_id
 historical-batch-ledger-omitted|post-fix-review-uses-fresh-snapshot-batch|.final_summary.coverage_ledger |= map(select(.batch_id != "batch-0"))
 post-fix-closure-flag|post-fix-review-uses-fresh-snapshot-batch|.final_summary.final_batch_plan.topology.closure_verification_required = false
 post-fix-closure-pass|post-fix-review-uses-fresh-snapshot-batch|.final_summary.final_batch_plan.expected_passes |= map(select(.review_pass_id != "pass-closure")) | .final_summary.final_batch_plan.required_coverage_tuples |= map(select(.review_pass_id != "pass-closure")) | .final_summary.coverage_ledger |= map(select(.review_pass_id != "pass-closure")) | .final_summary.batch_summaries[1].expected_response_count = 2 | .final_summary.batch_summaries[1].terminal_response_count = 2 | .final_summary.final_batch_plan.topology.max_required_responses = 2
@@ -2695,36 +2693,39 @@ assistant_review_historical_response="$passing_response_dir/assistant-review/$as
 if ! assistant_review_lifecycle_semantics_valid "$assistant_review_historical_case" "$assistant_review_historical_response"; then
     assistant_review_historical_count_failures+=("canonical-baseline")
 else
-    while IFS='|' read -r mutation_label terminal_count; do
+    while IFS='|' read -r mutation_label terminal_count historical_expected; do
         cp "$assistant_review_historical_response" "$assistant_review_historical_response.original"
         jq --argjson terminal_count "$terminal_count" '
             .final_summary.batch_summaries[0].batch_status = "incomplete"
+            | .final_summary.batch_summaries[0].aggregate_rubric_recomputed = false
             | .final_summary.batch_summaries[0].terminal_response_count = $terminal_count
             | .final_summary.coverage_ledger |= map(
                 if .batch_id == "batch-0" and .review_pass_id == "pass-contract" then
                     .terminal_state = "completed"
                     | .coverage_status = "complete"
                     | .coverage_disposition = "inspected_no_risk"
-                    | del(.coverage_gap_id)
                 elif .batch_id == "batch-0" and .review_pass_id == "pass-runtime" then
                     .terminal_state = "timed_out"
                     | .coverage_status = "incomplete"
                     | .coverage_disposition = "incomplete"
+                    | .coverage_gap_id = ("coverage-gap:batch-0:" + .applicable_concern)
+                    | del(.finding_ids)
                 else . end)' "$assistant_review_historical_response" >"$assistant_review_r9_output"
         mv "$assistant_review_r9_output" "$assistant_review_historical_response"
-        if assistant_review_lifecycle_semantics_valid "$assistant_review_historical_case" "$assistant_review_historical_response"; then
-            assistant_review_historical_count_failures+=("$mutation_label")
-        fi
+        historical_verdict=reject
+        assistant_review_lifecycle_semantics_valid "$assistant_review_historical_case" "$assistant_review_historical_response" && historical_verdict=accept
+        [[ "$historical_verdict" == "$historical_expected" ]] || assistant_review_historical_count_failures+=("$mutation_label")
         mv "$assistant_review_historical_response.original" "$assistant_review_historical_response"
     done <<'EOF_ASSISTANT_REVIEW_HISTORICAL_COUNT_MUTATIONS'
-undercount|0
-overcount|2
+undercount|0|reject
+matching|1|accept
+overcount|2|reject
 EOF_ASSISTANT_REVIEW_HISTORICAL_COUNT_MUTATIONS
 fi
 if [[ "${#assistant_review_historical_count_failures[@]}" -eq 0 ]]; then
     pass
 else
-    fail "assistant-review runtime grader accepted impossible historical terminal response counts: ${assistant_review_historical_count_failures[*]}"
+    fail "assistant-review runtime grader misjudged historical terminal response counts: ${assistant_review_historical_count_failures[*]}"
 fi
 
 test_start "assistant-review replacement rounds carry a truthful round reason"
@@ -2773,7 +2774,11 @@ jq '.final_summary.batch_summaries[0].batch_status = "complete"
     | .final_summary.coverage_ledger |= map(if .batch_id == "batch-0" then
         .terminal_state = "completed" | .coverage_status = "complete" | .coverage_disposition = "inspected_no_risk" | del(.coverage_gap_id) else . end)' \
     "$assistant_review_replacement_root/incomplete.json" >"$assistant_review_replacement_root/complete.json"
-for replacement_label in incomplete:accept invalidated:accept complete:reject; do
+jq 'del(first(.final_summary.coverage_ledger[] | select(has("coverage_gap_id")) | .coverage_gap_id))' \
+    "$assistant_review_replacement_root/incomplete.json" >"$assistant_review_replacement_root/gap-id-missing.json"
+jq '(.final_summary.coverage_ledger[] | select(has("coverage_gap_id")) | .coverage_gap_id) = "coverage-gap:batch-0:same"' \
+    "$assistant_review_replacement_root/incomplete.json" >"$assistant_review_replacement_root/gap-id-duplicate.json"
+for replacement_label in incomplete:accept invalidated:accept complete:reject gap-id-missing:reject gap-id-duplicate:reject; do
     [[ "$(assistant_review_replacement_verdict compact-cosmetic-review-retains-applicability "$assistant_review_replacement_root/${replacement_label%%:*}.json")" == "${replacement_label##*:}" ]] \
         || assistant_review_replacement_failures+=("round 1 $replacement_label expected")
 done

@@ -105,6 +105,12 @@ module ReviewRounds
       perspectives.include?(CHANGES)
     end
 
+    # A finding of a reviewer that did not finish can be missing from the ledger.
+    def may_hold?(finding_id)
+      finding_ids.include?(finding_id) ||
+        @entries.any? { |entry| entry["coverage_status"] != "complete" && finding_id.start_with?("review_pass:#{entry['review_pass_id']}:") }
+    end
+
     def read?(item)
       Array(item["applicable_concerns"]).all? do |concern|
         @entries.any? { |entry| entry.values_at("scope_item_id", "applicable_concern", "coverage_status") == [item["scope_item_id"], concern, "complete"] }
@@ -133,11 +139,13 @@ module ReviewRounds
 
     def initialize(summary, canonical_perspectives, stop_decision)
       @summary, @canonical_perspectives, @stop_decision = summary, canonical_perspectives, stop_decision
-      reasons = [nil] + Array(summary["additional_round_reasons"]).map { |row| row["reason"] }
+      reasons = [nil] + Array(summary["additional_round_reasons"]).map { |row| row["reason"] if row.is_a?(Hash) }
       @rounds = summary["batch_summaries"].each_with_index.map do |batch, index|
         Round.new(index + 1, batch, summary["coverage_ledger"].select { |entry| entry["batch_id"] == batch["batch_id"] }, reasons[index])
       end
-      @fixed, @open = findings("fixed_items"), findings("aggregated_findings")
+      # A fix that did not hold in the last round has two rows: the fixed one and the one that is open again.
+      @fixed = findings("fixed_items") { |row| row["disposition"] == "fixed_closed" }
+      @open = findings("aggregated_findings") { |row| row["disposition"] != "fixed_closed" }
     end
 
     def ends_with_changes_only_round?
@@ -146,6 +154,10 @@ module ReviewRounds
 
     def changes_only_rounds?
       @rounds.any?(&:changes_only?)
+    end
+
+    def finding_fixed_from?(number)
+      @fixed.any? { |finding| finding.found_in?(@rounds[number - 1]) }
     end
 
     # Whole rounds alone keep the rules that they had before.
@@ -170,22 +182,24 @@ module ReviewRounds
     def fixed_findings_stand_in_their_rounds?
       @fixed.all? do |finding|
         next false unless finding.fixed_in.is_a?(Integer) && finding.fixed_in.between?(1, @rounds.length)
-        seen = @rounds.first(finding.fixed_in)
-        lost_ids = finding.ledger_ids - seen.flat_map(&:finding_ids)
-        (lost_ids.empty? || !seen.all?(&:complete?)) &&
-          (finding.ledger_ids.empty? || !seen.last.complete? || !(finding.ledger_ids & seen.last.finding_ids).empty?)
+        ids, seen = finding.ledger_ids, @rounds.first(finding.fixed_in)
+        ids.all? { |id| seen.any? { |round| round.may_hold?(id) } } && (ids.empty? || ids.any? { |id| seen.last.may_hold?(id) })
       end
     end
 
-    # A merge after a changes-only round voids the base that the round stood on, so such a base still counts
-    # here. base_covers_the_rest? refuses it for the last round.
     def changes_only_rounds_had_a_right?
       @rounds.select(&:changes_only?).all? do |round|
         base = last_whole_before(round)
-        next false unless base && whole?(base) && (base.complete? || base.voided?)
+        next false unless base && whole?(base) && base_stood_for?(base, round)
         two_whole = before(base).any? { |earlier| whole?(earlier) && earlier.complete? }
-        two_whole && since(base, round).none? { |earlier| severities(earlier).include?("must-fix") }
+        two_whole && since(base, round).none? { |earlier| severities(earlier).include?("must-fix") } &&
+          since(base, round).drop(1).none?(&:voided?)
       end
+    end
+
+    # A merge voids the last whole round, also when changes-only rounds already stood on it. The next round is whole then.
+    def base_stood_for?(base, round)
+      base.complete? || (base.voided? && @rounds.drop(round.number).any? { |later| !later.changes_only? })
     end
 
     def nobody_passed_the_limit_unasked?
@@ -207,14 +221,14 @@ module ReviewRounds
 
     # Every planned reviewer of the scope size, and a closure check once something was fixed.
     def whole?(round)
-      needed = @canonical_perspectives + (@fixed.any? { |finding| finding.fixed_in < round.number } ? [CLOSURE] : [])
-      (needed - round.perspectives).empty?
+      after_a_fix = before(round).any? { |earlier| finding_fixed_from?(earlier.number) }
+      (@canonical_perspectives + (after_a_fix ? [CLOSURE] : []) - round.perspectives).empty?
     end
 
-    # Two complete changes-only rounds in a row found only should-fix points, and no merge came after them.
+    # Two complete changes-only rounds in a row found only should-fix points. A whole round after a merge is due anyway.
     def limit_reached_before?(round)
       base = last_whole_before(round)
-      return false if base.nil? || base.voided?
+      return false if base.nil? || (base.voided? && !round.changes_only?)
       since(base, round).select { |earlier| earlier.changes_only? && earlier.complete? }.last(2)
         .select { |earlier| severities(earlier) & %w[must-fix should-fix] == ["should-fix"] }.length == 2
     end
@@ -242,7 +256,7 @@ module ReviewRounds
 
     def findings(field)
       Array(@summary[field]).map do |item|
-        rows = @summary["aggregation_ledger"].select { |row| row["aggregate_finding_id"] == item["aggregate_finding_id"] }
+        rows = @summary["aggregation_ledger"].select { |row| row["aggregate_finding_id"] == item["aggregate_finding_id"] && yield(row) }
         Finding.new(item["severity"], rows.flat_map { |row| Array(row["source_finding_ids"]) }, item["fixed_in_round"])
       end
     end

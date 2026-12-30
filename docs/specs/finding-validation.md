@@ -31,7 +31,7 @@ Judgment roles mostly held. On the OrdersDesk fixture, the reviewers did not rai
   3. Run the round-2 closure check.
   4. Exit `HAS_REMAINING_ITEMS`.
 
-  At the limit after two changes-only rounds in a row ([review round scope](review-round-scope.md), R-RR-4) steps 1 to 3 fall away: nothing more is fixed, and every point is handed over, a disputed one with its counter-evidence.
+  At the limit after two changes-only rounds in a row ([review round scope](review-round-scope.md), R-RR-4) steps 1 to 3 fall away: nothing more is fixed, and every point is handed over in `remaining_items`, a disputed one with its counter-evidence and without a `pivot_restart_decision`.
 
   On the light workflow path, the confirmed findings are fixed, validated and re-reviewed, then the dispute stops the light fix loop and the handoff asks the user to decide it. Light Review reaches PASS only after the user decides each dispute, with the dispute and the decision cited in its evidence. A dismissed dispute needs no fix and is not listed in the result's findings, so PASS is possible even when it was the only finding. A dispute the user upholds is fixed, validated and re-reviewed like any confirmed finding; the lead makes that edit itself. The compact light result cites disputes in its evidence instead of a `pivot_restart_decision`.
 - **R-FV-3. Writers stop on ownership concerns.** Before editing, a writer returns `NEEDS_CONTEXT` with `blocker_type` `hidden_dependency` in two cases:

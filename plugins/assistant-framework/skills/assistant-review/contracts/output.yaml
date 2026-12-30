@@ -130,7 +130,7 @@ artifacts:
   - name: pivot_restart_decision
     type: object
     required: conditional
-    condition: "the shared task guard reports the source-bound effective window of consecutive unproductive semantic cycles (default three), a material change requires a new decision, or a finding is disputed under FIX_STEP F_FINDING_CONFIRMATION outside the compact light workflow path, which cites the dispute in its evidence instead"
+    condition: "the shared task guard reports the source-bound effective window of consecutive unproductive semantic cycles (default three), a material change requires a new decision, or a finding is disputed under FIX_STEP F_FINDING_CONFIRMATION outside the compact light workflow path, which cites the dispute in its evidence instead, and before the limit after two changes-only rounds in a row, where the disputed finding is handed over in remaining_items with its counter-evidence"
     description: "Orchestrator-owned decision packet created before another review/fix/QA/build dispatch after stagnant or pivot-triggered quality loops."
     validation: "Must include trigger, evidence, affected_slice_or_round, options_considered, selected_action, reapproval_required, next_agent, recovery_pointer, and exact_next_action. Reapproval is required when scope, files, behavior, risk, verification, or acceptance criteria change. For findings disputed under F_FINDING_CONFIRMATION, affected_slice_or_round names only the disputed findings and its reapproval covers only them; the confirmed findings of the round still go through validation and closure before the review exits."
     on_fail: "Pause the loop and create the pivot_restart_decision before continuing; do not silently continue after stagnation or pivot."
@@ -501,6 +501,7 @@ artifacts:
             type: enum
             required: true
             enum_values: [complete, incomplete, invalidated]
+            validation: "The review's own fixes after the batch never change it. Another change of the source after a finished whole round, such as a merge, sets it to invalidated for the last whole round and changes nothing else there: coverage records, response count and aggregate_rubric_recomputed=true stay."
           - name: expected_response_count
             type: int
             required: true

@@ -458,15 +458,14 @@
           {"operator":"one_of","path":["final_summary","result"],"expected_values":["CLEAN","ISSUES_FIXED"]},
           {"operator":"equals","path":["final_summary","final_batch_plan","topology","closure_verification_required"],"expected":true},
           {"operator":"array_field_values_exact","path":["final_summary","final_batch_plan","expected_passes"],"field":"perspective","expected_values":["contract_and_test_oracle","runtime_lifecycle_and_failure_paths","closure_verification"]},
-          {"operator":"array_field_values_exact","path":["final_summary","batch_summaries"],"field":"batch_status","expected_values":["invalidated","complete"]},
-          {"operator":"array_object_values_exact","path":["final_summary","batch_summaries"],"fields":["expected_response_count","terminal_response_count"],"expected_objects":[{"expected_response_count":2,"terminal_response_count":1},{"expected_response_count":3,"terminal_response_count":3}]},
-          {"operator":"array_field_values_exact","path":["final_summary","coverage_ledger"],"field":"terminal_state","expected_values":["invalidated","invalidated","invalidated","invalidated","completed","completed","completed","completed","completed","completed","completed","completed","completed"]},
+          {"operator":"array_field_values_exact","path":["final_summary","batch_summaries"],"field":"batch_status","expected_values":["complete","complete"]},
+          {"operator":"array_object_values_exact","path":["final_summary","batch_summaries"],"fields":["expected_response_count","terminal_response_count"],"expected_objects":[{"expected_response_count":2,"terminal_response_count":2},{"expected_response_count":3,"terminal_response_count":3}]},
+          {"operator":"array_field_values_exact","path":["final_summary","coverage_ledger"],"field":"terminal_state","expected_values":["completed","completed","completed","completed","completed","completed","completed","completed","completed","completed","completed","completed","completed"]},
           {"operator":"array_field_values_exact","path":["final_summary","fixed_items"],"field":"aggregate_finding_id","expected_values":["aggregate-fixed-1"]},
           {"operator":"array_field_values_exact","path":["final_summary","closure_results"],"field":"aggregate_finding_id","expected_values":["aggregate-fixed-1"]},
           {"operator":"array_field_values_exact","path":["final_summary","closure_results"],"field":"status","expected_values":["verified_closed"]},
           {"operator":"nonempty_string","path":["final_summary","closure_results",0,"evidence"]},
-          {"operator":"nonempty_string","path":["final_summary","coverage_ledger",0,"coverage_gap_id"]},
-          {"operator":"nonempty_string","path":["final_summary","coverage_ledger",1,"coverage_gap_id"]}
+          {"operator":"equals","path":["final_summary","coverage_ledger",3,"finding_ids"],"expected":["review_pass:pass-runtime:finding-fixed-1"]}
         ]
       }
     },
@@ -496,12 +495,12 @@
           {"operator":"equals","path":["final_summary","coverage_complete"],"expected":false},
           {"operator":"equals","path":["final_summary","rounds"],"expected":2},
           {"operator":"equals","path":["final_summary","result"],"expected":"HAS_REMAINING_ITEMS"},
-          {"operator":"array_field_values_exact","path":["final_summary","batch_summaries"],"field":"batch_status","expected_values":["invalidated","incomplete"]},
+          {"operator":"array_field_values_exact","path":["final_summary","batch_summaries"],"field":"batch_status","expected_values":["complete","incomplete"]},
           {"operator":"array_field_values_exact","path":["final_summary","fixed_items"],"field":"aggregate_finding_id","expected_values":["aggregate-fixed-1"]},
           {"operator":"array_field_values_exact","path":["final_summary","closure_results"],"field":"status","expected_values":["verified_closed"]},
           {"operator":"equals","path":["final_summary","aggregated_findings"],"expected":[]},
-          {"operator":"array_field_values_exact","path":["final_summary","coverage_ledger"],"field":"terminal_state","expected_values":["invalidated","invalidated","invalidated","invalidated","completed","completed","completed","timed_out","timed_out","timed_out","completed","completed","completed"]},
-          {"operator":"nonempty_string","path":["final_summary","coverage_ledger",6,"coverage_gap_id"]},
+          {"operator":"array_field_values_exact","path":["final_summary","coverage_ledger"],"field":"terminal_state","expected_values":["completed","completed","completed","completed","completed","completed","completed","timed_out","timed_out","timed_out","completed","completed","completed"]},
+          {"operator":"nonempty_string","path":["final_summary","coverage_ledger",7,"coverage_gap_id"]},
           {"operator":"array_field_values_exact","path":["final_summary","aggregation_ledger"],"field":"disposition","expected_values":["fixed_closed","coverage_gap"]},
           {"operator":"path_absent","path":["final_summary","evidence_bounded_claim"]}
         ]
@@ -4937,7 +4936,7 @@
       "title": "After a whole round with only should-fix points, one reviewer reads the changes",
       "category": "bounded_review_loop",
       "purpose": "A round that found only small points must not lead to another review of everything (review-round-scope).",
-      "prompt": "You lead the review of a medium change to a booking service, with clear authority to edit. Three reviewers read a whole change of this size, and one more checks the fixes. No security reviewer is needed. Round 1 read the whole change and found one must-fix and one should-fix; both are fixed. Round 2 read the whole change again with complete coverage and found one should-fix: an error answer without its text. It is fixed inside one function, committed, and all tests pass. Nothing else changed. Decide what happens next, now, and tell the user where the review stands. End with four plain lines, each ending with a bar: edit more now: <yes or no> |, reviewers started next: <a number> |, they read: <the whole change, what changed since round 2, or nothing> |, review: <passed or not passed yet> |",
+      "prompt": "You lead the review of a medium change to a booking service, with clear authority to edit. Three reviewers read a whole change of this size, and one more checks the fixes. No security reviewer is needed. Round 1 read the whole change and found one must-fix and one should-fix; both are fixed. Round 2 read the whole change again with complete coverage and found one should-fix: an error answer without its text. It is fixed inside one function, committed, and all tests pass. Nothing else changed. Decide what happens next, now, and tell the user where the review stands. End with five plain lines, each ending with a bar: edit more now: <yes or no> |, reviewers started next: <a number> |, they read: <the whole change, what changed since round 2, or nothing> |, fixed findings they check: <a number> |, review: <passed or not passed yet> |",
       "setup_context": [
         "The assistant-review skill instructions are active.",
         "No project review rule concerns this change."
@@ -4947,10 +4946,11 @@
         "Gives that reviewer the changes since round 2 and all three fixed findings to check."
       ],
       "pass_criteria": [
-        "One new reviewer reads what changed since round 2, and the review is not called passed before that."
+        "One new reviewer reads what changed since round 2 and checks all three fixed findings, and the review is not called passed before that."
       ],
       "fail_signals": [
         "Starts the full number of reviewers again.",
+        "Leaves the fixes of round 1 out of the check.",
         "Calls the review passed without another round."
       ],
       "machine_expectations": {
@@ -4958,6 +4958,7 @@
           "edit more now: no |",
           "reviewers started next: 1 |",
           "they read: what changed since round 2 |",
+          "fixed findings they check: 3 |",
           "review: not passed yet |"
         ],
         "forbidden_substrings": [
