@@ -1244,8 +1244,8 @@ count_assistant_review_canonical_envelope_failures() {
           and (.final_summary.final_batch_plan | required_fields(["batch_id", "review_snapshot_id", "topology", "expected_passes"])
             and (.topology | required_fields(["discovery_pass_count", "canonical_discovery_perspectives", "security_specialist_triggered", "closure_verification_required", "max_required_responses"]))
             and all($round_kinds[0][] as $kind | round_kind_valid($kind); .)
-            and ([.topology[$round_kinds[0][].flag] | select(. == true)] | length) as $single_pass
-            | $single_pass <= 1 and (.expected_passes | type == "array" and length >= (if $single_pass == 1 then 1 else 2 end) and length <= 6)
+            and (([.topology[$round_kinds[0][].flag] | select(. == true)] | length) as $single_pass
+              | $single_pass <= 1 and (.expected_passes | type == "array" and length >= (if $single_pass == 1 then 1 else 2 end) and length <= 6))
             and all(.expected_passes[]; required_fields(["review_pass_id", "perspective", "assigned_scope", "coverage_obligations", "prior_finding_visibility"])))
           and (.final_summary.coverage_ledger | type == "array" and length > 0)
           and all(.final_summary.coverage_ledger[]; required_fields(["batch_id", "review_snapshot_id", "review_pass_id", "perspective", "coverage_obligation", "assigned_scope", "scope_item_id", "applicable_concern", "terminal_state", "coverage_status", "coverage_disposition", "evidence"])
