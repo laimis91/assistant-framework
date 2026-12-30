@@ -7,7 +7,7 @@
 # The review loop has 4 steps per round plus entry and exit conditions.
 # These gates enforce correct sequencing within each round and across the loop.
 
-schema_version: "11.0"
+schema_version: "12.0"
 contract: phase-gates
 skill: assistant-review
 
@@ -199,7 +199,7 @@ gates:
         on_fail: "Address or explicitly defer evidence-backed findings and record coverage gaps. Do not manufacture a finding or another round solely to raise a score."
 
       - id: EV3
-        check: "Positive unbounded round ordinal; Use the common task-level guard in references/operating-guidance.md: the source-bound effective window of consecutive unproductive semantic cycles (default three); productive work has no cumulative ceiling. Retain completed checkpoints before later blockers, and preserve authority, coverage and acceptance gates."
+        check: "Round ordinals are positive and have no ceiling while a must-fix is open; two complete changes-only rounds in a row that found only should-fix points end the review (EV1). Use the common task-level guard in references/operating-guidance.md: the source-bound effective window of consecutive unproductive semantic cycles (default three); productive work has no cumulative ceiling. Retain completed checkpoints before later blockers, and preserve authority, coverage and acceptance gates."
         on_fail: "Retain completed checkpoints and actual blockers; reconcile unknown results. Continue FIX only while the shared task guard and existing authority/readiness gates permit. At stagnation, stop; only independently validated material-unblock evidence permits its exact newly feasible action without resetting history or granting another window."
 
       - id: EV4
@@ -415,9 +415,9 @@ invariants:
     on_fail: "Investigate the increased count and classify each new item. Never suppress a new evidence-backed finding to preserve a monotonic count; record regressions or newly discovered risks in the final summary."
 
   - id: INV_BATCH
-    check: "Each round counts started review batches, not individual perspective passes, including incomplete or invalidated batches. positive round ordinals have no policy ceiling; no batch may claim clean before all expected responses are terminal and coverage is complete."
+    check: "Each round counts started review batches, not individual perspective passes, including incomplete or invalidated batches. Positive round ordinals have no policy ceiling while a must-fix is open; no batch may claim clean before all expected responses are terminal and coverage is complete."
     scope: all_rounds
-    on_fail: "Positive unbounded round ordinal; Use the common task-level guard in references/operating-guidance.md: the source-bound effective window of consecutive unproductive semantic cycles (default three); productive work has no cumulative ceiling. Retain completed checkpoints before later blockers, and preserve authority, coverage and acceptance gates."
+    on_fail: "Round ordinals are positive and have no ceiling while a must-fix is open; two complete changes-only rounds in a row that found only should-fix points end the review (EV1). Use the common task-level guard in references/operating-guidance.md: the source-bound effective window of consecutive unproductive semantic cycles (default three); productive work has no cumulative ceiling. Retain completed checkpoints before later blockers, and preserve authority, coverage and acceptance gates."
 
   - id: INV5
     check: "Score changes and finding-count deltas remain diagnostic, with evidence and stable finding identities; they never grant continuation or suppress findings"

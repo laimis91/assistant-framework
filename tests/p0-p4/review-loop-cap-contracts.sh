@@ -108,4 +108,80 @@ else
     fail "direct QA guard authority regression; see observed control outcomes"
 fi
 
+# Each record is one review history. The builder names the rule that a bad one breaks.
+review_round_record_controls() {
+    source "$FRAMEWORK_DIR/tools/evals/lib/skill-eval-grade.sh"
+    local case_id="post-fix-review-uses-fresh-snapshot-batch"
+    local records name expected observed running=0 failures=()
+    records="$(mktemp -d "${TMPDIR:-/tmp}/review-round-records.XXXXXX")"
+    p0p4_register_cleanup "$records"
+    python3 "$P0P4_SUITE_DIR/lib/review-round-records.py" "$FRAMEWORK_DIR/skills/assistant-review/evals/cases.json" "$records" || return 1
+    while IFS=$'\t' read -r name expected; do
+        (count_assistant_review_canonical_envelope_failures assistant-review "$case_id" "$records/$name.json" "$records/$name.cases.json" >"$records/$name.count" 2>"$records/$name.error") &
+        if ((++running % 6 == 0)); then wait; fi
+    done <"$records/verdicts.tsv"
+    wait
+    while IFS=$'\t' read -r name expected; do
+        case "$(cat "$records/$name.count")" in
+            0) observed=accept ;;
+            1) observed=reject ;;
+            *) observed=broken ;;
+        esac
+        # A crash of the grader would look like a rejection.
+        [[ ! -s "$records/$name.error" ]] || observed=broken
+        [[ "$observed" == "$expected" ]] || failures+=("$name: $observed, expected $expected")
+    done <"$records/verdicts.tsv"
+    if [[ ${#failures[@]} -ne 0 ]]; then
+        printf 'review round record: %s\n' "${failures[@]}"
+        return 1
+    fi
+}
+
+test_start "review grader follows the rule for whole and changes-only rounds"
+if review_round_record_controls; then
+    pass
+else
+    fail "a review history was graded against the round rule; see the records above"
+fi
+
+# The fixture validator accepts a frozen plan for a changes-only round, and only a sound one.
+review_round_fixture_controls() {
+    local records skill label expected filter observed failures=()
+    records="$(mktemp -d "${TMPDIR:-/tmp}/review-round-fixture.XXXXXX")"
+    p0p4_register_cleanup "$records"
+    skill="$records/assistant-review"
+    mkdir -p "$skill/evals"
+    cp "$FRAMEWORK_DIR/skills/assistant-review/SKILL.md" "$skill/SKILL.md"
+    python3 "$P0P4_SUITE_DIR/lib/review-round-records.py" "$FRAMEWORK_DIR/skills/assistant-review/evals/cases.json" "$records" || return 1
+    while IFS='|' read -r label expected filter; do
+        jq "def plan: .canonical_review_batch_expectations.templates.review_round_record;
+            def files: .canonical_review_batch_expectations.scope_manifests.review_round_record;
+            $filter" "$records/changes-round-finds-nothing.cases.json" >"$skill/evals/cases.json" || return 1
+        observed=reject
+        if "$FRAMEWORK_DIR/tools/evals/run-skill-evals.sh" --validate-fixture --skill "$skill" >"$records/$label.output" 2>&1; then observed=accept; fi
+        [[ "$observed" == "$expected" ]] || failures+=("$label: $observed, expected $expected: $(tail -1 "$records/$label.output")")
+    done <<'EOF_ROUND_FIXTURES'
+sound|accept|.
+closure-pass-planned|reject|plan.topology.closure_verification_required = true
+also-light|reject|plan.topology.light_review = true
+base-not-named|reject|plan.topology |= del(.base_batch_id)
+base-without-the-mark|reject|plan.topology.fix_review = false
+reviewer-without-earlier-findings|reject|plan.expected_passes[0].prior_finding_visibility = "none"
+changed-file-nobody-reads|reject|files[1].content_digest = "sha256:rules-1"
+file-of-the-whole-round-missing|reject|files |= .[:1]
+no-expected-fixes|reject|.canonical_review_closure_expectations |= del(.["post-fix-review-uses-fresh-snapshot-batch"])
+EOF_ROUND_FIXTURES
+    if [[ ${#failures[@]} -ne 0 ]]; then
+        printf 'review round fixture: %s\n' "${failures[@]}"
+        return 1
+    fi
+}
+
+test_start "eval fixtures can freeze the plan of a changes-only round"
+if review_round_fixture_controls; then
+    pass
+else
+    fail "the fixture validator misjudged a changes-only plan; see the lines above"
+fi
+
 p0p4_finish_suite "${BASH_SOURCE[0]}"

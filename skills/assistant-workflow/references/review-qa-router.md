@@ -163,7 +163,8 @@ mechanism. Record the obligation result as `spec_review_result` (journal a
 scope, Changed files mismatch, Verification evidence mismatch, Required fixes)
 bound to the same final batch. On a spec FAIL, in review-fix mode fix
 only evidence-backed findings within authorized scope, re-test, and run a fresh
-complete acceptance batch on the changed snapshot.
+acceptance batch on the changed snapshot, whole or changes-only as
+assistant-review decides.
 In audit mode, report the mismatch without source changes.
 
 When `architecture_design_mode != not_applicable`, pass the current compact

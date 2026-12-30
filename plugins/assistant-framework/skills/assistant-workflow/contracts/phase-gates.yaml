@@ -21,7 +21,7 @@
 # work, but they do not by themselves block progress unless project policy opts
 # into stricter enforcement.
 
-schema_version: "19.0"
+schema_version: "20.0"
 contract: phase-gates
 skill: assistant-workflow
 
@@ -626,7 +626,7 @@ gates:
     exit_assertions:
 
       - id: R1
-        check: "The final fresh acceptance review (assistant-review with review_subject=acceptance) is the single owner of request, plan and delivery reconciliation: a newly created fresh-context reviewer of that batch (not the author or a Build actor) covered the spec obligations of references/prompts/spec-review.md, reconciling the original request, requirement IDs, and approved plan against delivered results; the latest spec_review_result has Result: PASS bound to the same final batch by final_review_snapshot_id, references that review's request_plan_reconciliation for unfinished or omitted items without restating them, and records missing acceptance criteria, extra scope, changed files mismatch, verification evidence mismatch, and required fixes; a PASS after a FAIL fix comes from a fresh complete batch on the changed snapshot. No separate Stage 1 Spec reviewer is dispatched; historical Stage 1 records stay readable under their original labels."
+        check: "The final fresh acceptance review (assistant-review with review_subject=acceptance) is the single owner of request, plan and delivery reconciliation: a newly created fresh-context reviewer of that batch (not the author or a Build actor) covered the spec obligations of references/prompts/spec-review.md, reconciling the original request, requirement IDs, and approved plan against delivered results; the latest spec_review_result has Result: PASS bound to the same final batch by final_review_snapshot_id, references that review's request_plan_reconciliation for unfinished or omitted items without restating them, and records missing acceptance criteria, extra scope, changed files mismatch, verification evidence mismatch, and required fixes; a PASS after a FAIL fix comes from a fresh batch on the changed snapshot, whole or changes-only as assistant-review decides. No separate Stage 1 Spec reviewer is dispatched; historical Stage 1 records stay readable under their original labels."
         condition: "controller_intensity in [standard, strict] or qa_evaluation_mode == required"
         on_fail: "Assign the references/prompts/spec-review.md obligations to a pass of the final acceptance batch with a self-contained handoff (original request, requirement IDs, approved plan, delivery evidence); fix any FAIL items and run a fresh batch, whole or changes-only as assistant-review decides, until Result: PASS. Unavailable isolation leaves Review incomplete."
 

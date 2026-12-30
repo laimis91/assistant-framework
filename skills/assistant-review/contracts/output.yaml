@@ -23,7 +23,7 @@
 # Review Output Contract
 # Defines what a completed review MUST produce before presenting results to the user.
 
-schema_version: "11.0"
+schema_version: "12.0"
 contract: output
 skill: assistant-review
 
@@ -285,7 +285,7 @@ artifacts:
             type: enum
             required: true
             enum_values: [trivial, small, medium, large]
-            validation: "Exact current review_batch scope_size; trivial and small light review uses one light_contract_and_runtime pass covering both trivial_small perspectives (historical two-pass trivial/small batches remain valid), medium uses three, and large uses four; plan review (plan_review true) uses one plan_coverage_and_feasibility pass at any scope size."
+            validation: "Exact current review_batch scope_size; trivial and small light review uses one light_contract_and_runtime pass covering both trivial_small perspectives (historical two-pass trivial/small batches remain valid), medium uses three, and large uses four; plan review (plan_review true) uses one plan_coverage_and_feasibility pass at any scope size, and a changes-only round (fix_review true) one changes_since_whole_round pass."
           - name: topology
             type: object
             required: true
@@ -327,6 +327,35 @@ artifacts:
                 type: boolean
                 required: false
                 validation: "Exact review_batch.topology.plan_review; true only for the one-pass plan_coverage_and_feasibility topology under review_subject plan."
+              - name: fix_review
+                type: boolean
+                required: false
+                validation: "Exact review_batch.topology.fix_review; true only for a changes-only round after two complete whole rounds, with no must-fix found in its base batch or in any batch since."
+              - name: base_batch_id
+                type: string
+                required: conditional
+                condition: "fix_review == true"
+                validation: "Exact review_batch.topology.base_batch_id: the last whole batch in batch_summaries, whose batch_status is complete."
+              - name: base_scope_manifest
+                type: object[]
+                required: conditional
+                condition: "fix_review == true"
+                min_items: 1
+                validation: "Exact review_batch.topology.base_scope_manifest."
+                object_fields:
+                  - name: scope_item_id
+                    type: string
+                    required: true
+                  - name: locator
+                    type: string
+                    required: true
+                  - name: content_digest
+                    type: string
+                    required: true
+                  - name: applicable_concerns
+                    type: string[]
+                    required: true
+                    min_items: 1
           - name: expected_passes
             type: object[]
             required: true
@@ -340,7 +369,7 @@ artifacts:
               - name: perspective
                 type: enum
                 required: true
-                enum_values: [contract_and_test_oracle, runtime_lifecycle_and_failure_paths, integration_compatibility_and_consumers, architecture_maintainability_and_reuse, risk_selected_specialist, closure_verification, light_contract_and_runtime, plan_coverage_and_feasibility]
+                enum_values: [contract_and_test_oracle, runtime_lifecycle_and_failure_paths, integration_compatibility_and_consumers, architecture_maintainability_and_reuse, risk_selected_specialist, closure_verification, light_contract_and_runtime, plan_coverage_and_feasibility, changes_since_whole_round]
               - name: assigned_scope
                 type: string[]
                 required: true
@@ -371,7 +400,7 @@ artifacts:
               - name: review_perspective
                 type: enum
                 required: true
-                enum_values: [contract_and_test_oracle, runtime_lifecycle_and_failure_paths, integration_compatibility_and_consumers, architecture_maintainability_and_reuse, risk_selected_specialist, closure_verification, light_contract_and_runtime, plan_coverage_and_feasibility]
+                enum_values: [contract_and_test_oracle, runtime_lifecycle_and_failure_paths, integration_compatibility_and_consumers, architecture_maintainability_and_reuse, risk_selected_specialist, closure_verification, light_contract_and_runtime, plan_coverage_and_feasibility, changes_since_whole_round]
               - name: coverage_obligation
                 type: string
                 required: true
@@ -475,7 +504,7 @@ artifacts:
           - name: expected_response_count
             type: int
             required: true
-            validation: "1 to 6; 1 only for trivial/small light review or plan review (topology.plan_review true)"
+            validation: "1 to 6; 1 only for trivial/small light review plan review (topology.plan_review true) or a changes-only round (topology.fix_review true)"
           - name: terminal_response_count
             type: int
             required: true
@@ -632,7 +661,7 @@ artifacts:
           - name: reason
             type: enum
             required: true
-            enum_values: [changed_files, unresolved_finding, validation_failure, regression_or_drift, changed_hypothesis, incomplete_coverage]
+            enum_values: [changed_files, unresolved_finding, validation_failure, regression_or_drift, changed_hypothesis, incomplete_coverage, person_request]
             validation: "After a fix, round 2 is changed_files and cites the source fix plus refreshed build/test evidence. incomplete_coverage is for any round from 2 that replaces a batch that was incomplete or invalidated with none of its findings fixed, and cites that batch; it is invalid after a complete batch, once a finding of the replaced batch was fixed, whoever fixed it, and in audit, which starts no replacement. person_request is for a round that the person asked for. The other reasons are available only for round 3 or later."
           - name: evidence_ref
             type: string

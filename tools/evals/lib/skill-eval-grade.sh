@@ -431,10 +431,10 @@ if explicit_artifact_name == "final_summary" || (explicit_artifact_name.empty? &
     batches = summary["batch_summaries"]
     ledger = summary["coverage_ledger"]
     valid &&= (rounds.is_a?(Integer) && rounds.positive?) && batches.is_a?(Array) && batches.length == rounds
-    # Output contract: 1 expected response only for a light review or plan review batch.
+    # Output contract: 1 expected response only for a light review, plan review or changes-only batch.
     single_pass_batch = lambda do |batch|
       entries = ledger.is_a?(Array) ? ledger.select { |entry| entry.is_a?(Hash) && entry["batch_id"] == batch["batch_id"] } : []
-      !entries.empty? && entries.all? { |entry| %w[light_contract_and_runtime plan_coverage_and_feasibility].include?(entry["perspective"]) }
+      !entries.empty? && entries.all? { |entry| %w[light_contract_and_runtime plan_coverage_and_feasibility changes_since_whole_round].include?(entry["perspective"]) }
     end
     valid &&= batches.each_with_index.all? do |batch, index|
       batch.is_a?(Hash) && batch["started_batch_ordinal"] == index + 1 &&
@@ -505,8 +505,20 @@ if explicit_artifact_name == "final_summary" || (explicit_artifact_name.empty? &
     valid &&= !topology.key?("plan_review") || [true, false].include?(topology["plan_review"])
     plan_review = topology["plan_review"] == true
     valid &&= !light && topology["closure_verification_required"] == false if plan_review
-    min_passes = light || plan_review ? 1 : 2
-    expected_discovery = plan_review ? %w[plan_coverage_and_feasibility] : light ? %w[light_contract_and_runtime] : canonical_perspectives.fetch(scope_size, [])
+    # Changes-only round: one fresh changes_since_whole_round pass, which also does the closure
+    # check. It names the last whole batch and that batch's files, and nothing else may name them.
+    valid &&= !topology.key?("fix_review") || [true, false].include?(topology["fix_review"])
+    fix_review = topology["fix_review"] == true
+    valid &&= !light && !plan_review && topology["closure_verification_required"] == false if fix_review
+    valid &&= fix_review == topology.key?("base_batch_id") && fix_review == topology.key?("base_scope_manifest")
+    min_passes = light || plan_review || fix_review ? 1 : 2
+    expected_discovery = if fix_review
+                           %w[changes_since_whole_round]
+                         elsif plan_review
+                           %w[plan_coverage_and_feasibility]
+                         else
+                           light ? %w[light_contract_and_runtime] : canonical_perspectives.fetch(scope_size, [])
+                         end
     valid &&= topology.is_a?(Hash) && topology["discovery_pass_count"] == expected_discovery.length && integer_in.call(topology["max_required_responses"], min_passes..6)
     valid &&= topology["closure_verification_required"] == false if light
     valid &&= [true, false].include?(topology["security_specialist_triggered"]) && [true, false].include?(topology["closure_verification_required"])
@@ -516,7 +528,7 @@ if explicit_artifact_name == "final_summary" || (explicit_artifact_name.empty? &
     valid &&= expected_passes.length == current_batch["expected_response_count"] && expected_passes.length == topology["max_required_responses"] && expected_passes.length.between?(min_passes, 6)
     valid &&= expected_passes.all? do |pass|
       pass.is_a?(Hash) && nonblank.call(pass["review_pass_id"]) &&
-        %w[contract_and_test_oracle runtime_lifecycle_and_failure_paths integration_compatibility_and_consumers architecture_maintainability_and_reuse risk_selected_specialist closure_verification light_contract_and_runtime plan_coverage_and_feasibility].include?(pass["perspective"]) &&
+        %w[contract_and_test_oracle runtime_lifecycle_and_failure_paths integration_compatibility_and_consumers architecture_maintainability_and_reuse risk_selected_specialist closure_verification light_contract_and_runtime plan_coverage_and_feasibility changes_since_whole_round].include?(pass["perspective"]) &&
         nonblank_strings.call(pass["assigned_scope"]) && nonblank_strings.call(pass["coverage_obligations"]) &&
         pass["assigned_scope"].uniq.length == pass["assigned_scope"].length &&
         pass["coverage_obligations"].uniq.length == pass["coverage_obligations"].length &&
@@ -528,13 +540,14 @@ if explicit_artifact_name == "final_summary" || (explicit_artifact_name.empty? &
     valid &&= expected_discovery_passes.length == expected_discovery.length && expected_discovery_passes.map { |pass| pass["perspective"] }.sort == expected_discovery.sort
     valid &&= expected_passes.none? { |pass| (%w[integration_compatibility_and_consumers architecture_maintainability_and_reuse] - expected_discovery).include?(pass["perspective"]) }
     valid &&= (plan_review ? expected_passes.all? { |pass| %w[plan_coverage_and_feasibility risk_selected_specialist].include?(pass["perspective"]) } : expected_passes.none? { |pass| pass["perspective"] == "plan_coverage_and_feasibility" })
+    valid &&= (fix_review ? expected_passes.all? { |pass| %w[changes_since_whole_round risk_selected_specialist].include?(pass["perspective"]) } : expected_passes.none? { |pass| pass["perspective"] == "changes_since_whole_round" })
     specialist_passes = expected_passes.select { |pass| pass["perspective"] == "risk_selected_specialist" }
     closure_passes = expected_passes.select { |pass| pass["perspective"] == "closure_verification" }
     valid &&= (topology["security_specialist_triggered"] ? specialist_passes.length == 1 : specialist_passes.empty?)
     valid &&= (topology["closure_verification_required"] ? closure_passes.length == 1 : closure_passes.empty?)
     valid &&= expected_passes.all? do |pass|
       case pass["perspective"]
-      when "closure_verification" then pass["prior_finding_visibility"] == "closure_ledger"
+      when "closure_verification", "changes_since_whole_round" then pass["prior_finding_visibility"] == "closure_ledger"
       when "light_contract_and_runtime", "plan_coverage_and_feasibility" then %w[none closure_ledger].include?(pass["prior_finding_visibility"])
       else pass["prior_finding_visibility"] == "none"
       end
@@ -717,8 +730,9 @@ if explicit_artifact_name == "final_summary" || (explicit_artifact_name.empty? &
       valid = false
     end
     if fixed.is_a?(Array) && !fixed.empty?
-      valid &&= topology["closure_verification_required"] == true && closure_passes.length == 1
-      closure_pass_ids = closure_passes.map { |pass| pass["review_pass_id"] }
+      closing_passes = fix_review ? expected_discovery_passes : closure_passes
+      valid &&= topology["closure_verification_required"] == !fix_review && closing_passes.length == 1
+      closure_pass_ids = closing_passes.map { |pass| pass["review_pass_id"] }
       closure_entries = current_ledger.select { |entry| closure_pass_ids.include?(entry["review_pass_id"]) }
       valid &&= !closure_entries.empty? && closure_entries.all? do |entry|
         entry["terminal_state"] == "completed" && entry["coverage_status"] == "complete" &&
@@ -811,9 +825,15 @@ if explicit_artifact_name == "final_summary" || (explicit_artifact_name.empty? &
           review_source_pass_ids.uniq.sort == provenance_pass_ids.uniq.sort && review_source_ids_resolve &&
           source_pass_alias_valid.call(finding) && source_pass_alias_valid.call(ledger_entry)
       end
-      coverage_finding_ids = ledger.select { |entry| entry["coverage_disposition"] == "finding" }.flat_map { |entry| entry["finding_ids"] || [] }
+      finding_entries = ledger.select { |entry| entry["coverage_disposition"] == "finding" }
+      coverage_finding_ids = finding_entries.flat_map { |entry| entry["finding_ids"] || [] }
       aggregate_source_ids = findings.flat_map { |finding| finding["source_finding_ids"] || [] }
-      valid &&= coverage_finding_ids.all? { |finding_id| aggregate_source_ids.include?(finding_id) }
+      fixed_source_ids = aggregation.select { |entry| entry["disposition"] == "fixed_closed" }.flat_map { |entry| entry["source_finding_ids"] || [] }
+      # An earlier round keeps the findings that were fixed after it; the current one shows only what is open.
+      valid &&= finding_entries.all? do |entry|
+        known_ids = entry["batch_id"] == current_batch["batch_id"] ? aggregate_source_ids : aggregate_source_ids + fixed_source_ids
+        Array(entry["finding_ids"]).all? { |finding_id| known_ids.include?(finding_id) }
+      end
       review_pass_aggregate_source_ids = retained.select do |entry|
         (entry["source_provenance"] || []).any? { |source| source.is_a?(Hash) && source["source_kind"] == "review_pass" }
       end.flat_map { |entry| entry["source_finding_ids"] || [] }
@@ -873,6 +893,10 @@ if explicit_artifact_name == "final_summary" || (explicit_artifact_name.empty? &
     else
       valid = false
     end
+    # Changes-only rounds, from the ledger, so that a later whole round does not hide them.
+    round_entries = batches.map { |batch| ledger.select { |entry| entry["batch_id"] == batch["batch_id"] } }
+    changes_only_rounds = round_entries.each_index.select { |index| round_entries[index].any? { |entry| entry["perspective"] == "changes_since_whole_round" } }
+    valid &&= fix_review == changes_only_rounds.include?(rounds - 1)
     if rounds > 1
       # Round index + 2 replaces batches[index]. A fix from that round, or one whose round is unknown,
       # means the source changed for a finding, so the reason is not lost coverage. An audit has one batch.
@@ -884,13 +908,63 @@ if explicit_artifact_name == "final_summary" || (explicit_artifact_name.empty? &
       valid &&= reasons.is_a?(Array) && reasons.length == rounds - 1
       valid &&= reasons.each_with_index.all? do |reason, index|
         reason.is_a?(Hash) && reason["round"] == index + 2 &&
-          %w[changed_files unresolved_finding validation_failure regression_or_drift changed_hypothesis incomplete_coverage].include?(reason["reason"]) &&
+          %w[changed_files unresolved_finding validation_failure regression_or_drift changed_hypothesis incomplete_coverage person_request].include?(reason["reason"]) &&
           (index > 0 || %w[changed_files incomplete_coverage].include?(reason["reason"])) &&
           (reason["reason"] != "incomplete_coverage" || replaces_failed_batch.call(index)) &&
           nonblank.call(reason["evidence_ref"]) && nonblank.call(reason["detail"])
       end
     else
       valid &&= !summary.key?("additional_round_reasons") || summary["additional_round_reasons"] == []
+    end
+    if valid && !changes_only_rounds.empty?
+      valid &&= !audit_required
+      whole = ->(index) { !changes_only_rounds.include?(index) && !single_pass_batch.call(batches[index]) }
+      complete = ->(index) { batches[index]["batch_status"] == "complete" }
+      severity_by_aggregate = (findings + fixed).to_h { |item| [item["aggregate_finding_id"], item["severity"]] }
+      severity_by_source = aggregation.flat_map do |entry|
+        Array(entry["source_finding_ids"]).map { |finding_id| [finding_id, severity_by_aggregate[entry["aggregate_finding_id"]]] }
+      end.to_h
+      round_finding_ids = round_entries.map { |entries| entries.flat_map { |entry| Array(entry["finding_ids"]) } }
+      # A fixed finding stands in the ledger of the complete round that found it.
+      valid &&= fixed.all? do |item|
+        round = item["fixed_in_round"]
+        next false unless integer_in.call(round, 1..rounds)
+        source_ids = aggregation.select { |entry| entry["disposition"] == "fixed_closed" && entry["aggregate_finding_id"] == item["aggregate_finding_id"] }
+          .flat_map { |entry| entry["source_finding_ids"] }.select { |finding_id| review_pass_id_from_finding.call(finding_id) }
+        !complete.call(round - 1) || (source_ids - round_finding_ids[round - 1]).empty?
+      end
+      found = lambda do |index, severity|
+        round_finding_ids[index].any? { |finding_id| severity_by_source[finding_id] == severity } ||
+          fixed.any? { |item| item["fixed_in_round"] == index + 1 && item["severity"] == severity }
+      end
+      valid &&= changes_only_rounds.all? do |index|
+        base = (0...index).select { |earlier| !changes_only_rounds.include?(earlier) }.last
+        next false unless base && whole.call(base) && complete.call(base)
+        next false unless (0...index).count { |earlier| whole.call(earlier) && complete.call(earlier) } >= 2
+        next false if (base...index).any? { |earlier| found.call(earlier, "must-fix") }
+        should_fix_in_a_row = ((base + 1)...index).select { |earlier| complete.call(earlier) }.reverse.take_while { |earlier| found.call(earlier, "should-fix") }.length
+        reason = summary["additional_round_reasons"][index - 1]["reason"]
+        should_fix_in_a_row < 2 || %w[person_request incomplete_coverage].include?(reason)
+      end
+      # Only a stall or a disputed finding ends such a review with a must-fix open.
+      open_must_fix = findings.any? { |finding| finding["severity"] == "must-fix" }
+      valid &&= !open_must_fix || summary["coverage_complete"] != true || outer_response["pivot_restart_decision"].is_a?(Hash)
+    end
+    if valid && fix_review
+      base = batches[0...-1].each_index.select { |index| !changes_only_rounds.include?(index) }.last
+      base_items = topology["base_scope_manifest"].is_a?(Array) ? topology["base_scope_manifest"].select { |item| item.is_a?(Hash) } : []
+      base_by_id = base_items.to_h { |item| [item["scope_item_id"], item] }
+      valid &&= topology["base_batch_id"] == batches[base]["batch_id"] && !base_by_id.empty? && base_by_id.length == Array(topology["base_scope_manifest"]).length
+      # Every file of the whole round is still listed, and every one that differs from it was read again.
+      changed_items = manifest_by_scope_item.reject { |id, item| base_by_id[id] == item }.keys
+      valid &&= (base_by_id.keys - manifest_by_scope_item.keys).empty?
+      valid &&= (changed_items - expected_discovery_passes.flat_map { |pass| pass["assigned_scope"] }).empty?
+      request = summary["request_plan_reconciliation"]
+      if request && summary["result"] != "HAS_REMAINING_ITEMS"
+        valid &&= request.is_a?(Hash) && nonblank_strings.call(request["required_requirement_ids"]) &&
+          Array(request["observed_requirement_ids"]).sort == request["required_requirement_ids"].sort &&
+          %w[unresolved_requirement_ids unresolved_finding_ids unfinished_task_wide_work].all? { |field| request[field] == [] }
+      end
     end
     if explicit_artifact_name.empty? && audit_required
       audit = response["audit_report"]
@@ -1228,7 +1302,14 @@ count_assistant_review_canonical_envelope_failures() {
                 and ([.expected_passes[]? | select(.perspective == "plan_coverage_and_feasibility")] | length == 1)
                 and all(.expected_passes[]?; .perspective == "plan_coverage_and_feasibility" or .perspective == "risk_selected_specialist"))
               else all(.expected_passes[]?; .perspective != "plan_coverage_and_feasibility") end)
-            and ((.topology.light_review == true or .topology.plan_review == true) as $single | .expected_passes | type == "array" and length >= (if $single then 1 else 2 end) and length <= 6)
+            and ((.topology | has("fix_review") | not) or (.topology.fix_review | type == "boolean"))
+            and (if .topology.fix_review == true
+              then (.topology.light_review != true and .topology.plan_review != true and .topology.discovery_pass_count == 1 and .topology.closure_verification_required == false
+                and (.topology.base_batch_id | type == "string" and length > 0) and (.topology.base_scope_manifest | type == "array" and length > 0)
+                and ([.expected_passes[]? | select(.perspective == "changes_since_whole_round")] | length == 1)
+                and all(.expected_passes[]?; .perspective == "changes_since_whole_round" or .perspective == "risk_selected_specialist"))
+              else all(.expected_passes[]?; .perspective != "changes_since_whole_round") end)
+            and ((.topology.light_review == true or .topology.plan_review == true or .topology.fix_review == true) as $single | .expected_passes | type == "array" and length >= (if $single then 1 else 2 end) and length <= 6)
             and all(.expected_passes[]; required_fields(["review_pass_id", "perspective", "assigned_scope", "coverage_obligations", "prior_finding_visibility"])))
           and (.final_summary.coverage_ledger | type == "array" and length > 0)
           and all(.final_summary.coverage_ledger[]; required_fields(["batch_id", "review_snapshot_id", "review_pass_id", "perspective", "coverage_obligation", "assigned_scope", "scope_item_id", "applicable_concern", "terminal_state", "coverage_status", "coverage_disposition", "evidence"])

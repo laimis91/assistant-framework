@@ -4,7 +4,7 @@
 # including trivial/small scope, whose light review plans one fresh pass covering both concerns. Current review and required independent QA use
 # newly created actors; explicit historical v9 fallback keeps its original authority.
 
-schema_version: "11.0"
+schema_version: "12.0"
 contract: handoffs
 skill: assistant-review
 # pre-10.0 migration: persisted 6.0 and incompatible 7.0/7.1/7.2/8.0 packets are invalidated and
@@ -258,7 +258,7 @@ handoffs:
           - name: topology
             type: object
             required: true
-            validation: "trivial/small light review=1 fresh light_contract_and_runtime pass covering both trivial_small concerns (light_review true, controller_intensity light); trivial/small standard/strict=2 (historical two-pass trivial/small batches remain valid); medium=3; large=4; light review folds post-fix closure into its single fresh re-review, so closure_verification_required is false; plan review (review_subject plan, plan_review true)=1 fresh plan_coverage_and_feasibility pass at any scope size, closure folded into its single fresh post-fix re-review (historical multi-pass plan reviews stay readable; new plan reviews use exactly one pass); an optional triggered security specialist and post-fix closure verification may raise required responses to a maximum of 6; response correction uses the same shared task guard; preserve typed lifecycle failures and complete coverage."
+            validation: "trivial/small light review=1 fresh light_contract_and_runtime pass covering both trivial_small concerns (light_review true, controller_intensity light); trivial/small standard/strict=2 (historical two-pass trivial/small batches remain valid); medium=3; large=4; light review folds post-fix closure into its single fresh re-review, so closure_verification_required is false; plan review (review_subject plan, plan_review true)=1 fresh plan_coverage_and_feasibility pass at any scope size, closure folded into its single fresh post-fix re-review (historical multi-pass plan reviews stay readable; new plan reviews use exactly one pass); changes-only round (fix_review true)=1 fresh changes_since_whole_round pass at any scope size, closure of every fixed finding folded into it; an optional triggered security specialist and post-fix closure verification may raise required responses to a maximum of 6; response correction uses the same shared task guard; preserve typed lifecycle failures and complete coverage."
             object_fields:
               - name: discovery_pass_count
                 type: int
@@ -268,7 +268,7 @@ handoffs:
                 type: object
                 required: true
                 description: "Canonical distinct discovery perspectives; expected_passes derives from this set, never a self-declared count alone."
-                validation: "Each list is unique and exact: trivial_small=2, medium=3, large=4. Every canonical discovery perspective has exactly one expected_passes record and no discovery record lies outside the scope-size list, except that trivial/small light review replaces the trivial_small pair with one light_contract_and_runtime pass covering both, and plan review replaces the scope-size list with one plan_coverage_and_feasibility pass; specialist and closure are additive only."
+                validation: "Each list is unique and exact: trivial_small=2, medium=3, large=4. Every canonical discovery perspective has exactly one expected_passes record and no discovery record lies outside the scope-size list, except that trivial/small light review replaces the trivial_small pair with one light_contract_and_runtime pass covering both, plan review replaces the scope-size list with one plan_coverage_and_feasibility pass, and a changes-only round replaces it with one changes_since_whole_round pass; specialist and closure are additive only."
                 object_fields:
                   - name: trivial_small
                     type: string[]
@@ -317,6 +317,33 @@ handoffs:
                 required: false
                 description: "Explicit indicator for a changes-only round: one new reviewer reads what the review's own fixes changed since the last whole round"
                 validation: "true only in review-fix after two complete whole rounds, when the last round found no must-fix; required true for a changes_since_whole_round pass. True requires exactly one changes_since_whole_round discovery pass that also receives the closure ledger, discovery_pass_count 1 and closure_verification_required false; a triggered security specialist is added. Never for light review, plan review or audit."
+              - name: base_batch_id
+                type: string
+                required: conditional
+                condition: "fix_review == true"
+                description: "batch_id of the last whole round, on which this changes-only round stands"
+                validation: "Names the last whole batch before this one; its batch_status is complete. Absent when fix_review is not true."
+              - name: base_scope_manifest
+                type: object[]
+                required: conditional
+                condition: "fix_review == true"
+                min_items: 1
+                description: "Exact scope_manifest of the base batch, so that a file changed since is told apart from one that is not"
+                validation: "Every item of it stays in the scope_manifest of this batch; a file that a fix deleted keeps its item with a digest that says so. Every item that is new or differs is in the assigned_scope of the changes_since_whole_round pass. An unassigned item is identical to its base item and keeps the coverage and the observed requirements of the base batch."
+                object_fields:
+                  - name: scope_item_id
+                    type: string
+                    required: true
+                  - name: locator
+                    type: string
+                    required: true
+                  - name: content_digest
+                    type: string
+                    required: true
+                  - name: applicable_concerns
+                    type: string[]
+                    required: true
+                    min_items: 1
           - name: expected_passes
             type: object[]
             required: true
@@ -366,7 +393,7 @@ handoffs:
               - name: review_perspective
                 type: enum
                 required: true
-                enum_values: [contract_and_test_oracle, runtime_lifecycle_and_failure_paths, integration_compatibility_and_consumers, architecture_maintainability_and_reuse, risk_selected_specialist, closure_verification, light_contract_and_runtime, plan_coverage_and_feasibility]
+                enum_values: [contract_and_test_oracle, runtime_lifecycle_and_failure_paths, integration_compatibility_and_consumers, architecture_maintainability_and_reuse, risk_selected_specialist, closure_verification, light_contract_and_runtime, plan_coverage_and_feasibility, changes_since_whole_round]
               - name: coverage_obligation
                 type: string
                 required: true
@@ -522,7 +549,7 @@ handoffs:
       - name: review_perspective
         type: enum
         required: true
-        enum_values: [contract_and_test_oracle, runtime_lifecycle_and_failure_paths, integration_compatibility_and_consumers, architecture_maintainability_and_reuse, risk_selected_specialist, closure_verification, light_contract_and_runtime, plan_coverage_and_feasibility]
+        enum_values: [contract_and_test_oracle, runtime_lifecycle_and_failure_paths, integration_compatibility_and_consumers, architecture_maintainability_and_reuse, risk_selected_specialist, closure_verification, light_contract_and_runtime, plan_coverage_and_feasibility, changes_since_whole_round]
         description: "Narrow purpose for this sibling-blind pass; it does not make the overall batch verdict"
 
       - name: assigned_scope
@@ -646,7 +673,7 @@ handoffs:
         required: true
         description: "Evidence-backed finding filter for this round"
         validation: "Must state that findings require file/line evidence, concrete impact, and the smallest useful fix; speculative concerns are Observations and do not block; the shared stagnation guard governs repeated work."
-        notes: "At every round, concrete must-fix and should-fix findings retain the same evidence/confidence standards. Productive work can continue past round 10."
+        notes: "At every round, concrete must-fix and should-fix findings retain the same evidence/confidence standards. Productive work can continue past round 10; only two changes-only rounds in a row that found only should-fix points end the review."
 
       - name: project_type
         type: string
@@ -794,7 +821,7 @@ handoffs:
       - name: review_perspective
         type: enum
         required: true
-        enum_values: [contract_and_test_oracle, runtime_lifecycle_and_failure_paths, integration_compatibility_and_consumers, architecture_maintainability_and_reuse, risk_selected_specialist, closure_verification, light_contract_and_runtime, plan_coverage_and_feasibility]
+        enum_values: [contract_and_test_oracle, runtime_lifecycle_and_failure_paths, integration_compatibility_and_consumers, architecture_maintainability_and_reuse, risk_selected_specialist, closure_verification, light_contract_and_runtime, plan_coverage_and_feasibility, changes_since_whole_round]
         description: "Echo back the pass perspective"
 
       - name: pass_completion_state
@@ -881,7 +908,7 @@ handoffs:
           - name: review_perspective
             type: enum
             required: true
-            enum_values: [contract_and_test_oracle, runtime_lifecycle_and_failure_paths, integration_compatibility_and_consumers, architecture_maintainability_and_reuse, risk_selected_specialist, closure_verification, light_contract_and_runtime, plan_coverage_and_feasibility]
+            enum_values: [contract_and_test_oracle, runtime_lifecycle_and_failure_paths, integration_compatibility_and_consumers, architecture_maintainability_and_reuse, risk_selected_specialist, closure_verification, light_contract_and_runtime, plan_coverage_and_feasibility, changes_since_whole_round]
             validation: "Equals this pass review_perspective and one required_coverage_tuples member."
           - name: coverage_obligation
             type: string
@@ -1764,7 +1791,7 @@ handoffs:
 # ─────────────────────────────────────────────
 # Validation behavior:
 # 1. Before current independent review/QA dispatch: verify all required context_fields are populated
-# 2. Build finding_filter_policy from evidence and impact with stable standards at every positive ordinal; no confidence tiers or round cap
+# 2. Build finding_filter_policy from evidence and impact with stable standards at every positive ordinal; no confidence tiers and no cap on rounds while a must-fix is open
 # 3. After each return: enforce the Reviewer status/pass_completion_state/verdict/findings/coverage_entries/open_questions truth table; verify batch_id, review_pass_id, review_attempt_id, review_snapshot_id, summary, and evidence. Response-backed terminals have exactly one active response; the orchestrator owns timed_out/failed/invalidated typed terminal failures.
 # 4. Move speculative or low-evidence items to observations; findings require file/line evidence, concrete impact, and a smallest useful fix
 # 5. Do not suppress previously_fixed findings blindly: verify closure; report incomplete or regressed fixes with their original aggregate_finding_id
@@ -1774,7 +1801,7 @@ handoffs:
 # 9. If pivot_restart_signal is present, stop the current loop path until the orchestrator records pivot_restart_decision; do not silently continue.
 # 10. If round >= 3, or round 2 replaces a failed batch (incomplete_coverage), require additional_round_reason backed by new evidence; score below threshold alone is invalid
 # 11. Wait until every expected review pass reaches terminal accounting: completed, needs_context, and blocked are response-backed; timed_out, failed, and invalidated may have zero response only with typed failure evidence. Current incomplete or invalidated coverage maps to HAS_REMAINING_ITEMS, never CLEAN or ISSUES_FIXED.
-# 12. Apply the same shared semantic progress guard; productive work may continue beyond round 10. Keep complete-coverage exit gates.
+# 12. Apply the same shared semantic progress guard; productive work may continue beyond round 10, but two changes-only rounds in a row that found only should-fix points end the review. Keep complete-coverage exit gates.
 # 12. If a fresh replacement dispatch is needed: include explicit note about what was missing; retain incomplete coverage
 # 13. If qa_evaluation_mode=required, run orchestrator_to_qa_evaluator after build/test and code-review evidence; include debate_record when Done Contract exists; never treat QA evaluation as a replacement for Reviewer/code-reviewer.
 # 14. QA acceptance/verdict standards remain unchanged at every positive ordinal; use the shared task guard for repeated correction.

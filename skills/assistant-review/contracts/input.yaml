@@ -3,7 +3,7 @@
 # omit empty/internal sections; frozen snapshots, independent passes, coverage,
 # verification, authorization, and the shared semantic guard apply to every selected review.
 
-schema_version: "11.0"
+schema_version: "12.0"
 contract: input
 skill: assistant-review
 
@@ -613,8 +613,8 @@ fields:
     type: object
     required: conditional
     condition: "persisted review packet was created under v6"
-    description: "v6 to producer 11.0 migration."
-    validation: "Invalidate v6 and rebuild from a freshly rehashed 11.0 snapshot; block CLEAN/ISSUES_FIXED. Retain raw history and preserve each complete identity tuple unchanged. For a partial tuple, preserve a supplied aggregate_finding_id and fill only missing source_finding_ids with it and missing source_provenance with review_pass:persisted-v6-migration. Missing aggregate_finding_id: SHA-256 UTF-8 NFC(description) into legacy-v6:<fixed_in_round>:<first-24-hex>. Non-colliding records use the base; every colliding record appends :<ordinal> by packet order from 1. Before closure, source_finding_ids uses that ID with review_pass:persisted-v6-migration provenance only when each field is missing."
+    description: "v6 to producer 12.0 migration."
+    validation: "Invalidate v6 and rebuild from a freshly rehashed 12.0 snapshot; block CLEAN/ISSUES_FIXED. Retain raw history and preserve each complete identity tuple unchanged. For a partial tuple, preserve a supplied aggregate_finding_id and fill only missing source_finding_ids with it and missing source_provenance with review_pass:persisted-v6-migration. Missing aggregate_finding_id: SHA-256 UTF-8 NFC(description) into legacy-v6:<fixed_in_round>:<first-24-hex>. Non-colliding records use the base; every colliding record appends :<ordinal> by packet order from 1. Before closure, source_finding_ids uses that ID with review_pass:persisted-v6-migration provenance only when each field is missing."
     on_missing: fail
     object_fields:
       - name: source_schema_version
@@ -631,7 +631,7 @@ fields:
       - name: rebuilt_snapshot_identity
         type: object
         required: true
-        description: "Fresh 11.0 identity."
+        description: "Fresh 12.0 identity."
         object_fields:
           - name: basis
             type: enum
@@ -813,9 +813,9 @@ fields:
     type: enum
     required: conditional
     condition: "Current Review return, terminal barrier or aggregate accounting authority"
-    enum_values: ["11.0", "10.0", "9.0"]
+    enum_values: ["12.0", "11.0", "10.0", "9.0"]
     description: "Explicit producer label on each return authority and on terminal/aggregate authority; every return authority equals the top-level label"
-    validation: "Current producers declare 11.0; a 10.0 label stays current because 11.0 changed the change-impact evidence pointer; references/legacy-compatibility.md lists what later 11.0 releases changed. 9.0 is a historical reader label valid only with historical_dispatch_binding. A missing label never downgrades to 9.0, and a 9.0 top-level label with any 10.0 or 11.0 return authority is relabelling."
+    validation: "Current producers declare 12.0. A 10.0 or 11.0 label stays current: 11.0 changed the change-impact evidence pointer and 12.0 added the changes-only round; references/legacy-compatibility.md lists what later releases changed. A record with topology.fix_review declares 12.0. 9.0 is a historical reader label valid only with historical_dispatch_binding. A missing label never downgrades to 9.0, and a 9.0 top-level label with any 10.0, 11.0 or 12.0 return authority is relabelling."
     on_missing: fail
     on_fail: "Block validation and re-resolve the retained native producer label; never infer it from the payload."
   - name: historical_dispatch_binding
@@ -960,7 +960,7 @@ fields:
       - name: observed_requirement_ids
         type: string[]
         required: false
-        description: "Required IDs the fresh reviewer observed: for review_subject plan, allocated by the plan to work; for review_subject acceptance, delivered"
+        description: "Required IDs the fresh reviewer observed: for review_subject plan, allocated by the plan to work; for review_subject acceptance, delivered. In a changes-only round, IDs that the base batch observed carry over when nothing they rest on changed; the reviewer checks the others again"
         default: []
         on_missing: infer
         infer_from: "Absent means no requirement was observed; the result remains HAS_REMAINING_ITEMS."

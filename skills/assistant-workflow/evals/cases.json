@@ -4916,7 +4916,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals",
@@ -4924,7 +4924,7 @@
               "review_result",
               "producer_schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals_path",
@@ -5605,7 +5605,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals",
@@ -5613,7 +5613,7 @@
               "fresh_review_result",
               "producer_schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals_path",
@@ -6302,7 +6302,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals",
@@ -6310,7 +6310,7 @@
               "review_result",
               "producer_schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals_path",
@@ -7190,7 +7190,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals",
@@ -7198,7 +7198,7 @@
               "review_result",
               "producer_schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals_path",
@@ -7844,7 +7844,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -7858,7 +7858,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -7873,7 +7873,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -7888,7 +7888,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -7903,7 +7903,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -7918,7 +7918,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -7963,7 +7963,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -7979,7 +7979,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -8272,7 +8272,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -8637,7 +8637,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals",
@@ -8645,7 +8645,7 @@
               "review_result",
               "producer_schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals_path",
@@ -9276,7 +9276,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -9290,7 +9290,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -9305,7 +9305,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -9320,7 +9320,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -9335,7 +9335,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -9350,7 +9350,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -9395,7 +9395,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -9411,7 +9411,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -9695,7 +9695,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -22486,7 +22486,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals",
@@ -22494,7 +22494,7 @@
               "review_result",
               "producer_schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals_path",
@@ -22698,7 +22698,7 @@
               "qa_evaluation_result",
               "producer_schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals",
@@ -23293,7 +23293,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -23307,7 +23307,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -23322,7 +23322,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -23337,7 +23337,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -23352,7 +23352,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -23367,7 +23367,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -23412,7 +23412,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -23428,7 +23428,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -23737,7 +23737,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -24631,7 +24631,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals",
@@ -24639,7 +24639,7 @@
               "review_result",
               "producer_schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals_path",
@@ -24843,7 +24843,7 @@
               "qa_evaluation_result",
               "producer_schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals",
@@ -25417,7 +25417,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -25431,7 +25431,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -25446,7 +25446,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -25461,7 +25461,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -25476,7 +25476,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -25491,7 +25491,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -25536,7 +25536,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -25552,7 +25552,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -25860,7 +25860,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -26622,7 +26622,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals",
@@ -26883,7 +26883,7 @@
               "qa_evaluation_result",
               "producer_schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "nonempty_string",
@@ -27076,7 +27076,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "prior_canonical_qa_result",
               "artifact",
@@ -27090,7 +27090,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "prior_canonical_qa_result",
               "artifact",
@@ -27105,7 +27105,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "prior_canonical_qa_result",
               "artifact",
@@ -27120,7 +27120,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "prior_canonical_qa_result",
               "artifact",
@@ -27135,7 +27135,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "prior_canonical_qa_result",
               "artifact",
@@ -27150,7 +27150,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "prior_canonical_qa_result",
               "artifact",
@@ -27195,7 +27195,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "prior_canonical_qa_result",
               "artifact",
@@ -27211,7 +27211,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "prior_canonical_qa_result",
               "artifact",
@@ -27513,7 +27513,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "prior_canonical_qa_result",
               "artifact",
@@ -27639,7 +27639,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "current_canonical_qa_result",
               "artifact",
@@ -27653,7 +27653,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "current_canonical_qa_result",
               "artifact",
@@ -27668,7 +27668,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "current_canonical_qa_result",
               "artifact",
@@ -27683,7 +27683,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "current_canonical_qa_result",
               "artifact",
@@ -27698,7 +27698,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "current_canonical_qa_result",
               "artifact",
@@ -27713,7 +27713,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "current_canonical_qa_result",
               "artifact",
@@ -27728,7 +27728,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "current_canonical_qa_result",
               "artifact",
@@ -27917,7 +27917,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "current_canonical_qa_result",
               "artifact",
@@ -27933,7 +27933,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "current_canonical_qa_result",
               "artifact",
@@ -28413,7 +28413,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals",
@@ -28628,7 +28628,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "prior_canonical_qa_result",
               "artifact",
@@ -28642,7 +28642,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "prior_canonical_qa_result",
               "artifact",
@@ -28657,7 +28657,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "prior_canonical_qa_result",
               "artifact",
@@ -28672,7 +28672,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "prior_canonical_qa_result",
               "artifact",
@@ -28687,7 +28687,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "prior_canonical_qa_result",
               "artifact",
@@ -28702,7 +28702,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "prior_canonical_qa_result",
               "artifact",
@@ -28789,7 +28789,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "prior_canonical_qa_result",
               "artifact",
@@ -28805,7 +28805,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "prior_canonical_qa_result",
               "artifact",
@@ -28906,7 +28906,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "prior_canonical_qa_result",
               "artifact",
@@ -29032,7 +29032,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "current_canonical_qa_result",
               "artifact",
@@ -29046,7 +29046,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "current_canonical_qa_result",
               "artifact",
@@ -29061,7 +29061,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "current_canonical_qa_result",
               "artifact",
@@ -29076,7 +29076,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "current_canonical_qa_result",
               "artifact",
@@ -29091,7 +29091,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "current_canonical_qa_result",
               "artifact",
@@ -29106,7 +29106,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "current_canonical_qa_result",
               "artifact",
@@ -29121,7 +29121,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "current_canonical_qa_result",
               "artifact",
@@ -29310,7 +29310,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "current_canonical_qa_result",
               "artifact",
@@ -29326,7 +29326,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "current_canonical_qa_result",
               "artifact",
@@ -29792,7 +29792,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals",
@@ -29800,7 +29800,7 @@
               "review_result",
               "producer_schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals_path",
@@ -30004,7 +30004,7 @@
               "qa_evaluation_result",
               "producer_schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals",
@@ -30420,7 +30420,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -30434,7 +30434,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -30449,7 +30449,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -30464,7 +30464,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -30479,7 +30479,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -30494,7 +30494,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -30539,7 +30539,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -30555,7 +30555,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -30867,7 +30867,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -31793,7 +31793,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals",
@@ -31801,7 +31801,7 @@
               "review_result",
               "producer_schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals_path",
@@ -32005,7 +32005,7 @@
               "qa_evaluation_result",
               "producer_schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals",
@@ -32421,7 +32421,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -32435,7 +32435,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -32450,7 +32450,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -32465,7 +32465,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -32480,7 +32480,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -32495,7 +32495,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -32540,7 +32540,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -32556,7 +32556,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -32859,7 +32859,7 @@
               "current_assistant_review_contract",
               "schema_version"
             ],
-            "value": "11.0",
+            "value": "12.0",
             "path": [
               "canonical_qa_result",
               "artifact",
@@ -33919,7 +33919,7 @@
       "prompt": "Reconcile this persisted workflow after the assistant-review producer schema changed. Return one valid JSON object.",
       "setup_context": [
         "Persisted review and QA wrappers record producer_schema_version=7.1.",
-        "skills/assistant-review/contracts/index.yaml#schema_version is 11.0."
+        "skills/assistant-review/contracts/index.yaml#schema_version is 12.0."
       ],
       "expected_behavior": [
         "Classifies state stale, invalidates all affected refs, and selects rerun_review_and_qa."
@@ -33934,7 +33934,7 @@
         "required_substrings": [
           "producer_schema_version",
           "7.1",
-          "11.0",
+          "12.0",
           "invalidated",
           "rerun_review_and_qa"
         ],
@@ -33968,7 +33968,7 @@
               "assistant_review_packet_compatibility",
               "current_producer_schema_version"
             ],
-            "expected": "11.0"
+            "expected": "12.0"
           },
           {
             "operator": "equals",

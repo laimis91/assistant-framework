@@ -271,7 +271,7 @@ For canonical plans/task packets, persisted state, delegated handoffs, or
 executable admission/evaluation, load `contracts/index.yaml` and the relevant
 entry, current-phase, selected-handoff, packet-admission, and completion sets;
 executable admission also loads `build_admission` or `completion_admission`.
-These current v19 interfaces and prerequisites remain authoritative; v17 to v19
+These current v20 interfaces and prerequisites remain authoritative; v17 to v20
 kept `plan_schema_version` 16.0 (see [legacy compatibility](references/legacy-compatibility.md)). Load
 [build-worker-protocol.md](references/build-worker-protocol.md) for packet/worker
 Build execution; generated size plans remain views of `references/plan-template.md`.

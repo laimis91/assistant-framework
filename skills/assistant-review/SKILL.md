@@ -201,8 +201,8 @@ Missing work/findings remains `HAS_REMAINING_ITEMS`.
 ## Older packets
 
 10.0 packets stay readable, but a 10.0 checker receipt is not a current
-checklist result ([change-impact.md](references/change-impact.md)). Records of earlier
-11.0 releases stay valid as written;
+checklist result ([change-impact.md](references/change-impact.md)). Records of 11.0
+stay valid as written;
 [legacy-compatibility.md](references/legacy-compatibility.md) lists what later ones
 added or made stricter. At entry, load
 `legacy_history` and
