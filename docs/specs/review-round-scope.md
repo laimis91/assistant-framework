@@ -80,16 +80,16 @@ The late rounds of three pull requests were replayed: #209, #211 and #212, all c
 - The replay assumes that the same defects would have come up in the same order.
 - No comparison of time or cost was made. The rule only starts fewer reviewers.
 - The grader checks review records in the evals. In real work nothing but the instructions holds a session to the rule.
-- A record keeps one severity for a fixed finding, the highest one up to its last fix. When its reports differ in severity, the grader counts the highest one in every round that reported it, so it can reject a correct history.
+- A record keeps one severity for a fixed finding, the highest one up to its last fix. When its reports differ in severity, the grader counts the highest one in every round that reported it. So it can reject a correct history, or accept a round after the limit that nobody asked for.
 - A record keeps only the last fix of a finding. When a finding is fixed again later, the record no longer shows the first fix. For that finding the grader asks no round up to the last fix for a closure check, and does not question a reason there that says that nothing was fixed.
 - A reviewer that did not finish leaves no finding in the coverage ledger. When several unfinished rounds used the same name for that reviewer, the record does not show which of them reported a finding. The grader then counts it only in the round that it was fixed after, so it can accept a changes-only round that had no right to run.
-- A record does not say when a merge happened. The grader accepts a finished whole round marked `invalidated`, and a changes-only round on it, when a whole round follows.
+- A record does not say when a merge happened. The grader accepts a finished whole round marked `invalidated`, and a changes-only round on it, when a whole round follows. It rejects them when none follows, also when the merge came after the changes-only round and the review ended with open points.
 - A record does not say whether a fix changed an interface, so the grader accepts a whole round where a changes-only round would have been enough.
 - It was not decided here whether plan reviews need a similar limit.
 
 ## Verification
 
-- Records of 48 allowed and 64 forbidden review histories, built by `tests/p0-p4/lib/review-round-records.py` and graded in `tests/p0-p4/review-loop-cap-contracts.sh`. The rules stand in `tools/evals/lib/review-rounds.rb`, and the kinds of a round with one reviewer in `review-round-kinds.json` beside it. During the build 57 conditions of the grader that these records rely on were switched off, one at a time, and each time at least one history was graded wrongly.
+- Records of 49 allowed and 65 forbidden review histories, built by `tests/p0-p4/lib/review-round-records.py` and graded in `tests/p0-p4/review-loop-cap-contracts.sh`. The rules stand in `tools/evals/lib/review-rounds.rb`, and the kinds of a round with one reviewer in `review-round-kinds.json` beside it. During the build 60 conditions of the grader that these records rely on were switched off, one at a time, and each time at least one history was graded wrongly.
 - The same suite checks that the eval fixtures accept a sound plan of a changes-only round and reject eight unsound ones.
 - Five cases in the [review evals](../../skills/assistant-review/evals/cases.json), one per tested state, graded offline and not run on a model in this form.
 
