@@ -635,7 +635,7 @@ for file_and_term in \
     "$review_handoffs::recompute the current scope-manifest/content identity at the response barrier and immediately before final exit" \
     "$review_handoffs::direct_fallback" \
     "$review_loop::Trivial/small light review uses one fresh \`light_contract_and_runtime\` pass covering both concerns" \
-    "$review_loop::Medium+ keeps canonical >=2 sibling-blind passes" \
+    "$review_loop::A medium+ whole round keeps canonical >=2 sibling-blind passes" \
     "$review_evals::audit-spec-review-fail-continues-complete-batch" \
     "$review_evals::in-flight-mutation-invalidates-review-batch" \
     "$review_evals::trivial-audit-uses-two-isolated-passes"; do
