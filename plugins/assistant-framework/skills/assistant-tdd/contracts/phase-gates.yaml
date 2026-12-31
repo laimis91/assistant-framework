@@ -34,7 +34,7 @@ gates:
         on_fail: "Preserve all existing code, stop implementation, and report the ordering violation; do not delete or conceal prior work."
 
       - id: RED5
-        check: "When architecture_test_obligations are present, each has a unique stable obligation_id and the RED behavior names the carried semantic type, primitive boundary, public compatibility, or quality scenario it can falsify"
+        check: "When architecture_test_obligations are present, each has a unique stable obligation_id and the RED behavior names the behavior of the carried obligation it can falsify, for any obligation_kind"
         condition: "architecture_test_obligations is non-empty"
         on_fail: "Add a focused testable obligation or record the architecture claim as blocked/explicit_unknown; do not replace it with a wrapper-only test."
 
@@ -103,7 +103,7 @@ invariants:
     on_fail: "Investigate: does the behavior already exist? Is the test wrong? Resolve before continuing."
 
   - id: INV5
-    check: "Architecture Decision Pack obligations are not claimed covered unless test evidence proves semantic validation/conversion/compatibility or a quality scenario's workload, budget, measurement, and failure condition; architecture_obligation_coverage binds every input obligation exactly once by obligation_id with no unknown or duplicate coverage id"
+    check: "Architecture Decision Pack obligations are not claimed covered unless test evidence proves semantic validation/conversion/compatibility, a quality scenario's workload, budget, measurement, and failure condition, or the named behavior of any other obligation_kind; architecture_obligation_coverage binds every input obligation exactly once by obligation_id with no unknown or duplicate coverage id"
     scope: all_cycles
     condition: "architecture_test_obligations is non-empty"
     on_fail: "Record the missing evidence as blocked or explicit_unknown and return it to the workflow Pack/review handoff."
