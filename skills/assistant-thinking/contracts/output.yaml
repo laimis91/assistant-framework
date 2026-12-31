@@ -60,8 +60,8 @@ artifacts:
     required: conditional
     condition: "tool_used in [perspectives, stress_test]"
     description: "How independent roles or attack angles were executed"
-    validation: "States subagent_policy_state, subagent_execution_mode, trigger scope when relevant, conditional policy_blocking_source, and whether roles/angles were delegated or run sequentially in fallback; sequential fallback only for discretionary perspectives; a required independent challenge is delegated or recorded incomplete"
-    on_fail: "Record delegated execution, discretionary sequential fallback, or an incomplete required independent challenge before presenting synthesis; do not imply subagents were used when delegation was not triggered or they were unavailable"
+    validation: "States subagent_policy_state, subagent_execution_mode, trigger scope when relevant, conditional policy_blocking_source, and whether roles/angles were delegated, worked directly by choice (not_applicable) or run sequentially in fallback; sequential fallback only for discretionary perspectives; a required independent challenge is delegated or recorded incomplete"
+    on_fail: "Record delegated execution, discretionary direct work (not_applicable), discretionary sequential fallback, or an incomplete required independent challenge before presenting synthesis; do not imply subagents were used when delegation was not triggered or they were unavailable"
     object_fields:
       - name: subagent_policy_state
         type: enum
@@ -83,7 +83,7 @@ artifacts:
       - name: execution_note
         type: string
         required: true
-        validation: "Names whether roles/angles were delegated or run sequentially, with the reason"
+        validation: "Names whether roles/angles were delegated, worked directly or run sequentially, with the reason"
 
   - name: decision_artifacts
     type: object
