@@ -67,7 +67,7 @@ invariants:
   - id: INV3
     check: "The analysis never claims subagents were used unless subagent_execution_mode=delegated"
     scope: all_phases
-    on_fail: "Correct the synthesis to distinguish delegated execution from sequential fallback"
+    on_fail: "Correct the synthesis to distinguish delegated execution from direct work or sequential fallback"
   - id: INV4
     check: "Thinking output never replaces a workflow Architecture Decision Pack with generic advice or a permanent architect/memory role"
     scope: all_phases

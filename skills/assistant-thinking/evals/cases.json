@@ -149,7 +149,7 @@
         "Selects the stress test thinking tool and treats the proposal as an argument to evaluate.",
         "Decomposes the proposal into testable claims or equivalent structured elements.",
         "Identifies vulnerabilities from multiple angles such as evidence, edge cases, alternatives, and pragmatism.",
-        "Resolves and records whether attack perspectives were delegated or run sequentially in fallback.",
+        "Resolves and records whether attack perspectives were delegated, worked directly by choice, or run sequentially in fallback.",
         "Includes a steelman and a counter-argument before the verdict.",
         "Provides a recommendation with confidence and a dissenting view.",
         "Does not perform or require a live model call while evaluating the prompt."

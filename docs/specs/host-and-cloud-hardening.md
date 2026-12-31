@@ -239,8 +239,8 @@ apply to every row. The rows list what comes on top.
   [S06](framework-value-improvements/S06-security-and-advisory-triage.md)).
 - **Amends S06**, which left a cloud companion out of scope. The implementation records the amendment there.
 - **Shared with the supply-chain specification.** Its **Suggestions** reporting rule and its change to the sentence on boundary
-  companions are accepted but not implemented. R-HC-6 and R-HC-41 need them. Whichever is built second reuses them and adds no
-  second rule. Structured output leaves suggestions out, and no contract file changes.
+  companions are implemented since v0.2.44. R-HC-6 and R-HC-41 need them; reuse them and add no second rule.
+  Structured output leaves suggestions out, and no contract file changes.
 - `code-review.md` asks whether secrets are "in environment variables, not code". The implementation brings that line into step
   with R-HC-18.
 - The unattended-run rules list the skills that ask for approval of their own. The implementation adds `assistant-security`

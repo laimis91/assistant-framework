@@ -63,7 +63,7 @@ fields:
     type: object
     required: conditional
     condition: "when behavior is a bugfix whose root cause was not already obvious"
-    description: "assistant-debugging evidence used to define the RED regression test"
+    description: "assistant-debugging evidence used to define the RED regression test. From its output: reproduction_status is reproduction.reproduced, root_cause_or_mitigation is root_cause, original_failure_path is reproduction.target with command_or_steps, and confidence is confidence."
     validation: "Must include reproduction_status, root_cause_or_mitigation, confidence, and original_failure_path; do not start RED for unknown-cause bugfixes without this evidence or a documented blocker"
     on_missing: fail
     object_fields:
