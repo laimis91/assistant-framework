@@ -55,6 +55,11 @@ CARD = ["with the shared decision card", "([decision stops](references/decision-
 ALWAYS_ON_END = "<!-- always-on:end -->"
 # Per skill over 8,000 bytes: one link or short phrase per rule that must arrive.
 BEFORE_CUT = {
+    "assistant-advisory-triage": [
+        "Triage is read-only by default",
+        "is never by itself a reason to close",
+        "references/unattended-runs.md#skills-with-their-own-write-approvals",
+    ],
     "assistant-incident": CARD + [
         "never approves a later message",
         "as untested on its card",

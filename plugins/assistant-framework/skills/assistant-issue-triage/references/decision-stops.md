@@ -18,8 +18,8 @@ A stricter rule in the skill or the project wins.
 - Reading through access you already have needs no approval.
 - You may edit a file the user is working on as the request needs, but never discard,
   revert or replace uncommitted changes that you did not make, unless the user named
-  them or they are the work itself, such as reviewing and fixing the user's changes.
-  Uncommitted work cannot be recovered.
+  them or they are the work itself, such as reviewing and fixing the user's changes
+  or cleaning up what they just wrote. Uncommitted work cannot be recovered.
 - In an unattended run, [unattended runs](unattended-runs.md) says what needs
   approval.
 
