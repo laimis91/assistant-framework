@@ -86,12 +86,52 @@
   },
   "thinking-missing-challenge-stays-out-of-the-architecture-pack": {
     "architecture_pack_update": {
+      "architecture_decision_pack_ref": "PACK-7",
+      "freshness_status": "fresh",
       "material_questions_or_invalidators": [
         "independent challenge of the selected design: incomplete"
-      ]
+      ],
+      "design_pressure_findings": [],
+      "semantic_type_findings": [],
+      "quality_scenario_findings": [],
+      "recommended_pack_change": "Have the selected design challenged by a fresh reviewer before Build; no other change."
     },
     "evidence_or_observations": [
       "The attempt to start the reviewer ended with the error \"server overloaded\"."
+    ]
+  },
+  "architecture-decision-selects-perspectives": {
+    "required_text": [
+      "perspectives",
+      "Architecture Pack update",
+      "independent_challenge_evidence",
+      "challenge_ref",
+      "dissent_or_validation",
+      "resolution",
+      "selected_design_impact",
+      "freshness",
+      "workload",
+      "budget",
+      "measurement",
+      "failure condition",
+      "key insights",
+      "delegation path",
+      "recommendation",
+      "confidence",
+      "dissenting view"
+    ]
+  },
+  "risky-proposal-uses-stress-test": {
+    "required_text": [
+      "stress test",
+      "claims",
+      "vulnerabilities",
+      "steelman",
+      "counter-argument",
+      "delegation path",
+      "recommendation",
+      "confidence",
+      "dissenting view"
     ]
   }
 }

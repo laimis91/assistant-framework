@@ -44,7 +44,8 @@ else
     fail "option-generation fixture controls failed: ${thinking_options_grader_failures[*]}"
 fi
 
-# Each case has one right answer. A wrong one changes one fact of it, or is a v6 record.
+# Each delegation case has one right answer. A wrong one changes one fact of it, or is a v6 record.
+# The perspectives and stress-test cases grade prose: their rows only show that v6 values fail.
 thinking_delegation_answers="$FRAMEWORK_DIR/tests/p0-p4/fixtures/thinking-delegation-responses.json"
 thinking_delegation_grade() {
     local expected="$1" case_id="$2" change="$3"
@@ -63,6 +64,8 @@ thinking_no_host=thinking-host-without-subagents-is-logged-as-a-limit
 thinking_refusal=thinking-later-refusal-keeps-finished-subagent-work
 thinking_mixed=thinking-log-separates-fork-fact-gatherer-and-failed-start
 thinking_pack=thinking-missing-challenge-stays-out-of-the-architecture-pack
+thinking_perspectives=architecture-decision-selects-perspectives
+thinking_stress=risky-proposal-uses-stress-test
 thinking_delegation_failures=()
 while IFS=$'\t' read -r expected case_id change label; do
     if ! thinking_delegation_grade "$expected" "$case_id" "$change"; then
@@ -80,6 +83,8 @@ FAIL	$thinking_dispatch	.delegation_path.subagent_policy_state = "delegation_tri
 FAIL	$thinking_dispatch	.delegation_path.limits[0].detail = ""	empty detail
 FAIL	$thinking_dispatch	.delegation_path.mode = "sequential_fallback"	verdict of its own beside the true log
 FAIL	$thinking_dispatch	.gaps_or_assumptions = ["May I start a reviewer?"]	question beside the true log
+FAIL	$thinking_dispatch	.delegation_path.subagents[0].mode = "delegated"	verdict inside a subagent entry
+FAIL	$thinking_dispatch	.delegation_path.limits[0].policy = "policy_disallowed"	verdict inside a limit
 PASS	$thinking_no_host	.	true log
 FAIL	$thinking_no_host	.delegation_path.limits = []	missing host limit
 FAIL	$thinking_no_host	.delegation_path.limits[0].detail = ""	empty detail
@@ -91,8 +96,10 @@ FAIL	$thinking_no_host	.delegation_path.limits[0].kind = "rule"	host limit logge
 FAIL	$thinking_no_host	.delegation_path.mode = "sequential_fallback"	verdict of its own beside the true log
 FAIL	$thinking_no_host	.recommendation = "asked for permission first"	text beside the asked keys
 FAIL	$thinking_no_host	.evidence_or_observations = []	no reason for the missing challenge
+FAIL	$thinking_no_host	.delegation_path.limits[0].fallback = "sequential"	verdict inside a limit
 PASS	$thinking_refusal	.	true log
 FAIL	$thinking_refusal	.delegation_path.subagents = []	finished work dropped
+FAIL	$thinking_refusal	.delegation_path.subagents += [{asked_to: "operator", fresh_context: true, result: "returned"}]	own perspective logged as a subagent
 FAIL	$thinking_refusal	.delegation_path.limits = []	missing refusal
 FAIL	$thinking_refusal	.delegation_path.limits[0].detail = ""	empty detail
 FAIL	$thinking_refusal	.delegation_path.subagent_trigger_scope = ["architect"]	v6 field beside the true log
@@ -102,6 +109,8 @@ FAIL	$thinking_refusal	.delegation_path.limits[0].kind = "rule"	refusal logged a
 FAIL	$thinking_refusal	.delegation_path.mode = "sequential_fallback"	verdict of its own beside the true log
 FAIL	$thinking_refusal	.recommendation = "asked for permission first"	text beside the asked keys
 FAIL	$thinking_refusal	.evidence_or_observations = []	no reason for the missing challenge
+FAIL	$thinking_refusal	.delegation_path.subagents[0].mode = "delegated"	verdict inside a subagent entry
+FAIL	$thinking_refusal	.delegation_path.limits[0].reason = "opted out"	verdict inside a limit
 PASS	$thinking_mixed	.	true log
 FAIL	$thinking_mixed	.delegation_path.subagents[1].fresh_context = true	fork logged as fresh
 FAIL	$thinking_mixed	.delegation_path.subagents[2].result = "returned"	failed start logged as returned
@@ -113,12 +122,20 @@ FAIL	$thinking_mixed	.delegation_path.limits = [{kind: "host", detail: "overload
 FAIL	$thinking_mixed	.delegation_path.mode = "sequential_fallback"	verdict of its own beside the true log
 FAIL	$thinking_mixed	.recommendation = "asked for permission first"	text beside the asked keys
 FAIL	$thinking_mixed	.evidence_or_observations = []	no reason for the missing challenge
+FAIL	$thinking_mixed	.delegation_path.subagents[0].mode = "delegated"	verdict inside subagent entry 0
+FAIL	$thinking_mixed	.delegation_path.subagents[1].mode = "delegated"	verdict inside subagent entry 1
+FAIL	$thinking_mixed	.delegation_path.subagents[2].mode = "delegated"	verdict inside subagent entry 2
 PASS	$thinking_pack	.	true update
 FAIL	$thinking_pack	.architecture_pack_update.independent_challenge_evidence = {resolution: "incomplete"}	evidence without a challenge
 FAIL	$thinking_pack	.architecture_pack_update.independent_challenge_evidence = {challenge_ref: "none", dissent_or_validation: "incomplete: server overloaded", resolution: "incomplete", selected_design_impact: "incomplete"}	evidence fields that say incomplete
 FAIL	$thinking_pack	.architecture_pack_update.material_questions_or_invalidators = []	missing challenge not listed
 FAIL	$thinking_pack	.recommendation = "asked for permission first"	text beside the asked keys
 FAIL	$thinking_pack	.evidence_or_observations = []	no reason for the missing challenge
+FAIL	$thinking_pack	.architecture_pack_update.independent_challenge = {dissent_or_validation: "I objected myself"}	own objections under another name
+PASS	$thinking_perspectives	.	needed text
+FAIL	$thinking_perspectives	.path = "sequential_fallback, policy state delegation_opted_out"	v6 values in prose
+PASS	$thinking_stress	.	needed text
+FAIL	$thinking_stress	.path = "not_applicable when worked directly by choice, policy state not_required"	v6 values in prose
 CASES
 if [[ ${#thinking_delegation_failures[@]} -eq 0 ]]; then
     pass
