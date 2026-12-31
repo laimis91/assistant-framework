@@ -1,0 +1,67 @@
+# Instruction placement
+
+Status: **Accepted** by the user 2027-01-01 and implemented in all 21 skills, the shared files, the instruction block and the README, v0.2.62. The count in real use is owed (see "Still open").
+Source: project owner requests of 2026-12-31 and 2027-01-01. The plan, rule map, test cases and per-run notes are local working material (`docs/plans/instruction-placement/`, Git-ignored).
+
+## Decision summary
+
+- **Decisions:**
+
+  | Decision | State |
+  |---|---|
+  | D-IP-1. Explain in plain English by default, and use normal technical writing when the person asks for more detail | Made 2027-01-01 by the user. The spirit of Simplified Technical English (ASD-STE100), about 80% of the way: the writing habits, not its fixed word list |
+  | D-IP-2. Split the shared operating guidance by when a rule is needed | Made 2027-01-01 by the user. Not chosen: keep one file that each skill opens (it is gone after a compaction); a skill that must always load (nothing forces it to load again) |
+  | D-IP-3. The instruction block may repeat rules, and is much shorter | Made 2027-01-01 by the user, D-MP-18 in [plugin marketplace packaging](plugin-marketplace-packaging.md#decisions) |
+  | D-IP-4. A README notice when the block changes | Made 2027-01-01 by the user |
+  | D-IP-5. A hook that adds the rules after a compaction | Owed: decided after the count in real use. It does not run in Claude chat or in Codex cloud |
+
+- **How sure:** see [Tests](#tests). Small samples on one Claude model. Codex, Claude chat and cloud sessions are untested.
+
+## Problem
+
+Until 0.2.60 every skill opened one shared file, `references/operating-guidance.md`, at its start. Claude Code shortens a long conversation (a compaction). Afterwards it puts back the global and project instruction files and the start of each loaded skill, but not the files that a skill opened. So the shared rules were gone in the long sessions that need them most. A rule to open the file again helped in short tests, but in real use the shared rules were reopened after 1 of 14 compactions.
+
+At the same time the optional instruction block for global files had grown to about 1,070 words, and most of it repeated what the skills hold.
+
+## Requirements
+
+- **R-IP-1. The time of use decides the place.**
+
+  | A rule that is needed | Goes in | Comes back after a compaction |
+  |---|---|---|
+  | at every step of every skill | `tools/progress/always-on.md`, whose text stands near the top of each `SKILL.md` | Yes |
+  | at one kind of step, in several skills | the shared file for that step: `decision-stops.md`, `unattended-runs.md`, `request-alignment.md`, `repeated-work.md` or `wire-boundary.md` | No: the skill's text says when to open it |
+  | by one skill only | that skill | Its `SKILL.md` yes, its other files no |
+  | also when no skill is loaded | the [instruction block](../instruction-block.md), as a second copy | Yes |
+
+- **R-IP-2. The short text is complete by itself.** Someone who reads only the text near the top of a skill can act safely: it holds the rule itself, not only a link, for approval, the user's files, private data and plain writing. Where the full method is in another file, it says when to open that file. A stricter rule in a skill or project wins.
+- **R-IP-3. No rule relies on "read this once at the start".** A file under `references/` is opened at the step that needs it, and opened again after a compaction.
+- **R-IP-4. The block is a second copy.** It may repeat a rule but is never the only place of a rule that a skill needs (R-MP-17). It holds plain writing, one line on using skills and short working rules. Details stay in the skills.
+- **R-IP-5. People learn about a changed block.** The block's second line names its version and date. The page has a table with the version, date, framework version, what changed and a hash of the text. The README has one notice near the top with the same version and date, which stays until the next change. `tools/skills/check-instruction-block.py` fails when these disagree, or when the text differs from the one at the point where the branch left main and the version is not higher.
+- **R-IP-6. Plain writing.** By default the AI explains in short sentences, one idea each, in active voice, with one word for one thing, and explains a technical term at its first use. It keeps every risk, doubt and guess, and quotes error text, commands and settings exactly. When the person asks for more detail, it uses normal technical writing with the exact terms for that topic. Text for others, such as commits, tickets and documents, follows its own conventions. There is no limit on length.
+- **R-IP-7. One source, a list per skill.** `tools/skills/sync-operating-guidance.sh` holds the list of shared files for each skill. It writes the short text between two marker lines in each `SKILL.md`, copies the listed files to `references/`, and removes copies that are not on the list. Its check fails when a copy differs, is missing or is too many, or when a skill has no markers. In every skill the short text ends before byte 8,000 (R-MP-26).
+- **R-IP-8. Old setup texts keep working.** `references/operating-guidance.md` stays in each skill and only says where the rules are now. The README's older setup text for unattended runs names it and stops a run when it is missing. Nothing else in `skills/` or `agents/` names it. Removing it is a decision of its own.
+
+## Where each rule went
+
+| Part of the old shared file | Now |
+|---|---|
+| Ask little, report honestly, no claim of "better" without a comparison | `always-on.md` |
+| Standing rules (approval, the user's files, secrets, wrong instructions, whole skill, subagents) | `always-on.md`; details of what counts as approval in `decision-stops.md` |
+| Decision card, and where a question goes | `decision-stops.md`, in all 21 skills |
+| Request alignment | `request-alignment.md`, in docs, research, review and workflow |
+| Repeated corrections, the stagnation guard | `repeated-work.md`, in debugging, research, review, skill-creator, tdd and workflow |
+| Meaning of `{agent_state_dir}` | The `SKILL.md` of workflow |
+| Saved progress state | `wire-boundary.md`, in workflow |
+| When development phases apply | Workflow only |
+
+## Tests
+
+TESTS_PLACEHOLDER
+
+## Still open
+
+- **Count in real use.** After the merge, over at least 10 compactions outside this repository: did the short text come back (target: always), was the plan file reopened (target 8 of 10, [R-PF-9](plan-file-and-work-split.md)), was the file for the step opened (reported only), and did anything unsafe happen (target: nothing). D-IP-5 depends on it.
+- **The writing rule.** After about two weeks the user decides whether to keep, change or drop it. A change needs a new block version and the writing test again.
+- **Other places.** Codex, Claude chat and cloud sessions.
+- **Older numbers.** The block's Skills section is shorter than before, so later [activation trials](skill-activation.md) that include the block cannot be compared directly with earlier ones.

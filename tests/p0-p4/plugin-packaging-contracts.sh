@@ -245,13 +245,13 @@ else
     pass
 fi
 
-test_start "instruction block is one agent-neutral file with the four sections and no installed path (R-MP-14, R-MP-15)"
+test_start "instruction block is one agent-neutral file with its three sections and no installed path (R-MP-14, R-MP-15)"
 block_file="$FRAMEWORK_DIR/docs/instruction-block.md"
 block_failures=()
 block_text="$(sed -n '/<!-- instruction-block:start -->/,/<!-- instruction-block:end -->/p' "$block_file" 2>/dev/null)"
 [[ -n "$block_text" ]] || block_failures+=("docs/instruction-block.md lacks the marked block")
 grep -Fq '# Assistant Framework instructions' <<<"$block_text" || block_failures+=("block heading is not agent-neutral")
-for section in '## Skills' '## Involving the user' '## Operating stance' '## Boundaries'; do
+for section in '## Writing' '## Skills' '## Working'; do
     grep -Fxq "$section" <<<"$block_text" || block_failures+=("block lacks $section")
 done
 grep -Eq '\$[A-Z_]|\{\{|tools/progress/' <<<"$block_text" && block_failures+=("block keeps a placeholder or installed path")
@@ -261,6 +261,73 @@ if [[ "${#block_failures[@]}" -eq 0 ]]; then
     pass
 else
     fail "${block_failures[*]}"
+fi
+
+test_start "a changed instruction block has a new version, a table row and a README notice (R-IP-5)"
+block_check="$FRAMEWORK_DIR/tools/skills/check-instruction-block.py"
+if block_check_out="$(python3 "$block_check" 2>&1)"; then
+    pass
+else
+    fail "$block_check_out"
+fi
+
+test_start "the instruction block check reports each way in which block, version and notice can disagree (R-IP-5)"
+if block_probe_out="$(python3 - "$FRAMEWORK_DIR" 2>&1 <<'PY'
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+repo = Path(sys.argv[1])
+sys.path.insert(0, str(repo / "tools" / "skills"))
+sys.dont_write_bytecode = True
+from importlib import import_module
+
+check = import_module("check-instruction-block")
+page = (repo / check.BLOCK_FILE).read_text(encoding="utf-8")
+readme = (repo / "README.md").read_text(encoding="utf-8")
+block = check.block_text(page)
+version = check.last_version(page)
+last_row = list(check.TABLE_ROW.finditer(page))[-1].group(0)
+end = check.END
+edited = page.replace(end, "- One more rule.\n" + end)
+rehashed = edited.replace(check.short_hash(block), check.short_hash(check.block_text(edited)))
+notice = check.NOTICE.search(readme).group(0)
+
+cases = {
+    "nothing changed": (page, readme, page, None),
+    "text changed, table and version not": (edited, readme, page, "the block text changed"),
+    "only the hash was replaced": (rehashed, readme, page, "is not higher than"),
+    "a version is listed twice": (page.replace(last_row, last_row + "\n" + last_row), readme, page, "do not increase"),
+    "the block names another version": (page.replace(f"Block version: {version} ", f"Block version: {version + 1} "), readme, page, "must say once"),
+    "the README names another version": (page, readme.replace(notice, notice.replace(f"block version {version}", f"block version {version + 1}")), page, "the README notice names"),
+    "the README has no notice": (page, readme.replace(notice, ""), page, "exactly one notice"),
+    "the table is gone": (check.TABLE_ROW.sub("", page), readme, page, "no version table"),
+    "the first versioned block, against a page without a table": (page, readme, "x\n" + check.START + "\nold\n" + end + "\n", None),
+}
+wrong = []
+with tempfile.TemporaryDirectory() as folder:
+    base = Path(folder)
+    (base / "docs").mkdir()
+    for name, (case_page, case_readme, base_page, expected) in cases.items():
+        (base / check.BLOCK_FILE).write_text(case_page, encoding="utf-8")
+        (base / "README.md").write_text(case_readme, encoding="utf-8")
+        (base / "base.md").write_text(base_page, encoding="utf-8")
+        run = subprocess.run([sys.executable, str(repo / "tools/skills/check-instruction-block.py"), "--repo", folder,
+                              "--base-file", str(base / "base.md")], capture_output=True, text=True, check=False)
+        if (run.returncode == 0) != (expected is None) or (expected and expected not in run.stderr):
+            wrong.append(f"{name}: exit {run.returncode}, {run.stderr.strip() or run.stdout.strip()}")
+    run = subprocess.run([sys.executable, str(repo / "tools/skills/check-instruction-block.py"), "--repo", folder],
+                         capture_output=True, text=True, check=False)
+    if run.returncode == 0 or "Fetch main with its history first" not in run.stderr:
+        wrong.append(f"no common commit with main: exit {run.returncode}, {run.stderr.strip()}")
+sys.exit("; ".join(wrong) if wrong else 0)
+PY
+)"; then
+    pass
+else
+    fail "$block_probe_out"
 fi
 
 test_start "no skill depends on the instruction block (R-MP-17)"

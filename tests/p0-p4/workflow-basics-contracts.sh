@@ -6,9 +6,9 @@ p0p4_bootstrap_suite "${BASH_SOURCE[0]}"
 triage_file="$FRAMEWORK_DIR/skills/assistant-workflow/references/triage-rubric.md"
 
 test_start "canonical instruction block delegates phase detail to native skill routing"
-if grep -Fq 'When a skill'"'"'s description matches the request, read its `SKILL.md` and follow it through to its handoff' \
+if grep -Fq 'When a skill'"'"'s description matches the request, load it and follow all its steps' \
     "$FRAMEWORK_DIR/docs/instruction-block.md" \
-    && grep -Fq "approve a plan before medium+ or elevated-risk development edits" \
+    && grep -Fq "Before a medium, large or risky change, show a plan and wait for approval." \
     "$FRAMEWORK_DIR/docs/instruction-block.md" \
     && ! grep -Fq "The orchestrator owns framework state files" "$FRAMEWORK_DIR/docs/instruction-block.md" \
     && ! grep -Fq "use direct fallback only after" "$FRAMEWORK_DIR/docs/instruction-block.md" \

@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Read `tools/progress/operating-guidance.md` for every activity in this repository.
+Read `tools/progress/always-on.md` for every activity in this repository. Before you stop for a decision, read `tools/progress/decision-stops.md`; when the same correction repeats, `tools/progress/repeated-work.md`; in a run that nobody watches, `tools/progress/unattended-runs.md`.
 
 ## Project goal
 
@@ -14,7 +14,7 @@ Start repository work at [docs/README.md](docs/README.md), then load the task-sp
 
 ## Project Overview
 
-Assistant Framework v0.2.60 (see `version.txt`) — a personal AI assistant framework providing composable skills, agents, rules, and tools for Claude Code and Codex. This is a **framework repo**, not an application — it ships as a plugin marketplace (`.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`) serving the generated plugin in `plugins/assistant-framework/`.
+Assistant Framework v0.2.62 (see `version.txt`) — a personal AI assistant framework providing composable skills, agents, rules, and tools for Claude Code and Codex. This is a **framework repo**, not an application — it ships as a plugin marketplace (`.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`) serving the generated plugin in `plugins/assistant-framework/`.
 
 Root `skills/assistant-*` directories are the editable source of truth. Keep behavior-driving skill prose, contracts, evals, tests, and documentation aligned.
 
@@ -27,6 +27,7 @@ tools/skills/validate-skills.sh          # Skill frontmatter and structure
 ./tests/test-p0-p4-contracts.sh          # Contract suites
 tools/skills/sync-skill-contract-guide.sh --apply # After editing docs/skill-contract-design-guide.md: resync its skill copy
 tools/skills/sync-operating-guidance.sh --apply   # After editing tools/progress/*.md: resync skill copies
+python3 tools/skills/check-instruction-block.py   # After editing docs/instruction-block.md: version, table and README notice agree
 python3 tools/skills/check-skill-containment.py   # Skill folders stay self-contained
 tools/skills/sync-role-prompts.sh --apply         # After editing agents/: resync skills' references/roles/
 python3 tools/skills/sync-plugin.py --apply       # After any skills/ change: regenerate the plugin
@@ -43,7 +44,7 @@ python3 tools/skills/sync-plugin.py --apply       # After any skills/ change: re
 1. **Skills** (`skills/`) — Markdown-based prompt modules. Each skill has a `SKILL.md` entry point with required YAML frontmatter (`name` and `description`) and optional repository `requires` for validated hard dependencies. Sub-files load on demand (progressive loading). Skills are agent-agnostic.
 
 2. **Tools** (`tools/`) — Script utilities used for repository validation, plugin generation and evals. Skills do not need them at run time, apart from the optional pattern library in a checkout.
-   - `progress/` — Canonical shared operating guidance, wire boundary and unattended-run rules; each skill carries synced copies.
+   - `progress/` — The rules that skills share, one file per time of use; the sync script puts `always-on.md` into every `SKILL.md` and copies the other files to the skills on its list.
    - `skills/` — Skill validator and contract-guide/workflow-reference sync scripts.
    - `evals/` — Skill and framework instruction eval runners.
    - `patterns/` — Pattern library script.
@@ -61,7 +62,7 @@ Do not weaken permission prompts or destructive-operation safeguards.
 When creating or modifying skills, you **must** follow the contract design guide at `docs/skill-contract-design-guide.md`. Read it before starting any skill work: it holds the field, gate and handoff formats and every contract rule. Two rules to know before you open it:
 
 - **Critical rules first in long skills.** In a `SKILL.md` over 8,000 bytes, the main approval, safety, privacy and reference-loading rules come before byte 8,000, frontmatter included, and a line under the title names the file's last line. This is about order, not length (R-MP-26).
-- **Rules ship with the skill.** Every rule a skill needs lives in the skill or in `tools/progress/`; a skill change never requires the user to edit an instruction file, and `docs/instruction-block.md` holds only what applies before a skill loads (R-MP-17).
+- **Rules ship with the skill.** Every rule a skill needs lives in the skill or in `tools/progress/`; a skill change never requires the user to edit an instruction file, and `docs/instruction-block.md` may repeat a rule but is never its only place (R-MP-17). A rule for every step goes in `always-on.md`, a rule for one step in the file for that step (R-IP-1 to R-IP-3 in `docs/specs/instruction-placement.md`).
 
 ## Key conventions
 

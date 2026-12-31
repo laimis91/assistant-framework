@@ -92,13 +92,13 @@ Questions go to the channel, else the fallback place, else a minimal "decision h
 
 | Requirement | Owner |
 |---|---|
-| R-UA-1, chat | "Where the question goes" under Decision stops in [tools/progress/operating-guidance.md](../../tools/progress/operating-guidance.md), synced to every skill's `references/operating-guidance.md` |
+| R-UA-1, chat | "Where the question goes" in [tools/progress/decision-stops.md](../../tools/progress/decision-stops.md), synced to every skill's `references/decision-stops.md` (until 0.2.60 in the shared operating guidance) |
 | R-UA-1 to R-UA-11, D9, D10, D12 | [tools/progress/unattended-runs.md](../../tools/progress/unattended-runs.md), synced to every skill's `references/unattended-runs.md` by `tools/skills/sync-operating-guidance.sh` |
 | R-UA-5, D9 (Workflow) | [Workflow SKILL.md](../../skills/assistant-workflow/SKILL.md) steps 2, 3 and 6; the Approval gate and loop-back rule in [phases.md](../../skills/assistant-workflow/references/phases.md) and their generated views; [final-handoff.md](../../skills/assistant-workflow/references/final-handoff.md); [review-qa-router.md](../../skills/assistant-workflow/references/review-qa-router.md) |
 | R-UA-7, D10 (Workflow policy) | [ai-usage-policy.md](../../skills/assistant-workflow/references/ai-usage-policy.md) |
 | R-UA-11 | Pointers in [issue triage](../../skills/assistant-issue-triage/SKILL.md) "Rules that always apply" and step 10, [advisory triage](../../skills/assistant-advisory-triage/SKILL.md) Authority, [incident](../../skills/assistant-incident/SKILL.md) "Rules that always apply" and steps 6 and 9, and [release](../../skills/assistant-release/SKILL.md) "Rules that always apply" |
 | R-UA-7, D13 to D15 | "Labels, status, fields and commands" in [tools/progress/unattended-runs.md](../../tools/progress/unattended-runs.md); the policy and the triage skills point to it |
-| R-UA-1 (chat), and the pointer to the shipped unattended rules with its fallback | "Involving the user" in [instruction-block.md](../instruction-block.md); the condensed R-UA-2 to R-UA-10 were removed on 2026-12-24 (D-MP-16) |
+| R-UA-1 (chat), and the pointer to the shipped unattended rules with its fallback | The last line under "Working" in [instruction-block.md](../instruction-block.md) since 0.2.62, before that "Involving the user"; the condensed R-UA-2 to R-UA-10 were removed on 2026-12-24 (D-MP-16) |
 | Boundary with decision-first handoffs | R-DH-1 and R-DH-9 in [decision-first-handoffs.md](decision-first-handoffs.md) |
 | Behaviour cases | Category `decision_channel` in [framework instruction cases](../evals/framework-instruction-cases.json), with its substring baseline `tests/p0-p4/fixtures/framework-instruction-substrings.json`; issue triage cases `unattended-listed-writes-need-no-card` and `unattended-unnamed-changes-are-asked`; workflow cases `sentinel-dep-unattended-own-plan-holds` and `sentinel-live-unattended-holds-before-plan` (D18) |
 | D8 sync | `tools/skills/sync-operating-guidance.sh` and its check in `tests/p0-p4/skill-self-containment-contracts.sh` |

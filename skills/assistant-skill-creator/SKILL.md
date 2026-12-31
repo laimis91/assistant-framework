@@ -119,6 +119,12 @@ requirements apply when that boundary has a consumer or the user requests it.
 Ordinary human-only assessments need no canonical envelope; registered behavior
 fixtures still consume the existing evidence envelope.
 
+For actual controller/review/QA loops, load `harness_design` and
+`references/harness-patterns.md`. For a saved workflow or lesson, load
+`references/verified-skill-distillation.md`; require verifier-approved
+`distillation_verification` before writing and remove transient progress,
+secrets, logs, and stale facts. Otherwise return a revision checklist.
+
 Inspect relevant registry dates. For new/material authoring with expired relevant
 sources or any known relevant source/runtime change, load `authoring_freshness`
 and `references/upstream-guidance.md`. Take source IDs from `affected_refs`; ask
@@ -133,12 +139,6 @@ authoritative method to connect observed cues, method choices, raw inputs,
 expected artifacts, applicability limits, and an independent wrong-outcome
 check to existing success criteria. Mechanical and preference-only changes
 do not trigger this work. Model guesses without evidence remain candidates.
-
-For actual controller/review/QA loops, load `harness_design` and
-`references/harness-patterns.md`. For a saved workflow or lesson, load
-`references/verified-skill-distillation.md`; require verifier-approved
-`distillation_verification` before writing and remove transient progress,
-secrets, logs, and stale facts. Otherwise return a revision checklist.
 
 ## Validate and return
 

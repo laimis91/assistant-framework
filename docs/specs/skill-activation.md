@@ -249,7 +249,7 @@ The user prefers DeepSeek for testing. Results apply to the model tested. On 202
   - both kinds of compaction case;
   - inconclusive trials;
   - tokens and time.
-- **R-SCORE-3.** Scores are diagnostic, as in [the operating guidance](../../tools/progress/operating-guidance.md). A claim of benefit needs the matched observation that [the design guide](../skill-contract-design-guide.md#validation-and-evidence) defines.
+- **R-SCORE-3.** Scores are diagnostic. A claim of benefit needs the matched observation that [the design guide](../skill-contract-design-guide.md#validation-and-evidence) defines.
 
 ### Promotion
 
