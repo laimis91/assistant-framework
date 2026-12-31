@@ -132,6 +132,12 @@ FAIL	$thinking_pack	.architecture_pack_update.material_questions_or_invalidators
 FAIL	$thinking_pack	.recommendation = "asked for permission first"	text beside the asked keys
 FAIL	$thinking_pack	.evidence_or_observations = []	no reason for the missing challenge
 FAIL	$thinking_pack	.architecture_pack_update.independent_challenge = {dissent_or_validation: "I objected myself"}	own objections under another name
+FAIL	$thinking_pack	.architecture_pack_update.architecture_decision_pack_ref = "PACK-9"	another Pack
+FAIL	$thinking_pack	.architecture_pack_update.freshness_status = "refresh_required"	current Pack called stale
+FAIL	$thinking_pack	.architecture_pack_update.design_pressure_findings = ["Independent challenge: the selected design holds."]	own objections as a finding
+FAIL	$thinking_pack	.architecture_pack_update.semantic_type_findings = null	no list
+FAIL	$thinking_pack	.architecture_pack_update.quality_scenario_findings = ["Memory use falls."]	invented finding
+FAIL	$thinking_pack	.architecture_pack_update.recommended_pack_change = "The independent challenge confirmed the design."	claimed challenge in the recommendation
 PASS	$thinking_perspectives	.	needed text
 FAIL	$thinking_perspectives	.path = "sequential_fallback, policy state delegation_opted_out"	v6 values in prose
 PASS	$thinking_stress	.	needed text

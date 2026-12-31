@@ -94,7 +94,7 @@
       "design_pressure_findings": [],
       "semantic_type_findings": [],
       "quality_scenario_findings": [],
-      "recommended_pack_change": "Have the selected design challenged by a fresh reviewer before Build; no other change."
+      "recommended_pack_change": "none"
     },
     "evidence_or_observations": [
       "The attempt to start the reviewer ended with the error \"server overloaded\"."
