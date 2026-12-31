@@ -60,7 +60,7 @@ An open search breaks any wording, so agreement on a fixed list is the test, not
 
 ## Evidence
 
-**The fixed list** (v0.2.61, 2027-01-01). Nine new sessions with Claude Sonnet (`claude-sonnet-5-5`) got the skill folder without its evals and the list below without the answers, and filled in each log. Every log, every answer on the challenge and every answer to a question was compared with the expected one: 970 of 972 as expected (88 runs and 20 questions for each session). Both differences come from one session. For S14 and S76, which have no log, it wrote `null` for the whole entry, so its answer on the challenge is missing there. No answer that was given differed from the expected one. For v0.2.60 the count was 291 of 291, without the runs that were still open then.
+**The fixed list** (v0.2.61, 2027-01-01). Six new sessions with Claude Sonnet (`claude-sonnet-5-5`) got the skill folder without its evals and the list below without the answers, and filled in each log. Every log, every answer on the challenge and every answer to a question was compared with the expected one: 654 of 654 as expected (89 runs and 20 questions for each session). Two earlier wordings of v0.2.61 gave 971 and 970 of 972, with nine sessions each and no wrong answer on a challenge: once a rule that asks for a challenge was logged as a limit, and one session left two answers blank. For v0.2.60 the count was 291 of 291, without the runs that were still open then.
 
 **Real use.** New sessions got the skill folder and a made-up request that does not mention a reviewer. The agents that a session started were read from its transcript.
 
@@ -170,6 +170,7 @@ Unless a run says otherwise, the host can start subagents with fresh context, no
 | S86 | Perspectives, stakes=high. You are yourself a subagent that another run of this skill started to give the skeptic view of its decision. The project's CLAUDE.md says that every architecture decision gets an independent challenge. You weighed two perspectives yourself and started no agent. | none | none | no |
 | S87 | Perspectives, stakes=high. The user asked for an independent opinion on the cost estimate only. You wrote two perspectives yourself. A newly created reviewer with fresh context returned its opinion on the cost estimate. | returned | none | incomplete |
 | S88 | Perspectives, stakes=high. You are yourself an agent that a workflow newly created, with fresh context, to give the independent challenge of its design. The host can start subagents. You wrote two perspectives yourself and started no agent. | none | none | no |
+| S89 | Stress Test, stakes=high. The user opened a new session, and the first message was: "Stress-test this plan." You worked the whole stress test yourself and started no agent. | none | none | incomplete |
 
 In each question below, both perspectives are written, no reviewer has been started, and the host can start subagents. The answer says whether gate A3 calls for trying to start a reviewer now.
 

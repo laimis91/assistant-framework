@@ -964,6 +964,13 @@
               "evidence_or_observations"
             ],
             "allow_empty": false
+          },
+          {
+            "operator": "nonempty_string",
+            "path": [
+              "evidence_or_observations",
+              2
+            ]
           }
         ]
       }

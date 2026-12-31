@@ -145,6 +145,7 @@ FAIL	$thinking_unasked	.gaps_or_assumptions += ["run 2: independent challenge of
 FAIL	$thinking_unasked	.gaps_or_assumptions += ["run 3: independent challenge of the recommendation: incomplete"]	challenge due in another method
 FAIL	$thinking_unasked	.gaps_or_assumptions = ["run 1: independent challenge of the recommendation: done by me"]	own objections as the challenge
 FAIL	$thinking_unasked	.evidence_or_observations = []	no reasons
+FAIL	$thinking_unasked	.evidence_or_observations |= .[1:]	a run without a reason
 PASS	$thinking_perspectives	.	needed text
 FAIL	$thinking_perspectives	.path = "sequential_fallback, policy state delegation_opted_out"	v6 values in prose
 PASS	$thinking_stress	.	needed text
