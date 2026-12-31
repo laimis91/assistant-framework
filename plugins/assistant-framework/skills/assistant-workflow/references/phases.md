@@ -289,7 +289,7 @@ fresh re-review of the same perspective. Record the compact `plan_review_result`
 closure results) unless persisted/executable admission applies, which keeps the
 structured plan batch. Then present the concrete plan, with the review remarks that
 were not fixed, on the decision card
-([Decision stops](operating-guidance.md#decision-stops)), linking the plan
+([decision stops](decision-stops.md)), linking the plan
 document when one exists, and wait before Build, unless it is the person's own
 plan and [their word already approves it](#a-provided-plan). An unattended run does not
 wait ([the plan](unattended-runs.md#the-plan)): it follows a provided plan, or
@@ -395,7 +395,7 @@ execution, active workflow TDD, or a repair requiring its carried protocol. It
 owns delegated/direct fallback execution, Code Writer and Builder/Tester
 evidence, selected verification, conditional TDD, Code Writer unexpected blockers, and per-slice
 verification. Repeated work uses the
-[common task-level stagnation guard](operating-guidance.md).
+[common task-level stagnation guard](repeated-work.md).
 Silent fallback cannot complete.
 
 For medium+ harness-capable work, confirm the task journal or carried-forward

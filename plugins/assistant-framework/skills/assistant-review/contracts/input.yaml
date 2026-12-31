@@ -23,7 +23,7 @@ fields:
         The report says that uncommitted work was not included when there is any.
         Review-fix needs that branch checked out and no other uncommitted work in the files it changes; otherwise ask first. After a fix, the next snapshot is the same diff plus this review's own edits.
       Uncommitted changes exist (git diff non-empty) → changes.
-      Active plan file, configured task journal, agent-state task file ({agent_state_dir}/task.md), or carried-forward task packet exists → task.
+      Active plan file, configured task journal, agent-state task file (.claude/task.md on Claude Code, .codex/task.md on Codex), or carried-forward task packet exists → task.
       None of the above → ask.
 
   - name: change_impact_applicability

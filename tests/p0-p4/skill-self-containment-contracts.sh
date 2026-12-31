@@ -9,48 +9,62 @@ p0p4_bootstrap_suite "${BASH_SOURCE[0]}"
 guidance_sync_tool="$FRAMEWORK_DIR/tools/skills/sync-operating-guidance.sh"
 containment_tool="$FRAMEWORK_DIR/tools/skills/check-skill-containment.py"
 
-test_start "every skill carries byte-identical synced operating guidance, wire boundary and unattended runs"
+test_start "every skill carries the always-on text and exact copies of the shared rule files on its list"
 if [[ -x "$guidance_sync_tool" ]] && "$guidance_sync_tool" --check >/dev/null 2>&1; then
     pass
 else
-    fail "synced operating guidance is missing or drifted; run tools/skills/sync-operating-guidance.sh --apply"
+    fail "shared rules are missing or drifted; run tools/skills/sync-operating-guidance.sh --apply"
 fi
 
-test_start "operating guidance sync fails closed on drift and on a missing copy, and apply restores parity"
+test_start "shared rules sync fails closed on drift, missing, leftover and unmarked copies, and apply restores parity"
 fixture_root="$(mktemp -d)"
 p0p4_register_cleanup "$fixture_root"
-mkdir -p "$fixture_root/source" "$fixture_root/skills/example-skill/references"
-printf 'canonical guidance\n' >"$fixture_root/source/operating-guidance.md"
-printf 'canonical boundary\n' >"$fixture_root/source/wire-boundary.md"
-printf 'canonical unattended runs\n' >"$fixture_root/source/unattended-runs.md"
-printf -- '---\nname: example-skill\n---\n' >"$fixture_root/skills/example-skill/SKILL.md"
+mkdir -p "$fixture_root/source"
+for shared_file in always-on operating-guidance decision-stops unattended-runs request-alignment repeated-work wire-boundary; do
+    printf 'canonical %s\nsecond line & \\1\n' "$shared_file" >"$fixture_root/source/$shared_file.md"
+done
+# One skill that is not on any list (it gets the default files) and the one with every file.
+for fixture_skill in example-skill assistant-workflow; do
+    mkdir -p "$fixture_root/skills/$fixture_skill/references"
+    printf -- '---\nname: %s\n---\n# Title\n\n<!-- always-on:start -->\nold\n<!-- always-on:end -->\n\n## Rest\nown text\n' \
+        "$fixture_skill" >"$fixture_root/skills/$fixture_skill/SKILL.md"
+done
 fixture_env=(OPERATING_GUIDANCE_SOURCE_DIR="$fixture_root/source" OPERATING_GUIDANCE_SKILLS_DIR="$fixture_root/skills")
-fixture_refs="$fixture_root/skills/example-skill/references"
+fixture_skill_dir="$fixture_root/skills/example-skill"
+fixture_refs="$fixture_skill_dir/references"
 sync_failures=()
-env "${fixture_env[@]}" "$guidance_sync_tool" --apply >/dev/null 2>&1 || sync_failures+=("apply failed for the isolated fixture")
-env "${fixture_env[@]}" "$guidance_sync_tool" --check >/dev/null 2>&1 || sync_failures+=("check failed right after apply")
-printf 'drifted guidance\n' >"$fixture_refs/operating-guidance.md"
-if env "${fixture_env[@]}" "$guidance_sync_tool" --check >/dev/null 2>&1; then
-    sync_failures+=("check accepted a drifted copy")
-fi
-env "${fixture_env[@]}" "$guidance_sync_tool" --apply >/dev/null 2>&1
-rm -f "$fixture_refs/wire-boundary.md"
-if env "${fixture_env[@]}" "$guidance_sync_tool" --check >/dev/null 2>&1; then
-    sync_failures+=("check accepted a missing wire-boundary copy")
-fi
-env "${fixture_env[@]}" "$guidance_sync_tool" --apply >/dev/null 2>&1
-rm -f "$fixture_refs/unattended-runs.md"
-if env "${fixture_env[@]}" "$guidance_sync_tool" --check >/dev/null 2>&1; then
-    sync_failures+=("check accepted a missing unattended-runs copy")
-fi
-env "${fixture_env[@]}" "$guidance_sync_tool" --apply >/dev/null 2>&1
-if ! cmp -s "$fixture_root/source/operating-guidance.md" "$fixture_refs/operating-guidance.md" \
-    || ! cmp -s "$fixture_root/source/wire-boundary.md" "$fixture_refs/wire-boundary.md" \
-    || ! cmp -s "$fixture_root/source/unattended-runs.md" "$fixture_refs/unattended-runs.md"; then
-    sync_failures+=("apply did not restore exact parity")
-fi
-env "${fixture_env[@]}" "$guidance_sync_tool" --check >/dev/null 2>&1 || sync_failures+=("check failed after the final apply")
-if [[ ${#sync_failures[@]} -eq 0 ]]; then pass; else fail "guidance sync: ${sync_failures[*]}"; fi
+sync_apply() { env "${fixture_env[@]}" "$guidance_sync_tool" --apply >/dev/null 2>&1; }
+sync_check() { env "${fixture_env[@]}" "$guidance_sync_tool" --check >/dev/null 2>&1; }
+sync_apply || sync_failures+=("apply failed for the isolated fixture")
+sync_check || sync_failures+=("check failed right after apply")
+expected_skill="$(printf -- '---\nname: example-skill\n---\n# Title\n\n<!-- always-on:start -->\ncanonical always-on\nsecond line & \\1\n<!-- always-on:end -->\n\n## Rest\nown text')"
+[[ "$(cat "$fixture_skill_dir/SKILL.md")" == "$expected_skill" ]] || sync_failures+=("apply changed text outside the markers or wrote the always-on text wrongly")
+[[ "$(ls "$fixture_refs" | tr '\n' ' ')" == "decision-stops.md operating-guidance.md unattended-runs.md " ]] \
+    || sync_failures+=("an unlisted skill did not get exactly the default files")
+[[ "$(ls "$fixture_root/skills/assistant-workflow/references" | wc -l | tr -d ' ')" == 6 ]] \
+    || sync_failures+=("workflow did not get all six files")
+for shared_file in decision-stops operating-guidance unattended-runs; do
+    printf 'drifted\n' >"$fixture_refs/$shared_file.md"
+    if sync_check; then sync_failures+=("check accepted a drifted $shared_file copy"); fi
+    sync_apply
+    rm -f "$fixture_refs/$shared_file.md"
+    if sync_check; then sync_failures+=("check accepted a missing $shared_file copy"); fi
+    sync_apply
+    cmp -s "$fixture_root/source/$shared_file.md" "$fixture_refs/$shared_file.md" || sync_failures+=("apply did not restore $shared_file")
+done
+printf 'leftover\n' >"$fixture_refs/wire-boundary.md"
+if sync_check; then sync_failures+=("check accepted a copy that is not on the skill's list"); fi
+sync_apply
+[[ ! -e "$fixture_refs/wire-boundary.md" ]] || sync_failures+=("apply kept a copy that is not on the skill's list")
+sed 's/canonical always-on/edited by hand/' "$fixture_skill_dir/SKILL.md" >"$fixture_root/edited" && cp "$fixture_root/edited" "$fixture_skill_dir/SKILL.md"
+if sync_check; then sync_failures+=("check accepted a hand-edited always-on text"); fi
+sync_apply
+sync_check || sync_failures+=("check failed after the final apply")
+grep -v 'always-on:end' "$fixture_skill_dir/SKILL.md" >"$fixture_root/edited" && cp "$fixture_root/edited" "$fixture_skill_dir/SKILL.md"
+if sync_check; then sync_failures+=("check accepted a skill without both markers"); fi
+if sync_apply; then sync_failures+=("apply accepted a skill without both markers"); fi
+cmp -s "$fixture_root/edited" "$fixture_skill_dir/SKILL.md" || sync_failures+=("apply changed a skill whose markers are broken")
+if [[ ${#sync_failures[@]} -eq 0 ]]; then pass; else fail "shared rules sync: ${sync_failures[*]}"; fi
 
 test_start "skill links and runtime paths stay inside each skill and its requires"
 containment_out="/tmp/p0p4-skill-containment.out"
@@ -202,20 +216,27 @@ else
     fail "admission helper did not load from a lone workflow copy; see $admission_out"
 fi
 
-test_start "every skill that writes {agent_state_dir} carries the guidance that defines it (plugin packaging R-MP-1)"
+test_start "every skill that writes {agent_state_dir} defines it in its SKILL.md (plugin packaging R-MP-1)"
 token_failures=()
-grep -Fq '## Agent state directory' "$FRAMEWORK_DIR/tools/progress/operating-guidance.md" \
-    || token_failures+=("canonical operating guidance lacks the Agent state directory definition")
-grep -Fq '`.claude` on Claude Code and `.codex` on Codex' "$FRAMEWORK_DIR/tools/progress/operating-guidance.md" \
-    || token_failures+=("canonical definition no longer names both runtimes")
 while IFS= read -r token_skill; do
-    grep -Fq '## Agent state directory' "$FRAMEWORK_DIR/skills/$token_skill/references/operating-guidance.md" 2>/dev/null \
-        || token_failures+=("$token_skill uses {agent_state_dir} without the defining guidance copy")
+    token_text="$(tr '\n' ' ' <"$FRAMEWORK_DIR/skills/$token_skill/SKILL.md" | tr -s ' ')"
+    [[ "$token_text" == *'`{agent_state_dir}` means `.claude` on Claude Code and `.codex` on Codex'* ]] \
+        || token_failures+=("$token_skill uses {agent_state_dir} but its SKILL.md does not say what it means on both hosts")
 done < <(grep -rlF '{agent_state_dir}' "$FRAMEWORK_DIR/skills" | sed -e "s|^$FRAMEWORK_DIR/skills/||" -e 's|/.*||' | LC_ALL=C sort -u)
 if [[ "${#token_failures[@]}" -eq 0 ]]; then
     pass
 else
     fail "${token_failures[*]}"
+fi
+
+test_start "no skill or role prompt sends a reader to the old shared file, which only says where the rules went"
+# Outside instruction files that were pasted long ago still name it, so the file itself stays.
+old_file_uses="$(grep -rn 'operating-guidance' "$FRAMEWORK_DIR/skills" "$FRAMEWORK_DIR/agents" --include='*.md' --include='*.yaml' --include='*.toml' --include='*.json' \
+    | grep -v '/references/operating-guidance\.md:' | sed "s|^$FRAMEWORK_DIR/||" | cut -c1-160 || true)"
+if [[ -z "$old_file_uses" ]] && ! grep -q '^## ' "$FRAMEWORK_DIR/tools/progress/operating-guidance.md"; then
+    pass
+else
+    fail "name the file that holds the rule instead: $(head -5 <<<"$old_file_uses" | tr '\n' ';')"
 fi
 
 p0p4_finish_suite "${BASH_SOURCE[0]}"

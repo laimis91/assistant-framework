@@ -1,10 +1,10 @@
 # Unattended runs
 
 Load this file when a run's setup says that nobody is watching the session or
-will answer in it ([where the question goes](operating-guidance.md#where-the-question-goes)).
-It replaces the chat stop for such a run. The rest of the operating guidance
-still applies, including the decision card, which shapes every question the run
-posts.
+will answer in it ([where the question goes](decision-stops.md#where-the-question-goes)).
+It replaces the chat stop for such a run. The rules under "Always" in `SKILL.md`
+still apply, and so does [the decision card](decision-stops.md#the-decision-card),
+which shapes every question the run posts.
 
 ## Setup
 

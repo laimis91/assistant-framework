@@ -169,9 +169,8 @@ update the block. Before handoff every due check has a current result.
 step, the scope or a check does.
 
 **After a compaction, or when resuming,** reopen the plan file, and the notes it
-names, before the next change. Read the Standing rules in [the shared
-guidance](operating-guidance.md#standing-rules) again and open the reference for the
-step you are in as well. Report missing notes as lost, not as none, and
+names, before the next change. Open the reference for the step you are in as well; the
+rules under "Always" in `SKILL.md` come back by themselves. Report missing notes as lost, not as none, and
 earlier rounds of a review still under way that have no line for unfixed review
 points, or only a count above zero, as unknown. A count that shows a lost decision not to
 fix a finding, in a pull request description too, keeps the review not passed
@@ -240,7 +239,7 @@ decides.
 - Classify failing expectations against accepted behavior before repair using
   build-worker-protocol.md; incidental assertions never justify production changes.
   Preserve reduced-testing scope/source through dispatch, review and resume.
-- Use the [common task-level stagnation guard](operating-guidance.md); preserve authority, coverage and acceptance gates, and the same guard across plan versions and sessions.
+- Use the [common task-level stagnation guard](repeated-work.md); preserve authority, coverage and acceptance gates, and the same guard across plan versions and sessions.
 
 ## Harness Boundary
 

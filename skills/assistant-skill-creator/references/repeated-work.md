@@ -1,0 +1,74 @@
+# Repeated work: one shared stagnation guard
+
+Complete routine in-scope corrections while they produce meaningful progress.
+
+## One guard for repeated work
+
+Use one task-level outcome/guard identity across Build, review, QA, debugging,
+discovery, research, response repair, generic handoff redispatch, repeat or
+optimization work, workers, phases, sessions and plan versions. The default
+window is **three consecutive completed semantic cycles** with neither a verified
+acceptance gain nor useful new evidence. There is no cumulative attempt or
+review-round ceiling. Ordinals are positive observations, not policy limits.
+A skill may hand smaller open points to the person sooner, by its own written
+rule; that is neither a stall nor a limit on must-fix work.
+User budgets and evidenced resource policies may impose different bounds with
+their source and accurate exit reason; workers cannot raise them to escape a stall.
+
+A semantic cycle includes a correction together with due and executable
+verification/review, or a completed investigation or response repair and its
+assessment. An observed failure can end the cycle before stages whose
+prerequisites failed. Required rechecks are part of that cycle, not independent
+reset opportunities. Expected TDD RED may be useful new evidence; it does not
+replace actual GREEN, executed REFACTOR verification or validated unchanged-GREEN
+reuse, or independent review.
+
+The lead assesses substantive progress from domain evidence. A verified gain is
+a durable acceptance improvement. Useful new evidence resolves material
+uncertainty, rules out a plausible cause, exposes a previously unknown concrete
+defect or establishes a consequential capability limit that changes the next
+useful action. Useful negative evidence counts. Unsupported novelty, a new
+worker, renamed checks/tactics, changing scores, cosmetic churn, repeated
+sources, and freshness-only rechecks of recurring A/B states cannot reset the
+guard. Preserve the frontier, acceptance losses and oscillation history. A rising
+finding count may be useful evidence; a falling count alone proves no gain.
+
+Record each completed cycle and its evidence exactly once **before** considering
+blockers on subsequent work, even when a tool, sibling, transport or cleanup
+then fails. A productive disposition resets the consecutive count to zero;
+otherwise increment it. At the source-bound effective window (default three), retain the stall and stop corrective work.
+Intentional waiting and unfinished asynchronous work create no checkpoint.
+Preserve known results; reconcile lost results as unknown and repeat only
+authorized, idempotent unresolved work. Parent/child and concurrent observations
+must be deduplicated at a meaningful coordinator barrier. A delegate performing
+internal correction cycles reports their checkpoints before another cycle.
+
+## Continuation and material unblock
+
+Continuation and compaction retain the same identity, frontier, evidence novelty,
+count and stable history references. A generic request to continue does not erase
+a stall. A material-unblock event requires independently checked changed
+information, authority or capability; bind it to the blocker it resolves and
+the exact newly feasible action. It sets `reactivated` under the same guard
+without resetting the count/ordinal/history or granting another window.
+
+Apply completed work before next-work blockers. Check current authority,
+readiness, dependency, input, workspace, native actor and TDD stage gates before
+consuming a material unblock. Failed gates preserve the updated progress and
+leave the unblock unconsumed. Only accepted new action admission consumes it;
+the caller commits the state before spawning. Replays are rejected. Later stages
+of the same RUNNING action reuse its existing admission. When that action ends,
+real progress resets normally; otherwise increment the retained count and return
+to `stagnant` immediately when already at the threshold.
+
+The guard cannot certify completion or approve delivery. Failed checks, incomplete
+review coverage, unresolved acceptance failures, stale snapshots and unavailable
+evidence remain explicit. Review confidence/severity standards do not depend on
+round ordinal; concrete findings and complete coverage remain mandatory. Audit
+retains its authorized one-batch read-only scope. Scores are diagnostic only.
+
+## Preserved bounds
+
+User budgets, host restrictions, subprocess deadlines, fetch bounds, API
+backoff/rate limits and application/product-loop policies keep their own owners
+and accurate exit reasons. This policy changes framework correction controls.

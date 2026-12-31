@@ -77,5 +77,5 @@ rule in `SKILL.md`.
 ## Repetition
 
 Repeated reproduction attempts are governed only by
-[the shared stagnation guard](operating-guidance.md).
+[the shared stagnation guard](repeated-work.md).
 This reference adds no attempt count or threshold of its own.

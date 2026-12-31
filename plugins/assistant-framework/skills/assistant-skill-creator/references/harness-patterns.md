@@ -172,7 +172,7 @@ Contract placement:
 ## Pattern 7: Bounded Review / QA Loops
 
 Framework correction loops share the
-[common task-level stagnation guard](operating-guidance.md).
+[common task-level stagnation guard](repeated-work.md).
 Preserve explicit user/resource bounds and product-loop safety policies.
 
 ```text
@@ -211,7 +211,7 @@ Scoring fields:
 
 Score deltas, finding counts and drift labels are diagnostics. They cannot grant
 continuation, stop productive work, change finding standards or demand a pivot.
-Use the [common task-level stagnation guard](operating-guidance.md)
+Use the [common task-level stagnation guard](repeated-work.md)
 and assessed semantic evidence. Retain current
 acceptance failures and complete coverage independently of score movement.
 
@@ -264,7 +264,7 @@ Apply this pattern to every repeated agent/tool/model loop.
 
 Required design fields:
 
-- framework semantic work: the [common task-level stagnation guard](operating-guidance.md)
+- framework semantic work: the [common task-level stagnation guard](repeated-work.md)
 - application/tool/API execution: retain explicit user/product/resource bounds and accurate exits
 - stop condition: success, clean exit, max-budget exit, blocker exit
 - retry policy: operational transient retries retain their source-backed policy; framework correction uses the same guard

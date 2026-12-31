@@ -51,7 +51,8 @@ if python3 - "$FRAMEWORK_DIR/skills" 2>"$rule_order_out" <<'PY'
 import sys
 from pathlib import Path
 CUT = 8000
-CARD = ["with the shared decision card", "references/operating-guidance.md#decision-stops"]
+CARD = ["with the shared decision card", "([decision stops](references/decision-stops.md))"]
+ALWAYS_ON_END = "<!-- always-on:end -->"
 # Per skill over 8,000 bytes: one link or short phrase per rule that must arrive.
 BEFORE_CUT = {
     "assistant-incident": CARD + [
@@ -93,14 +94,41 @@ BEFORE_CUT = {
         "Leave out the author's conclusions, concerns and hoped-for verdict",
         "Report every reviewer remark that was not fixed",
     ],
+    "assistant-research": [
+        "never marked verified",
+        "Never expose secrets",
+        "needs verified decision-critical sources",
+        "[five-lens-briefing.md](five-lens-briefing.md)",
+    ],
+    "assistant-security": [
+        "Never paste, log, or repeat secret values",
+        "Running target scripts or installers stays within existing authorization",
+        "load that row's reference first and finish its checks before the step that could run the code",
+        "`dependency-audit.md`",
+        "`workspace-trust.md`",
+    ],
+    "assistant-skill-creator": [
+        "load assistant-workflow and assistant-verification now",
+        "Present new or materially changed design for approval before BUILD",
+        "Never change skills, registry dispositions, settings, or schedules",
+        "references/skill-contract-design-guide.md",
+        "remove transient progress, secrets, logs, and stale facts",
+    ],
     "assistant-spike": [
         "Probe plan and its single approval",
         "Never edit the project's tracked production source",
         "authorizes no production change",
     ],
+    "assistant-ui-qa": [
+        "Production systems are off limits",
+        "without the user's confirmation",
+        "Ask before any irreversible action in the app",
+        "Never enter real credentials, payment details or personal data",
+        "references/issue-taxonomy.md",
+    ],
     "assistant-workflow": [
         "this text still applies in full",
-        "read the Standing rules in [the shared guidance](references/operating-guidance.md) again",
+        "open the [plan file](references/workflow-controller.md#plan-file) and continue from its next step",
         "open the reference for the step you are in",
         "Load assistant-security",
         "references/ai-usage-policy.md",
@@ -112,7 +140,6 @@ BEFORE_CUT = {
         "unless a sentinel check blocks, follow a provided plan or your own reviewed one",
         "references/outside-repository.md",
         "Save and check a way back first",
-        "references/operating-guidance.md#decision-stops",
     ],
 }
 LIST = "BEFORE_CUT in tests/p0-p4/plugin-packaging-contracts.sh"
@@ -130,7 +157,7 @@ for name, raw in skills.items():
         if name not in BEFORE_CUT:
             problems.append(f"{name}: over {CUT} bytes, so Codex may cut it; put its approval, safety, privacy and loading "
                             f"rules first and name them in {LIST}")
-    for rule in BEFORE_CUT.get(name, []):
+    for rule in [ALWAYS_ON_END] + BEFORE_CUT.get(name, []):
         if rule not in flat(raw):
             problems.append(f"{name}: not found: {rule} (if the rule was reworded, update {LIST}; if it was removed, restore it)")
         elif rule not in flat(raw[:CUT]):

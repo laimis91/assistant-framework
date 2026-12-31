@@ -58,14 +58,22 @@ the sources and this repository's choices, read D-MP-14 and D-MP-15 in
 
 ## Rules ship with the skill
 
-Put every rule a skill needs in the skill or in the shared guidance that is
+Put every rule a skill needs in the skill or in the shared files that are
 synced into it. A skill change never asks the user to edit an instruction file
 such as `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`: plugin users don't have
 the rule there, and a pasted copy goes stale. A rule for several skills goes in
-the shared guidance once; without synced shared guidance, put it in each skill
-that needs it. In this repository the shared guidance is `tools/progress/`, and
-the optional instruction block under `docs/` holds only what applies before a
-skill loads (R-MP-17, D-MP-16).
+the shared files once; without synced shared files, put it in each skill that
+needs it. In this repository the shared files are in `tools/progress/`, and the
+optional instruction block under `docs/` may repeat a rule but is never the only
+place of a rule that a skill needs (R-MP-17, D-MP-16).
+
+Choose the shared file by when the rule is needed (R-IP-1 to R-IP-3 in
+`docs/specs/instruction-placement.md`). A rule for every step goes in
+`always-on.md`, whose text stands near the top of each `SKILL.md`, because
+Claude Code puts that text back after a compaction. A rule for one step goes in
+the file for that step, and the skill's text says when to open it. A file under
+`references/` does not come back after a compaction, so never write "load this
+once at the start" for a rule that must hold later.
 
 ## Say what must be true, not which tool to use
 
@@ -232,7 +240,7 @@ For actual long-running controllers, reuse the owning workflow's Done Contract,
 Harness Recipe, typed references, trace/replay, and pivot/restart formats when
 needed. Load `references/harness-patterns.md` in the creator for those patterns.
 Do not add this machinery to single-pass work. Review/QA/fix loops remain bounded
-by the common task-level stagnation guard in `tools/progress/operating-guidance.md`.
+by the common task-level stagnation guard in `tools/progress/repeated-work.md`.
 Preserve explicit user/resource
 bounds, material-change approval and actual blocker reasons. Material scope,
 access, cost, risk or acceptance changes require an explicit pivot or restart decision
