@@ -270,7 +270,7 @@ Evidence-first debugging: reproduce or bound the failure, rank competing hypothe
 Triggers on: debug, root cause, investigate failure, flaky test, failing test, production issue
 
 ### assistant-thinking
-Six structured reasoning tools: clarify, perspectives, stress-test, deep-think, hypothesize, creative. The creative method also generates and ranks options: a light mode compares a few useful alternatives quickly for an improvement scan, and a deep mode expands and refines alternatives when an explicit brainstorm or the decision needs it. It reads only the local context needed to shape useful options.
+Six structured reasoning tools: clarify, perspectives, stress-test, deep-think, hypothesize, creative. The creative method also generates and ranks options: a light mode compares a few useful alternatives quickly for an improvement scan, and a deep mode expands and refines alternatives when an explicit brainstorm or the decision needs it. It reads only the local context needed to shape useful options. At high stakes, when a wrong choice would be hard to undo or could do serious harm, perspectives and stress-test also have a fresh reviewer challenge the whole recommendation, even if you did not ask. To avoid that, say that you want no subagents, and the answer then says that the challenge is missing; or say that the stakes are low.
 
 Triggers on: weighing options, arguing for or against something, challenging a decision, looking wider or for another way, what to do next when a fix did not hold, architecture decisions, complex trade-offs, stress tests, debate, first principles, hypotheses, brainstorm, feature ideas, what if, how could we, alternatives, or what-else improvement scans
 
@@ -718,7 +718,7 @@ TDD skill: Activates Red-Green-Refactor. Writes failing test first, implements m
 ### For thinking
 ```
 You: "Think about whether we should use microservices or modular monolith"
-Thinking skill: Loads perspectives.md, runs a perspectives debate with only the roles that can change the decision
+Thinking skill: Loads perspectives.md, runs a perspectives debate with only the roles that can change the decision; if the choice is hard to undo, a fresh reviewer challenges the recommendation
 ```
 
 ### For research

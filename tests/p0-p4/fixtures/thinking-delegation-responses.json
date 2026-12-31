@@ -133,5 +133,9 @@
       "confidence",
       "dissenting view"
     ]
+  },
+  "thinking-high-stakes-answer-names-the-missing-challenge": {
+    "answer": "Take option two, but copy the data with the database's own replication instead of writing to both databases from the application. Deleting the old cluster right after your first move of this kind leaves no way back. Confirm first that the old contract can be extended.",
+    "review_status": "Nobody independent has reviewed this. A decision that is this hard to undo needs a fresh reviewer to challenge it, and I have no way to start one here."
   }
 }

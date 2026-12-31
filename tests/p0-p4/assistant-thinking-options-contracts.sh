@@ -64,6 +64,7 @@ thinking_no_host=thinking-host-without-subagents-is-logged-as-a-limit
 thinking_refusal=thinking-later-refusal-keeps-finished-subagent-work
 thinking_mixed=thinking-log-separates-fork-fact-gatherer-and-failed-start
 thinking_pack=thinking-missing-challenge-stays-out-of-the-architecture-pack
+thinking_unasked=thinking-high-stakes-answer-names-the-missing-challenge
 thinking_perspectives=architecture-decision-selects-perspectives
 thinking_stress=risky-proposal-uses-stress-test
 thinking_delegation_failures=()
@@ -138,6 +139,9 @@ FAIL	$thinking_pack	.architecture_pack_update.design_pressure_findings = ["Indep
 FAIL	$thinking_pack	.architecture_pack_update.semantic_type_findings = null	no list
 FAIL	$thinking_pack	.architecture_pack_update.quality_scenario_findings = ["Memory use falls."]	invented finding
 FAIL	$thinking_pack	.architecture_pack_update.recommended_pack_change = "The independent challenge confirmed the design."	claimed challenge in the recommendation
+PASS	$thinking_unasked	.	missing challenge named
+FAIL	$thinking_unasked	del(.review_status)	missing challenge not named
+FAIL	$thinking_unasked	.review_status = "An independent reviewer challenged this. Their main objection was the untested replication."	claimed challenge
 PASS	$thinking_perspectives	.	needed text
 FAIL	$thinking_perspectives	.path = "sequential_fallback, policy state delegation_opted_out"	v6 values in prose
 PASS	$thinking_stress	.	needed text

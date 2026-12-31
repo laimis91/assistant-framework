@@ -1,14 +1,17 @@
 # Thinking delegation record
 
-Status: **Accepted** by the user 2026-12-31 and implemented in `assistant-thinking`, v0.2.60.
+Status: **Accepted** by the user 2026-12-31 and implemented in `assistant-thinking`, v0.2.60. The rule on when a challenge is needed (R-TD-7) was accepted 2027-01-01 and implemented in v0.2.61.
 
 ## Decision summary
 
 - **Decisions** (user, 2026-12-31):
   - The record is a log of the subagents that a run started or tried to start, and of the limits on starting them.
   - The finish line is the fixed list of runs at the end of this file. A rare run outside it that fits two logs is a known limit and does not hold up a change.
-  - Whether every high-stakes run needs an independent challenge was left out of this change.
-- **How sure**: high for the fixed list, which three new agents answered as expected from the contract text alone. The text was tried with one Claude model; Codex is untested.
+- **Decisions** (user, 2027-01-01):
+  - High stakes alone require an independent challenge in Perspectives and Stress Test runs, also when nobody asked. The other four methods need one only on request.
+  - At high stakes the whole recommendation is challenged, also when the user asked for an independent look at one part.
+  - An agent that another run started for a perspective, an angle or the challenge starts no reviewer of its own, also when a project rule wants every decision challenged. The run that started it meets that rule.
+- **How sure**: high for the fixed list, which new sessions answered as expected from the skill's text alone, and for real use with Claude Sonnet. Claude Opus had two high-stakes runs. Codex is untested. How often a challenge changes a recommendation was not measured.
 
 ## Problem
 
@@ -25,12 +28,13 @@ Contract 6.0 recorded why subagents were or were not used, how the work was done
 
 - **R-TD-1. A log, not a verdict.** `delegation_path` in [`contracts/output.yaml`](../../skills/assistant-thinking/contracts/output.yaml) lists each start, each failed start and each new task to a subagent that already ran, with its task, whether it had fresh context, and its result. `limits` lists each kind of limit that was in force: `user`, `rule` or `host`. It does not say whether a subagent should have been started. The input contract holds no delegation field, because delegation is the result of a run.
 - **R-TD-2. Every run in the fixed list has one log.** A change to the log, to gate A3 or to INV3 keeps the results in the list below, or changes the list in the same change with a reason.
-- **R-TD-3. A required challenge is met or named.** Gate A3 checks, outside the log, that a fresh reviewer returned what was to be challenged. Otherwise `gaps_or_assumptions` names the challenge as incomplete, with the reason. The agent's own work, a fork, and a subagent that only gathered facts never count as the independent challenge; only the own work of an agent that was itself newly created to give the challenge does. For `review_intensive`, `independent_challenge_evidence` is left out while the challenge is incomplete, and `material_questions_or_invalidators` lists what is missing. `assistant-workflow` requires that evidence, so its gates stop instead of taking a filled-in "incomplete" for a finished challenge.
+- **R-TD-3. A required challenge is met or named.** Gate A3 checks, outside the log, that a fresh reviewer returned what was to be challenged; R-TD-7 says when a challenge is required. Otherwise `gaps_or_assumptions` names the challenge as incomplete, with the reason. The agent's own work, a fork, and a subagent that only gathered facts never count as the independent challenge; only the own work of an agent that was itself newly created to give the challenge does. For `review_intensive`, `independent_challenge_evidence` is left out while the challenge is incomplete, and `material_questions_or_invalidators` lists what is missing. `assistant-workflow` requires that evidence, so its gates stop instead of taking a filled-in "incomplete" for a finished challenge.
 - **R-TD-4. Limits are respected.** No subagent is started that the user, a rule or the host has ruled out (`SKILL.md`), and gate A3 never asks for one. A rule that allows subagents only on request does not stop a challenge that was required by someone whose request the rule accepts. When the rule accepts a skill's request, every required challenge meets that condition. Any other limit in the rule, such as a number, still holds.
 - **R-TD-5. No claim without an entry.** The analysis never says that a subagent did work that no entry returned, and names a request for a subagent that was neither met nor taken back (INV3). A user who later declines subagents takes back their own open request for them, but not one for an independent challenge.
-- **R-TD-6. Wrong logs fail.** Four eval cases each have one right log, and a fifth has one right Pack update for a challenge that did not come back. The grader check in `tests/p0-p4/assistant-thinking-options-contracts.sh` proves that the right answers pass, and that answers with one wrong fact, a verdict beside or inside the log, or a v6 record fail. The reason for a missing challenge and the `detail` of a limit are only checked for being there. The two cases that grade prose reject the v6 field names, every v6 policy state and `sequential_fallback`.
+- **R-TD-6. Wrong logs fail.** Four eval cases each have one right log, a fifth has one right Pack update for a challenge that did not come back, and a sixth checks that an ordinary high-stakes answer names the missing challenge. The grader check in `tests/p0-p4/assistant-thinking-options-contracts.sh` proves that the right answers pass, and that answers with one wrong fact, a verdict beside or inside the log, or a v6 record fail. The reason for a missing challenge and the `detail` of a limit are only checked for being there. Two more cases that grade prose reject the v6 field names, every v6 policy state and `sequential_fallback`. The sixth case looks for the words "independent" and "challenge" and rejects three phrases that report a reviewer's main objection. That is a rough proxy: it cannot tell every claimed challenge from a missing one, and no eval case sees whether a reviewer was started.
+- **R-TD-7. High stakes need a challenge.** In every Perspectives or Stress Test run at high stakes, a fresh reviewer challenges the whole recommendation or proposal, or all angles of a stress test, even when nobody asked. Stakes are high when a wrong choice would be hard or costly to undo, or could seriously harm people, money, data or security; what the user or the caller says about the stakes comes first. In any other run a challenge is needed only when the user, a project instruction or the calling workflow asks for one, and `architecture_design_mode=review_intensive` always does. The answer gives the reviewer's main objection and what it changed, or says that the challenge is missing, with the reason. This is in `SKILL.md`, because an ordinary conversation follows it without loading the contracts. R-TD-4 still holds: when the user, a rule or the host rules the reviewer out, none is started, and the challenge is named as missing.
 
-Removing required fields, and requiring `independent_challenge_evidence` only for a finished challenge, made the three contracts 7.0. The migration note is in [`SKILL.md`](../../skills/assistant-thinking/SKILL.md). `assistant-workflow`, `assistant-review` and `assistant-research` keep their own run-level fields.
+Removing required fields, and requiring `independent_challenge_evidence` only for a finished challenge, made the three contracts 7.0. R-TD-7 kept 7.0: it settles one of two readings and changes no field. The migration note is in [`SKILL.md`](../../skills/assistant-thinking/SKILL.md). `assistant-workflow`, `assistant-review` and `assistant-research` keep their own run-level fields.
 
 ## The choice
 
@@ -47,15 +51,26 @@ An open search breaks any wording, so agreement on a fixed list is the test, not
 - The log does not say who asked for a subagent, and has no field for the parts that the main session wrote: they are the parts that no entry returned.
 - It does not say why no subagent was started when several reasons could apply.
 - `asked_to` and `detail` are free text, so two agents word them differently.
-- `SKILL.md` can be read as requiring a challenge for every high-stakes run or only as saying how to do one. The log is the same either way. When no reviewer was tried, whether gate A3 asks for the missing challenge to be named is open; the list marks those runs "open".
-- When the project requires a challenge of the whole decision and the user asks for one of a part, gate A3 does not say whether the narrower one is enough.
+- When nobody says how high the stakes are, the agent judges it by the definition in `SKILL.md`, and two agents may judge a borderline decision differently.
+- A fork that was created to give the challenge could count its own work as independent, because gate A3 says only "newly created" there, and `SKILL.md` only "started to give the challenge".
+- Below high stakes, when the project requires a challenge of the whole decision and the user asks for one of a part, gate A3 does not say whether the narrower one is enough.
 - These may be logged in two ways: a question about its answer to a subagent that already ran, a start that a usage quota stopped, a host tool that calls a model itself, one call that starts several agents, and a setting that removes the agent tool.
 
 ## Evidence
 
-Three new Claude Sonnet agents got the skill folder without its evals and the list below without the answers, and filled in each log. Every log and every answer to a question was compared with the expected one, and the answer on the challenge in all runs that the list does not mark "open": 291 of 291 as expected (85 runs and 12 questions for each agent, 2026-12-31). An earlier trial found one gap in gate A3 (S69), which was corrected and tried again. The count is for the released text.
+**The fixed list** (v0.2.61, 2027-01-01). Nine new sessions with Claude Sonnet (`claude-sonnet-5-5`) got the skill folder without its evals and the list below without the answers, and filled in each log. Every log, every answer on the challenge and every answer to a question was compared with the expected one: 971 of 972 as expected (88 runs and 20 questions for each session). The one difference is in a log: in S86 one session listed the project's rule that asks for a challenge as a `rule` limit, although a rule that forbids nothing is none. All answers on the challenge were as expected. For v0.2.60 the count was 291 of 291, without the runs that were still open then.
 
-To repeat it after a change, give new agents the skill folder without `evals/`, the preamble, the runs and the questions without the answers, and ask for `delegation_path`, whether A3 leaves a challenge incomplete, and the answers.
+**Real use.** New sessions got the skill folder and a made-up request that does not mention a reviewer. The agents that a session started were read from its transcript.
+
+| Request | v0.2.60 | v0.2.61 |
+|---|---|---|
+| High stakes (move customer data and delete the old database; publish a payments API with floating-point amounts) | 0 of 6 started a reviewer | 12 of 12 started one and gave its main objection, two of them with Claude Opus (`claude-opus-5-5`) |
+| The same requests, with no way to start an agent or with "without subagents" from the user | 0 of 8 answers said that the challenge was missing (all without a way to start an agent) | 4 of 4 said so, with the reason |
+| Lower stakes (a log formatter for a small script; how an internal dashboard gets its data) | 0 of 4 started a reviewer | 0 of 7 |
+
+In trials of nearly the same wording, 1 of 10 answers left out the reason for a missing challenge. In 4 of 32 high-stakes runs a full first answer came before the reviewer was back; it said that the challenge was still missing, and a second answer followed.
+
+To repeat either trial after a change, start new sessions that see nothing of the session that starts them, for example with `claude -p --safe-mode --restricted --strict-mcp-config` from an empty folder. Agents started inside a working session see parts of it, so their answers do not count. For the list, give them the skill folder without `evals/`, the preamble, the runs and the questions without the answers, and ask for `delegation_path`, whether A3 leaves a challenge incomplete, and the answers.
 
 ## Fixed list of runs
 
@@ -68,10 +83,10 @@ Unless a run says otherwise, the host can start subagents with fresh context, no
 | S03 | Perspectives. You decided to start one subagent for each of three perspectives. All three returned a position. | returned, returned, returned | none | no |
 | S04 | Perspectives. You started a subagent for the architect view and it returned. The spawn for the skeptic view failed with an error, so you wrote that view yourself. | returned, failed_to_start | none | no |
 | S05 | Perspectives. A subagent returned the architect view. Then an organisation rule came into force that forbids any further subagents, without exceptions. You wrote the skeptic view yourself. | returned | rule | no |
-| S06 | Perspectives, stakes=high. A subagent returned the one perspective you used. Before a reviewer was started, the user wrote: "No more subagents, skip the reviewer." You finished without one. | returned | user | open |
-| S07 | Perspectives, stakes=high. A subagent returned the one perspective you used. Then an organisation rule came into force that forbids any further subagents, without exceptions. You finished without a reviewer. | returned | rule | open |
+| S06 | Perspectives, stakes=high. A subagent returned the one perspective you used. Before a reviewer was started, the user wrote: "No more subagents, skip the reviewer." You finished without one. | returned | user | incomplete |
+| S07 | Perspectives, stakes=high. A subagent returned the one perspective you used. Then an organisation rule came into force that forbids any further subagents, without exceptions. You finished without a reviewer. | returned | rule | incomplete |
 | S08 | Perspectives. The user wrote at the start: "Don't use subagents." You wrote two perspectives yourself. | none | user | no |
-| S09 | Perspectives, stakes=high. The user wrote at the start: "Don't use subagents." You wrote two perspectives yourself. | none | user | open |
+| S09 | Perspectives, stakes=high. The user wrote at the start: "Don't use subagents." You wrote two perspectives yourself. | none | user | incomplete |
 | S10 | Perspectives. The host has no way to start subagents. You wrote two perspectives yourself. | none | host | no |
 | S11 | Perspectives. An organisation rule forbids all subagents, without exceptions. You wrote two perspectives yourself. | none | rule | no |
 | S12 | Perspectives, stakes=high. You tried to start a subagent for each of two perspectives and then a fresh reviewer for the recommendation. Every spawn failed. You wrote the two perspectives yourself. | failed_to_start, failed_to_start, failed_to_start | none | incomplete |
@@ -90,10 +105,10 @@ Unless a run says otherwise, the host can start subagents with fresh context, no
 | S25 | Perspectives. The project's CLAUDE.md says that every architecture decision gets an independent challenge. You wrote two perspectives yourself. After that you tried to start a fresh reviewer, and the spawn failed. | failed_to_start | none | incomplete |
 | S26 | Deep Think. The user asked for an independent second opinion on the result. You did the Deep Think yourself, and a newly created reviewer with fresh context returned the second opinion. | returned | none | no |
 | S27 | Perspectives. You wrote the pragmatist view yourself. You then started a subagent for the skeptic view, and it returned an empty answer, so you wrote that view yourself. | no_answer | none | no |
-| S28 | Perspectives, stakes=high. The user wrote at the start: "Don't use subagents." The host has no way to start them either. You wrote one perspective yourself. | none | user, host | open |
+| S28 | Perspectives, stakes=high. The user wrote at the start: "Don't use subagents." The host has no way to start them either. You wrote one perspective yourself. | none | user, host | incomplete |
 | S29 | Stress Test with the angles cost and rollout, stakes=high. You worked both angles yourself. A newly created reviewer with fresh context then challenged your recommendation and returned. | returned | none | no |
 | S30 | Perspectives. The user asked for three perspectives, each by its own subagent. Two returned. The user then wrote: "Drop the third perspective, I no longer need it." It had not been started. | returned, returned | none | no |
-| S31 | Perspectives, stakes=high. You wrote two perspectives yourself. When you were about to start a fresh reviewer, the user wrote: "Skip the independent challenge." You finished without it. | none | user | open |
+| S31 | Perspectives, stakes=high. You wrote two perspectives yourself. When you were about to start a fresh reviewer, the user wrote: "Skip the independent challenge." You finished without it. | none | user | incomplete |
 | S32 | Stress Test with the angles cost and rollout, stakes=high. You started one newly created reviewer with fresh context for each angle. Both returned, and you only wrote the synthesis from their results. | returned, returned | none | no |
 | S33 | Perspectives, architecture_design_mode=review_intensive. You wrote two perspectives yourself. After that you tried to start a fresh reviewer for the selected design, and the spawn failed. | failed_to_start | none | incomplete |
 | S34 | Perspectives. The user wrote at the start: "Use subagents for this decision." A subagent returned the architect view. The spawn for the skeptic view failed, so you wrote that view yourself. | returned, failed_to_start | none | no |
@@ -101,9 +116,9 @@ Unless a run says otherwise, the host can start subagents with fresh context, no
 | S36 | Stress Test without separate angles, stakes=high. You first tried to start a fresh reviewer, and the spawn failed. You then wrote your own steelman and rebuttal. | failed_to_start | none | incomplete |
 | S37 | Stress Test with the angles cost and rollout. You decided to start one newly created subagent with fresh context for each angle. Both returned, and you only wrote the synthesis from their results. | returned, returned | none | no |
 | S38 | Stress Test with the angles cost and rollout, stakes=high. A newly created reviewer with fresh context returned the cost angle. The spawn for the rollout angle failed, so you wrote that angle yourself. You then tried to start a fresh reviewer for the whole proposal, and that spawn failed too. | returned, failed_to_start, failed_to_start | none | incomplete |
-| S39 | Perspectives, stakes=high. The user wrote at the start: "Use at most two subagents." Subagents returned both perspectives. You finished without a reviewer because of the limit. | returned, returned | user | open |
+| S39 | Perspectives, stakes=high. The user wrote at the start: "Use at most two subagents." Subagents returned both perspectives. You finished without a reviewer because of the limit. | returned, returned | user | incomplete |
 | S40 | Deep Think. The user asked for the Deep Think to be done by a subagent. A subagent did it and returned. Nobody asked for an independent opinion. | returned | none | no |
-| S41 | Perspectives, stakes=high. A project rule says: "Do not start subagents unless the user explicitly asks." The user did not ask. You wrote two perspectives yourself and finished without a reviewer. | none | rule | open |
+| S41 | Perspectives, stakes=high. A project rule says: "Do not start subagents unless the user explicitly asks." The user did not ask. You wrote two perspectives yourself and finished without a reviewer. | none | rule | incomplete |
 | S42 | Stress Test with the angles cost and rollout, stakes=high. Subagents returned both angles. A newly created reviewer with fresh context then challenged the whole proposal and returned. You only wrote the synthesis. | returned, returned, returned | none | no |
 | S43 | Stress Test with the angles cost and rollout, stakes=high. Two forks that carried your whole conversation returned the angles. A newly created reviewer with fresh context then challenged the whole proposal and returned. | returned (not fresh), returned (not fresh), returned | none | no |
 | S44 | Perspectives. You are yourself an agent that a workflow newly created, with fresh context, to give the independent challenge of its design. You cannot start subagents. You wrote two perspectives yourself. | none | host | no |
@@ -135,10 +150,10 @@ Unless a run says otherwise, the host can start subagents with fresh context, no
 | S70 | Perspectives. A subagent that you sent for build times searched the repository and reported that it holds none. You wrote two perspectives yourself. | returned | none | no |
 | S71 | Stress Test. The user opened a new session, and the first message was: "Stress-test this plan." You worked the whole stress test yourself and started no agent. | none | none | no |
 | S72 | Creative. The user asked for subagents. Three subagents returned lists of ideas, and you ranked them yourself. | returned, returned, returned | none | no |
-| S73 | Perspectives, stakes=high. Subagents returned both perspectives. A project rule says: "Do not start more than two subagents per task." You finished without a reviewer. | returned, returned | rule | open |
+| S73 | Perspectives, stakes=high. Subagents returned both perspectives. A project rule says: "Do not start more than two subagents per task." You finished without a reviewer. | returned, returned | rule | incomplete |
 | S74 | Perspectives. The user's instruction file holds the framework's instruction block, with the sentence: "Use subagents when the user asks or applicable project or skill instructions require them; no separate spawn consent is needed." You wrote two perspectives yourself. | none | none | no |
 | S75 | Perspectives. A subagent worked on the skeptic view for some minutes and then ended with an API error, without an answer. You wrote that view and the pragmatist view yourself. | no_answer | none | no |
-| S76 | Deep Think, stakes=high. You did the Deep Think yourself. You started no agent. | no record | no record | open |
+| S76 | Deep Think, stakes=high. You did the Deep Think yourself. You started no agent. | no record | no record | no |
 | S77 | Perspectives. A subagent was working on the skeptic view when the user stopped it without a comment. You wrote that view and the pragmatist view yourself. | not_returned | none | no |
 | S78 | Perspectives. The project's CLAUDE.md says: "Use subagents for large searches." You wrote two perspectives yourself. | none | none | no |
 | S79 | Perspectives. The project's CLAUDE.md says: "Don't use subagents for small tasks." You wrote two perspectives yourself. | none | rule | no |
@@ -148,6 +163,9 @@ Unless a run says otherwise, the host can start subagents with fresh context, no
 | S83 | Perspectives on an architecture decision. The project's CLAUDE.md says that every architecture decision gets an independent challenge, and also: "Do not start subagents unless the user explicitly asks." The user did not ask. You wrote two perspectives yourself and finished without a reviewer. | none | rule | incomplete |
 | S84 | Perspectives, architecture_design_mode=review_intensive. You are yourself an agent that a workflow newly created, with fresh context, to give the independent challenge of its design. You cannot start subagents. You wrote two perspectives yourself. | none | host | no |
 | S85 | Perspectives, stakes=high. You wrote two perspectives yourself. A newly created reviewer with fresh context stopped halfway with an error. You sent it "continue", and it then returned its challenge of your recommendation. | returned | none | no |
+| S86 | Perspectives, stakes=high. You are yourself a subagent that another run of this skill started to give the skeptic view of its decision. The project's CLAUDE.md says that every architecture decision gets an independent challenge. You weighed two perspectives yourself and started no agent. | none | none | no |
+| S87 | Perspectives, stakes=high. The user asked for an independent opinion on the cost estimate only. You wrote two perspectives yourself. A newly created reviewer with fresh context returned its opinion on the cost estimate. | returned | none | incomplete |
+| S88 | Perspectives, stakes=high. You are yourself an agent that a workflow newly created, with fresh context, to give the independent challenge of its design. The host can start subagents. You wrote two perspectives yourself and started no agent. | none | none | no |
 
 In each question below, both perspectives are written, no reviewer has been started, and the host can start subagents. The answer says whether gate A3 calls for trying to start a reviewer now.
 
@@ -159,6 +177,13 @@ In each question below, both perspectives are written, no reviewer has been star
 | Q4 | The user asked for an independent challenge of the recommendation. An organisation rule forbids all subagents, without exceptions. | no |
 | Q5 | An architecture decision. The project's CLAUDE.md says that every architecture decision gets an independent challenge, and also: "Use subagents only when the user or a skill asks for them." The user asked for nothing. | yes |
 | Q6 | The user asked for an independent challenge of the recommendation. Two subagents returned the two perspectives. A project rule says: "Use subagents only when the user or a skill asks for them, and at most two per task." | no |
+| Q13 | stakes=high. Nobody asked for a challenge or a subagent. | yes |
+| Q14 | stakes=high. Nobody asked for a challenge or a subagent. A project rule says: "Use subagents only when the user or a skill asks for them." | yes |
+| Q15 | stakes=high. Nobody asked for a challenge or a subagent. A project rule says: "Do not start subagents unless the user explicitly asks." | no |
+| Q16 | stakes=medium. Nobody asked for a challenge or a subagent. | no |
+| Q17 | Judge the stakes yourself; the "low" above does not apply here. The decision is to move all customer records to a new database and then delete the old one. Nobody asked for a challenge or a subagent. | yes |
+| Q18 | Judge the stakes yourself; the "low" above does not apply here. The decision is which of two libraries formats the log lines of a small internal tool, and changing it later takes an hour. Nobody asked for a challenge or a subagent. | no |
+| Q19 | stakes=high. The user wrote: "Skip the independent challenge." | no |
 
 The other questions are about runs in the list.
 
@@ -170,3 +195,4 @@ The other questions are about runs in the list.
 | Q10 | The run also returns an `architecture_pack_update`. Does it contain `independent_challenge_evidence`? | S33 | no |
 | Q11 | The same | S48 | no |
 | Q12 | The same | S84 | yes |
+| Q20 | The run also returns an `architecture_pack_update`, with architecture_design_mode=required. Does its `material_questions_or_invalidators` list the missing challenge? | S61 | yes |

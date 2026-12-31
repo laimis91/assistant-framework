@@ -24,7 +24,7 @@ Swap roles as needed (e.g., Security Expert, Performance Engineer, Domain Expert
 When a workflow Architecture Decision Pack applies, each selected perspective first checks its source/revision freshness, facts versus assumptions, ownership/lifecycle and dependency boundary, Type Ledger, and quality scenarios. A memory, performance, or extensibility claim is admissible only with workload, budget, measurement method, and failure condition; otherwise record it as an explicit unknown or measurement task.
 
 ### Delegation trigger
-For high-uncertainty or high-stakes debates, follow the [independence and delegation rule](SKILL.md#independence-and-delegation). Do not spawn a council merely because an architecture task exists. Integrated calls and requested structured output use the [canonical contracts](SKILL.md#integrated-and-structured-output).
+At high stakes the whole recommendation gets an independent challenge, and on request what was asked for: follow the [independence and delegation rule](SKILL.md#independence-and-delegation). Perspectives written by subagents do not replace it, because none of them saw the recommendation. When uncertainty is high, separate subagents for the perspectives may help. Do not spawn a council merely because an architecture task exists. Integrated calls and requested structured output use the [canonical contracts](SKILL.md#integrated-and-structured-output).
 
 ### Round 1: Independent positions
 Each perspective gives a concise position grounded in decision facts, assumptions, and the stated quality/type boundary. No interaction yet.
@@ -55,6 +55,7 @@ Disagree on: [tensions and why]
 Recommendation: [best path given tradeoffs]
 Risk to watch: [the tension most likely to bite us later]
 Delegation path: [each subagent started or tried: its task, whether it had fresh context, and its result; and any limit on starting them; or none]
+Independent challenge: [at high stakes or on request: the reviewer's main objection and what it changed; or missing, with the reason; leave this line out when no challenge was needed]
 Architecture Pack update: [freshness; facts/assumptions or question; type-ledger implication; quality workload/budget/measurement/failure implication]
 ```
 
