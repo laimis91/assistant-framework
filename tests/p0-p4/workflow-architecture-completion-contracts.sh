@@ -630,7 +630,7 @@ architecture_pack_has_fields() {
         challenge = pack.fetch("object_fields").find { |field| field["name"] == "independent_challenge_evidence" }
         exit 1 unless challenge
         names = challenge.fetch("object_fields").select { |field| field["required"] == true }.map { |field| field["name"] }
-        exit challenge["required"] == "conditional" && challenge["condition"] == "architecture_design_mode == review_intensive" && names == expected ? 0 : 1
+        exit challenge["required"] == "conditional" && challenge["condition"] == "architecture_design_mode == review_intensive and gate A3 finds the independent challenge covered" && names == expected ? 0 : 1
     ' "$file"
 }
 

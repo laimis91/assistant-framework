@@ -60,13 +60,13 @@ artifacts:
     required: conditional
     condition: "tool_used in [perspectives, stress_test], or this run tried to start a subagent, or the user, an applicable project instruction or the calling workflow asked at any time for an independent challenge; a challenge that only this skill calls for does not count here"
     description: "A log of the subagents that this run started or tried to start, and of the limits on starting them. Reasoning that no entry returned, and that the analysis does not credit to another source, is the work of the agent running this skill."
-    validation: "It states what happened. It does not say whether a subagent should have been started; gate A3 checks that."
+    validation: "It states what happened, not whether a subagent should have been started."
     on_fail: "Add the missing entry or correct the entry that does not match what happened."
     object_fields:
       - name: subagents
         type: object[]
         required: true
-        validation: "A subagent is any separate agent or model session that this run gave a task to directly, whatever tool started it; helpers that it starts itself are not listed. One entry for each attempt to start one and for each new task given to one that already ran, in the order in which they happened, whatever the task was. Empty when there was none."
+        validation: "A subagent is any separate agent or model session that this run gave a task to directly, whatever tool started it; helpers that it starts itself are not listed. One entry for each attempt to start one and for each new task given to one that already ran, in the order in which they happened, whatever the task was. A message that only lets it finish the task it has, such as 'continue' or a missing fact, is not a new task. Empty when there was none."
         object_fields:
           - name: asked_to
             type: string
@@ -141,10 +141,10 @@ artifacts:
       - name: independent_challenge_evidence
         type: object
         required: conditional
-        condition: "architecture_design_mode == review_intensive"
+        condition: "architecture_design_mode == review_intensive and gate A3 finds the independent challenge covered"
         description: "Independent challenge or validation that changes, confirms, or bounds the selected Pack design"
-        validation: "All fields are required so review-intensive challenge evidence is traceable and cannot be reduced to a conclusion. When gate A3 leaves the challenge incomplete, each field says that it is incomplete and why, beside anything that did return, and material_questions_or_invalidators lists the missing challenge."
-        on_fail: "Return to the independent challenge, or record it as incomplete, and fill every required field before merging the Pack update; never fill challenge_ref or dissent_or_validation from the running agent's own reasoning."
+        validation: "All fields are required so review-intensive challenge evidence is traceable and cannot be reduced to a conclusion. When gate A3 leaves the challenge incomplete, this object is left out, so that nobody takes it for a finished challenge, and material_questions_or_invalidators lists the missing challenge, with the reason and anything that did return."
+        on_fail: "Return to the independent challenge and record every required field before merging the Pack update, or leave this object out and list the missing challenge. Never fill it from the running agent's own reasoning, unless that agent was itself newly created to give the challenge."
         object_fields:
           - name: challenge_ref
             type: string

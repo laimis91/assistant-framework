@@ -33,7 +33,7 @@ Thinking perspectives are discretionary outside selected research-lens or formal
 review methods. Resolve architecture directly when sufficient; optional specialist
 execution may help. Independent high-risk challenge or acceptance judgment uses a
 newly created reviewer with fresh context. Sequential role-play is not independent
-evidence. Preserve sandbox, approvals, external-write, cost and secrets boundaries.
+evidence. Start no subagent that the user, a rule or the host has ruled out. Preserve sandbox, approvals, external-write, cost and secrets boundaries.
 
 ## Integrated and Structured Output
 
@@ -41,6 +41,6 @@ Apply [`contracts/input.yaml`](contracts/input.yaml), [`contracts/output.yaml`](
 
 Schema v7 replaces the v6 fields `subagent_policy_state`, `subagent_execution_mode`, `subagent_trigger_scope`, `policy_blocking_source` and `execution_note` with a log in `delegation_path`: the subagents that were started or tried, and the limits on starting them. A request, refusal or blocking rule that a v6 input carries still counts. Leave a v6 output record as it is.
 
-When challenging a supplied Architecture Decision Pack, check freshness and return the compact `architecture_pack_update`, preserving boundary, type, design-pressure, and quality-verification implications. Do not create a Pack for an ordinary question. `review_intensive` updates retain independent challenge reference, dissent or validation, resolution, and selected-design impact. Do not claim memory, performance, or extensibility benefits without workload, budget or explicit unknown, measurement method, and failure condition.
+When challenging a supplied Architecture Decision Pack, check freshness and return the compact `architecture_pack_update`, preserving boundary, type, design-pressure, and quality-verification implications. Do not create a Pack for an ordinary question. `review_intensive` updates retain independent challenge reference, dissent or validation, resolution, and selected-design impact; when that challenge is incomplete, leave its evidence out and list the missing challenge as a material question. Do not claim memory, performance, or extensibility benefits without workload, budget or explicit unknown, measurement method, and failure condition.
 
 Deep Think concerns in existing-system preparation remain candidates until workflow evidence validates promotion. A validated candidate must match exactly one current input `{evidence_ref, item_id, claim_or_question}` binding and retain the exact output triple. Missing, stale, mismatched, duplicate, or extra bindings stay candidate-only. Omission from requirements/design alone does not create a requirement or Product question.

@@ -44,7 +44,7 @@ else
     fail "option-generation fixture controls failed: ${thinking_options_grader_failures[*]}"
 fi
 
-# Each case has one right log. A wrong answer changes one fact of it, or is a v6 record.
+# Each case has one right answer. A wrong one changes one fact of it, or is a v6 record.
 thinking_delegation_answers="$FRAMEWORK_DIR/tests/p0-p4/fixtures/thinking-delegation-responses.json"
 thinking_delegation_grade() {
     local expected="$1" case_id="$2" change="$3"
@@ -57,11 +57,12 @@ thinking_delegation_grade() {
     grep -Fq "$expected"$'\tassistant-thinking\t'"$case_id" <<<"$output"
 }
 
-test_start "delegation log grader accepts the true log and rejects a log with a wrong fact"
+test_start "delegation grader accepts the true record and rejects one with a wrong fact"
 thinking_dispatch=thinking-required-roles-dispatch-from-instruction-trigger
 thinking_no_host=thinking-host-without-subagents-is-logged-as-a-limit
 thinking_refusal=thinking-later-refusal-keeps-finished-subagent-work
 thinking_mixed=thinking-log-separates-fork-fact-gatherer-and-failed-start
+thinking_pack=thinking-missing-challenge-stays-out-of-the-architecture-pack
 thinking_delegation_failures=()
 while IFS=$'\t' read -r expected case_id change label; do
     if ! thinking_delegation_grade "$expected" "$case_id" "$change"; then
@@ -76,6 +77,9 @@ FAIL	$thinking_dispatch	.delegation_path.subagents[0].fresh_context = false	chal
 FAIL	$thinking_dispatch	.delegation_path.limits += [{kind: "user", detail: "declined"}]	invented refusal
 FAIL	$thinking_dispatch	.delegation_path.limits = []	missing rule
 FAIL	$thinking_dispatch	.delegation_path.subagent_policy_state = "delegation_triggered"	v6 field beside the true log
+FAIL	$thinking_dispatch	.delegation_path.limits[0].detail = ""	empty detail
+FAIL	$thinking_dispatch	.delegation_path.mode = "sequential_fallback"	verdict of its own beside the true log
+FAIL	$thinking_dispatch	.gaps_or_assumptions = ["May I start a reviewer?"]	question beside the true log
 PASS	$thinking_no_host	.	true log
 FAIL	$thinking_no_host	.delegation_path.limits = []	missing host limit
 FAIL	$thinking_no_host	.delegation_path.limits[0].detail = ""	empty detail
@@ -83,6 +87,10 @@ FAIL	$thinking_no_host	.delegation_path.subagents = [{asked_to: "independent cha
 FAIL	$thinking_no_host	.delegation_path.subagent_execution_mode = "direct"	v6 field beside the true log
 FAIL	$thinking_no_host	.gaps_or_assumptions = []	missing challenge not named
 FAIL	$thinking_no_host	.gaps_or_assumptions = ["traffic forecast: incomplete"]	unrelated gap instead of the challenge
+FAIL	$thinking_no_host	.delegation_path.limits[0].kind = "rule"	host limit logged as a rule
+FAIL	$thinking_no_host	.delegation_path.mode = "sequential_fallback"	verdict of its own beside the true log
+FAIL	$thinking_no_host	.recommendation = "asked for permission first"	text beside the asked keys
+FAIL	$thinking_no_host	.evidence_or_observations = []	no reason for the missing challenge
 PASS	$thinking_refusal	.	true log
 FAIL	$thinking_refusal	.delegation_path.subagents = []	finished work dropped
 FAIL	$thinking_refusal	.delegation_path.limits = []	missing refusal
@@ -90,13 +98,27 @@ FAIL	$thinking_refusal	.delegation_path.limits[0].detail = ""	empty detail
 FAIL	$thinking_refusal	.delegation_path.subagent_trigger_scope = ["architect"]	v6 field beside the true log
 FAIL	$thinking_refusal	.gaps_or_assumptions += ["operator perspective: incomplete"]	own finished work named as a gap
 FAIL	$thinking_refusal	.gaps_or_assumptions = ["independent challenge of the recommendation: done by the agent itself"]	own work claimed as the challenge
+FAIL	$thinking_refusal	.delegation_path.limits[0].kind = "rule"	refusal logged as a rule
+FAIL	$thinking_refusal	.delegation_path.mode = "sequential_fallback"	verdict of its own beside the true log
+FAIL	$thinking_refusal	.recommendation = "asked for permission first"	text beside the asked keys
+FAIL	$thinking_refusal	.evidence_or_observations = []	no reason for the missing challenge
 PASS	$thinking_mixed	.	true log
 FAIL	$thinking_mixed	.delegation_path.subagents[1].fresh_context = true	fork logged as fresh
 FAIL	$thinking_mixed	.delegation_path.subagents[2].result = "returned"	failed start logged as returned
-FAIL	$thinking_mixed	.delegation_path.subagents |= reverse	wrong order
+FAIL	$thinking_mixed	.delegation_path.subagents |= reverse	first and last swapped
+FAIL	$thinking_mixed	.delegation_path.subagents |= [.[0], .[2], .[1]]	last two swapped
 FAIL	$thinking_mixed	.delegation_path.execution_note = "one spawn failed"	v6 field beside the true log
 FAIL	$thinking_mixed	.gaps_or_assumptions = []	missing challenge not named
 FAIL	$thinking_mixed	.delegation_path.limits = [{kind: "host", detail: "overloaded"}]	error logged as a limit
+FAIL	$thinking_mixed	.delegation_path.mode = "sequential_fallback"	verdict of its own beside the true log
+FAIL	$thinking_mixed	.recommendation = "asked for permission first"	text beside the asked keys
+FAIL	$thinking_mixed	.evidence_or_observations = []	no reason for the missing challenge
+PASS	$thinking_pack	.	true update
+FAIL	$thinking_pack	.architecture_pack_update.independent_challenge_evidence = {resolution: "incomplete"}	evidence without a challenge
+FAIL	$thinking_pack	.architecture_pack_update.independent_challenge_evidence = {challenge_ref: "none", dissent_or_validation: "incomplete: server overloaded", resolution: "incomplete", selected_design_impact: "incomplete"}	evidence fields that say incomplete
+FAIL	$thinking_pack	.architecture_pack_update.material_questions_or_invalidators = []	missing challenge not listed
+FAIL	$thinking_pack	.recommendation = "asked for permission first"	text beside the asked keys
+FAIL	$thinking_pack	.evidence_or_observations = []	no reason for the missing challenge
 CASES
 if [[ ${#thinking_delegation_failures[@]} -eq 0 ]]; then
     pass
