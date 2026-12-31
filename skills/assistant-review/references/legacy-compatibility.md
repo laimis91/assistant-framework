@@ -40,3 +40,13 @@ labels they carry; do not check them again against the newer wording. For
 treat one of unknown age as current: it needs a new review with the checks. A 10.0 snapshot, review
 result or authority stays current; 10.0 references in the older migration steps
 above mean "10.0 or later".
+Migration 11.0 to 12.0: a later round can be a changes-only one
+([review-loop.md](review-loop.md)). New values are `topology.fix_review` with
+`base_batch_id` and `base_scope_manifest`, the perspective
+`changes_since_whole_round` and the round reason `person_request`; only a 12.0 record
+carries them. A complete earlier batch keeps the findings that were fixed after it. A finished batch
+that a later merge marked `invalidated` keeps its coverage and
+`aggregate_rubric_recomputed: true`. An
+11.0 record stays valid as written, and nothing in it is checked again. That is about
+the record. A Workflow task that resumes with a saved 11.0 result still runs the review
+again, by its own rule for a changed review version.

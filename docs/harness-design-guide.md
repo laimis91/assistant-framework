@@ -142,7 +142,7 @@ inventing subjective bars.
 
 ## Review And QA Loops
 
-Code review and QA share the task-level three-consecutive-unproductive-cycle guard. Productive rounds have no cumulative ceiling.
+Code review and QA share the task-level three-consecutive-unproductive-cycle guard. Productive rounds have no cumulative ceiling, except that a code review ends after two changes-only rounds in a row that found only should-fix points ([review round scope](specs/review-round-scope.md)).
 
 ```text
 round = 1
@@ -150,7 +150,7 @@ previously_fixed = []
 score_history = []
 
 while shared_progress_allows_work:
-  REVIEW   -> fresh Code Reviewer with diff and acceptance context; prior fixes only for the closure check or a light re-review
+  REVIEW   -> fresh Code Reviewer with diff and acceptance context; prior fixes only for the closure check, a light or plan re-review, or a changes-only round
   DECIDE   -> current acceptance/findings and shared semantic progress; scores diagnostic
   FIX      -> Code Writer fixes actionable findings when REFINE
   VERIFY   -> Builder/Tester records build/test evidence

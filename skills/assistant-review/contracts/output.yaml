@@ -23,7 +23,7 @@
 # Review Output Contract
 # Defines what a completed review MUST produce before presenting results to the user.
 
-schema_version: "11.0"
+schema_version: "12.0"
 contract: output
 skill: assistant-review
 
@@ -130,7 +130,7 @@ artifacts:
   - name: pivot_restart_decision
     type: object
     required: conditional
-    condition: "the shared task guard reports the source-bound effective window of consecutive unproductive semantic cycles (default three), a material change requires a new decision, or a finding is disputed under FIX_STEP F_FINDING_CONFIRMATION outside the compact light workflow path, which cites the dispute in its evidence instead"
+    condition: "the shared task guard reports the source-bound effective window of consecutive unproductive semantic cycles (default three), a material change requires a new decision, or a finding is disputed under FIX_STEP F_FINDING_CONFIRMATION outside the compact light workflow path, which cites the dispute in its evidence instead, and before the limit after two changes-only rounds in a row, where the disputed finding is handed over in remaining_items with its counter-evidence"
     description: "Orchestrator-owned decision packet created before another review/fix/QA/build dispatch after stagnant or pivot-triggered quality loops."
     validation: "Must include trigger, evidence, affected_slice_or_round, options_considered, selected_action, reapproval_required, next_agent, recovery_pointer, and exact_next_action. Reapproval is required when scope, files, behavior, risk, verification, or acceptance criteria change. For findings disputed under F_FINDING_CONFIRMATION, affected_slice_or_round names only the disputed findings and its reapproval covers only them; the confirmed findings of the round still go through validation and closure before the review exits."
     on_fail: "Pause the loop and create the pivot_restart_decision before continuing; do not silently continue after stagnation or pivot."
@@ -244,7 +244,7 @@ artifacts:
       - name: final_review_snapshot_id
         type: string
         required: true
-        description: "Current final snapshot whose complete replacement coverage governs the final result"
+        description: "Current final snapshot whose complete coverage, by a whole round or by a changes-only round on its base whole round, governs the final result"
         validation: "Exactly equals current review_snapshot_id from the current complete final review batch."
       - name: final_snapshot_identity
         type: object
@@ -285,7 +285,7 @@ artifacts:
             type: enum
             required: true
             enum_values: [trivial, small, medium, large]
-            validation: "Exact current review_batch scope_size; trivial and small light review uses one light_contract_and_runtime pass covering both trivial_small perspectives (historical two-pass trivial/small batches remain valid), medium uses three, and large uses four; plan review (plan_review true) uses one plan_coverage_and_feasibility pass at any scope size."
+            validation: "Exact current review_batch scope_size; trivial and small light review uses one light_contract_and_runtime pass covering both trivial_small perspectives (historical two-pass trivial/small batches remain valid), medium uses three, and large uses four; plan review (plan_review true) uses one plan_coverage_and_feasibility pass at any scope size, and a changes-only round (fix_review true) one changes_since_whole_round pass."
           - name: topology
             type: object
             required: true
@@ -327,6 +327,35 @@ artifacts:
                 type: boolean
                 required: false
                 validation: "Exact review_batch.topology.plan_review; true only for the one-pass plan_coverage_and_feasibility topology under review_subject plan."
+              - name: fix_review
+                type: boolean
+                required: false
+                validation: "Exact review_batch.topology.fix_review; true only for a changes-only round after two complete whole rounds, with no must-fix found in its base batch or in any batch since."
+              - name: base_batch_id
+                type: string
+                required: conditional
+                condition: "fix_review == true"
+                validation: "Exact review_batch.topology.base_batch_id: the last whole batch in batch_summaries, whose batch_status is complete."
+              - name: base_scope_manifest
+                type: object[]
+                required: conditional
+                condition: "fix_review == true"
+                min_items: 1
+                validation: "Exact review_batch.topology.base_scope_manifest."
+                object_fields:
+                  - name: scope_item_id
+                    type: string
+                    required: true
+                  - name: locator
+                    type: string
+                    required: true
+                  - name: content_digest
+                    type: string
+                    required: true
+                  - name: applicable_concerns
+                    type: string[]
+                    required: true
+                    min_items: 1
           - name: expected_passes
             type: object[]
             required: true
@@ -340,7 +369,7 @@ artifacts:
               - name: perspective
                 type: enum
                 required: true
-                enum_values: [contract_and_test_oracle, runtime_lifecycle_and_failure_paths, integration_compatibility_and_consumers, architecture_maintainability_and_reuse, risk_selected_specialist, closure_verification, light_contract_and_runtime, plan_coverage_and_feasibility]
+                enum_values: [contract_and_test_oracle, runtime_lifecycle_and_failure_paths, integration_compatibility_and_consumers, architecture_maintainability_and_reuse, risk_selected_specialist, closure_verification, light_contract_and_runtime, plan_coverage_and_feasibility, changes_since_whole_round]
               - name: assigned_scope
                 type: string[]
                 required: true
@@ -371,7 +400,7 @@ artifacts:
               - name: review_perspective
                 type: enum
                 required: true
-                enum_values: [contract_and_test_oracle, runtime_lifecycle_and_failure_paths, integration_compatibility_and_consumers, architecture_maintainability_and_reuse, risk_selected_specialist, closure_verification, light_contract_and_runtime, plan_coverage_and_feasibility]
+                enum_values: [contract_and_test_oracle, runtime_lifecycle_and_failure_paths, integration_compatibility_and_consumers, architecture_maintainability_and_reuse, risk_selected_specialist, closure_verification, light_contract_and_runtime, plan_coverage_and_feasibility, changes_since_whole_round]
               - name: coverage_obligation
                 type: string
                 required: true
@@ -472,10 +501,11 @@ artifacts:
             type: enum
             required: true
             enum_values: [complete, incomplete, invalidated]
+            validation: "The review's own fixes after the batch never change it. Another change of the source after a finished whole round, such as a merge, sets it to invalidated for the last whole round and changes nothing else there: coverage records, response count and aggregate_rubric_recomputed=true stay."
           - name: expected_response_count
             type: int
             required: true
-            validation: "1 to 6; 1 only for trivial/small light review or plan review (topology.plan_review true)"
+            validation: "1 to 6; 1 only for trivial/small light review, plan review (topology.plan_review true) or a changes-only round (topology.fix_review true)"
           - name: terminal_response_count
             type: int
             required: true
@@ -532,7 +562,7 @@ artifacts:
       - name: aggregated_findings
         type: object[]
         required: true
-        description: "Stable aggregate union of validated pass findings after the response barrier."
+        description: "Stable aggregate union of validated pass findings after the response barrier. A finding that an earlier round reported and that was not fixed keeps its entry with that round's source ids: a must-fix or should-fix also stands in remaining_items, a nit in nits."
         object_fields:
           - name: aggregate_finding_id
             type: string
@@ -622,8 +652,8 @@ artifacts:
         required: conditional
         condition: "rounds >= 2"
         description: "Historical evidence for every review round after round 1"
-        validation: "Contains one entry for every round from 2 through rounds; round 2 records changed-files/fix evidence retrospectively, or incomplete_coverage when it replaces a failed batch, and score below threshold alone is not an allowed entry."
-        on_fail: "Record changed-files/fix evidence for round 2, or incomplete_coverage when it replaces a failed batch, and one allowed reason for every round 3+."
+        validation: "Contains one entry for every round from 2 through rounds; round 2 records changed-files/fix evidence retrospectively, incomplete_coverage when it replaces a failed batch, or person_request when the person asked for it with nothing fixed after round 1, and score below threshold alone is not an allowed entry."
+        on_fail: "Record changed-files/fix evidence for round 2, incomplete_coverage when it replaces a failed batch, or person_request when the person asked for it with nothing fixed after round 1, and one allowed reason for every round 3+."
         object_fields:
           - name: round
             type: int
@@ -632,8 +662,8 @@ artifacts:
           - name: reason
             type: enum
             required: true
-            enum_values: [changed_files, unresolved_finding, validation_failure, regression_or_drift, changed_hypothesis, incomplete_coverage]
-            validation: "After a fix, round 2 is changed_files and cites the source fix plus refreshed build/test evidence. incomplete_coverage is for any round from 2 that replaces a batch that was incomplete or invalidated with none of its findings fixed, and cites that batch; it is invalid after a complete batch, once a finding of the replaced batch was fixed, whoever fixed it, and in audit, which starts no replacement. The other reasons are available only for round 3 or later."
+            enum_values: [changed_files, unresolved_finding, validation_failure, regression_or_drift, changed_hypothesis, incomplete_coverage, person_request]
+            validation: "After a fix, round 2 is changed_files and cites the source fix plus refreshed build/test evidence. incomplete_coverage is for any round from 2 that replaces a batch that was incomplete or invalidated with none of its findings fixed, and cites that batch; it is invalid after a complete batch, once a finding of the replaced batch was fixed, whoever fixed it, and in audit, which starts no replacement. person_request is for a round that the person asked for, round 2 included when nothing was fixed after round 1. The other reasons are available only for round 3 or later."
           - name: evidence_ref
             type: string
             required: true
@@ -653,6 +683,7 @@ artifacts:
             type: enum
             required: true
             enum_values: [must-fix, should-fix, nit]
+            validation: "The highest severity among the reports of this finding up to its last fix. A later report that stays open has its own severity in aggregated_findings."
           - name: file
             type: string
             required: true
@@ -662,7 +693,7 @@ artifacts:
           - name: fixed_in_round
             type: int
             required: true
-            validation: "Positive integer; no ordinal ceiling"
+            validation: "The round whose finding led to the last fix: after a second fix, the round that reported the first one as regressed or incomplete. Positive integer; no ordinal ceiling"
       - name: closure_results
         type: object[]
         required: conditional
@@ -685,7 +716,7 @@ artifacts:
         type: object[]
         required: false
         condition: "result == HAS_REMAINING_ITEMS"
-        description: "Items left at the end: every must-fix and should-fix finding of an audit, a should-fix deferred with a reason, unresolved items at shared semantic stagnation or an actual authority/resource blocker, a finding disputed under FIX_STEP F_FINDING_CONFIRMATION (refuted or not confirmable against the code, so left unedited), or a remark that the lead raised and for which no pass of the batch has a complete matching coverage entry. A lost decision not to fix a finding, known only from its number, is one such item: severity must-fix because it is unknown, file 'unknown'. Once the user settles it, reason_unresolved names the settlement and its date, and it is not asked again"
+        description: "Items left at the end: every must-fix and should-fix finding of an audit, a should-fix deferred with a reason, a should-fix left by the second changes-only round in a row (reason_unresolved says that the review ended before it came back clean), unresolved items at shared semantic stagnation or an actual authority/resource blocker, a finding disputed under FIX_STEP F_FINDING_CONFIRMATION (refuted or not confirmable against the code, so left unedited), or a remark that the lead raised and for which no pass of the batch has a complete matching coverage entry. A lost decision not to fix a finding, known only from its number, is one such item: severity must-fix because it is unknown, file 'unknown'. Once the user settles it, reason_unresolved names the settlement and its date, and it is not asked again"
         object_fields:
           - name: severity
             type: enum

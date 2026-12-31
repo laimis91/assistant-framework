@@ -87,6 +87,8 @@ BEFORE_CUT = {
         "references/project-review-rules.md",
         "references/exhaustive-review.md",
         "score alone is insufficient",
+        "After two complete changes-only rounds in a row that found only should-fix points, stop editing",
+        "This limit never ends a review while a must-fix is open",
         "a pass without `semantic_contract_checks` is incomplete",
         "Leave out the author's conclusions, concerns and hoped-for verdict",
         "Report every reviewer remark that was not fixed",

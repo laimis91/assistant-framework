@@ -20,7 +20,7 @@ There is no separate Spec reviewer. A newly created fresh-context reviewer (Code
 4. Confirm changed files match the approved file list, or each mismatch has an approved deviation.
 5. Confirm verification evidence matches the required command, expected success signal, and criteria checked.
 6. Flag extra scope separately from quality issues.
-7. If any item fails, return `FAIL` with required fixes. In review-fix mode, fix, re-test, and run a fresh complete acceptance review on the changed snapshot; audit mode reports without source changes.
+7. If any item fails, return `FAIL` with required fixes. In review-fix mode, fix, re-test, and run the next acceptance round on the changed snapshot, whole or changes-only as assistant-review's "QA and stopping" decides; audit mode reports without source changes.
 
 ## Output
 

@@ -307,7 +307,7 @@ alone is insufficient; all prerequisites must be current evidence-bound VERIFIED
 - Remarks not fixed: [one line each with the reason, or "none"]
 - Re-test: PASS
 
-[Round 3+ only when `additional_round_reason` records new changed files, an unresolved finding, validation failure, regression/drift, a changed hypothesis, or the replacement of a batch that was incomplete or invalidated with none of its findings fixed (`incomplete_coverage`, also the reason for such a round 2); a low score alone is insufficient.]
+[Round 3+ only when `additional_round_reason` records new changed files, an unresolved finding, validation failure, regression/drift, a changed hypothesis, the person's request, or the replacement of a batch that was incomplete or invalidated with none of its findings fixed (`incomplete_coverage`, also the reason for such a round 2); a low score alone is insufficient.]
 [Note: On test failure, skip this entry except its unfixed review points — write only the findings that were not fixed and the "Remarks not fixed" line and, in Final result, "- Result: HAS_REMAINING_ITEMS" and the unfixed review points from every round]
 
 ### QA Evaluation
@@ -331,7 +331,7 @@ alone is insufficient; all prerequisites must be current evidence-bound VERIFIED
 - Pivot/Restart decisions: [count and refs, or "none"]
 - Total must-fix resolved: [count across all rounds]
 - Total should-fix resolved: [count across all rounds]
-- Findings not fixed, from every round: [each deferred, refuted or unconfirmed one with its evidence and how to reverse it, or "none"]
+- Findings not fixed, from every round: [each deferred, refuted or unconfirmed one with its evidence and how to reverse it, each should-fix left by the second changes-only round in a row, or "none"]
 - Remarks not fixed, from every round: [one line each with the reason, or "none"]
 
 ## Review Notes
@@ -347,7 +347,7 @@ alone is insufficient; all prerequisites must be current evidence-bound VERIFIED
 3. **Clarification** has no numeric cap or quota. Automatically apply only source-backed technical defaults, record source/rationale, and derive the applied flag from those entries. Convention or reversibility alone cannot settle material product choices. Ask every remaining admissible question by topic and wait for explicit answers where required. A `defaults` reply is an explicit user answer accepting displayed recommendations, not an automatic default.
 4. **Decompose/Plan** persists the canonical packet collection for medium+ work only when `execution_intent != prepare_only`. For `prepare_only`, retain readiness context and optionally record an inline no-wait Plan; do not create or persist Decompose slices. Plan is omitted only for eligible `plan_mode=none`; `approval_required` captures approval only when `execution_intent != prepare_only`.
 5. **Build** (`execution_intent != prepare_only`) updates Progress, Artifact Registry, Key Decisions, Status, triggered harness refs, Milestones, shared task progress state when repeated work has a consumer, and Canonical Packet Progress View before starting a dependent slice or another source-changing slice in a shared or unknown workspace.
-6. **Review** (`execution_intent != prepare_only`) owns independent reviewer dispatch/result evidence: one fresh pass covering spec and quality for trivial/small light work, at least two sibling-blind passes for medium+; review-fix work fixes/validates and performs one fresh re-review. Round 3+ requires an evidence-backed `additional_round_reason`; fill Final Result but not the developer handoff.
+6. **Review** (`execution_intent != prepare_only`) owns independent reviewer dispatch/result evidence: one fresh pass covering spec and quality for trivial/small light work, at least two sibling-blind passes for medium+; review-fix work fixes/validates and performs one fresh re-review of the whole change; assistant-review's "QA and stopping" decides what follows. Round 3+ requires an evidence-backed `additional_round_reason`; fill Final Result but not the developer handoff.
 7. **Document/Handoff** (`execution_intent != prepare_only`) solely creates the developer handoff and fills Verification Summary, conditional Manual Verification Result, and Review Notes.
 8. **Preparation Completion** (`execution_intent=prepare_only`) records readiness after any requested/required fresh plan review and selected research isolation, then proceeds to Done without Build, post-Build code/QA Review, or developer handoff.
 9. **Done** sets `Status: DONE` and `Task state: completed`, then leaves the ignored state file unless cleanup is requested.

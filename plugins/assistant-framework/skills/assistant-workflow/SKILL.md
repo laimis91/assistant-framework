@@ -143,6 +143,9 @@ Use the reuse-first ordering in the Build reference before creating code or help
    rounds: light trivial or small work gets one fresh pass, standard or strict
    trivial or small work two sibling-blind fresh passes, medium work three and
    large or mega work four, and any size gets a fresh complete round 2 after fixes.
+   What follows round 2 is decided by assistant-review's "QA and stopping": another
+   whole round, a round of one new reviewer on the changes only, or handing the
+   should-fix points that are left to the person.
    A local self-check, with the Review sentinel checks, prepares review. Every formal completion review pass uses a newly created
    independent agent with fresh context after verification; expanded
    change impact also retains its canonical review evidence. QA runs only when
@@ -268,7 +271,7 @@ For canonical plans/task packets, persisted state, delegated handoffs, or
 executable admission/evaluation, load `contracts/index.yaml` and the relevant
 entry, current-phase, selected-handoff, packet-admission, and completion sets;
 executable admission also loads `build_admission` or `completion_admission`.
-These current v19 interfaces and prerequisites remain authoritative; v17 to v19
+These current v20 interfaces and prerequisites remain authoritative; v17 to v20
 kept `plan_schema_version` 16.0 (see [legacy compatibility](references/legacy-compatibility.md)). Load
 [build-worker-protocol.md](references/build-worker-protocol.md) for packet/worker
 Build execution; generated size plans remain views of `references/plan-template.md`.

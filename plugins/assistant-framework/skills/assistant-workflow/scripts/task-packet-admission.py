@@ -36,9 +36,10 @@ _progress_spec.loader.exec_module(PROGRESS)
 
 MAX_BYTES = 2 * 1024 * 1024
 # Current assistant-review producers. Review 11.0 changed only change-impact
-# envelopes (the Node checker receipt became a prose checklist result); its
-# review authority facts keep the 10.0 shape, so both are current.
-CURRENT_REVIEW_PRODUCERS = frozenset(("10.0", "11.0"))
+# envelopes (the Node checker receipt became a prose checklist result) and
+# Review 12.0 only which reviewers a later round needs; review authority facts
+# keep the 10.0 shape, so all three are current.
+CURRENT_REVIEW_PRODUCERS = frozenset(("10.0", "11.0", "12.0"))
 MAX_PACKETS = 256
 class PacketExecutionState(str, Enum):
     PENDING = "PENDING"
@@ -1549,7 +1550,7 @@ def require_builder_actors_resolved(context, path):
 
 
 def require_distinct_review_authorities(facts, path):
-    """Each current v10/v11 review authority is a different native actor/invocation/dispatch."""
+    """Each current v10 to v12 review authority is a different native actor/invocation/dispatch."""
     for ref, fact in facts.items():
         if fact.get("producer_version") not in CURRENT_REVIEW_PRODUCERS:
             continue

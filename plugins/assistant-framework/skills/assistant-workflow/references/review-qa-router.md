@@ -45,7 +45,8 @@ For light work, keep the review scope and evidence compact. A local self-check
 is useful preparation, but formal completion review always uses a newly created
 independent reviewer with fresh context. Trivial/small light work uses one such
 reviewer covering spec obligations and quality, plus one fresh re-review after a
-fix; medium+ code/acceptance review keeps at least two sibling-blind passes, with no
+fix; medium+ code/acceptance review keeps at least two sibling-blind passes, except in
+assistant-review's changes-only rounds, with no
 direct author fallback. Plan review is one fresh `plan_coverage_and_feasibility`
 pass plus a fresh re-review after a material plan fix.
 
@@ -96,7 +97,7 @@ path; a Pack or expanded impact retains its existing canonical
 always passes its triage `controller_intensity` to assistant-review; a one-pass
 light topology requires `controller_intensity=light` and
 `topology.light_review=true`, while small standard/strict work keeps at least
-two passes. Unavailable isolation is incomplete.
+two passes, except in assistant-review's changes-only rounds. Unavailable isolation is incomplete.
 
 Admission's `review_authorities` entry projects a structured review:
 `canonical_review_ref` refs Review's `final_summary`; `result`,
@@ -162,7 +163,8 @@ mechanism. Record the obligation result as `spec_review_result` (journal a
 scope, Changed files mismatch, Verification evidence mismatch, Required fixes)
 bound to the same final batch. On a spec FAIL, in review-fix mode fix
 only evidence-backed findings within authorized scope, re-test, and run a fresh
-complete acceptance batch on the changed snapshot.
+acceptance batch on the changed snapshot, whole or changes-only as
+assistant-review decides.
 In audit mode, report the mismatch without source changes.
 
 When `architecture_design_mode != not_applicable`, pass the current compact
@@ -188,11 +190,13 @@ that expands scope, requirements, architecture, files, risk, verification, or
 acceptance criteria returns to planning or approval before any mutation. Light
 small tasks use one compact fresh review covering spec obligations and quality.
 Small strict/required-QA work and medium+ tasks require the full acceptance
-batch with its spec obligations; medium+ also requires its one-pass plan review.
+batch with its spec obligations, or a changes-only batch on top of one; medium+ also requires its one-pass plan review.
 
 If code review reports shared semantic guard stagnation or a material scope/authority change, pause the loop and create an orchestrator-owned
 `pivot_restart_decision` before another fix/review dispatch. The autonomous
-quality loop uses the shared semantic progress guard, without a round ceiling.
+quality loop uses the shared semantic progress guard, without a round ceiling;
+assistant-review hands should-fix points over after two changes-only rounds in a
+row (its "QA and stopping").
 Numeric score diagnostics alone do not require a decision.
 
 ## Stage 3 - QA Evaluation

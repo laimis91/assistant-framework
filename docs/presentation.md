@@ -106,22 +106,22 @@ Small tasks get lightweight treatment. Large tasks get full ceremony. The framew
 **Not one pass. An autonomous loop.**
 
 ```
-Round 1: Dispatch fresh Reviewer → finds 4 evidence-backed issues
+Round 1: Dispatch fresh Reviewers on the whole change → 4 evidence-backed issues
          Fix all must-fix and should-fix
          Run tests → pass
 
-Round 2: Dispatch NEW Reviewer (fresh context)
+Round 2: Dispatch NEW Reviewers on the whole change (fresh context)
          Each earlier fix is checked; a broken one is reported again
          Finds 1 more high-confidence should-fix
          Fix → test → pass
 
-Round 3: Dispatch NEW Reviewer
+Round 3: Only a should-fix was left, so ONE new Reviewer reads what changed
          Clean. Speculative concerns stay in Observations.
 
 Result: CLEAN after 3 rounds.
 ```
 
-**Evidence and confidence standards stay fixed across rounds.** Every finding requires concrete evidence under the same severity and confidence criteria. A fresh independent reviewer each round prevents stale context.
+**Evidence and confidence standards stay fixed across rounds.** Every finding requires concrete evidence under the same severity and confidence criteria. A fresh independent reviewer each round prevents stale context. A must-fix brings another review of the whole change.
 
 ---
 

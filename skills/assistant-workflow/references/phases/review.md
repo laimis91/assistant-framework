@@ -39,7 +39,7 @@ Print: `--- PHASE: REVIEW ---`
 Load `references/review-qa-router.md`. Reused validation evidence never replaces
 the final fresh acceptance review or a current final review snapshot. Light work records a compact review result. Local self-check prepares the required
 newly created fresh-context independent reviewer (Codex `fork_turns=none`,
-self-contained handoff); no author fallback certifies completion. Persisted/executable admission uses the structured review path; a Pack or expanded impact instead records canonical `assistant-review` final-summary and delegation-path refs, without changing light Build. Standard/strict work uses one final fresh acceptance review batch through `assistant-review` (`review_subject=acceptance`), with the passes `assistant-review` sets (two sibling-blind passes for trivial or small work, three for medium, four for large or mega), that also owns the spec obligations; Stage 1 Spec Review is retired. Stage 3 QA Evaluation runs only
+self-contained handoff); no author fallback certifies completion. Persisted/executable admission uses the structured review path; a Pack or expanded impact instead records canonical `assistant-review` final-summary and delegation-path refs, without changing light Build. Standard/strict work uses one final fresh acceptance review batch through `assistant-review` (`review_subject=acceptance`), with the passes `assistant-review` sets (two sibling-blind passes for trivial or small work, three for medium, four for large or mega; a changes-only round has one), that also owns the spec obligations; Stage 1 Spec Review is retired. Stage 3 QA Evaluation runs only
 when `qa_evaluation_mode=required`. Always pass the triage `controller_intensity` to assistant-review.
 
 Before any review lane, pass the unchanged `verification_decision`, current
@@ -60,7 +60,7 @@ For standard/strict work, run the stages in order (Stage 1 Spec Review is retire
    load and follow `assistant-review` SKILL.md and contracts with
    `review_subject=acceptance`. Assign the `references/prompts/spec-review.md`
    obligations (original request, requirement IDs, approved plan and delivery)
-   to a pass of this batch; a fix needs a fresh complete batch. When an Architecture Decision Pack applies, pass its fresh compact review projection, including design-pressure checks, and require `architecture_decision_pack_review_required=true`; assistant-review then owns the checklist result. assistant-review solely owns Reviewer
+   to a pass of this batch; a fix needs a fresh batch, whole or changes-only as assistant-review's "QA and stopping" decides. When an Architecture Decision Pack applies, pass its fresh compact review projection, including design-pressure checks, and require `architecture_decision_pack_review_required=true`; assistant-review then owns the checklist result. assistant-review solely owns Reviewer
    and QAEvaluator packet schemas and any Reviewer compatibility routing.
 - Print `>> Stage 3: QA Evaluation - loading assistant-review references/qa-evaluation-loop.md` only when QA is required.
 

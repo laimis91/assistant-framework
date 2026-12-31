@@ -17,9 +17,7 @@ Find scoped defects/regressions in diff and connected callers/contracts/tests/
 configuration, including outside-diff consumers. Findings need real situations,
 file/line evidence, impact, calibrated confidence and smallest useful fixes.
 Style/speculation stays non-blocking. Preserve carried reduced-testing boundary/source through criteria,
-verification evidence and material snapshot refs. Additional tests require a
-distinct important uncovered failure and inadequate-existing-evidence rationale;
-scores/generic coverage advice cannot expand scope. Return material expansion
+verification evidence and material snapshot refs. Return material expansion
 to selection/approval.
 
 ## Authority and scope
@@ -28,7 +26,7 @@ For "review this", resolve explicit scope, uncommitted work, carried state and
 current files. A target the user names comes before uncommitted work; a named branch
 is reviewed from its merge base to its head. Missing required material blocks.
 Report-only selects audit; clear edit authority permits scoped review-fix. Ask on
-ambiguity before inspection or mutation. Ownership grants no edits. Standalone review runs without a task journal.
+ambiguity before inspection or mutation. Ownership grants no edits.
 
 Use local company-safe checks. External operations retain approval. Redact secrets
 and private data; preserve dirty work; return out-of-scope findings to workflow.
@@ -55,13 +53,9 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   (controller_intensity light) uses one newly created reviewer covering both concerns
   (another after a fix); light review records the compact result unless admission, a Pack
   or expanded impact requires structure (plan review: persisted/executable admission only); medium+ keeps at least two
-  sibling-blind passes. Resolve `reviewer_context` for each pass, or `lifecycle_reviewer_context`
-  only when assigned_scope or coverage_obligations affect lifecycle boundaries;
-  synchronous/cosmetic scope alone uses ordinary context. Load the selected handoff before
+  sibling-blind passes, except in a changes-only round. Load the selected handoff before
   dispatch/return, and `return_validation` before aggregation. Account for every
-  expected pass; incomplete coverage returns `HAS_REMAINING_ITEMS`. A code review's
-  report names each changed file nobody inspected, except prose documents, specs,
-  plans and tickets; otherwise it adds nothing. Skill files count as code.
+  expected pass; incomplete coverage returns `HAS_REMAINING_ITEMS`.
 - Write each brief from the change, the original request and these rules' needs. Load
   [briefs](references/brief-rules.md) first. Leave
   out the author's conclusions, concerns and hoped-for verdict.
@@ -90,13 +84,6 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   exclude unrelated sections. For a skill or agent-instruction change, every
   code-review dispatch names the Semantic Contract Review Checklist; a pass without
   `semantic_contract_checks` is incomplete.
-  Medium+ retains its Design Coherence Pass.
-- Before workflow-composed mutation, preserve or refresh the canonical verification
-  selection under `F_REVIEW_VERIFICATION_SELECTION`. An active TDD finding goes
-  back to the Build owner with its identities, oracle, scope, IDs, and bindings;
-  the review fixer cannot bypass RED. Standalone review-fix retains build/tests,
-  unless the reviewed material and every fixed file are plain documents that cannot
-  be built or tested (never code, configuration or skill files).
 - Before fixing a finding, confirm its mechanism against the cited code under
   `F_FINDING_CONFIRMATION`. A claim that a third-party or platform version,
   package, API, language feature, flag, model ID or configuration key does not
@@ -105,16 +92,32 @@ Structured batches load [review-loop.md](references/review-loop.md) before the f
   never memory. A refuted or unconfirmable finding (not an open question about the
   order or ownership of an output value) gets no edit and goes to the user through
   `HAS_REMAINING_ITEMS`.
-- After fixes, verify due selected/binding checks, freeze the source and run a
-  fresh complete batch. No-build admission requires no required/completed fix or
-  due selected/executable binding check.
+- After fixes, verify due selected/binding checks, freeze the source and run the
+  next round (QA and stopping).
 
 ## QA and stopping
 
-Audit stops after its first started batch, without fixes. Review-fix runs round 1,
-authorized fixes and validation, then fresh round 2. Round 3+ requires changed files,
-unresolved findings, validation failure, regression/drift, or changed hypothesis;
-score alone is insufficient. When a report-only review of code is asked to be
+Audit stops after its first started batch, without fixes. Review-fix starts with two
+complete whole rounds, one of the change and one after its fixes, unless the first
+finds nothing to fix. After that, the last round decides what follows a fix. Light and
+plan reviews keep their own re-review rule instead.
+- Review the whole change again when the last round, of either kind, found a must-fix;
+  when the last whole round was incomplete; when the fix changed an interface that
+  something outside the change uses (a signature, field, command, setting or file
+  format), needed a newly approved plan or came from QA; when anything else changed the
+  source, such as a merge or new work; or when the person asks for it.
+- When only should-fix points were found, run a changes-only round: one new reviewer
+  (plus the security reviewer when one is needed) checks that every finding fixed so
+  far is closed, and reviews everything changed since the last whole round and what it
+  touches.
+
+After two complete changes-only rounds in a row that found only should-fix points, stop
+editing, leave the points of the second one to the person, and say that the review ended
+before it came back clean. This limit never ends a review while a must-fix is open; a
+stall or a disputed finding still stops it as before. Round 3+ records an allowed
+reason; score alone is insufficient.
+
+When a report-only review of code is asked to be
 exhaustive, to give all findings at once, or to repeat until nothing new is found,
 load [exhaustive-review.md](references/exhaustive-review.md) before the first batch.
 Asking for care or for every finding is not such a request. If an exhaustive one is
@@ -122,8 +125,29 @@ asked for where it does not apply, say that the review was not exhaustive. An ex
 review repeats whole, separate audits ("sweeps") of one commit, each ending after its own
 batch, and then gives one merged report.
 
-In review-fix, a round, 2 included, that replaces a batch that was incomplete or
+If the person then says to fix the points that a changes-only round left, fix them and run
+the next round by the same rules. Allowed reasons for round 3+: changed files, unresolved
+findings, validation failure, regression or drift, a changed hypothesis, or the person's
+request. In review-fix, a round, 2 included, that replaces a batch that was incomplete or
 invalidated with none of its findings fixed records the reason `incomplete_coverage`.
+
+More rules for the rounds:
+- Before workflow-composed mutation, preserve or refresh the canonical verification
+  selection under `F_REVIEW_VERIFICATION_SELECTION`. An active TDD finding goes
+  back to the Build owner with its identities, oracle, scope, IDs, and bindings;
+  the review fixer cannot bypass RED. Standalone review-fix retains build/tests,
+  unless the reviewed material and every fixed file are plain documents that cannot
+  be built or tested (never code, configuration or skill files).
+- Resolve `reviewer_context` for each pass, or `lifecycle_reviewer_context` only when
+  assigned_scope or coverage_obligations affect lifecycle boundaries;
+  synchronous/cosmetic scope alone uses ordinary context.
+- Additional tests require a distinct important uncovered failure and
+  inadequate-existing-evidence rationale; scores/generic coverage advice cannot expand
+  scope.
+- No-build admission requires no required/completed fix or due selected/executable
+  binding check.
+- Medium+ retains its Design Coherence Pass. Standalone review runs without a task
+  journal.
 
 QA stays separate from code review and runs after Build and Code Reviewer evidence
 only when explicit QA/acceptance, accepted Done Contract, harness acceptance,
@@ -177,9 +201,9 @@ Missing work/findings remains `HAS_REMAINING_ITEMS`.
 ## Older packets
 
 10.0 packets stay readable, but a 10.0 checker receipt is not a current
-checklist result ([change-impact.md](references/change-impact.md)). Records of earlier
-11.0 releases stay valid as written;
-[legacy-compatibility.md](references/legacy-compatibility.md) lists what later ones
+checklist result ([change-impact.md](references/change-impact.md)). 12.0 added
+the changes-only round. Records of 10.0 and 11.0 stay valid as written;
+[legacy-compatibility.md](references/legacy-compatibility.md) lists what each release
 added or made stricter. At entry, load
 `legacy_history` and
 [legacy-compatibility.md](references/legacy-compatibility.md) only for
@@ -188,7 +212,9 @@ current clean batch.
 
 ## Result
 
-Report scope, findings/fixes, unfixed remarks, verification and limits. After a named-branch review,
+Report scope, findings/fixes, unfixed remarks, verification and limits. A code review's
+report names each changed file nobody inspected, except prose documents, specs,
+plans and tickets; otherwise it adds nothing. Skill files count as code. After a named-branch review,
 say that uncommitted work was not included when there is any. No findings means
 "No material findings within the reviewed scope and available evidence";
 `CLEAN` is an enum, not proof. Retain

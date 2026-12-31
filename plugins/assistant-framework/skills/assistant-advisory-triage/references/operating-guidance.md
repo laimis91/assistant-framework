@@ -225,6 +225,8 @@ optimization work, workers, phases, sessions and plan versions. The default
 window is **three consecutive completed semantic cycles** with neither a verified
 acceptance gain nor useful new evidence. There is no cumulative attempt or
 review-round ceiling. Ordinals are positive observations, not policy limits.
+A skill may hand smaller open points to the person sooner, by its own written
+rule; that is neither a stall nor a limit on must-fix work.
 User budgets and evidenced resource policies may impose different bounds with
 their source and accurate exit reason; workers cannot raise them to escape a stall.
 

@@ -18,7 +18,7 @@ Optional delegated bounded execution owns tests/code/checks; separated workers
 retain the same writer and execution-only Builder/Tester. Formal review always
 uses newly created independent agents with fresh context: one pass (plus one
 fresh re-review after a fix) for trivial/small light work, at least two
-sibling-blind passes for medium+.
+sibling-blind passes for medium+, except in assistant-review's changes-only rounds.
 Read subagent-dispatch.md for actual actor and isolation bindings. Lane/actor
 stamps are immutable once the packet is RUNNING, BLOCKED or VERIFIED (or
 INVALIDATED from those) under the current stamp, or has old-actor evidence beyond

@@ -1,0 +1,23 @@
+[
+  {
+    "flag": "light_review",
+    "perspective": "light_contract_and_runtime",
+    "scope_sizes": ["trivial", "small"],
+    "prior_finding_visibility": ["none", "closure_ledger"],
+    "base_fields": []
+  },
+  {
+    "flag": "plan_review",
+    "perspective": "plan_coverage_and_feasibility",
+    "scope_sizes": ["trivial", "small", "medium", "large"],
+    "prior_finding_visibility": ["none", "closure_ledger"],
+    "base_fields": []
+  },
+  {
+    "flag": "fix_review",
+    "perspective": "changes_since_whole_round",
+    "scope_sizes": ["trivial", "small", "medium", "large"],
+    "prior_finding_visibility": ["closure_ledger"],
+    "base_fields": ["base_batch_id", "base_scope_manifest"]
+  }
+]

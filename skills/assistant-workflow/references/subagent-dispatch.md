@@ -38,7 +38,8 @@ records retain original labels and evidence; they cannot certify a current revie
 or Research v5 isolation. Trivial/small light work uses one newly created fresh-context reviewer covering
 spec obligations and quality, plus one fresh re-review after a fix, and records the
 compact result defined in `references/review-qa-router.md`; medium+ code/acceptance
-review keeps at least two sibling-blind passes.
+review keeps at least two sibling-blind passes, except in assistant-review's
+changes-only rounds.
 
 ## QA evidence gate
 
@@ -118,7 +119,8 @@ judgment uses a fresh review without requiring an extra execution-only worker.
 
 Discovery reviewers receive original requirements, full current change, relevant
 sources and actual verification, with no implementation rationale, sibling verdicts
-or prior findings. A distinct closure reviewer receives its finding ledger. Required
+or prior findings. A distinct closure reviewer receives its finding ledger. In a changes-only round
+the one new reviewer does both and receives the ledger. Required
 facts and adverse results remain visible. Every review pass has fresh native creation
 and source/context/handoff authority; a new task name on an old actor is insufficient.
 Reviewers are disjoint from authors and prior reviewers. QA responsibilities remain
@@ -135,7 +137,8 @@ It reconciles original requirement IDs, approved plan, completion allocation and
 task-wide work against current outcomes and verification. Missing work, findings
 or coverage remains partial. Reuse existing ledgers/results; no second
 plan-progress ledger or completion agent is required. Medium work needs at least
-one plan reviewer plus a final batch at the canonical per-size count (medium 3) of sibling-blind passes. Plan
+one plan reviewer plus a final batch at the canonical per-size count (medium 3) of sibling-blind passes,
+or a final changes-only batch (`topology.fix_review=true`) on top of one. Plan
 review is exactly one fresh pass with perspective `plan_coverage_and_feasibility`
 (`topology.plan_review=true`); after a material plan fix, one newly created fresh
 re-review of the same perspective receives the closure ledger on the structured path: Workflow seeds

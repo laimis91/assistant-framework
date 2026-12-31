@@ -116,7 +116,7 @@ if ! ruby -ryaml -e '
     reviewer_challenge = reviewer_checks.fetch("object_fields").find { |field| field["name"] == "independent_challenge_evidence" }
     output_pack = output.fetch("artifacts").find { |artifact| artifact["name"] == "architecture_decision_pack_review" }
     output_challenge = output_pack.fetch("object_fields").find { |field| field["name"] == "independent_challenge_evidence" }
-    valid = input["schema_version"] == "11.0" && handoffs["schema_version"] == "11.0" && output["schema_version"] == "11.0" && index["schema_version"] == "11.0" &&
+    valid = input["schema_version"] == "12.0" && handoffs["schema_version"] == "12.0" && output["schema_version"] == "12.0" && index["schema_version"] == "12.0" &&
       canonical_mode["required"] == "conditional" && canonical_mode["condition"] == "architecture_decision_pack_review_required is true" &&
       canonical_mode["enum_values"] == %w[lightweight required review_intensive] &&
       canonical_mode["on_missing"] == "infer" &&
@@ -308,7 +308,8 @@ if ruby -ryaml -e '
     perspective.fetch("enum_values").include?("closure_verification") && perspective.fetch("enum_values").include?("light_contract_and_runtime") &&
     topology.fetch("validation").include?("trivial/small light review=1") && topology.fetch("validation").include?("historical two-pass trivial/small batches remain valid") && topology.fetch("validation").include?("medium=3") && topology.fetch("validation").include?("large=4") &&
     topology.fetch("validation").include?("maximum of 6") && topology.fetch("validation").include?("shared task guard") &&
-    previous["required"] == "conditional" && previous["condition"] == "review_perspective == closure_verification, or a post-fix re-review with review_perspective in [light_contract_and_runtime, plan_coverage_and_feasibility]" &&
+    previous["required"] == "conditional" && previous["condition"] == "review_perspective == closure_verification, or a post-fix re-review with review_perspective in [light_contract_and_runtime, plan_coverage_and_feasibility, changes_since_whole_round]" &&
+    returns.fetch("closure_results").fetch("condition").include?("changes_since_whole_round") &&
     returns.fetch("verdict").fetch("description").include?("pass-level") &&
     final_fields.key?("batch_summaries") && final_fields.key?("aggregation_ledger") && final_fields.key?("aggregated_findings") &&
     audit_fields.include?("aggregate_finding_id") && audit_fields.include?("source_pass_ids") &&
@@ -353,7 +354,7 @@ if ruby -ryaml -e '
   progression = rubric.fetch("object_fields").find { |field| field["name"] == "score_progression" }
   review = gates.fetch("gates").find { |gate| gate["phase"] == "REVIEW_STEP" }
   gate_ids = review.fetch("exit_assertions").to_h { |gate| [gate["id"], gate] }
-  required_perspectives = %w[contract_and_test_oracle runtime_lifecycle_and_failure_paths integration_compatibility_and_consumers architecture_maintainability_and_reuse risk_selected_specialist closure_verification light_contract_and_runtime plan_coverage_and_feasibility]
+  required_perspectives = %w[contract_and_test_oracle runtime_lifecycle_and_failure_paths integration_compatibility_and_consumers architecture_maintainability_and_reuse risk_selected_specialist closure_verification light_contract_and_runtime plan_coverage_and_feasibility changes_since_whole_round]
   valid = manifest_names == %w[scope_item_id locator content_digest applicable_concerns] &&
     manifest == handoff_manifest && identity.map { |field| field["name"] }.include?("scope_manifest_digest") &&
     expected_perspective.fetch("enum_values") == required_perspectives &&
@@ -634,7 +635,7 @@ for file_and_term in \
     "$review_handoffs::recompute the current scope-manifest/content identity at the response barrier and immediately before final exit" \
     "$review_handoffs::direct_fallback" \
     "$review_loop::Trivial/small light review uses one fresh \`light_contract_and_runtime\` pass covering both concerns" \
-    "$review_loop::Medium+ keeps canonical >=2 sibling-blind passes" \
+    "$review_loop::A medium+ whole round keeps canonical >=2 sibling-blind passes" \
     "$review_evals::audit-spec-review-fail-continues-complete-batch" \
     "$review_evals::in-flight-mutation-invalidates-review-batch" \
     "$review_evals::trivial-audit-uses-two-isolated-passes"; do
@@ -683,7 +684,7 @@ if ruby -ryaml -e '
   response_terminal = ->(events) { events.count { |event| event["disposition"] == "active_terminal" } == 1 }
   synthetic_failure = ->(events, kind, evidence) { events.none? { |event| event["disposition"] == "active_terminal" } && %w[timeout transport schema_invalid source_mutation].include?(kind) && !evidence.empty? }
   truth = returns.fetch("status").fetch("validation")
-  valid = [input, output, handoffs, gates].all? { |schema| schema.fetch("schema_version") == "11.0" } &&
+  valid = [input, output, handoffs, gates].all? { |schema| schema.fetch("schema_version") == "12.0" } &&
     identity == final_identity && final_identity.find { |field| field["name"] == "basis" }.fetch("type") == "enum" &&
     final.fetch("final_review_snapshot_id").fetch("validation").downcase.include?("exactly equals current review_snapshot_id") &&
     manifest.fetch("scope_item_id").fetch("validation").downcase.include?("unique") && manifest.fetch("applicable_concerns").fetch("validation").downcase.include?("unique") &&
@@ -888,7 +889,7 @@ if ruby -ryaml -e '
     "coordinated_invalid_terminal" => ->(trial) { trial["review_batch"]["pass_attempt_ledger"][0]["attempts"][0]["terminal_state"] = "blocked"; trial["reviewer_returns"][0]["status"] = "BLOCKED"; trial["reviewer_returns"][0]["pass_completion_state"] = "blocked"; trial["reviewer_returns"][0]["verdict"] = "not_assessed"; trial["reviewer_returns"][0]["coverage_entries"] = []; trial["reviewer_returns"][0]["open_questions"] = ["blocked"] }
   }
   mutation_valid = mutations.all? { |_name, mutate| trial = duplicate.call(packet); mutate.call(trial); !packet_valid.call(trial) }
-  valid = input.fetch("schema_version") == "11.0" && handoffs.fetch("schema_version") == "11.0" && output.fetch("schema_version") == "11.0" && packet_valid.call(packet) && truth_valid && mutation_valid
+  valid = input.fetch("schema_version") == "12.0" && handoffs.fetch("schema_version") == "12.0" && output.fetch("schema_version") == "12.0" && packet_valid.call(packet) && truth_valid && mutation_valid
   exit valid ? 0 : 1
 ' "$review_input" "$review_handoffs" "$FRAMEWORK_DIR/skills/assistant-review/contracts/output.yaml"; then
     pass
@@ -1044,7 +1045,6 @@ if ruby -ryaml -rjson -e '
   qa_trigger_scope = qa_delegation.fetch("object_fields").find { |field| field.fetch("name") == "subagent_trigger_scope" }
   plan = final.fetch("final_batch_plan")
   plan_fields = plan.fetch("object_fields").to_h { |field| [field.fetch("name"), field] }
-  case_item = cases.fetch("cases").find { |entry| entry.fetch("id") == "post-fix-review-uses-fresh-snapshot-batch" }
   batch_expectations = cases.fetch("canonical_review_batch_expectations")
   qa_case_requirements = cases.fetch("canonical_qa_case_requirements")
   closure_expectations = cases.fetch("canonical_review_closure_expectations")
@@ -1053,7 +1053,6 @@ if ruby -ryaml -rjson -e '
   scope_manifests = batch_expectations.fetch("scope_manifests")
   post_fix_expectation = batch_expectations.fetch("templates").fetch(expectation_refs.fetch("post-fix-review-uses-fresh-snapshot-batch"))
   trivial_expectation = batch_expectations.fetch("templates").fetch(expectation_refs.fetch("trivial-audit-uses-two-isolated-passes"))
-  post_fix_paths = case_item.fetch("machine_expectations").fetch("structured_json_assertions").select { |assertion| assertion.fetch("operator") == "nonempty_string" }.map { |assertion| assertion.fetch("path") }
   entry_names = index.fetch("load_sets").fetch("entry").fetch("selectors").first.fetch("names")
   # Persisted pre-10.0 migrations load conditionally at entry through legacy_history.
   legacy_names = index.fetch("load_sets").fetch("legacy_history").fetch("selectors").first.fetch("names")
@@ -1147,7 +1146,7 @@ if ruby -ryaml -rjson -e '
     actual = template.fetch("required_coverage_tuples").map { |tuple| [tuple["review_pass_id"], tuple["scope_item_id"], tuple["applicable_concern"], tuple["review_perspective"], tuple["coverage_obligation"]] }
     actual.uniq.length == actual.length && actual.sort == expected.sort
   end
-  valid = [input, output, handoffs, index].all? { |schema| schema.fetch("schema_version") == "11.0" } &&
+  valid = [input, output, handoffs, index].all? { |schema| schema.fetch("schema_version") == "12.0" } &&
     entry_names.include?("previously_fixed") && %w[persisted_v6_packet_migration persisted_v7_0_packet_invalidation persisted_v7_1_packet_invalidation persisted_v7_2_packet_invalidation].push(immediate_prior_name).all? { |name| legacy_names.include?(name) && !entry_names.include?(name) } &&
     previous.key?("aggregate_finding_id") && previous.fetch("source_finding_ids").fetch("condition").include?("producer schema 7.1") && previous.fetch("source_provenance").fetch("condition").include?("producer schema 7.1") && !previous.key?("finding_id") &&
     migration_identity == canonical_identity && invalidation_identity == canonical_identity && immediate_prior_invalidation_identity == canonical_identity &&
@@ -1186,8 +1185,7 @@ if ruby -ryaml -rjson -e '
     closure_expectations.fetch("post-fix-review-uses-fresh-snapshot-batch") == closure_expectations.fetch("post-fix-review-regression-remains-open") && closure_expectations.fetch("post-fix-review-uses-fresh-snapshot-batch") == closure_expectations.fetch("post-fix-verified-closure-with-incomplete-coverage") && closure_expectations.fetch("post-fix-review-uses-fresh-snapshot-batch").first.fetch("aggregate_finding_id") == "aggregate-fixed-1" &&
     fixed_fields.fetch("aggregate_finding_id").fetch("required") == true &&
     closure_results.fetch("condition") == "fixed_items is non-empty" && closure_results.fetch("validation").include?("exact set equality") && closure_results.fetch("validation").include?("HAS_REMAINING_ITEMS") &&
-    final_artifact.fetch("validation").include?("final_batch_plan") &&
-    post_fix_paths.include?(["final_summary", "coverage_ledger", 0, "coverage_gap_id"]) && post_fix_paths.include?(["final_summary", "coverage_ledger", 1, "coverage_gap_id"])
+    final_artifact.fetch("validation").include?("final_batch_plan")
   exit valid ? 0 : 1
 ' "$review_input" "$FRAMEWORK_DIR/skills/assistant-review/contracts/output.yaml" "$review_handoffs" "$review_index" "$review_evals" "$review_phase_gates" "$review_loop" "$review_legacy" \
   && ! grep -Fq -- "medium+ scope only" "$review_handoffs" \

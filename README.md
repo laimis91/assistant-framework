@@ -17,7 +17,7 @@ Start with the [documentation map](docs/README.md) for task-specific guides, [du
 7. **Security Analysis** — STRIDE threat modeling, OWASP code review, CVE dependency audit, attack surface mapping, checks before a package is added or an unfamiliar repository is run, agent/installer/release boundary companions, and advisory triage with a shipped-release close bar
 8. **Documentation** — Creates or updates API docs, architecture docs, README, changelogs, migration guides and code explanations written into docs or comments, from source truth
 9. **Onboarding** — Systematic codebase learning: maps structure, identifies patterns, and reports actionable project orientation
-10. **Review Automation** — Evidence-bounded review/fix/re-review with fresh independent passes; further rounds need new evidence, with no cumulative round ceiling
+10. **Review Automation** — Evidence-bounded review/fix/re-review with fresh independent passes; the last round decides how large the next one is, and there is no round ceiling while a must-fix is open
 11. **Skill Creation** — Creates focused instructions, with schemas when a real consumer needs them
 12. **Verification** — Selects proportionate checks and techniques, applies TDD only when appropriate, and assesses whether evidence supports the claim.
 13. **Feasibility Spike** — Answers one feasibility question with a small disposable experiment and a control, returning validated, partial or invalidated, or inconclusive when the test itself failed, without authorizing production changes
@@ -320,7 +320,7 @@ Decides what to do with an incoming security advisory or vulnerability report: `
 Triggers on: GHSA, CVE report, advisory triage, vulnerability report disposition
 
 ### assistant-review
-Evidence-bounded code review: trivial/small light review uses one fresh pass plus one fresh re-review after a fix, and plan review uses one fresh pass; medium+ audits use one frozen multi-pass batch at the canonical count of two independent narrow passes, plus integration for medium scope and architecture for large scope. Review-fix work normally uses an initial batch, authorized productive correction, and one fresh post-fix re-review batch. Additional rounds require new evidence and a recorded reason, under the same shared task guard. Prioritizes concrete bugs, regressions, risks, and missing tests. In every code review, a defect found in one place is searched for in the rest of the change and its connected code, and the report names changed files that nobody inspected. For a value that the change works out or overwrites in an output, reviewers check that it keeps its order and reaches the right entry. A broken case is a finding. When nothing in the project shows whether the case can occur, the report lists it as an open question, with what would settle it. Every reviewer remark that was not fixed is listed with the reason. Skill files count as code.
+Evidence-bounded code review: trivial/small light review uses one fresh pass plus one fresh re-review after a fix, and plan review uses one fresh pass; medium+ audits use one frozen multi-pass batch at the canonical count of two independent narrow passes, plus integration for medium scope and architecture for large scope. Review-fix work reviews the whole change twice: once as delivered and once after its fixes. After that, a must-fix or a wide change brings another review of everything, and smaller points bring a round in which one new reviewer reads only what changed since. After two such rounds in a row with only smaller points, the review stops and leaves the open ones to you. It never stops this way while a must-fix is open. Prioritizes concrete bugs, regressions, risks, and missing tests. In every code review, a defect found in one place is searched for in the rest of the change and its connected code, and the report names changed files that nobody inspected. For a value that the change works out or overwrites in an output, reviewers check that it keeps its order and reaches the right entry. A broken case is a finding. When nothing in the project shows whether the case can occur, the report lists it as an open question, with what would settle it. Every reviewer remark that was not fixed is listed with the reason. Skill files count as code.
 
 A project can keep its own review rules in a `REVIEW.md`. Code reviews read it from the repository's default branch, never from the change under review. The file in the root can add checks, set how serious something is and leave out paths or topics, but it can't hide or downgrade a security or data-loss problem. One review uses one commit of that branch from start to end, and the report names it.
 
@@ -897,12 +897,13 @@ final report. Each stop, unlike the final report, leads with the decision and a
 recommendation, or says there is none.
 
 Workflow v16 validates/migrates original v14/v15 authority, retaining original and
-normalized digests, execution, actors, selected TDD and results. Review v11 and
+normalized digests, execution, actors, selected TDD and results. Review v12 and
 five-lens research v5 use the same
 [common task-level stagnation guard](tools/progress/operating-guidance.md).
 Research v5 needs five separate lens agents and a newly created peer reviewer;
 historical v4 fallback records stay readable only.
-Productive attempts and review/QA rounds have no cumulative ceiling. Historical
+Productive attempts and review/QA rounds have no cumulative ceiling, except that
+two changes-only review rounds in a row with only should-fix points end a review. Historical
 counters/labels remain evidence; missing progress history is an explicit gap.
 No native/model pilot, reduced-friction, quality, time or cost improvement has
 been established by structural checks alone.

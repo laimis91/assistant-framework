@@ -4140,9 +4140,9 @@ def run_controls():
 
     canonical_v14_plan_format_admission()
     total += 1
-    # Review producers 10.0 and 11.0 are both current (Review 11.0 changed only
-    # the change-impact evidence pointer); an unknown producer stays blocked.
-    for version, status, code in (("10.0", "accepted", None), ("11.0", "accepted", None), ("12.0", "blocked", "review_authority")):
+    # Review producers 10.0, 11.0 and 12.0 are all current (none changed the
+    # review authority facts); an unknown producer stays blocked.
+    for version, status, code in (("10.0", "accepted", None), ("11.0", "accepted", None), ("12.0", "accepted", None), ("13.0", "blocked", "review_authority")):
         case = valid_request()
         case["plan"]["plan_schema_version"] = "16.0"
         seal(case)
