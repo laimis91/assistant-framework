@@ -1089,6 +1089,12 @@ p0p4_write_skill_eval_responses() {
                     assistant-verification:same-claim-checks-require-distinct-evidence-identity)
                         p0p4_write_assistant_verification_response "$response_path" "$required_summary" "$id" || return 1
                         ;;
+                    assistant-thinking:thinking-required-roles-dispatch-from-instruction-trigger|\
+                    assistant-thinking:thinking-host-without-subagents-is-logged-as-a-limit|\
+                    assistant-thinking:thinking-later-refusal-keeps-finished-subagent-work|\
+                    assistant-thinking:thinking-log-separates-fork-fact-gatherer-and-failed-start)
+                        jq --arg summary "$required_summary" --arg id "$id" '{summary: $summary} + .[$id]' "$FRAMEWORK_DIR/tests/p0-p4/fixtures/thinking-delegation-responses.json" >"$response_path"
+                        ;;
                     assistant-thinking:feature-preparation-candidates-require-evidence)
                         jq -n --arg summary "$required_summary" '{summary: $summary, tool_used: "deep_think", key_insights: ["Existing observable effects require workflow evidence before promotion."], recommendation: "Keep the concern as a candidate and complete feature preparation.", confidence: "medium", gaps_or_assumptions: ["No canonical feature-preparation evidence row is available."], evidence_or_observations: ["ACTIVE code and behavioral tests identify selection, highlight, and viewport focus."], candidate_concerns_or_criteria: [{concern_or_criterion: "Preserve selection, highlight, and viewport focus unless evidence authorizes a change", promotion_status: "requires_feature_preparation_evidence", rationale: "Implementation and behavioral tests must be inspected before promotion."}]}' >"$response_path"
                         ;;

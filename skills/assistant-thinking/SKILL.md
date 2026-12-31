@@ -37,7 +37,9 @@ evidence. Preserve sandbox, approvals, external-write, cost and secrets boundari
 
 ## Integrated and Structured Output
 
-Apply [`contracts/input.yaml`](contracts/input.yaml), [`contracts/output.yaml`](contracts/output.yaml), and [`contracts/phase-gates.yaml`](contracts/phase-gates.yaml) for workflow/preparation calls and requested supported structured output. Keep their existing schema v6 fields; ordinary reasoning does not require the serialized envelope or phase checkpoints.
+Apply [`contracts/input.yaml`](contracts/input.yaml), [`contracts/output.yaml`](contracts/output.yaml), and [`contracts/phase-gates.yaml`](contracts/phase-gates.yaml) for workflow/preparation calls and requested supported structured output. Keep their existing schema v7 fields; ordinary reasoning does not require the serialized envelope or phase checkpoints.
+
+Schema v7 replaces the v6 fields `subagent_policy_state`, `subagent_execution_mode`, `subagent_trigger_scope`, `policy_blocking_source` and `execution_note` with a log in `delegation_path`: the subagents that were started or tried, and the limits on starting them. A request, refusal or blocking rule that a v6 input carries still counts. Leave a v6 output record as it is.
 
 When challenging a supplied Architecture Decision Pack, check freshness and return the compact `architecture_pack_update`, preserving boundary, type, design-pressure, and quality-verification implications. Do not create a Pack for an ordinary question. `review_intensive` updates retain independent challenge reference, dissent or validation, resolution, and selected-design impact. Do not claim memory, performance, or extensibility benefits without workload, budget or explicit unknown, measurement method, and failure condition.
 

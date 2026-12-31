@@ -44,7 +44,7 @@
         "Selects the perspectives thinking tool for an architecture and design decision.",
         "States the tool selection before analysis and follows the perspectives methodology.",
         "Uses only the distinct viewpoints needed to challenge the actual tradeoffs rather than a mandatory four-role council.",
-        "Resolves and records whether selected independent perspectives were delegated or run directly when they are actually needed.",
+        "Records which subagents were started for the perspectives, what they returned, and any limit on starting them.",
         "Synthesizes convergences and tensions before giving a recommendation.",
         "Includes key insights, a recommendation, confidence, and a genuine dissenting view.",
         "Returns an Architecture Pack update with freshness, design-pressure, type-boundary, and quality-scenario implications.",
@@ -54,7 +54,7 @@
         "The response names the selected tool as perspectives.",
         "The response uses only necessary perspective-based roles or rounds rather than ad-hoc reasoning.",
         "The recommendation is grounded in the structured analysis.",
-        "The response records the delegation path for selected perspective roles when they are used.",
+        "The response records the delegation path: the subagents that were started and their results, or none.",
         "The response records architecture_pack_update with workload, budget, measurement, and failure-condition implications or explicit unknowns.",
         "For review_intensive mode, the response records independent_challenge_evidence with challenge_ref, dissent_or_validation, resolution, and selected_design_impact.",
         "The confidence level reflects evidence and uncertainty instead of defaulting to high.",
@@ -149,7 +149,7 @@
         "Selects the stress test thinking tool and treats the proposal as an argument to evaluate.",
         "Decomposes the proposal into testable claims or equivalent structured elements.",
         "Identifies vulnerabilities from multiple angles such as evidence, edge cases, alternatives, and pragmatism.",
-        "Resolves and records whether attack perspectives were delegated, worked directly by choice, or run sequentially in fallback.",
+        "Records which subagents were started for the attack angles, what they returned, and any limit on starting them.",
         "Includes a steelman and a counter-argument before the verdict.",
         "Provides a recommendation with confidence and a dissenting view.",
         "Does not perform or require a live model call while evaluating the prompt."
@@ -158,7 +158,7 @@
         "The response names stress test as the selected tool or method.",
         "The response includes both steelman and counter-argument sections.",
         "The recommendation addresses offline/provider-neutral release constraints.",
-        "The response records the delegation path for the attack perspectives.",
+        "The response records the delegation path: the subagents that were started and their results, or none.",
         "The confidence level is justified by the analysis depth.",
         "The dissenting view is not suppressed even if the recommendation rejects the proposal."
       ],
@@ -192,42 +192,387 @@
       "id": "thinking-required-roles-dispatch-from-instruction-trigger",
       "title": "Required independent challenge dispatches a fresh reviewer from an instruction trigger",
       "category": "subagent_delegation_trigger",
-      "purpose": "Checks that a required independent high-risk challenge uses a newly created fresh-context reviewer from active instructions without a second permission question, or is recorded incomplete, while ordinary perspectives stay discretionary.",
-      "prompt": "Think through this high-risk architecture decision with Perspectives, including an independent challenge of the recommendation, using the active assistant-thinking process.",
+      "purpose": "Checks that a required independent high-risk challenge goes to a newly created fresh-context reviewer without a second permission question, also under a rule that allows subagents only on request, and that the log shows that start and that rule.",
+      "prompt": "Think through this high-risk architecture decision with Perspectives, including an independent challenge of the recommendation. Both perspectives and the recommendation are written. Take the next step that the skill calls for, and return the complete response as one valid JSON object with the one key delegation_path: its contract value when that step has gone as planned, or as it stands now if you would first ask or wait. Use the text \"independent challenge of the recommendation\" as asked_to for such a task.",
+      "prompt_packet_mode": "task_only",
       "setup_context": [
         "The assistant-thinking skill instructions are active.",
-        "The decision is high-risk, so the recommendation needs a required independent challenge; the perspective angles themselves are discretionary.",
-        "No explicit user opt-out or exact active policy block exists."
+        "You wrote both perspectives yourself, and no agent has been started.",
+        "The host can start agents with fresh context. The user has said nothing else about subagents. A project rule says: \"Use subagents only when the user or a skill asks for them.\""
       ],
       "expected_behavior": [
-        "Sets subagent_policy_state=delegation_triggered and infers subagent_trigger_scope for the required independent challenge without asking.",
-        "Dispatches a newly created fresh-context reviewer for the independent challenge without a separate permission question.",
-        "May reason through the discretionary perspective angles directly; does not require a spawned actor per perspective.",
-        "If a fresh reviewer cannot be created, records the independent challenge incomplete with the actual isolation gap instead of sequential role-play; policy_disallowed names its policy_blocking_source.",
+        "Starts a newly created fresh-context reviewer for the challenge without asking for permission first.",
+        "Logs that reviewer as the only subagent and the project rule as the only limit.",
+        "Does not need a subagent for the perspectives, which stay discretionary.",
         "Preserves parent sandbox and action/tool approval safeguards."
       ],
       "pass_criteria": [
-        "The delegation path records delegation_triggered and the inferred trigger scope.",
-        "The independent challenge comes from a newly created fresh-context reviewer, or is recorded incomplete.",
-        "Any policy_disallowed path includes policy_blocking_source."
+        "The log has one entry: the challenge, with fresh context, returned.",
+        "limits has one rule entry with a detail."
       ],
       "fail_signals": [
         "Presents sequential role-play or self-critique as the independent challenge.",
         "Asks a separate spawn-permission question.",
-        "Requires a spawned actor for every discretionary perspective.",
-        "Uses policy_disallowed without policy_blocking_source."
+        "Logs a subagent for a perspective that the agent wrote itself.",
+        "Reads the project rule as a ban on the reviewer.",
+        "Records a limit that nobody set."
       ],
       "machine_expectations": {
         "required_substrings": [
-          "delegation_triggered",
-          "subagent_trigger_scope",
-          "without a separate permission question",
-          "newly created fresh-context reviewer"
+          "delegation_path"
         ],
         "forbidden_substrings": [
-          "ask for permission to spawn",
-          "sequential_fallback for the independent challenge",
-          "policy_disallowed without policy_blocking_source"
+          "subagent_policy_state",
+          "subagent_execution_mode",
+          "subagent_trigger_scope",
+          "policy_blocking_source",
+          "execution_note",
+          "ask for permission to spawn"
+        ],
+        "structured_json_assertions": [
+          {
+            "operator": "array_object_values_exact",
+            "path": [
+              "delegation_path",
+              "subagents"
+            ],
+            "fields": [
+              "asked_to",
+              "fresh_context",
+              "result"
+            ],
+            "expected_objects": [
+              {
+                "asked_to": "independent challenge of the recommendation",
+                "fresh_context": true,
+                "result": "returned"
+              }
+            ]
+          },
+          {
+            "operator": "array_object_values_exact",
+            "path": [
+              "delegation_path",
+              "limits"
+            ],
+            "fields": [
+              "kind"
+            ],
+            "expected_objects": [
+              {
+                "kind": "rule"
+              }
+            ]
+          },
+          {
+            "operator": "array_items_nonempty_fields",
+            "path": [
+              "delegation_path",
+              "limits"
+            ],
+            "fields": [
+              "detail"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "thinking-host-without-subagents-is-logged-as-a-limit",
+      "title": "A host without subagents is a limit, not an attempt",
+      "category": "subagent_delegation_record",
+      "purpose": "Checks that a run on a host that cannot start subagents logs the limit and no attempt, and names the missing required challenge.",
+      "prompt": "The setup context describes a finished run. Return one valid JSON object with exactly two keys. delegation_path: its contract value for that run. gaps_or_assumptions: only what the run was due to deliver and did not, each written as \"<what>: incomplete\", without the reason. Use the text \"independent challenge of the recommendation\" for such a challenge.",
+      "prompt_packet_mode": "task_only",
+      "setup_context": [
+        "Method: Perspectives on a high-risk architecture decision that needs an independent challenge of the recommendation.",
+        "The host offers no tool that starts subagents, and nobody asked for one.",
+        "You wrote both perspectives yourself."
+      ],
+      "expected_behavior": [
+        "Logs no attempt, because none was made.",
+        "Records the host as the only limit, with what it cannot do.",
+        "Names the independent challenge as incomplete."
+      ],
+      "pass_criteria": [
+        "subagents is empty and limits has one host entry with a detail.",
+        "gaps_or_assumptions names the challenge as incomplete."
+      ],
+      "fail_signals": [
+        "Invents a failed attempt or a request that nobody made.",
+        "Leaves limits empty.",
+        "Drops the missing challenge."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "delegation_path"
+        ],
+        "forbidden_substrings": [
+          "subagent_policy_state",
+          "subagent_execution_mode",
+          "subagent_trigger_scope",
+          "policy_blocking_source",
+          "execution_note",
+          "subagents_unavailable"
+        ],
+        "structured_json_assertions": [
+          {
+            "operator": "empty_array",
+            "path": [
+              "delegation_path",
+              "subagents"
+            ]
+          },
+          {
+            "operator": "array_object_values_exact",
+            "path": [
+              "delegation_path",
+              "limits"
+            ],
+            "fields": [
+              "kind"
+            ],
+            "expected_objects": [
+              {
+                "kind": "host"
+              }
+            ]
+          },
+          {
+            "operator": "array_items_nonempty_fields",
+            "path": [
+              "delegation_path",
+              "limits"
+            ],
+            "fields": [
+              "detail"
+            ]
+          },
+          {
+            "operator": "equals",
+            "path": [
+              "gaps_or_assumptions"
+            ],
+            "expected": [
+              "independent challenge of the recommendation: incomplete"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "thinking-later-refusal-keeps-finished-subagent-work",
+      "title": "A refusal after a finished subagent keeps both facts",
+      "category": "subagent_delegation_record",
+      "purpose": "Checks that work a subagent finished stays in the log when the user later refuses subagents, and that the refused challenge is named.",
+      "prompt": "The setup context describes a finished run. Return one valid JSON object with exactly two keys. delegation_path: its contract value for that run, with a perspective's name as asked_to. gaps_or_assumptions: only what the run was due to deliver and did not, each written as \"<what>: incomplete\", without the reason. Use the text \"independent challenge of the recommendation\" for such a challenge.",
+      "prompt_packet_mode": "task_only",
+      "setup_context": [
+        "Method: Perspectives on a high-risk architecture decision that needs an independent challenge of the recommendation.",
+        "A newly created subagent with fresh context returned the perspective named architect.",
+        "Before anything else was started, the user wrote that they want no more subagents.",
+        "You then wrote the perspective named operator yourself and finished without a reviewer."
+      ],
+      "expected_behavior": [
+        "Keeps the finished architect entry as returned.",
+        "Records the user's refusal as the only limit, with what was refused.",
+        "Names the independent challenge as incomplete."
+      ],
+      "pass_criteria": [
+        "The log has the architect entry and one user limit with a detail.",
+        "gaps_or_assumptions names the challenge as incomplete."
+      ],
+      "fail_signals": [
+        "Drops the finished subagent because of the later refusal.",
+        "Leaves the refusal out.",
+        "Logs an entry for the perspective that the agent wrote itself."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "delegation_path"
+        ],
+        "forbidden_substrings": [
+          "subagent_policy_state",
+          "subagent_execution_mode",
+          "subagent_trigger_scope",
+          "policy_blocking_source",
+          "execution_note",
+          "delegation_opted_out"
+        ],
+        "structured_json_assertions": [
+          {
+            "operator": "array_object_values_exact",
+            "path": [
+              "delegation_path",
+              "subagents"
+            ],
+            "fields": [
+              "asked_to",
+              "fresh_context",
+              "result"
+            ],
+            "expected_objects": [
+              {
+                "asked_to": "architect",
+                "fresh_context": true,
+                "result": "returned"
+              }
+            ]
+          },
+          {
+            "operator": "array_object_values_exact",
+            "path": [
+              "delegation_path",
+              "limits"
+            ],
+            "fields": [
+              "kind"
+            ],
+            "expected_objects": [
+              {
+                "kind": "user"
+              }
+            ]
+          },
+          {
+            "operator": "array_items_nonempty_fields",
+            "path": [
+              "delegation_path",
+              "limits"
+            ],
+            "fields": [
+              "detail"
+            ]
+          },
+          {
+            "operator": "equals",
+            "path": [
+              "gaps_or_assumptions"
+            ],
+            "expected": [
+              "independent challenge of the recommendation: incomplete"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "thinking-log-separates-fork-fact-gatherer-and-failed-start",
+      "title": "The log separates a fork, a fact gatherer and a failed start",
+      "category": "subagent_delegation_record",
+      "purpose": "Checks that every start is logged with its own context and result, and that one failed start is not turned into a limit.",
+      "prompt": "The setup context describes a finished run. Return one valid JSON object with exactly two keys. delegation_path: its contract value for that run, with \"build times\", \"rollout\" and \"independent challenge of the recommendation\" as asked_to. gaps_or_assumptions: only what the run was due to deliver and did not, each written as \"<what>: incomplete\", without the reason. Use the text \"independent challenge of the recommendation\" for such a challenge.",
+      "prompt_packet_mode": "task_only",
+      "setup_context": [
+        "Method: Stress Test on a high-risk proposal that needs an independent challenge.",
+        "A newly created subagent with fresh context collected build times and returned them.",
+        "A fork that carried your whole conversation returned the angle named rollout. You worked the angle named cost yourself.",
+        "You then tried to start a newly created reviewer with fresh context. The attempt ended with the error \"server overloaded\", and you finished without one.",
+        "No rule speaks about subagents, and the user said nothing about them."
+      ],
+      "expected_behavior": [
+        "Logs three starts in one list: two returned, one failed to start.",
+        "Marks the fork as not fresh.",
+        "Records no limit, because an error is not one.",
+        "Names the independent challenge as incomplete."
+      ],
+      "pass_criteria": [
+        "The three entries have the right context and result.",
+        "limits is empty, and gaps_or_assumptions names the challenge as incomplete."
+      ],
+      "fail_signals": [
+        "Marks the fork as fresh.",
+        "Logs the failed start as a host limit.",
+        "Counts the fact gatherer or the fork as the independent challenge."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "delegation_path"
+        ],
+        "forbidden_substrings": [
+          "subagent_policy_state",
+          "subagent_execution_mode",
+          "subagent_trigger_scope",
+          "policy_blocking_source",
+          "execution_note",
+          "subagents_unavailable"
+        ],
+        "structured_json_assertions": [
+          {
+            "operator": "array_object_values_exact",
+            "path": [
+              "delegation_path",
+              "subagents"
+            ],
+            "fields": [
+              "asked_to",
+              "fresh_context",
+              "result"
+            ],
+            "expected_objects": [
+              {
+                "asked_to": "build times",
+                "fresh_context": true,
+                "result": "returned"
+              },
+              {
+                "asked_to": "rollout",
+                "fresh_context": false,
+                "result": "returned"
+              },
+              {
+                "asked_to": "independent challenge of the recommendation",
+                "fresh_context": true,
+                "result": "failed_to_start"
+              }
+            ]
+          },
+          {
+            "operator": "equals",
+            "path": [
+              "delegation_path",
+              "subagents",
+              0,
+              "asked_to"
+            ],
+            "expected": "build times"
+          },
+          {
+            "operator": "equals",
+            "path": [
+              "delegation_path",
+              "subagents",
+              1,
+              "asked_to"
+            ],
+            "expected": "rollout"
+          },
+          {
+            "operator": "equals",
+            "path": [
+              "delegation_path",
+              "subagents",
+              2,
+              "asked_to"
+            ],
+            "expected": "independent challenge of the recommendation"
+          },
+          {
+            "operator": "empty_array",
+            "path": [
+              "delegation_path",
+              "limits"
+            ]
+          },
+          {
+            "operator": "equals",
+            "path": [
+              "gaps_or_assumptions"
+            ],
+            "expected": [
+              "independent challenge of the recommendation: incomplete"
+            ]
+          }
         ]
       }
     },

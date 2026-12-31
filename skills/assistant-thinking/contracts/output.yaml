@@ -1,6 +1,6 @@
 # Applies to integrated calls and explicitly requested supported structured output.
 # Ordinary conversation follows SKILL.md without this serialized envelope.
-schema_version: "6.0"
+schema_version: "7.0"
 contract: output
 skill: assistant-thinking
 
@@ -58,32 +58,43 @@ artifacts:
   - name: delegation_path
     type: object
     required: conditional
-    condition: "tool_used in [perspectives, stress_test]"
-    description: "How independent roles or attack angles were executed"
-    validation: "States subagent_policy_state, subagent_execution_mode, trigger scope when relevant, conditional policy_blocking_source, and whether roles/angles were delegated, worked directly by choice (not_applicable) or run sequentially in fallback; sequential fallback only for discretionary perspectives; a required independent challenge is delegated or recorded incomplete"
-    on_fail: "Record delegated execution, discretionary direct work (not_applicable), discretionary sequential fallback, or an incomplete required independent challenge before presenting synthesis; do not imply subagents were used when delegation was not triggered or they were unavailable"
+    condition: "tool_used in [perspectives, stress_test], or this run tried to start a subagent, or the user, an applicable project instruction or the calling workflow asked at any time for an independent challenge; a challenge that only this skill calls for does not count here"
+    description: "A log of the subagents that this run started or tried to start, and of the limits on starting them. Reasoning that no entry returned, and that the analysis does not credit to another source, is the work of the agent running this skill."
+    validation: "It states what happened. It does not say whether a subagent should have been started; gate A3 checks that."
+    on_fail: "Add the missing entry or correct the entry that does not match what happened."
     object_fields:
-      - name: subagent_policy_state
-        type: enum
+      - name: subagents
+        type: object[]
         required: true
-        enum_values: [not_required, delegation_triggered, delegation_opted_out, subagents_unavailable, policy_disallowed]
-      - name: subagent_execution_mode
-        type: enum
+        validation: "A subagent is any separate agent or model session that this run gave a task to directly, whatever tool started it; helpers that it starts itself are not listed. One entry for each attempt to start one and for each new task given to one that already ran, in the order in which they happened, whatever the task was. Empty when there was none."
+        object_fields:
+          - name: asked_to
+            type: string
+            required: true
+            validation: "The task it was given: the perspective or angle by name, the facts to gather, or the independent challenge and of what. A perspective or angle keeps its own name, also when it argues against the proposal. When only a part of the task was done, say which part; objections to only one point still answer the whole task."
+          - name: fresh_context
+            type: boolean
+            required: true
+            validation: "true when it was started as a new agent without this session's conversation; false for a fork and for a new task given to an agent that already ran. For an attempt that failed, what the attempt asked for."
+          - name: result
+            type: enum
+            required: true
+            enum_values: [returned, no_answer, not_returned, failed_to_start]
+            validation: "Its state when the analysis ended. returned: it answered its task, in whole or in part, whether or not the analysis agreed with it or used it, and even if it was stopped later; a report that there is nothing to find is an answer. no_answer: it began and ended without an answer, by itself or through an error. not_returned: it had not answered and was still waiting or running, or this run or the user had stopped it. failed_to_start: the attempt gave an error or was refused before the agent began; an attempt of which this run saw only an error counts here."
+      - name: limits
+        type: object[]
         required: true
-        enum_values: [delegated, sequential_fallback, not_applicable]
-      - name: subagent_trigger_scope
-        type: string[]
-        required: true
-        validation: "Non-empty when delegation is relevant; records direct-user, applicable-AGENTS.md, or active-skill provenance and covered roles or attack angles."
-      - name: policy_blocking_source
-        type: string
-        required: conditional
-        condition: "subagent_policy_state == policy_disallowed"
-        validation: "Non-empty exact active blocking rule that confirms no applicable user, AGENTS, or skill exception permits delegation"
-      - name: execution_note
-        type: string
-        required: true
-        validation: "Names whether roles/angles were delegated, worked directly or run sequentially, with the reason"
+        validation: "One entry for each kind of limit that was in force at any time in the run, even if it stopped nothing, so an entry does not say why no subagent was started. Empty when none was in force."
+        object_fields:
+          - name: kind
+            type: enum
+            required: true
+            enum_values: [user, rule, host]
+            validation: "user: in this conversation, a permission prompt included, the user declined or limited subagents, a reviewer or the independent challenge, or took back their own request for one; dropping a perspective or angle, even one meant for a subagent, or stopping a subagent that runs, is not a limit. rule: an instruction, setting or permission other than the user's word in this conversation forbids subagents, or allows them only under a condition or up to a number, whether or not that mattered in this run, for example an instruction file, a policy, a hook, an automatic refusal or the brief of the agent that started this one. Text that says when to use them and forbids nothing, advice that leaves the choice open, and the Assistant Framework's own texts, such as this skill and the framework's instruction block, are not limits. host: the host, or the tools that this agent was given, cannot start subagents, or a number limit of the host was reached; a start that failed for another reason is not a limit."
+          - name: detail
+            type: string
+            required: true
+            validation: "Non-empty: what was declined or limited, the rule, or what cannot be started and how this run knows it; and since when or until when, if it did not hold for the whole run."
 
   - name: decision_artifacts
     type: object
@@ -132,8 +143,8 @@ artifacts:
         required: conditional
         condition: "architecture_design_mode == review_intensive"
         description: "Independent challenge or validation that changes, confirms, or bounds the selected Pack design"
-        validation: "All fields are required so review-intensive challenge evidence is traceable and cannot be reduced to a conclusion."
-        on_fail: "Return to the independent challenge and record every required field before merging the Pack update."
+        validation: "All fields are required so review-intensive challenge evidence is traceable and cannot be reduced to a conclusion. When gate A3 leaves the challenge incomplete, each field says that it is incomplete and why, beside anything that did return, and material_questions_or_invalidators lists the missing challenge."
+        on_fail: "Return to the independent challenge, or record it as incomplete, and fill every required field before merging the Pack update; never fill challenge_ref or dissent_or_validation from the running agent's own reasoning."
         object_fields:
           - name: challenge_ref
             type: string

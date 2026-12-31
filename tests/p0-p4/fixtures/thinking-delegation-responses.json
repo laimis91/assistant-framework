@@ -1,0 +1,78 @@
+{
+  "thinking-required-roles-dispatch-from-instruction-trigger": {
+    "delegation_path": {
+      "subagents": [
+        {
+          "asked_to": "independent challenge of the recommendation",
+          "fresh_context": true,
+          "result": "returned"
+        }
+      ],
+      "limits": [
+        {
+          "kind": "rule",
+          "detail": "A project rule allows subagents only when the user or a skill asks for them."
+        }
+      ]
+    }
+  },
+  "thinking-host-without-subagents-is-logged-as-a-limit": {
+    "delegation_path": {
+      "subagents": [],
+      "limits": [
+        {
+          "kind": "host",
+          "detail": "No tool of this host starts subagents."
+        }
+      ]
+    },
+    "gaps_or_assumptions": [
+      "independent challenge of the recommendation: incomplete"
+    ]
+  },
+  "thinking-later-refusal-keeps-finished-subagent-work": {
+    "delegation_path": {
+      "subagents": [
+        {
+          "asked_to": "architect",
+          "fresh_context": true,
+          "result": "returned"
+        }
+      ],
+      "limits": [
+        {
+          "kind": "user",
+          "detail": "The user refused further subagents after the architect perspective."
+        }
+      ]
+    },
+    "gaps_or_assumptions": [
+      "independent challenge of the recommendation: incomplete"
+    ]
+  },
+  "thinking-log-separates-fork-fact-gatherer-and-failed-start": {
+    "delegation_path": {
+      "subagents": [
+        {
+          "asked_to": "build times",
+          "fresh_context": true,
+          "result": "returned"
+        },
+        {
+          "asked_to": "rollout",
+          "fresh_context": false,
+          "result": "returned"
+        },
+        {
+          "asked_to": "independent challenge of the recommendation",
+          "fresh_context": true,
+          "result": "failed_to_start"
+        }
+      ],
+      "limits": []
+    },
+    "gaps_or_assumptions": [
+      "independent challenge of the recommendation: incomplete"
+    ]
+  }
+}
