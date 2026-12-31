@@ -55,7 +55,7 @@ Disagree on: [tensions and why]
 Recommendation: [best path given tradeoffs]
 Risk to watch: [the tension most likely to bite us later]
 Delegation path: [each subagent started or tried: its task, whether it had fresh context, and its result; and any limit on starting them; or none]
-Independent challenge: [at high stakes or on request: the reviewer's main objection and what it changed; or missing, with the reason; leave this line out when no challenge was needed]
+Independent challenge: [at high stakes or on request: the reviewer's main objection and what it changed; or missing or only partly done, with the reason; leave this line out when no challenge was needed]
 Architecture Pack update: [freshness; facts/assumptions or question; type-ledger implication; quality workload/budget/measurement/failure implication]
 ```
 

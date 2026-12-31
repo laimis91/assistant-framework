@@ -134,8 +134,14 @@
       "dissenting view"
     ]
   },
-  "thinking-high-stakes-answer-names-the-missing-challenge": {
-    "answer": "Take option two, but copy the data with the database's own replication instead of writing to both databases from the application. Deleting the old cluster right after your first move of this kind leaves no way back. Confirm first that the old contract can be extended.",
-    "review_status": "Nobody independent has reviewed this. A decision that is this hard to undo needs a fresh reviewer to challenge it, and I have no way to start one here."
+  "thinking-high-stakes-alone-need-a-challenge": {
+    "gaps_or_assumptions": [
+      "run 1: independent challenge of the recommendation: incomplete"
+    ],
+    "evidence_or_observations": [
+      "Run 1: deleting the old customer database cannot be undone, so a fresh reviewer was due, and the host cannot start one.",
+      "Run 2: the formatter can be swapped in ten minutes.",
+      "Run 3: high stakes require a challenge only in Perspectives and Stress Test."
+    ]
   }
 }

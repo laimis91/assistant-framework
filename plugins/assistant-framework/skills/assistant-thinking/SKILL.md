@@ -35,14 +35,15 @@ execution may help.
 
 **High stakes need an independent challenge.** In every Perspectives or Stress Test
 run at high stakes, a reviewer challenges the whole recommendation or proposal, or all
-angles of a stress test, even when nobody asked for that, or only for a challenge of
+angles of a stress test, even when nobody asked for one, or someone asked only about
 one part. Stakes are high when a wrong choice would be hard or costly to undo, or
 could seriously harm people, money, data or security; what the user or the caller says
 about the stakes comes first. In any other run a challenge is needed only when the
 user, a project instruction or the calling workflow asks for one, and it covers what
 they asked for; `architecture_design_mode=review_intensive` always asks for one. The
-answer gives the reviewer's main objection and what it changed; when a needed
-challenge did not come back, it says so, with the reason.
+answer gives the reviewer's main objection, or says that there was none, and what it
+changed. When a needed challenge did not come back, or covered only a part, the answer
+says so, with the reason.
 
 The challenge, like any independent acceptance judgment, comes from a newly created
 reviewer with fresh context; sequential role-play is not independent evidence. An
