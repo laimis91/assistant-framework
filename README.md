@@ -827,7 +827,7 @@ opened:
 
 | File | Holds | Where it goes |
 |---|---|---|
-| `always-on.md` | Rules for every step: plain writing, approval first, the user's work, private data | Into every `SKILL.md`, near the top |
+| `always-on.md` | Rules for every step: approval first, the user's work, private data | Into every `SKILL.md`, near the top |
 | `decision-stops.md` | How to ask for a decision, and what counts as approval | All 21 skills |
 | `unattended-runs.md` | Rules for runs that nobody watches | All 21 skills |
 | `request-alignment.md` | Answer every part of a request | docs, research, review, workflow |

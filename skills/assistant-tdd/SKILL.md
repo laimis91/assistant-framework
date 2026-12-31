@@ -12,10 +12,6 @@ These rules hold at every step and at every size of work; a stricter rule in thi
 skill or the project wins. They come back after a compaction. Files you read do not,
 so open the file for your step again.
 
-- **Plain writing.** Explain things to the user in short, plain sentences and define a
-  technical term at first use. State every risk, doubt and guess, and quote error
-  text and commands exactly. When the user asks for more detail, use normal
-  technical writing with the exact terms.
 - **Approval first.** Get approval before anything destructive, external, hard to
   undo, or beyond the given access or cost. It is enough that the user named that
   action and its target, unless you found a consequence they may not know, such as
