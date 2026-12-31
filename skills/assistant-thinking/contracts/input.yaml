@@ -1,6 +1,6 @@
 # Applies to integrated calls and explicitly requested supported structured output.
 # Ordinary conversation follows SKILL.md without this serialized envelope.
-schema_version: "6.0"
+schema_version: "7.0"
 contract: input
 skill: assistant-thinking
 
@@ -25,42 +25,6 @@ fields:
     description: "Determines depth of analysis — higher stakes get deeper treatment"
     enum_values: [low, medium, high]
     on_missing: infer
-
-  - name: subagent_policy_state
-    type: enum
-    required: false
-    enum_values: [not_required, delegation_triggered, delegation_opted_out, subagents_unavailable, policy_disallowed]
-    description: "Whether applicable instructions trigger independent perspective/stress-test subagents or require evidenced fallback"
-    validation: "Must be resolved before spawning subagents for perspectives or high-stakes stress tests"
-    default: not_required
-    on_missing: infer
-    infer_from: "Use delegation_triggered when a direct user request or applicable AGENTS.md or active skill instruction covers the required roles; infer scope without asking. Use delegation_opted_out when the user explicitly declines; use subagents_unavailable only after a real spawn failure or supported configuration proof; use policy_disallowed only when an exact active blocking rule confirms no applicable trigger exception; use not_required when the selected thinking tool does not need subagents."
-
-  - name: subagent_execution_mode
-    type: enum
-    required: false
-    enum_values: [delegated, sequential_fallback, not_applicable]
-    description: "Whether independent roles are executed by subagents, sequentially in the main session as a fallback, or not needed because the main session works directly"
-    validation: "delegated requires subagent_policy_state=delegation_triggered; for discretionary perspective execution only, sequential_fallback requires delegation_opted_out, subagents_unavailable after a real spawn failure or supported configuration proof, or policy_disallowed with policy_blocking_source. A required independent challenge never uses sequential_fallback: it is delegated to a newly created fresh-context reviewer or recorded incomplete."
-    default: not_applicable
-    on_missing: infer
-    infer_from: "Thinking execution delegation is optional at every scope; formal independent challenge follows fresh-review isolation. Use delegated only for actual spawned actors. Use sequential_fallback only for discretionary perspectives with delegation_opted_out, subagents_unavailable after a real spawn failure or supported configuration proof, or policy_disallowed with policy_blocking_source; never for a required independent challenge, which is delegated or recorded incomplete. Use not_applicable for tools that do not use independent subagents and for discretionary perspectives or stress-test angles worked directly by choice."
-
-  - name: subagent_trigger_scope
-    type: string[]
-    required: false
-    description: "Direct-user, applicable-AGENTS.md, or active-skill provenance plus covered perspective roles or stress-test angles"
-    validation: "Non-empty when delegation is relevant and inferred without asking; empty only when subagent_policy_state=not_required."
-    default: []
-    on_missing: infer
-
-  - name: policy_blocking_source
-    type: string
-    required: conditional
-    condition: "subagent_policy_state == policy_disallowed"
-    description: "Exact active rule that blocks spawning after confirming no applicable user, AGENTS, or skill exception"
-    validation: "Non-empty; a conditional rule that defers spawning unless the user or applicable AGENTS/skill asks does not make policy_disallowed when the active tool requires subagents."
-    on_missing: fail
 
   - name: existing_position
     type: string

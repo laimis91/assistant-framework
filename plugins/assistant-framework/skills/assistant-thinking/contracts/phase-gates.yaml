@@ -1,6 +1,6 @@
 # Applies to integrated calls and explicitly requested supported structured output.
 # Ordinary conversation follows SKILL.md without this serialized envelope.
-schema_version: "6.0"
+schema_version: "7.0"
 contract: phase-gates
 skill: assistant-thinking
 
@@ -27,15 +27,15 @@ gates:
         check: "Analysis depth matches the stakes level (low/medium/high)"
         on_fail: "Deepen the analysis for high-stakes problems or simplify for low-stakes"
       - id: A3
-        check: "Independent high-risk challenge uses a newly created fresh-context reviewer: every required independent challenge has that reviewer identity or is recorded incomplete; sequential role-play is not independent evidence, and no sequential_fallback perspective is recorded as independent evidence."
-        on_fail: "Dispatch a newly created fresh-context reviewer for the required independent challenge, or record the challenge incomplete with the actual isolation cause; relabel sequential perspectives as discretionary non-independent analysis. Preserve authority and safeguards."
+        check: "When the user, an applicable project instruction, the calling workflow or SKILL.md required an independent challenge, delegation_path entries with fresh_context=true and result=returned cover what was to be challenged: when nothing narrower was named, the whole recommendation or proposal, or all angles of a stress test. What counts is the task that the reviewer was given and finished, not how many points it objected to. A request for subagents alone requires no challenge. The user can take back only their own request for a challenge; declining subagents does not do that. A change made in answer to the challenge needs no new one. A fresh independent review that the caller handed in, and that the analysis names, covers it too; an agent that was itself newly created to give the challenge needs no other, because its own work is that challenge. Otherwise gaps_or_assumptions names the challenge as incomplete, with the reason. The own work of any other agent running this skill, sequential role-play included, is never presented as independent."
+        on_fail: "Wait for a challenge that is still running, or try to start a newly created fresh-context reviewer, unless the user, a rule or the host prevents it. A rule that allows subagents only on request does not prevent a challenge that was required by someone whose request the rule accepts; when it accepts a skill's request, every required challenge meets that condition. Any other limit in the rule, such as a number, still holds. If no challenge returns, name the challenge as incomplete with the actual reason. Present the running agent's own work as non-independent analysis, unless it was itself newly created to give the challenge. Preserve authority and safeguards."
 
       - id: A4
         check: "When architecture_design_mode is not_applicable no Architecture Decision Pack is manufactured; otherwise the analysis checks the supplied Pack's freshness, material questions, design-pressure checks, semantic type/primitive-exception boundaries, and quality-scenario evidence."
         on_fail: "Use the carried Pack as the decision record, ask or record every material unknown, check control/early exit, ownership/disposal, resource envelope, extension registration, and representative path as applicable, and require workload/budget/measurement/failure evidence before accepting a memory, performance, or extensibility claim."
       - id: A5
-        check: "When architecture_design_mode=review_intensive, the Architecture Pack update contains independent_challenge_evidence with challenge_ref, dissent_or_validation, resolution, and selected_design_impact."
-        on_fail: "Return to the independent challenge and record all four evidence fields before synthesis."
+        check: "When architecture_design_mode=review_intensive and gate A3 finds the challenge covered, the Architecture Pack update contains independent_challenge_evidence with challenge_ref, dissent_or_validation, resolution, and selected_design_impact. When gate A3 leaves the challenge incomplete, the update leaves independent_challenge_evidence out, and material_questions_or_invalidators lists the missing challenge, with the reason and anything that did return."
+        on_fail: "Return to the independent challenge and record all four evidence fields before synthesis, or leave them out and list the missing challenge. Never fill them from the running agent's own reasoning, unless that agent was itself newly created to give the challenge."
       - id: A6
         check: "For Deep Think in existing-system feature preparation, every surfaced candidate concern or criterion remains unpromoted with candidate_only or requires_feature_preparation_evidence and is not promoted to a requirement or Product question unless its nested triple matches exactly one admissible input feature_preparation_evidence_bindings entry."
         condition: "tool == deep_think and existing-system feature preparation is in scope"
@@ -65,9 +65,9 @@ invariants:
     scope: all_phases
     on_fail: "Identify and articulate the strongest counter-argument to the recommendation"
   - id: INV3
-    check: "The analysis never claims subagents were used unless subagent_execution_mode=delegated"
+    check: "The analysis never claims that a subagent did work that no delegation_path entry returned, and names in gaps_or_assumptions a request for a subagent that was neither met nor taken back. A user who later declines subagents takes back their own open request for them, but not one for an independent challenge (gate A3)."
     scope: all_phases
-    on_fail: "Correct the synthesis to distinguish delegated execution from direct work or sequential fallback"
+    on_fail: "Correct the synthesis, and the log when it is wrong, to match what happened, and name an unmet request."
   - id: INV4
     check: "Thinking output never replaces a workflow Architecture Decision Pack with generic advice or a permanent architect/memory role"
     scope: all_phases

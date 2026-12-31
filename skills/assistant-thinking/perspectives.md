@@ -54,7 +54,7 @@ Agree on: [convergent points]
 Disagree on: [tensions and why]
 Recommendation: [best path given tradeoffs]
 Risk to watch: [the tension most likely to bite us later]
-Delegation path: [not_applicable when worked directly by choice, delegated, or sequential_fallback for discretionary non-independent perspectives only, + policy state]
+Delegation path: [each subagent started or tried: its task, whether it had fresh context, and its result; and any limit on starting them; or none]
 Architecture Pack update: [freshness; facts/assumptions or question; type-ledger implication; quality workload/budget/measurement/failure implication]
 ```
 

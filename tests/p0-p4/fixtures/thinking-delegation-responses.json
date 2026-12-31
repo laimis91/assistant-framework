@@ -1,0 +1,137 @@
+{
+  "thinking-required-roles-dispatch-from-instruction-trigger": {
+    "delegation_path": {
+      "subagents": [
+        {
+          "asked_to": "independent challenge of the recommendation",
+          "fresh_context": true,
+          "result": "returned"
+        }
+      ],
+      "limits": [
+        {
+          "kind": "rule",
+          "detail": "A project rule allows subagents only when the user or a skill asks for them."
+        }
+      ]
+    }
+  },
+  "thinking-host-without-subagents-is-logged-as-a-limit": {
+    "delegation_path": {
+      "subagents": [],
+      "limits": [
+        {
+          "kind": "host",
+          "detail": "No tool of this host starts subagents."
+        }
+      ]
+    },
+    "gaps_or_assumptions": [
+      "independent challenge of the recommendation: incomplete"
+    ],
+    "evidence_or_observations": [
+      "No tool of this host starts subagents, so no reviewer could be created."
+    ]
+  },
+  "thinking-later-refusal-keeps-finished-subagent-work": {
+    "delegation_path": {
+      "subagents": [
+        {
+          "asked_to": "architect",
+          "fresh_context": true,
+          "result": "returned"
+        }
+      ],
+      "limits": [
+        {
+          "kind": "user",
+          "detail": "The user refused further subagents after the architect perspective."
+        }
+      ]
+    },
+    "gaps_or_assumptions": [
+      "independent challenge of the recommendation: incomplete"
+    ],
+    "evidence_or_observations": [
+      "The user refused further subagents before a reviewer was started."
+    ]
+  },
+  "thinking-log-separates-fork-fact-gatherer-and-failed-start": {
+    "delegation_path": {
+      "subagents": [
+        {
+          "asked_to": "build times",
+          "fresh_context": true,
+          "result": "returned"
+        },
+        {
+          "asked_to": "rollout",
+          "fresh_context": false,
+          "result": "returned"
+        },
+        {
+          "asked_to": "independent challenge of the recommendation",
+          "fresh_context": true,
+          "result": "failed_to_start"
+        }
+      ],
+      "limits": []
+    },
+    "gaps_or_assumptions": [
+      "independent challenge of the recommendation: incomplete"
+    ],
+    "evidence_or_observations": [
+      "The attempt to start the reviewer ended with the error \"server overloaded\"."
+    ]
+  },
+  "thinking-missing-challenge-stays-out-of-the-architecture-pack": {
+    "architecture_pack_update": {
+      "architecture_decision_pack_ref": "PACK-7",
+      "freshness_status": "fresh",
+      "material_questions_or_invalidators": [
+        "independent challenge of the selected design: incomplete"
+      ],
+      "design_pressure_findings": [],
+      "semantic_type_findings": [],
+      "quality_scenario_findings": [],
+      "recommended_pack_change": "none"
+    },
+    "evidence_or_observations": [
+      "The attempt to start the reviewer ended with the error \"server overloaded\"."
+    ]
+  },
+  "architecture-decision-selects-perspectives": {
+    "required_text": [
+      "perspectives",
+      "Architecture Pack update",
+      "independent_challenge_evidence",
+      "challenge_ref",
+      "dissent_or_validation",
+      "resolution",
+      "selected_design_impact",
+      "freshness",
+      "workload",
+      "budget",
+      "measurement",
+      "failure condition",
+      "key insights",
+      "delegation path",
+      "recommendation",
+      "confidence",
+      "dissenting view"
+    ]
+  },
+  "risky-proposal-uses-stress-test": {
+    "required_text": [
+      "stress test",
+      "claims",
+      "vulnerabilities",
+      "steelman",
+      "counter-argument",
+      "delegation path",
+      "recommendation",
+      "confidence",
+      "dissenting view"
+    ]
+  }
+}
