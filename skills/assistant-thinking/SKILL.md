@@ -42,13 +42,13 @@ about the stakes comes first. In any other run a challenge is needed only when t
 user, a project instruction or the calling workflow asks for one, and it covers what
 they asked for; `architecture_design_mode=review_intensive` always asks for one. The
 answer gives the reviewer's main objection, or says that there was none, and what it
-changed. When a needed challenge did not come back, or the reviewer was given or
-finished only a part, the answer says so, with the reason; objections to only one point
-still answer the whole task.
+changed. When a needed challenge did not come back, or a part of it was never given to a
+reviewer or not finished, the answer says so, with the reason; a reviewer who objects to
+only one point has still answered the whole task.
 
 The challenge, like any independent acceptance judgment, comes from a newly created
 reviewer with fresh context; sequential role-play is not independent evidence. An
-agent that another run or a workflow started to give the challenge needs no other,
+agent that another agent or a workflow started to give the challenge needs no other,
 because its own work is that challenge. One that they started for a perspective or an
 angle needs none either, unless its brief asks for one. Start no subagent that the
 user, a rule or the host has ruled out. Preserve sandbox, approvals, external-write,
