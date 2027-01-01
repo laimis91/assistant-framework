@@ -525,8 +525,16 @@ PROJECT_AGENTS_FILE="$REPO_ROOT/AGENTS.md"
 GLOBAL_INSTRUCTIONS_FILE="$REPO_ROOT/docs/instruction-block.md"
 [[ -f "$PLUGIN_SKILL_DIR/SKILL.md" ]] \
     || die "Plugin copy of $SKILL lacks SKILL.md; run tools/skills/sync-plugin.py --apply. Context inventory was not emitted."
+# Every file that sync-plugin.py ships (its EXCLUDED_NAMES are left out here too). Plain
+# find, sort and cat, because the eval runner calls this with few commands on the PATH.
+shipped_contents() {
+    cd "$1"
+    find . \( -name evals -o -name .DS_Store -o -name __pycache__ \) -prune -o -type f -print | sort \
+        | while IFS= read -r shipped_file; do printf '\n== %s\n' "$shipped_file"; cat "$shipped_file"; done
+    printf 'end\n'
+}
 if [[ -z "$SKILL_TREE" ]]; then
-    diff -rq -x evals -x .DS_Store -x __pycache__ "$SOURCE_SKILL_DIR" "$PLUGIN_SKILL_DIR" >/dev/null \
+    [[ "$(shipped_contents "$SOURCE_SKILL_DIR")" == "$(shipped_contents "$PLUGIN_SKILL_DIR")" ]] \
         || die "Plugin copy of $SKILL differs from skills/$SKILL; run tools/skills/sync-plugin.py --apply. Context inventory was not emitted."
     SOURCE_SKILL_DIR="$PLUGIN_SKILL_DIR"
 fi

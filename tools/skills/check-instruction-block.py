@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Fail when the text of docs/instruction-block.md changed but its version, table or README notice did not.
+"""Fail when the text of docs/instruction-block.md changed but its version, table or README notice did not,
+or when a changed block is listed under another framework version than the one in version.txt.
 
 People paste the block into their own files, so a change they are not told about never reaches them.
 The rule is R-IP-5 in docs/specs/instruction-placement.md.

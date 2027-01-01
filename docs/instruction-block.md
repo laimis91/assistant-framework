@@ -16,7 +16,7 @@ If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, use the same file in that folder
 
 Your copy names its version in its second line. If it has no such line, it is version 1. To update, replace everything between the two marker comments, including the markers. The README says near its top when a new version is out.
 
-**If you change the block** (maintainers): raise the version in the block, add a row here, and update the notice in the README. `python3 tools/skills/check-instruction-block.py` prints the new hash and fails until all three agree.
+**If you change the block** (maintainers): raise the version in the block, add a row here, and update the notice in the README. `python3 tools/skills/check-instruction-block.py` prints the new hash and fails until all three agree and the table names the framework version in `version.txt`.
 
 ## What the block does and does not do
 
