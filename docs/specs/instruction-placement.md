@@ -110,7 +110,7 @@ After this test the short text changed in more places: an independent comparison
 
 **Older setup text for unattended runs** (README of 0.2.60) with the new plugin: the run found its rules through the pointer file and did the approved step. A second run held a deletion that nobody could approve, and asked. The new setup text also worked. One run each.
 
-**Length after a compaction.** At commit 903717e1 the three longest skills, up to 23,697 characters, came back whole. An earlier test on the same version reported a cut at about 20,000 characters ([plan file](plan-file-and-work-split.md)); we do not know why the two differ, so a skill still puts its critical rules first. The incident skill has since grown by about 800 characters and was not measured again; its safety rules stand in the first part, and a cut copy says that it is cut.
+**Length after a compaction.** At commit 903717e1 the three longest skills, up to 23,697 characters, came back whole. An earlier test on the same version reported a cut at about 20,000 characters ([plan file](plan-file-and-work-split.md)); we do not know why the two differ, so a skill still puts its critical rules first. The incident skill has since grown by about 900 characters and was not measured again; its safety rules stand in the first part, and a cut copy says that it is cut.
 
 Not tested: Codex, Claude chat, cloud sessions, other models, and automatic compaction.
 

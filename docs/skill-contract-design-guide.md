@@ -70,7 +70,7 @@ place of a rule that a skill needs (R-MP-17, D-MP-18).
 Choose the shared file by when the rule is needed (R-IP-1 to R-IP-3 in
 `docs/specs/instruction-placement.md`). A rule for every step goes in
 `always-on.md`, whose text stands near the top of each `SKILL.md`, because
-Claude Code puts that text back after a compaction. A rule for one step goes in
+Claude Code normally puts that text back after a compaction. A rule for one step goes in
 the file for that step, and the skill's text says when to open it. A file under
 `references/` does not come back after a compaction, so never write "load this
 once at the start" for a rule that must hold later.

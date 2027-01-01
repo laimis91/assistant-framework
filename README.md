@@ -823,8 +823,8 @@ does not undo project work produced during testing.
 ### Common guidance and unmatched activities
 
 The rules that all skills share are written once, in `tools/progress/`. When a
-rule is needed decides which file holds it, because Claude Code puts the top of
-a skill back after it shortens a long conversation, but not the files a skill
+rule is needed decides which file holds it, because Claude Code normally puts the
+top of a skill back after it shortens a long conversation, but not the files a skill
 opened:
 
 | File | Holds | Where it goes |

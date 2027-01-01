@@ -160,6 +160,7 @@ BEFORE_CUT = {
         "without the user's confirmation",
         "Ask before any irreversible action in the app",
         "Never enter real credentials, payment details or personal data",
+        "redact or withhold what you find",
         "references/issue-taxonomy.md",
     ],
     "assistant-workflow": [

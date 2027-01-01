@@ -60,6 +60,11 @@ Build is needed first.
 
 ## Before exploring
 
+Store screenshots and captured diagnostics in the session's temporary or scratch
+directory, or another Git-ignored location. They are never committed. Before
+sharing any of them, check them for secrets and personal data, and redact or
+withhold what you find.
+
 Record four things and state them at the top of the report:
 
 - **Target**: the URL or app, and how it is started if you start it.
@@ -146,11 +151,6 @@ reason:
 
 The report gives no acceptance verdict (accepted, rejected, or pass/fail of
 acceptance criteria) and no numeric quality score.
-
-Store screenshots and captured diagnostics in the session's temporary or scratch
-directory, or another Git-ignored location. They are never committed. Before
-sharing any of them, check them for secrets and personal data, and redact or
-withhold what you find.
 
 ## Acceptance and verification boundaries
 
