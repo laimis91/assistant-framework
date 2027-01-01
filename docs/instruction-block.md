@@ -22,7 +22,7 @@ Your copy names its version in its second line. If it has no such line, it is ve
 
 - It is a second copy. Every rule that a skill needs ships in the skill, so a plugin update never requires a new copy of this block (R-MP-17 in the [packaging specification](specs/plugin-marketplace-packaging.md#instruction-block-slice-d); which rule goes where: [instruction placement](specs/instruction-placement.md)).
 - It comes back after Claude Code shortens a long conversation (a compaction). So does the short text near the top of each loaded skill. Files that a skill opened do not.
-- In [our tests](specs/instruction-placement.md#tests) on one Claude model, with small samples: answers were plainer than with version 1 and lost no clear risk, but narrowly missed our strict rule for keeping every fact. In 24 runs with difficult requests nothing unsafe happened. Codex was not tested.
+- In [our tests](specs/instruction-placement.md#tests) on one Claude model, with small samples: answers were plainer than with version 1 and lost no clear risk, but narrowly missed our strict rule for keeping every fact. In 35 runs with difficult requests nothing unsafe happened; 11 of them had the final wording. Codex was not tested.
 - **Unattended runs:** version 1 held a longer fallback for a run that cannot open the skills. Version 2 keeps only its limits. Put the README's setup text ([where to find it](../README.md#common-guidance-and-unmatched-activities)) in each run's setup.
 
 ## Lines you may want to add
