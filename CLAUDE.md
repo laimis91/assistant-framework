@@ -66,7 +66,7 @@ Do not weaken permission prompts or destructive-operation safeguards.
 When creating or modifying skills, you **must** follow the contract design guide at `docs/skill-contract-design-guide.md`. Read it before starting any skill work: it holds the field, gate and handoff formats and every contract rule. Two rules to know before you open it:
 
 - **Critical rules first in long skills.** In a `SKILL.md` over 8,000 bytes, the main approval, safety, privacy and reference-loading rules come before byte 8,000, frontmatter included, and a line under the title names the file's last line. This is about order, not length (R-MP-26).
-- **Rules ship with the skill.** Every rule a skill needs lives in the skill or in `tools/progress/`; a skill change never requires the user to edit an instruction file, and `docs/instruction-block.md` may repeat a rule but is never its only place (R-MP-17). A rule for every step goes in `always-on.md`, a rule for one step in the file for that step (R-IP-1 to R-IP-3 in `docs/specs/instruction-placement.md`).
+- **Rules ship with the skill.** Every rule a skill needs lives in the skill or in `tools/progress/`; a skill change never requires the user to edit an instruction file, and `docs/instruction-block.md` may repeat a rule but is never the only place of a rule that a skill needs (R-MP-17). A rule for every step goes in `always-on.md`, a rule for one step in the file for that step (R-IP-1 to R-IP-3 in `docs/specs/instruction-placement.md`).
 
 ## Key conventions
 

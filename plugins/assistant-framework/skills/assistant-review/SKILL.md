@@ -43,7 +43,7 @@ file for your step again.
   evidence, stop and say so.
 - **Honest result.** Look for answers first; ask only when a choice changes the
   result. Answer every question of the request directly, before the details. Say what
-  failed, was skipped or is not proven. Do not claim that a change made something
+  you assumed, what failed, what was skipped and what is not proven. Do not claim that a change made something
   better, faster or cheaper without comparing measured results.
 <!-- always-on:end -->
 
@@ -162,7 +162,8 @@ plan reviews keep their own re-review rule instead.
   something outside the change uses (a signature, field, command, setting or file
   format), needed a newly approved plan or came from QA; when anything else changed the
   source, such as a merge or new work; or when the person asks for it.
-- When only should-fix points were found, run a changes-only round: one new reviewer
+- When only should-fix points were found, and the limit under "When a review stops" is
+  not reached, run a changes-only round: one new reviewer
   (plus the security reviewer when one is needed) checks that every finding fixed so
   far is closed, and reviews everything changed since the last whole round and what it
   touches.

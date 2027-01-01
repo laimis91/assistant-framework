@@ -448,7 +448,7 @@ tools/context-budget-report.sh --agent codex --skill assistant-workflow --format
 
 The reporter reads the selected skill from the generated plugin copy
 (`inventory_mode: plugin_copy`), or from `--skill-tree` when that is given,
-and emits counts, not instruction text. A missing plugin copy stops the report
+and emits counts, not instruction text. A missing plugin copy, or one that differs from `skills/`, stops the report
 instead of emitting partial or zero-filled inventory. `project_agents` measures the repository
 `AGENTS.md`.
 `generated_global_agents` measures the marked block in `docs/instruction-block.md`.

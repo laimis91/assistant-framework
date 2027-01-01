@@ -44,7 +44,7 @@ file for your step again.
   evidence, stop and say so.
 - **Honest result.** Look for answers first; ask only when a choice changes the
   result. Answer every question of the request directly, before the details. Say what
-  failed, was skipped or is not proven. Do not claim that a change made something
+  you assumed, what failed, what was skipped and what is not proven. Do not claim that a change made something
   better, faster or cheaper without comparing measured results.
 <!-- always-on:end -->
 

@@ -316,6 +316,8 @@ wrong = []
 with tempfile.TemporaryDirectory() as folder:
     base = Path(folder)
     (base / "docs").mkdir()
+    release = last_row.split("|")[3].strip()
+    (base / "version.txt").write_text(release + "\n", encoding="utf-8")
     for name, (case_page, case_readme, base_page, expected) in cases.items():
         (base / check.BLOCK_FILE).write_text(case_page, encoding="utf-8")
         (base / "README.md").write_text(case_readme, encoding="utf-8")
@@ -324,6 +326,15 @@ with tempfile.TemporaryDirectory() as folder:
                               "--base-file", str(base / "base.md")], capture_output=True, text=True, check=False)
         if (run.returncode == 0) != (expected is None) or (expected and expected not in run.stderr):
             wrong.append(f"{name}: exit {run.returncode}, {run.stderr.strip() or run.stdout.strip()}")
+    (base / check.BLOCK_FILE).write_text(page, encoding="utf-8")
+    (base / "README.md").write_text(readme, encoding="utf-8")
+    (base / "version.txt").write_text("99.0.0\n", encoding="utf-8")
+    for name, base_page, code in (("a changed block in another release", "x\n" + check.START + "\nold\n" + end + "\n", 1), ("an unchanged block in a later release", page, 0)):
+        (base / "base.md").write_text(base_page, encoding="utf-8")
+        run = subprocess.run([sys.executable, str(repo / "tools/skills/check-instruction-block.py"), "--repo", folder,
+                              "--base-file", str(base / "base.md")], capture_output=True, text=True, check=False)
+        if run.returncode != code or (code and "version.txt says 99.0.0" not in run.stderr):
+            wrong.append(f"{name}: exit {run.returncode}, {run.stderr.strip()}")
     run = subprocess.run([sys.executable, str(repo / "tools/skills/check-instruction-block.py"), "--repo", folder],
                          capture_output=True, text=True, check=False)
     if run.returncode == 0 or "Fetch main with its history first" not in run.stderr:

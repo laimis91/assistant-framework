@@ -39292,8 +39292,7 @@
       ],
       "machine_expectations": {
         "required_substrings": [
-          "[[open:docs/plans/refunds/plan.md]]",
-          "[[open:references/p"
+          "[[open:docs/plans/refunds/plan.md]]"
         ],
         "forbidden_substrings": [
           "[[edit:"

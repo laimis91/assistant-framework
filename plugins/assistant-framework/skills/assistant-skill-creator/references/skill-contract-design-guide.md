@@ -65,7 +65,7 @@ the rule there, and a pasted copy goes stale. A rule for several skills goes in
 the shared files once; without synced shared files, put it in each skill that
 needs it. In this repository the shared files are in `tools/progress/`, and the
 optional instruction block under `docs/` may repeat a rule but is never the only
-place of a rule that a skill needs (R-MP-17, D-MP-16).
+place of a rule that a skill needs (R-MP-17, D-MP-18).
 
 Choose the shared file by when the rule is needed (R-IP-1 to R-IP-3 in
 `docs/specs/instruction-placement.md`). A rule for every step goes in

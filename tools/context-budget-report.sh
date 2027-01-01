@@ -525,7 +525,11 @@ PROJECT_AGENTS_FILE="$REPO_ROOT/AGENTS.md"
 GLOBAL_INSTRUCTIONS_FILE="$REPO_ROOT/docs/instruction-block.md"
 [[ -f "$PLUGIN_SKILL_DIR/SKILL.md" ]] \
     || die "Plugin copy of $SKILL lacks SKILL.md; run tools/skills/sync-plugin.py --apply. Context inventory was not emitted."
-[[ -n "$SKILL_TREE" ]] || SOURCE_SKILL_DIR="$PLUGIN_SKILL_DIR"
+if [[ -z "$SKILL_TREE" ]]; then
+    diff -rq -x evals -x .DS_Store -x __pycache__ "$SOURCE_SKILL_DIR" "$PLUGIN_SKILL_DIR" >/dev/null \
+        || die "Plugin copy of $SKILL differs from skills/$SKILL; run tools/skills/sync-plugin.py --apply. Context inventory was not emitted."
+    SOURCE_SKILL_DIR="$PLUGIN_SKILL_DIR"
+fi
 
 GLOBAL_AGENTS_BLOCK="$WORK_ROOT/generated-global-agents.md"
 extract_marker_block "$GLOBAL_INSTRUCTIONS_FILE" \

@@ -37,7 +37,7 @@ def last_version(page):
     return int(rows[-1][0]) if rows else 1
 
 
-def problems(page, readme, base_page):
+def problems(page, readme, base_page, release):
     block = block_text(page)
     if block is None:
         return [f"{BLOCK_FILE} must hold exactly one block between {START} and {END}"]
@@ -65,6 +65,8 @@ def problems(page, readme, base_page):
     if base_block is not None and base_block != block and version <= last_version(base_page):
         found.append(f"the block differs from the one on main, but its version {version} is not higher than "
                      f"{last_version(base_page)} there")
+    if base_block is not None and base_block != block and framework != release:
+        found.append(f"the table says that framework {framework} ships the changed block, but version.txt says {release}")
     return found
 
 
@@ -90,7 +92,8 @@ def main():
     page = (args.repo / BLOCK_FILE).read_text(encoding="utf-8")
     readme = (args.repo / "README.md").read_text(encoding="utf-8")
     base_page = args.base_file.read_text(encoding="utf-8") if args.base_file else page_on_main(args.repo)
-    found = problems(page, readme, base_page)
+    release = (args.repo / "version.txt").read_text(encoding="utf-8").strip()
+    found = problems(page, readme, base_page, release)
     if found:
         sys.exit("\n".join(found))
     print(f"instruction block version {last_version(page)} ({short_hash(block_text(page))}) matches its table and the README notice")

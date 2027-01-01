@@ -42,7 +42,7 @@ These resolve conflicts between the slice drafts. Individual specifications reco
 The user decided every product question on 2026-11-06. Each specification records the choice as "Decided by user 2026-11-06" under its decision. Except where noted, the user took the recommended default.
 
 - **S01:** D3 request alignment also applies to tickets and specifications written without Workflow.
-- **S02:** D1 (a) load score bookkeeping conditionally; D2 leave the QA scorecard out; D3 include the Onboard recipe; D4 add the context-tool component (schema 3.0); D5 include the unconditional legacy prose in S02; D6 S02 owns README drift, installer consolidation deferred.
+- **S02:** D1 (a) load score bookkeeping conditionally; D2 leave the QA scorecard out; D3 include the Onboard recipe; D4 add the context-tool component (schema 3.0; removed in 0.2.62 with schema 4.0, see [instruction placement](../instruction-placement.md)); D5 include the unconditional legacy prose in S02; D6 S02 owns README drift, installer consolidation deferred.
 - **S03:** decision 3, Python, Node **and .NET** recipes (user's choice; shell scripts stay a later proposal).
 - **S04:** decision 2, (c) leave the signature-only stub question undecided.
 - **S05:** decision 3, S05 owns the installed-path/configured-home example.

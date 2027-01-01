@@ -28,7 +28,8 @@ A stricter rule in the skill or the project wins.
 A message to the user that stops for their decision or authorization leads with
 the decision card below: plan approval, spend or resource authorization, a
 destructive, external or irreversible action, a disputed finding, an instruction
-you believe is wrong, a consequential clarifying choice, or a stagnation stop. A
+you believe is wrong, a consequential clarifying choice, or a stagnation stop (three tries in a row
+without progress or useful new evidence). A
 required marker line comes first, after only the run's own marker line on an
 unattended post that needs one ([post format](unattended-runs.md#post-format)). A
 required exact question keeps its wording and is the whole Ask; when the skill
@@ -84,9 +85,10 @@ sections and per-finding evidence keep theirs. When Options or folded detail
 follow the Ask, end with the ask as a short question; number several decisions
 so a reply such as "1, 2b" answers them, and "yes" accepts your recommendations.
 At a stagnation stop, a yes accepts only a recommendation that names a material
-unblock; it is not a generic request to continue. An unapproved departure from
-the request is an Ask, not a report. In chat, a follow-up on the same decision
-restates only what changed and the open Ask, with How sure only if it changed.
+unblock (new information, access or ability that makes the next step possible); it
+is not a generic request to continue. An unapproved departure from the request is an
+Ask, not a report. In chat, a follow-up on the same decision restates only what
+changed and the open Ask, with How sure only if it changed.
 
 A report with nothing pending has no card and no part labels: it opens with the
 bottom line, or with the skill's own report order when the skill sets one. It

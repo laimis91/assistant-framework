@@ -64,6 +64,17 @@ grep -v 'always-on:end' "$fixture_skill_dir/SKILL.md" >"$fixture_root/edited" &&
 if sync_check; then sync_failures+=("check accepted a skill without both markers"); fi
 if sync_apply; then sync_failures+=("apply accepted a skill without both markers"); fi
 cmp -s "$fixture_root/edited" "$fixture_skill_dir/SKILL.md" || sync_failures+=("apply changed a skill whose markers are broken")
+cp "$fixture_root/skills/assistant-workflow/SKILL.md" "$fixture_root/kept"
+for shared_file in always-on decision-stops; do
+    cp "$fixture_root/source/$shared_file.md" "$fixture_root/canonical"
+    : >"$fixture_root/source/$shared_file.md"
+    printf '%s\n' "$expected_skill" >"$fixture_skill_dir/SKILL.md"
+    empty_error="$(env "${fixture_env[@]}" "$guidance_sync_tool" --apply 2>&1)" && sync_failures+=("apply accepted an empty $shared_file")
+    [[ "$empty_error" == *"missing, unreadable or empty"* ]] || sync_failures+=("apply gave no reason for an empty $shared_file")
+    if sync_check; then sync_failures+=("check accepted an empty $shared_file"); fi
+    cmp -s "$fixture_root/kept" "$fixture_root/skills/assistant-workflow/SKILL.md" || sync_failures+=("an empty $shared_file wiped the rules from a skill")
+    cp "$fixture_root/canonical" "$fixture_root/source/$shared_file.md"
+done
 if [[ ${#sync_failures[@]} -eq 0 ]]; then pass; else fail "shared rules sync: ${sync_failures[*]}"; fi
 
 test_start "skill links and runtime paths stay inside each skill and its requires"

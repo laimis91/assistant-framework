@@ -790,7 +790,8 @@ representative activation examples in relevant references and positive/negative 
 never in SKILL.md header metadata.
 
 No runtime script changes are needed when adding a skill: add required discovery
-fields, conditional `requires` when applicable, and focused evals, then run `tools/skills/sync-plugin.py --apply` and bump
+fields, the two marker lines `<!-- always-on:start -->` and `<!-- always-on:end -->` under an "Always" heading near the top, conditional `requires` when applicable, and focused evals. Then run
+`tools/skills/sync-operating-guidance.sh --apply`, which fills in the shared rules, and `tools/skills/sync-plugin.py --apply`, and bump
 `version.txt` so plugin users get the update.
 Add contract files only for a named consumer or supported interface; validate
 all supplied or explicitly referenced contracts. See the

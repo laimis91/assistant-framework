@@ -40,7 +40,8 @@ die() {
 }
 
 for name in "$ALWAYS_ON" "${SHARED_FILES[@]}"; do
-    [[ -f "$SOURCE_DIR/$name" ]] || die "canonical file is missing: $SOURCE_DIR/$name"
+    grep -q '[^[:space:]]' "$SOURCE_DIR/$name" 2>/dev/null \
+        || die "canonical file is missing, unreadable or empty: $SOURCE_DIR/$name"
 done
 [[ -d "$SKILLS_DIR" ]] || die "skills directory is missing: $SKILLS_DIR"
 
@@ -61,11 +62,17 @@ has_markers() {
 
 with_always_on() {
     awk -v start="$START_MARKER" -v end="$END_MARKER" -v source="$SOURCE_DIR/$ALWAYS_ON" '
-        $0 == start { print; while ((getline line < source) > 0) print line; close(source); inside = 1; next }
+        $0 == start { print; while ((got = (getline line < source)) > 0) print line; if (got < 0) exit 1; close(source); inside = 1; next }
         $0 == end { inside = 0 }
         !inside { print }
     ' "$1"
 }
+
+for skill_dir in "${skill_dirs[@]}"; do
+    for name in $(files_for "$(basename "$skill_dir")"); do
+        [[ " ${SHARED_FILES[*]} " == *" $name "* ]] || die "files_for names $name, which is not in SHARED_FILES"
+    done
+done
 
 unmarked=()
 for skill_dir in "${skill_dirs[@]}"; do

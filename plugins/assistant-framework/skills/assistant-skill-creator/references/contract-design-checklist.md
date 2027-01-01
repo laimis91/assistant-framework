@@ -29,7 +29,8 @@ tells the agent to load is a referenced dependency: report it missing.
   is missing? Length alone is not a defect.
 - Does every rule the skill needs ship in the skill or its shared files, so
   that it works for a user with no global instructions? Does the change ask
-  anyone to edit an instruction file, or repeat a skill rule in one?
+  anyone to edit an instruction file, or make one the only place of a rule that
+  a skill needs?
 - Is persisted/shared state bound to current source identity, with pre-build and
   completion evidence where required? Are missing loaded runtimes still blockers?
 - Are actual checks, evidence gaps, and exclusions reported without treating
