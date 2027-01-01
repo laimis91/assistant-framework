@@ -830,7 +830,7 @@ opened:
 | `always-on.md` | Rules for every step: approval first, the user's work, private data | Into every `SKILL.md`, near the top |
 | `decision-stops.md` | How to ask for a decision, and what counts as approval | All 21 skills |
 | `unattended-runs.md` | Rules for runs that nobody watches | All 21 skills |
-| `request-alignment.md` | Answer every part of a request | docs, research, review, workflow |
+| `request-alignment.md` | Answer every part of a request | docs, product-spec, research, review, workflow |
 | `repeated-work.md` | When to stop after tries without progress | debugging, research, review, skill-creator, tdd, workflow |
 | `wire-boundary.md` | Format of stored progress state | workflow |
 | `operating-guidance.md` | Only says where the rules are now, for older setup texts | All 21 skills |

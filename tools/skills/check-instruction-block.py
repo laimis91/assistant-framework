@@ -16,7 +16,7 @@ START = "<!-- ASSISTANT_FRAMEWORK_AGENTS_MD_START -->"
 END = "<!-- ASSISTANT_FRAMEWORK_AGENTS_MD_END -->"
 BLOCK_FILE = "docs/instruction-block.md"
 VERSION_LINE = re.compile(r"^<!-- Block version: (\d+) \((\d{4}-\d{2}-\d{2})\) -->$", re.M)
-TABLE_ROW = re.compile(r"^\| (\d+) \| ([^|]+) \|.*\| `([0-9a-f]{16})` \|$", re.M)
+TABLE_ROW = re.compile(r"^\| (\d+) \| ([^|]+) \| ([^|]+) \|.*\| `([0-9a-f]{16})` \|$", re.M)
 NOTICE = re.compile(r"\*\*Global instructions changed in (\d+\.\d+\.\d+) \((\d{4}-\d{2}-\d{2}), block version (\d+)\)\.\*\*")
 
 
@@ -46,7 +46,7 @@ def problems(page, readme, base_page):
         return [f"{BLOCK_FILE} has no version table"]
     found = []
     versions = [int(row[0]) for row in rows]
-    version, date, table_hash = versions[-1], rows[-1][1].strip(), rows[-1][2]
+    version, date, framework, table_hash = versions[-1], rows[-1][1].strip(), rows[-1][2].strip(), rows[-1][3]
     if any(later <= earlier for earlier, later in zip(versions, versions[1:])):
         found.append(f"the versions in the table do not increase: {versions}")
     if table_hash != short_hash(block):
@@ -58,9 +58,9 @@ def problems(page, readme, base_page):
     notices = NOTICE.findall(readme)
     if len(notices) != 1:
         found.append(f"README.md must hold exactly one notice about the global instructions; it has {len(notices)}")
-    elif (notices[0][2], notices[0][1]) != (str(version), date):
-        found.append(f"the README notice names version {notices[0][2]} ({notices[0][1]}), but the table ends with "
-                     f"version {version} ({date})")
+    elif notices[0] != (framework, date, str(version)):
+        found.append(f"the README notice names version {notices[0][2]} ({notices[0][1]}) in framework {notices[0][0]}, "
+                     f"but the table ends with version {version} ({date}) in framework {framework}")
     base_block = block_text(base_page)
     if base_block is not None and base_block != block and version <= last_version(base_page):
         found.append(f"the block differs from the one on main, but its version {version} is not higher than "

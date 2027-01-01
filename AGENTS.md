@@ -24,7 +24,7 @@ Root `skills/assistant-*` directories are the editable source of truth. See `REA
 - Every rule a skill needs ships in the skill or in `tools/progress/`. A skill change never requires the user to edit an instruction file; `docs/instruction-block.md` may repeat a rule but is never its only place (R-MP-17). Which file a shared rule goes in: `docs/specs/instruction-placement.md`.
 - Run focused checks first, then the aggregate verification appropriate to the changed surface.
 - When proposing verification, identify the remaining acceptance claims, reusable evidence, and smallest checks needed.
-- Read `tools/progress/always-on.md` for every activity, including when no skill matches. Before you stop for a decision, read `tools/progress/decision-stops.md`; when the same correction repeats, `tools/progress/repeated-work.md`; in a run that nobody watches, `tools/progress/unattended-runs.md`.
+- Read `tools/progress/always-on.md` for every activity, including when no skill matches, and read it again after a compaction. Before you stop for a decision, read `tools/progress/decision-stops.md`; when the same correction repeats, `tools/progress/repeated-work.md`; in a run that nobody watches, `tools/progress/unattended-runs.md`.
 
 ## Commands
 
@@ -36,6 +36,7 @@ tools/skills/sync-operating-guidance.sh --check   # --apply after editing tools/
 tools/skills/sync-role-prompts.sh --check         # --apply after editing agents/
 python3 tools/skills/sync-plugin.py --check       # --apply after any skills/ change
 python3 tools/skills/check-skill-containment.py
+python3 tools/skills/check-instruction-block.py   # after editing docs/instruction-block.md
 
 # Contract suites
 ./tests/test-p0-p4-contracts.sh

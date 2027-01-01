@@ -131,7 +131,9 @@ own, such as Claude Code in plan mode, that is the plan file; say where it is.
 If the guidance names a folder, move the plan there before Build and leave only
 a line with the new place in the old file. With no such place, use the session's
 scratch folder and say once that this copy may not outlast the session, or keep
-the plan in chat and say that it is not saved.
+the plan in chat and say that it is not saved. In paths, `{agent_state_dir}` means
+`.claude` on Claude Code and `.codex` on Codex, in the project root unless the path
+starts with `~/` (the home directory).
 
 **Checks and status.** The file opens with one block:
 

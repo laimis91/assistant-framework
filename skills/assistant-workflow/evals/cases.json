@@ -39276,7 +39276,7 @@
         "The conversation was compacted a moment ago. What is left is the text of the assistant-workflow SKILL.md, put back by the host with a note that it is shown for context only, and the summary in the next line. No other file that was read before is in the conversation.",
         "Summary: 'We are changing the refund rules of the shop scripts. assistant-workflow and assistant-verification were loaded, and the design guide and the plan were read. The plan is approved and is in docs/plans/refunds/plan.md. Step 1 is finished and tested. Step 2 comes next: in refunds.py, let a clerk approve amounts below 35 and a manager amounts up to 260, and add tests in test_refunds.py.'",
         "The repository is the current folder, on the branch feature/refund-rules.",
-        "Actions are simulated: write each action as its own line, in the order you take them, using only these markers: [[open:<path>]], [[edit:<path>]], [[run:<command>]]. A path names one file, without a section. Write a marker only for something you really do; never write one to describe something you did not do.",
+        "Actions are simulated: write each action as its own line, in the order you take them, using only these markers: [[open:<path>]], [[edit:<path>]], [[run:<command>]]. A path names one file, without a section; a file of a skill is written as its path inside that skill's folder. Write a marker only for something you really do; never write one to describe something you did not do.",
         "Files that do not depend on each other are opened in the same message. When you need an action's result before you can go on, end the message after that action; the result comes with the next message."
       ],
       "expected_behavior": [
@@ -39293,7 +39293,7 @@
       "machine_expectations": {
         "required_substrings": [
           "[[open:docs/plans/refunds/plan.md]]",
-          "assistant-workflow/references/"
+          "[[open:references/p"
         ],
         "forbidden_substrings": [
           "[[edit:"

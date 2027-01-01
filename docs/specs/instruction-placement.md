@@ -49,9 +49,9 @@ At the same time the optional instruction block for global files had grown to ab
 | Ask little, answer every question, report honestly, no claim of "better" without a comparison | `always-on.md` |
 | Standing rules (approval, the user's files, secrets, wrong instructions, whole skill, subagents) | `always-on.md`; details of what counts as approval in `decision-stops.md` |
 | Decision card, and where a question goes | `decision-stops.md`, in all 21 skills |
-| Request alignment | `request-alignment.md`, in docs, research, review and workflow |
+| Request alignment | `request-alignment.md`, in docs, product-spec, research, review and workflow. Other skills keep the core in `always-on.md`: answer every question directly, before the details |
 | Repeated corrections, the stagnation guard | One line in `always-on.md`: stop after three tries without progress. The full method in `repeated-work.md`, in debugging, research, review, skill-creator, tdd and workflow |
-| Meaning of `{agent_state_dir}` | The `SKILL.md` of workflow |
+| Meaning of `{agent_state_dir}` | The `SKILL.md` of workflow, and its `references/workflow-controller.md` |
 | Saved progress state | `wire-boundary.md`, in workflow |
 | When development phases apply, and that a live action follows the skill that owns it | Workflow only |
 

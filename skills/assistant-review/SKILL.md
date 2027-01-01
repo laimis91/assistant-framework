@@ -12,8 +12,8 @@ cut: read the rest before you act.
 
 <!-- always-on:start -->
 These rules hold at every step and at every size of work; a stricter rule in this
-skill or the project wins. They come back after a compaction. Files you read do not,
-so open the file for your step again.
+skill or the project wins. Files you read are gone after a compaction, so open the
+file for your step again.
 
 - **Approval first.** Get approval before anything destructive, external, hard to
   undo, or beyond the given access or cost. It is enough that the user named that
@@ -34,7 +34,8 @@ so open the file for your step again.
 - **Private data.** Keep secrets, personal data and private endpoints, such as
   internal web or server addresses, out of code, logs, posts, task files and memory,
   and never repeat a secret's value.
-- **Whole skill.** Follow all its steps, checks and reviews, also for small work.
+- **Whole skill.** Follow all its steps, checks and reviews, also for small work; a
+  lighter path that the skill itself defines counts as following it.
   Start the subagents that the user, the project or the skill asks for without
   asking again. In chat, splitting the work into pieces the user has not seen needs
   their yes.
@@ -236,7 +237,7 @@ One fresh `plan_coverage_and_feasibility` plan-review pass checks original requi
 feasibility/order, oracles, completion allocation and avoidable work. Corrections receive fresh closure review before
 approval; already-running approved plans retain authority. Final acceptance review solely owns request/plan/delivery reconciliation, including task-wide
 work and spec obligations: missing criteria, extra scope, changed-files or verification mismatch.
-It uses the common guide's [coverage check](references/request-alignment.md).
+It uses the [coverage check](references/request-alignment.md).
 Missing work/findings remains `HAS_REMAINING_ITEMS`.
 
 ## Older packets

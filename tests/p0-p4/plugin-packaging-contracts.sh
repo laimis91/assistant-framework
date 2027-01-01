@@ -307,6 +307,7 @@ cases = {
     "a version is listed twice": (page.replace(last_row, last_row + "\n" + last_row), readme, page, "do not increase"),
     "the block names another version": (page.replace(f"Block version: {version} ", f"Block version: {version + 1} "), readme, page, "must say once"),
     "the README names another version": (page, readme.replace(notice, notice.replace(f"block version {version}", f"block version {version + 1}")), page, "the README notice names"),
+    "the README names another framework version": (page, readme.replace(notice, re.sub(r"changed in [\d.]+", "changed in 0.1.3", notice)), page, "in framework 0.1.3"),
     "the README has no notice": (page, readme.replace(notice, ""), page, "exactly one notice"),
     "the table is gone": (check.TABLE_ROW.sub("", page), readme, page, "no version table"),
     "the first versioned block, against a page without a table": (page, readme, "x\n" + check.START + "\nold\n" + end + "\n", None),

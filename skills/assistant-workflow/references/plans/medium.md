@@ -184,7 +184,7 @@ verification. RUNNING stages reuse their admission; completed cycles precede
 subsequent blockers. The
 [common task-level stagnation guard](../repeated-work.md)
 controls stagnation. The common policy is `references/repeated-work.md` in this
-skill folder, a synced copy of the framework's canonical guidance. It owns transition/migration
+skill folder; [the progress wire boundary](../wire-boundary.md) owns transition/migration
 wire and action-bound unblocks. Optional frozen `action.member_scope` binds exact
 canonical members through independent approved grouping authority. Isolated siblings
 join one admission once; ordinary dispatch gates remain. One complete terminal

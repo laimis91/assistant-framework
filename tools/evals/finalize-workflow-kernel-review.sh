@@ -236,7 +236,7 @@ materialize_variant() {
         < <(find "$REPO_ROOT/skills/assistant-workflow" -mindepth 1 -maxdepth 1 ! -name evals -print | LC_ALL=C sort)
     cp "$overlay" "$destination/SKILL.md"
     # Skill text keeps {agent_state_dir} as written, as plugin installs do;
-    # its SKILL.md defines it.
+    # its SKILL.md and references/workflow-controller.md define it.
 }
 
 materialized_variant_hash() {

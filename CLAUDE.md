@@ -2,7 +2,11 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Read `tools/progress/always-on.md` for every activity in this repository. Before you stop for a decision, read `tools/progress/decision-stops.md`; when the same correction repeats, `tools/progress/repeated-work.md`; in a run that nobody watches, `tools/progress/unattended-runs.md`.
+The shared rules for every activity in this repository, also after a compaction (their links under `references/` are the files of the same name in `tools/progress/`):
+
+@tools/progress/always-on.md
+
+Before you stop for a decision, read `tools/progress/decision-stops.md`; when the same correction repeats, `tools/progress/repeated-work.md`; in a run that nobody watches, `tools/progress/unattended-runs.md`.
 
 ## Project goal
 
@@ -67,7 +71,7 @@ When creating or modifying skills, you **must** follow the contract design guide
 ## Key conventions
 
 - **Skills are markdown, not code.** They are prompt engineering artifacts. Edit them as structured prose, not programs.
-- **Native skill discovery drives routing.** Adding a new skill requires only a well-described SKILL.md and any actual consumed contracts; no runtime script changes are needed.
+- **Native skill discovery drives routing.** Adding a new skill requires only a well-described SKILL.md with the two always-on marker lines near its top (`sync-operating-guidance.sh --apply` fills them) and any actual consumed contracts; no runtime script changes are needed.
 - **sync-plugin.py auto-discovers skills** — any subdirectory of `skills/` containing a SKILL.md ships in the plugin.
 - **Contracts** (`contracts/` dirs) define structured input/output schemas in YAML. Instruction-only skills are valid; see the canonical guide.
 - **Contract checks test behavior, not wording.** Add a check under `tests/p0-p4/` only when it fails for a defect a user or maintainer would notice (structure, safety, contract consistency, eval grading); a check that only pins a sentence in a skill file is not added. See `docs/specs/contract-test-cleanup.md` R-TC-1.

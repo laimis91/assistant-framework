@@ -446,7 +446,8 @@ semantics are defined and tested for other agents:
 tools/context-budget-report.sh --agent codex --skill assistant-workflow --format json
 ```
 
-The reporter reads the generated plugin copy (`inventory_mode: plugin_copy`)
+The reporter reads the selected skill from the generated plugin copy
+(`inventory_mode: plugin_copy`), or from `--skill-tree` when that is given,
 and emits counts, not instruction text. A missing plugin copy stops the report
 instead of emitting partial or zero-filled inventory. `project_agents` measures the repository
 `AGENTS.md`.

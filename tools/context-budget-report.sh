@@ -516,15 +516,16 @@ fi
 WORK_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/assistant-context-budget.XXXXXX")"
 trap safe_cleanup EXIT INT TERM
 
-# The report describes what users install, so the plugin copy of the selected skill
-# must exist. The optional canonical instruction block stands in for global
-# instructions. Selected instructions, with the always-on rules in them, and
-# catalog descriptions are measured from source below.
+# The report describes what users install, so the selected skill is measured from
+# its plugin copy, unless --skill-tree names another tree. The optional canonical
+# instruction block stands in for global instructions. Catalog descriptions are
+# measured from source below.
 PLUGIN_SKILL_DIR="$REPO_ROOT/plugins/assistant-framework/skills/$SKILL"
 PROJECT_AGENTS_FILE="$REPO_ROOT/AGENTS.md"
 GLOBAL_INSTRUCTIONS_FILE="$REPO_ROOT/docs/instruction-block.md"
 [[ -f "$PLUGIN_SKILL_DIR/SKILL.md" ]] \
     || die "Plugin copy of $SKILL lacks SKILL.md; run tools/skills/sync-plugin.py --apply. Context inventory was not emitted."
+[[ -n "$SKILL_TREE" ]] || SOURCE_SKILL_DIR="$PLUGIN_SKILL_DIR"
 
 GLOBAL_AGENTS_BLOCK="$WORK_ROOT/generated-global-agents.md"
 extract_marker_block "$GLOBAL_INSTRUCTIONS_FILE" \

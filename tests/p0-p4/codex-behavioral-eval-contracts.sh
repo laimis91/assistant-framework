@@ -669,7 +669,7 @@ if [[ -f "$workspace/.agents/skills/assistant-workflow/contracts/index.yaml" ]] 
     && [[ -f "$workspace/.agents/skills/assistant-workflow/references/phases.md" ]]; then
     printf '%s\n' 'canonical-skill-surfaces-present' >>"$capture_dir/call-$call_id.fixtures"
     if grep -R -Fq '{agent_state_dir}/task.md' "$workspace/.agents/skills/assistant-workflow" \
-        && grep -Fq '`{agent_state_dir}` means' "$workspace/.agents/skills/assistant-workflow/SKILL.md"; then
+        && grep -Fq '`{agent_state_dir}` means' "$workspace/.agents/skills/assistant-workflow/references/workflow-controller.md"; then
         printf '%s\n' 'codex-state-path-token-defined' >>"$capture_dir/call-$call_id.fixtures"
     fi
 fi

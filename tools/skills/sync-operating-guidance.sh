@@ -17,7 +17,7 @@ files_for() {
     case "$1" in
         assistant-workflow) files+=" request-alignment.md repeated-work.md wire-boundary.md" ;;
         assistant-research|assistant-review) files+=" request-alignment.md repeated-work.md" ;;
-        assistant-docs) files+=" request-alignment.md" ;;
+        assistant-docs|assistant-product-spec) files+=" request-alignment.md" ;;
         assistant-debugging|assistant-skill-creator|assistant-tdd) files+=" repeated-work.md" ;;
     esac
     printf '%s' "$files"

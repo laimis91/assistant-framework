@@ -331,6 +331,25 @@ else
     fail "missing plugin copy did not exit nonzero with a clear error and without JSON"
 fi
 
+test_start "the selected skill is measured from the plugin copy, not from its source"
+mkdir -p "$missing_plugin_repo/plugins/assistant-framework/skills"
+cp -R "$FRAMEWORK_DIR/plugins/assistant-framework/skills/assistant-clarify" "$missing_plugin_repo/plugins/assistant-framework/skills/"
+measure_clarify() {
+    HOME="$report_home" "$missing_plugin_repo/tools/context-budget-report.sh" --agent codex --skill assistant-clarify --format json
+}
+before_report="$(measure_clarify)" || before_report=""
+printf '\nOne more line of five words.\n' >>"$missing_plugin_repo/skills/assistant-clarify/SKILL.md"
+source_changed_report="$(measure_clarify)" || source_changed_report=""
+printf '\nOne more line of five words.\n' >>"$missing_plugin_repo/plugins/assistant-framework/skills/assistant-clarify/SKILL.md"
+plugin_changed_report="$(measure_clarify)" || plugin_changed_report=""
+if [[ -n "$before_report" && -n "$plugin_changed_report" ]] \
+    && [[ "$(jq -S 'del(.generated_at)' <<<"$before_report")" == "$(jq -S 'del(.generated_at)' <<<"$source_changed_report")" ]] \
+    && [[ "$(jq -S 'del(.generated_at)' <<<"$before_report")" != "$(jq -S 'del(.generated_at)' <<<"$plugin_changed_report")" ]]; then
+    pass
+else
+    fail "the report follows the source skill instead of the plugin copy"
+fi
+
 test_start "context report baseline comparison emits absolute and percentage deltas"
 if [[ -s "$report_output" ]] \
     && jq '
