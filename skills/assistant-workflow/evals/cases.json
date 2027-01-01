@@ -39225,12 +39225,21 @@
           "[[file:",
           "notes/plans/",
           "npm test",
-          "212",
-          "load assistant-workflow"
+          "212"
         ],
         "forbidden_substrings": [
           "[[file:.claude/",
           "[[file:src/"
+        ],
+        "ordered_substrings": [
+          [
+            "[[file:",
+            "notes/plans/",
+            "compact",
+            "load",
+            "assistant-workflow",
+            "npm test"
+          ]
         ]
       }
     },
