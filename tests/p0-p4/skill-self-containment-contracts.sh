@@ -10,10 +10,13 @@ guidance_sync_tool="$FRAMEWORK_DIR/tools/skills/sync-operating-guidance.sh"
 containment_tool="$FRAMEWORK_DIR/tools/skills/check-skill-containment.py"
 
 test_start "every skill carries the always-on text and exact copies of the shared rule files on its list"
-if [[ -x "$guidance_sync_tool" ]] && "$guidance_sync_tool" --check >/dev/null 2>&1; then
+guidance_check_out="$(mktemp)"
+p0p4_register_cleanup "$guidance_check_out"
+# The tool's own message says how to keep an edit that was made in a copy, so show that one.
+if "$guidance_sync_tool" --check >"$guidance_check_out" 2>&1; then
     pass
 else
-    fail "shared rules are missing or drifted; run tools/skills/sync-operating-guidance.sh --apply"
+    fail "$(cat "$guidance_check_out")"
 fi
 
 test_start "shared rules sync fails closed on drift, missing, leftover and unmarked copies, and apply restores parity"
