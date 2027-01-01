@@ -133,5 +133,15 @@
       "confidence",
       "dissenting view"
     ]
+  },
+  "thinking-high-stakes-alone-need-a-challenge": {
+    "gaps_or_assumptions": [
+      "run 1: independent challenge of the recommendation: incomplete"
+    ],
+    "evidence_or_observations": [
+      "Run 1: deleting the old customer database cannot be undone, so a fresh reviewer was due, and the host cannot start one.",
+      "Run 2: the formatter can be swapped in ten minutes.",
+      "Run 3: high stakes require a challenge only in Perspectives and Stress Test."
+    ]
   }
 }

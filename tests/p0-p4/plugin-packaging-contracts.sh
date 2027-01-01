@@ -130,6 +130,14 @@ BEFORE_CUT = {
         "never choose or rewrite a command",
         "deletion form for the approved cleanup command",
     ],
+    "assistant-thinking": [
+        "expose proprietary source, secrets, or sensitive logs to external tools",
+        "Read the relevant method on demand",
+        "Stop after analysis unless implementation is requested",
+        "High stakes need an independent challenge",
+        "Start no subagent that the user, a rule or the host has ruled out",
+        "Preserve sandbox, approvals, external-write, cost and secrets boundaries",
+    ],
     "assistant-ui-qa": [
         "Production systems are off limits",
         "without the user's confirmation",

@@ -144,7 +144,7 @@ artifacts:
         condition: "architecture_design_mode == review_intensive and gate A3 finds the independent challenge covered"
         description: "Independent challenge or validation that changes, confirms, or bounds the selected Pack design"
         validation: "All fields are required so review-intensive challenge evidence is traceable and cannot be reduced to a conclusion. When gate A3 leaves the challenge incomplete, this object is left out, so that nobody takes it for a finished challenge, and material_questions_or_invalidators lists the missing challenge, with the reason and anything that did return."
-        on_fail: "Return to the independent challenge and record every required field before merging the Pack update, or leave this object out and list the missing challenge. Never fill it from the running agent's own reasoning, unless that agent was itself newly created to give the challenge."
+        on_fail: "Return to the independent challenge and record every required field before merging the Pack update, or leave this object out and list the missing challenge. Never fill it from the running agent's own reasoning, unless another agent or a workflow newly created that agent to give the challenge."
         object_fields:
           - name: challenge_ref
             type: string

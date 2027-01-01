@@ -19,7 +19,7 @@ Source: project owner requests of 2026-12-31 and 2027-01-01. The plan, rule map,
 
 ## Problem
 
-Until 0.2.60 every skill opened one shared file, `references/operating-guidance.md`, at its start. Claude Code shortens a long conversation (a compaction). Afterwards it puts back the global and project instruction files and the start of each loaded skill, but not the files that a skill opened. So the shared rules were gone in the long sessions that need them most. A rule to open the file again helped in short tests, but in real use the shared rules were reopened after 1 of 14 compactions.
+Until 0.2.61 every skill opened one shared file, `references/operating-guidance.md`, at its start. Claude Code shortens a long conversation (a compaction). Afterwards it puts back the global and project instruction files and the start of each loaded skill, but not the files that a skill opened. So the shared rules were gone in the long sessions that need them most. A rule to open the file again helped in short tests, but in real use the shared rules were reopened after 1 of 14 compactions.
 
 At the same time the optional instruction block for global files had grown to about 1,070 words, and most of it repeated what the skills hold.
 

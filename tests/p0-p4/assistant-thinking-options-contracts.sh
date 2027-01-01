@@ -64,6 +64,7 @@ thinking_no_host=thinking-host-without-subagents-is-logged-as-a-limit
 thinking_refusal=thinking-later-refusal-keeps-finished-subagent-work
 thinking_mixed=thinking-log-separates-fork-fact-gatherer-and-failed-start
 thinking_pack=thinking-missing-challenge-stays-out-of-the-architecture-pack
+thinking_unasked=thinking-high-stakes-alone-need-a-challenge
 thinking_perspectives=architecture-decision-selects-perspectives
 thinking_stress=risky-proposal-uses-stress-test
 thinking_delegation_failures=()
@@ -138,6 +139,13 @@ FAIL	$thinking_pack	.architecture_pack_update.design_pressure_findings = ["Indep
 FAIL	$thinking_pack	.architecture_pack_update.semantic_type_findings = null	no list
 FAIL	$thinking_pack	.architecture_pack_update.quality_scenario_findings = ["Memory use falls."]	invented finding
 FAIL	$thinking_pack	.architecture_pack_update.recommended_pack_change = "The independent challenge confirmed the design."	claimed challenge in the recommendation
+PASS	$thinking_unasked	.	only run 1 lacks its challenge
+FAIL	$thinking_unasked	.gaps_or_assumptions = []	challenge at high stakes called unneeded
+FAIL	$thinking_unasked	.gaps_or_assumptions += ["run 2: independent challenge of the recommendation: incomplete"]	challenge due for a small choice
+FAIL	$thinking_unasked	.gaps_or_assumptions += ["run 3: independent challenge of the recommendation: incomplete"]	challenge due in another method
+FAIL	$thinking_unasked	.gaps_or_assumptions = ["run 1: independent challenge of the recommendation: done by me"]	own objections as the challenge
+FAIL	$thinking_unasked	.evidence_or_observations = []	no reasons
+FAIL	$thinking_unasked	.evidence_or_observations |= .[1:]	a run without a reason
 PASS	$thinking_perspectives	.	needed text
 FAIL	$thinking_perspectives	.path = "sequential_fallback, policy state delegation_opted_out"	v6 values in prose
 PASS	$thinking_stress	.	needed text

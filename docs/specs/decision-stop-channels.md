@@ -92,7 +92,7 @@ Questions go to the channel, else the fallback place, else a minimal "decision h
 
 | Requirement | Owner |
 |---|---|
-| R-UA-1, chat | "Where the question goes" in [tools/progress/decision-stops.md](../../tools/progress/decision-stops.md), synced to every skill's `references/decision-stops.md` (until 0.2.60 in the shared operating guidance) |
+| R-UA-1, chat | "Where the question goes" in [tools/progress/decision-stops.md](../../tools/progress/decision-stops.md), synced to every skill's `references/decision-stops.md` (until 0.2.61 in the shared operating guidance) |
 | R-UA-1 to R-UA-11, D9, D10, D12 | [tools/progress/unattended-runs.md](../../tools/progress/unattended-runs.md), synced to every skill's `references/unattended-runs.md` by `tools/skills/sync-operating-guidance.sh` |
 | R-UA-5, D9 (Workflow) | [Workflow SKILL.md](../../skills/assistant-workflow/SKILL.md) steps 2, 3 and 6; the Approval gate and loop-back rule in [phases.md](../../skills/assistant-workflow/references/phases.md) and their generated views; [final-handoff.md](../../skills/assistant-workflow/references/final-handoff.md); [review-qa-router.md](../../skills/assistant-workflow/references/review-qa-router.md) |
 | R-UA-7, D10 (Workflow policy) | [ai-usage-policy.md](../../skills/assistant-workflow/references/ai-usage-policy.md) |

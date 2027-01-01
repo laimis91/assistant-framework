@@ -465,7 +465,7 @@ their output.
 Pass a prior JSON report with `--baseline FILE` to add current-minus-baseline
 absolute and percentage deltas. A zero baseline produces a `null` percentage.
 The baseline must be a schema 4.0 report: schema 3.0 totals count the shared guide
-that skills loaded until 0.2.60, so the reporter rejects them as not comparable.
+that skills loaded until 0.2.61, so the reporter rejects them as not comparable.
 The report never includes prompt bodies, instruction bodies, responses,
 credentials, or environment values.
 

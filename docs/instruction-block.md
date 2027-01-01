@@ -11,7 +11,7 @@ If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, use the same file in that folder
 
 | Version | Date | Framework | What changed | Hash of the text |
 |---|---|---|---|---|
-| 1 | until 2026-12-31 | up to 0.2.60 | The longer block, without a version line | `bd93bf9b6696469f` |
+| 1 | until 2026-12-31 | up to 0.2.61 | The longer block, without a version line | `bd93bf9b6696469f` |
 | 2 | 2027-01-01 | 0.2.62 | New: explain in plain English by default. Much shorter: details that the skills hold are gone | `804b47f106f35908` |
 
 Your copy names its version in its second line. If it has no such line, it is version 1. To update, replace everything between the two marker comments, including the markers. The README says near its top when a new version is out.
