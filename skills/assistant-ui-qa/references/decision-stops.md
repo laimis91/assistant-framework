@@ -28,8 +28,8 @@ A stricter rule in the skill or the project wins.
 A message to the user that stops for their decision or authorization leads with
 the decision card below: plan approval, spend or resource authorization, a
 destructive, external or irreversible action, a disputed finding, an instruction
-you believe is wrong, a consequential clarifying choice, or a stagnation stop (three tries in a row
-without progress or useful new evidence). A
+you believe is wrong, a consequential clarifying choice, or a stagnation stop (three tries in a row,
+or the number the user set, without progress or useful new evidence). A
 required marker line comes first, after only the run's own marker line on an
 unattended post that needs one ([post format](unattended-runs.md#post-format)). A
 required exact question keeps its wording and is the whole Ask; when the skill

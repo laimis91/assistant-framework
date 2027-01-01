@@ -126,6 +126,7 @@ BEFORE_CUT = {
         "Probe plan and its single approval",
         "Never edit the project's tracked production source",
         "authorizes no production change",
+        "run it only with the user's explicit authorization",
     ],
     "assistant-ui-qa": [
         "Production systems are off limits",
@@ -275,6 +276,8 @@ test_start "a changed instruction block has a new version, a table row and a REA
 block_check="$FRAMEWORK_DIR/tools/skills/check-instruction-block.py"
 if block_check_out="$(python3 "$block_check" 2>&1)"; then
     pass
+    # A local copy without the history of main skips one comparison; say so here too.
+    grep '^warning:' <<<"$block_check_out" >&2 || true
 else
     fail "$block_check_out"
 fi

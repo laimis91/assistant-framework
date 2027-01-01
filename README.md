@@ -834,7 +834,7 @@ opened:
 | `request-alignment.md` | Answer every part of a request | docs, product-spec, research, review, workflow |
 | `repeated-work.md` | When to stop after tries without progress | debugging, research, review, skill-creator, tdd, workflow |
 | `wire-boundary.md` | Format of stored progress state | workflow |
-| `operating-guidance.md` | Only says where the rules are now, for older setup texts | All 21 skills |
+| `operating-guidance.md` | Only says where the rules are now, for older setup texts and older copied agent files | All 21 skills |
 
 Each skill has its own copies in `references/`, so a skill folder works on its
 own, including inside the plugin cache. After editing the files in

@@ -228,7 +228,7 @@ gates:
         on_fail: "Wait for every expected pass result, aggregate once, then stop after round 1 and present the evidence-backed audit findings."
 
       - id: EV9
-        check: "The normal review-fix path is round 1 complete review batch, fixes and validation when needed, then one fresh round 2 re-review batch of the whole change on a new snapshot. When round 2 leaves something to fix, SKILL.md (QA and stopping) decides between another whole round, a changes-only round and handing should-fix points over. A batch that ends incomplete or invalidated with none of its findings fixed may be replaced; the replacement takes the next round number with reason incomplete_coverage"
+        check: "The normal review-fix path is round 1 complete review batch, fixes and validation when needed, then one fresh round 2 re-review batch of the whole change on a new snapshot. When round 2 leaves something to fix, SKILL.md (QA and stopping, When a review stops) decides between another whole round, a changes-only round and handing should-fix points over. A batch that ends incomplete or invalidated with none of its findings fixed may be replaced; the replacement takes the next round number with reason incomplete_coverage"
         condition: "mode == review-fix"
         on_fail: "After round 1 fixes, validate, freeze a new snapshot, and perform one fresh complete round 2 re-review batch; do not schedule more rounds by default."
 

@@ -118,6 +118,11 @@ commit probe code.
 
 ### Probe plan and its single approval
 
+When the spike runs inside a Workflow task whose boundary excludes execution
+(`prepare_only` or progressive discovery), run it only with the user's explicit
+authorization for that execution; otherwise report the question and the probe
+plan you would run, and run nothing.
+
 "Disposable" or "throwaway" never waives an existing boundary. Writing files
 and running state-changing scripts need confirmation even in a scratch or
 ignored directory, so ask **once**, before writing anything, with a probe plan
@@ -147,11 +152,6 @@ still apply to approved commands; answer them as normal, never treat them as
 redundant, and never choose or rewrite a command, including the cleanup
 command, to avoid one. Do not substitute `find ... -delete`, a script or another
 deletion form for the approved cleanup command.
-
-When the spike runs inside a Workflow task whose boundary excludes execution
-(`prepare_only` or progressive discovery), run it only with the user's explicit
-authorization for that execution; otherwise report the question and the probe
-plan you would run, and run nothing.
 
 ## 4. Run
 

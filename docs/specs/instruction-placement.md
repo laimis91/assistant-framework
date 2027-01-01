@@ -34,7 +34,7 @@ At the same time the optional instruction block for global files had grown to ab
   | by one skill only | that skill | Its `SKILL.md` yes, its other files no |
   | also when no skill is loaded | the [instruction block](../instruction-block.md), as a second copy | Yes |
 
-  A session that is resumed in a new process may not get the skill's text back either; it then reads `SKILL.md` again first (R-PF-6 in [plan file](plan-file-and-work-split.md)).
+  A session that is resumed in a new process may not get the skill's text back either. Only assistant-workflow tells it to read `SKILL.md` again first (R-PF-6 in [plan file](plan-file-and-work-split.md)); see "Still open".
 
 - **R-IP-2. The short text is complete by itself.** Someone who reads only the text near the top of a skill can act safely: it holds the rule itself, not only a link, for approval, the user's files and private data. Where the full method is in another file, it says when to open that file. A stricter rule in a skill or project wins.
 - **R-IP-3. No rule relies on "read this once at the start".** A file under `references/` is opened at the step that needs it, and opened again after a compaction.
@@ -120,4 +120,5 @@ Not tested: Codex, Claude chat, cloud sessions, other models, and automatic comp
 - **Plain writing in the skills.** The tested line failed, so it is not in them. New wording needs four long sessions that all pass, about $8 to $11.
 - **The writing rule in the block.** After about two weeks the user decides whether to keep, change or drop it. A change needs a new block version and the writing test again.
 - **Other places.** Codex, Claude chat and cloud sessions.
+- **Resumed sessions.** When the host does not put a skill's text back, only assistant-workflow has a rule for it. In the other 20 skills nothing tells the session to read `SKILL.md` again; the instruction block covers the main rules for people who use it.
 - **Older numbers.** The block's Skills section is shorter than before, so later [activation trials](skill-activation.md) that include the block cannot be compared directly with earlier ones.
