@@ -114,7 +114,7 @@ No study tests handoff formats from an AI agent to an engineer, so the format re
   - A document or explanation the user explicitly asked for keeps its requested depth: after the card if there is one, or in its linked file. Reports about the work still follow the fold rules of R-DH-5.
   - The card shapes only the message around a document and never shortens a file. The decision summary of R-DH-11 is a separate rule owned by Workflow.
   - Consumer contracts keep their fields, among them `final_handoff` and Review's `final_summary`. No contract field, enum or gate changes.
-- **R-DH-10. Instruction block.** The "Involving the user" section of [instruction-block.md](../instruction-block.md) replaces the end-of-work field list with a condensed card. The condensed card:
+- **R-DH-10. Instruction block.** Since 0.2.62 the block holds one line: the decision first, for a step that cannot be undone the strongest reason against it, then the options and the recommendation, whether it can be undone and how sure ([instruction placement](instruction-placement.md)). The rest of this requirement describes the block until 0.2.61. The "Involving the user" section of [instruction-block.md](../instruction-block.md) replaces the end-of-work field list with a condensed card. The condensed card:
   - covers the same stops, adds "an instruction you believe is wrong" to the block's stop list, and keeps the spend content of R-DH-2 and the counter-argument of R-DH-7;
   - adds corrections, failed or skipped work, remaining work with who takes it, and decisions owed later, in stops and in end reports;
   - gives each claim in a stop a pointer, with longer evidence folded below;
@@ -170,16 +170,16 @@ No study tests handoff formats from an AI agent to an engineer, so the format re
 
 | Requirement | Owner |
 |---|---|
-| R-DH-1 to R-DH-9 | New "Decision stops" section beside "Request alignment" in [tools/progress/operating-guidance.md](../../tools/progress/operating-guidance.md), synced to every skill's `references/operating-guidance.md`. Where a stop is asked (chat or the task's own ticket or thread) is owned by its "Where the question goes" subsection; see [decision stop channels](decision-stop-channels.md) |
+| R-DH-1 to R-DH-9 | New "Decision stops" section beside "Request alignment" in the shared `tools/progress/operating-guidance.md`, synced to every skill's `references/operating-guidance.md`; since 0.2.62 in [tools/progress/decision-stops.md](../../tools/progress/decision-stops.md) and `references/decision-stops.md`. Where a stop is asked (chat or the task's own ticket or thread) is owned by its "Where the question goes" subsection; see [decision stop channels](decision-stop-channels.md) |
 | R-DH-4, R-DH-11 | [phases.md](../../skills/assistant-workflow/references/phases.md) (Plan) and its generated view `references/phases/plan.md`; [final-handoff.md](../../skills/assistant-workflow/references/final-handoff.md); [completion-controller.md](../../skills/assistant-workflow/references/completion-controller.md); [Workflow SKILL.md](../../skills/assistant-workflow/SKILL.md) step 6, its request-alignment example and its new "Decision summary" paragraph; [plan-template.md](../../skills/assistant-workflow/references/plan-template.md) Medium fence and its generated views `references/plans/medium.md` and `large.md`. Views come from `tools/skills/sync-workflow-references.py` |
-| R-DH-10 | [instruction-block.md](../instruction-block.md) |
+| R-DH-10 | [instruction-block.md](../instruction-block.md); since 0.2.62 one line under "Working" |
 | R-DH-11 (this repository) | "Maintaining specifications" in [docs/specs/README.md](README.md), pointing to the Workflow definition |
-| R-DH-4, R-DH-11 | The "first" sentence of Request alignment in [tools/progress/operating-guidance.md](../../tools/progress/operating-guidance.md) |
+| R-DH-4, R-DH-11 | The "first" sentence of Request alignment, since 0.2.62 in [tools/progress/request-alignment.md](../../tools/progress/request-alignment.md) |
 | R-DH-12 | [Workflow evals](../../skills/assistant-workflow/evals/cases.json) (a)–(d), [framework instruction cases](../evals/framework-instruction-cases.json) (e) with its substring baseline `tests/p0-p4/fixtures/framework-instruction-substrings.json`, [Review evals](../../skills/assistant-review/evals/cases.json) (f) |
 | R-DH-13 | No source change; checked offline (Verification) |
 | R-DH-14 | Document Review Checklist in [review-checklists.md](../../skills/assistant-review/references/review-checklists.md) |
 | R-DH-15 | `version.txt`, `CLAUDE.md`, `plugins/assistant-framework/`, `dist/chat-skills/` (removed 2026-12-14, D-MP-12), this index |
-| R-DH-16 | "Decision stops" in [tools/progress/operating-guidance.md](../../tools/progress/operating-guidance.md) (synced), Workflow SKILL.md step 6 and [instruction-block.md](../instruction-block.md) |
+| R-DH-16 | Since 0.2.62 [tools/progress/decision-stops.md](../../tools/progress/decision-stops.md) (synced), Workflow SKILL.md step 6 and [instruction-block.md](../instruction-block.md) |
 
 ## Verification
 

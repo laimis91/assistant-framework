@@ -192,14 +192,14 @@ gates:
 
       - id: EV1
         check: "Decision is EXIT_CLEAN, EXIT_ISSUES_FIXED, EXIT_REMAINING_FINDINGS, EXIT_INCOMPLETE_COVERAGE, ESCALATE_PIVOT_RESTART, or CONTINUE. EXIT_REMAINING_FINDINGS is for complete coverage with must-fix or should-fix findings left, and its result is HAS_REMAINING_ITEMS; it is allowed only in audit, or in review-fix when each of them is a should-fix explicitly deferred with a reason or left by the second complete changes-only round in a row that found only should-fix points. Nits do not affect it. An unfixed must-fix in review-fix is never a reason to select it. Escalation requires the shared task guard, an applicable material-change decision, or a finding disputed under FIX_STEP F_FINDING_CONFIRMATION. At the limit after two changes-only rounds in a row a disputed should-fix leaves through EXIT_REMAINING_FINDINGS with the other open points and its counter-evidence; before it, a dispute selects ESCALATE_PIVOT_RESTART only after the confirmed findings of its round are closure-checked, and the result is HAS_REMAINING_ITEMS; on the compact light workflow path the dispute stops the fix loop and the handoff asks the user, without that packet. Positive round ordinals have no cumulative ceiling; only the two changes-only rounds in a row limit further should-fix work, never must-fix work."
-        on_fail: "Select a supported decision using the common task guard in references/operating-guidance.md. Retain completed checkpoints before later blockers; preserve authority, coverage and acceptance gates."
+        on_fail: "Select a supported decision using the common task guard in references/repeated-work.md. Retain completed checkpoints before later blockers; preserve authority, coverage and acceptance gates."
 
       - id: EV2
         check: "EXIT_CLEAN or EXIT_ISSUES_FIXED only if the current final snapshot recomputed scope-manifest/content identity still matches, the complete aggregated union has exact manifest-derived tuple closure and zero must-fix and zero should-fix findings remain, including any finding disputed under FIX_STEP F_FINDING_CONFIRMATION; a changes-only batch supports a clean exit only when two whole rounds were complete, its base whole round is complete, no must-fix was found in that round or in any batch since, and nothing but the review's own fixes changed since; prior incomplete or invalidated batches require terminal accounting in history but do not permanently block a later complete replacement batch; needs_context, blocked, timed_out, failed, or invalidated current expected pass forces coverage_complete=false and HAS_REMAINING_ITEMS, never CLEAN or ISSUES_FIXED; any below-threshold aggregate rubric score is recorded as residual risk with the evidence-bounded claim"
         on_fail: "Address or explicitly defer evidence-backed findings and record coverage gaps. Do not manufacture a finding or another round solely to raise a score."
 
       - id: EV3
-        check: "Round ordinals are positive and have no ceiling while a must-fix is open; two complete changes-only rounds in a row that found only should-fix points end the review (EV1). Use the common task-level guard in references/operating-guidance.md: the source-bound effective window of consecutive unproductive semantic cycles (default three); productive work has no cumulative ceiling. Retain completed checkpoints before later blockers, and preserve authority, coverage and acceptance gates."
+        check: "Round ordinals are positive and have no ceiling while a must-fix is open; two complete changes-only rounds in a row that found only should-fix points end the review (EV1). Use the common task-level guard in references/repeated-work.md: the source-bound effective window of consecutive unproductive semantic cycles (default three); productive work has no cumulative ceiling. Retain completed checkpoints before later blockers, and preserve authority, coverage and acceptance gates."
         on_fail: "Retain completed checkpoints and actual blockers; reconcile unknown results. Continue FIX only while the shared task guard and existing authority/readiness gates permit. At stagnation, stop; only independently validated material-unblock evidence permits its exact newly feasible action without resetting history or granting another window."
 
       - id: EV4
@@ -228,7 +228,7 @@ gates:
         on_fail: "Wait for every expected pass result, aggregate once, then stop after round 1 and present the evidence-backed audit findings."
 
       - id: EV9
-        check: "The normal review-fix path is round 1 complete review batch, fixes and validation when needed, then one fresh round 2 re-review batch of the whole change on a new snapshot. When round 2 leaves something to fix, SKILL.md (QA and stopping) decides between another whole round, a changes-only round and handing should-fix points over. A batch that ends incomplete or invalidated with none of its findings fixed may be replaced; the replacement takes the next round number with reason incomplete_coverage"
+        check: "The normal review-fix path is round 1 complete review batch, fixes and validation when needed, then one fresh round 2 re-review batch of the whole change on a new snapshot. When round 2 leaves something to fix, SKILL.md (QA and stopping, When a review stops) decides between another whole round, a changes-only round and handing should-fix points over. A batch that ends incomplete or invalidated with none of its findings fixed may be replaced; the replacement takes the next round number with reason incomplete_coverage"
         condition: "mode == review-fix"
         on_fail: "After round 1 fixes, validate, freeze a new snapshot, and perform one fresh complete round 2 re-review batch; do not schedule more rounds by default."
 
@@ -332,7 +332,7 @@ gates:
 
       - id: QA5
         check: "QA loop exit decision is accepted, accepted_with_concerns, rejected, or blocked; when a carried approved_feature_preparation_qa_acceptance_obligation exists, every successful pair accepted/CLEAN, accepted/ISSUES_FIXED, accepted_with_concerns/CLEAN, or accepted_with_concerns/ISSUES_FIXED requires requested_scope_status=fulfilled, execution_prerequisite_status=met, exact carried binding, and evidence. Otherwise return rejected/HAS_REMAINING_ITEMS or blocked/BLOCKED. a positive round ordinal has no policy ceiling; the shared guard governs continuation"
-        on_fail: "Positive unbounded round ordinal; Use the common task-level guard in references/operating-guidance.md: the source-bound effective window of consecutive unproductive semantic cycles (default three); productive work has no cumulative ceiling. Retain completed checkpoints before later blockers, and preserve authority, coverage and acceptance gates."
+        on_fail: "Positive unbounded round ordinal; Use the common task-level guard in references/repeated-work.md: the source-bound effective window of consecutive unproductive semantic cycles (default three); productive work has no cumulative ceiling. Retain completed checkpoints before later blockers, and preserve authority, coverage and acceptance gates."
 
       - id: QA6
         check: "Domain rubrics from references/domain-rubrics.md are loaded and applied only when scoped by acceptance criteria, Done Contract, domain_context, or explicit rubric_refs"
@@ -342,7 +342,7 @@ gates:
       - id: QA7
         check: "QA uses the same task guard for repeated correction; only genuine semantic stagnation or material change triggers the applicable decision, preserving acceptance failures"
         condition: "qa_evaluation_mode == required"
-        on_fail: "Positive unbounded round ordinal; Use the common task-level guard in references/operating-guidance.md: the source-bound effective window of consecutive unproductive semantic cycles (default three); productive work has no cumulative ceiling. Retain completed checkpoints before later blockers, and preserve authority, coverage and acceptance gates."
+        on_fail: "Positive unbounded round ordinal; Use the common task-level guard in references/repeated-work.md: the source-bound effective window of consecutive unproductive semantic cycles (default three); productive work has no cumulative ceiling. Retain completed checkpoints before later blockers, and preserve authority, coverage and acceptance gates."
 
   # ─────────────────────────────────────────────
   # EXIT — after loop completes
@@ -417,7 +417,7 @@ invariants:
   - id: INV_BATCH
     check: "Each round counts started review batches, not individual perspective passes, including incomplete or invalidated batches. Positive round ordinals have no policy ceiling while a must-fix is open; no batch may claim clean before all expected responses are terminal and coverage is complete."
     scope: all_rounds
-    on_fail: "Round ordinals are positive and have no ceiling while a must-fix is open; two complete changes-only rounds in a row that found only should-fix points end the review (EV1). Use the common task-level guard in references/operating-guidance.md: the source-bound effective window of consecutive unproductive semantic cycles (default three); productive work has no cumulative ceiling. Retain completed checkpoints before later blockers, and preserve authority, coverage and acceptance gates."
+    on_fail: "Round ordinals are positive and have no ceiling while a must-fix is open; two complete changes-only rounds in a row that found only should-fix points end the review (EV1). Use the common task-level guard in references/repeated-work.md: the source-bound effective window of consecutive unproductive semantic cycles (default three); productive work has no cumulative ceiling. Retain completed checkpoints before later blockers, and preserve authority, coverage and acceptance gates."
 
   - id: INV5
     check: "Score changes and finding-count deltas remain diagnostic, with evidence and stable finding identities; they never grant continuation or suppress findings"
@@ -468,10 +468,10 @@ invariants:
     on_fail: "Run code review first and record QAEvaluator only as the independent acceptance lane."
 
   - id: INV_QA2
-    check: "Positive unbounded round ordinal; Use the common task-level guard in references/operating-guidance.md: the source-bound effective window of consecutive unproductive semantic cycles (default three); productive work has no cumulative ceiling. Retain completed checkpoints before later blockers, and preserve authority, coverage and acceptance gates."
+    check: "Positive unbounded round ordinal; Use the common task-level guard in references/repeated-work.md: the source-bound effective window of consecutive unproductive semantic cycles (default three); productive work has no cumulative ceiling. Retain completed checkpoints before later blockers, and preserve authority, coverage and acceptance gates."
     scope: all_rounds
     condition: "qa_evaluation_mode == required"
-    on_fail: "Positive unbounded round ordinal; Use the common task-level guard in references/operating-guidance.md: the source-bound effective window of consecutive unproductive semantic cycles (default three); productive work has no cumulative ceiling. Retain completed checkpoints before later blockers, and preserve authority, coverage and acceptance gates."
+    on_fail: "Positive unbounded round ordinal; Use the common task-level guard in references/repeated-work.md: the source-bound effective window of consecutive unproductive semantic cycles (default three); productive work has no cumulative ceiling. Retain completed checkpoints before later blockers, and preserve authority, coverage and acceptance gates."
 
   - id: INV_QA3
     check: "QAEvaluator does not invent domain rubrics, subjective standards, or domain-quality penalties when no acceptance criteria, Done Contract, domain_context, or rubric_refs scope them"

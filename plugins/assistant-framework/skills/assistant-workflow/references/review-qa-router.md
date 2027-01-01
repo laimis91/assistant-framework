@@ -196,7 +196,7 @@ If code review reports shared semantic guard stagnation or a material scope/auth
 `pivot_restart_decision` before another fix/review dispatch. The autonomous
 quality loop uses the shared semantic progress guard, without a round ceiling;
 assistant-review hands should-fix points over after two changes-only rounds in a
-row (its "QA and stopping").
+row (its "When a review stops").
 Numeric score diagnostics alone do not require a decision.
 
 ## Stage 3 - QA Evaluation

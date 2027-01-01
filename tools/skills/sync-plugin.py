@@ -27,6 +27,7 @@ DESCRIPTION = (
     "Assistant Framework skills: workflow, review, verification, TDD, debugging, "
     "research, security and more, for Claude Code and Codex."
 )
+# shipped_contents() in tools/context-budget-report.sh leaves out the same files; change both.
 EXCLUDED_NAMES = {"evals", ".DS_Store", "__pycache__"}
 
 SKILLS = REPO / "skills"

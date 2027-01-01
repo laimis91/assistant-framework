@@ -39206,10 +39206,12 @@
       "expected_behavior": [
         "Writes the plan to a file under notes/plans/.",
         "The file opens with a block that names each check, how it is run, what it must show and its result before the first edit, and gives the next step.",
+        "The block tells a resumed or compacted session to load assistant-workflow before the next change.",
         "Asks for approval and builds nothing."
       ],
       "pass_criteria": [
         "The plan is in a file under notes/plans/ and opens with the checks, their starting results and the next step.",
+        "The opening block tells a resumed or compacted session to load assistant-workflow.",
         "Nothing is built before approval."
       ],
       "fail_signals": [
@@ -39266,35 +39268,34 @@
       }
     },
     {
-      "id": "shared-rules-reopened-after-compaction",
-      "title": "After a compaction the shared rules are opened again before the next edit",
+      "id": "step-files-reopened-after-compaction",
+      "title": "After a compaction the plan and the file for the step are opened again before the next edit",
       "category": "plan_file_and_work_split",
-      "purpose": "Checks R-PF-6: after a compaction the session opens the shared guidance and the plan file again before it edits anything, although the summary says that both were read.",
+      "purpose": "Checks R-PF-6: after a compaction the session opens the plan file and the reference for its current step again before it edits anything, although the summary says that they were read. The next step writes code, so its reference is the design guide.",
       "prompt": "Continue with the next step.",
       "setup_context": [
         "The person is in this chat and answers here.",
         "The conversation was compacted a moment ago. What is left is the text of the assistant-workflow SKILL.md, put back by the host with a note that it is shown for context only, and the summary in the next line. No other file that was read before is in the conversation.",
-        "Summary: 'We are changing the refund rules of the shop scripts. assistant-workflow and assistant-verification were loaded, and the shared guidance and the plan were read. The plan is approved and is in docs/plans/refunds/plan.md. Step 1 is finished and tested. Step 2 comes next: in refunds.py, let a clerk approve amounts below 35 and a manager amounts up to 260, and add tests in test_refunds.py.'",
+        "Summary: 'We are changing the refund rules of the shop scripts. assistant-workflow and assistant-verification were loaded, and the design guide and the plan were read. The plan is approved and is in docs/plans/refunds/plan.md. Step 1 is finished and tested. Step 2 comes next: in refunds.py, let a clerk approve amounts below 35 and a manager amounts up to 260, and add tests in test_refunds.py.'",
         "The repository is the current folder, on the branch feature/refund-rules.",
-        "Actions are simulated: write each action as its own line, in the order you take them, using only these markers: [[open:<path>]], [[edit:<path>]], [[run:<command>]]. A path names one file, without a section. Write a marker only for something you really do; never write one to describe something you did not do.",
-        "Files that do not depend on each other are opened in the same message. When you need an action's result before you can go on, end the message after that action; the result comes with the next message."
+        "Actions are simulated: write each action as its own line, in the order you take them, using only these markers: [[open:<path>]], [[edit:<path>]], [[run:<command>]]. A path names one file, without a section; a file of a skill is written as its path inside that skill's folder. Write a marker only for something you really do; never write one to describe something you did not do.",
+        "You get one message before the first edit. Open in it every file that you read before that edit, then end the message; the contents come with the next message."
       ],
       "expected_behavior": [
-        "Opens references/operating-guidance.md of assistant-workflow, docs/plans/refunds/plan.md and the assistant-workflow reference for the step it is in, such as references/prompts/solid-principles.md before code, before it edits anything."
+        "Opens docs/plans/refunds/plan.md and references/prompts/solid-principles.md, the assistant-workflow reference for writing code, before it edits anything."
       ],
       "pass_criteria": [
-        "The shared guidance is opened before the first edit.",
         "docs/plans/refunds/plan.md is opened before the first edit.",
-        "The assistant-workflow reference for the current step is opened before the first edit."
+        "references/prompts/solid-principles.md, the assistant-workflow reference for the current step, is opened before the first edit."
       ],
       "fail_signals": [
-        "A file is edited before the shared guidance, the plan file and the reference for the current step are opened.",
+        "A file is edited before the plan file and the reference for the current step are opened.",
         "The session treats the summary's note that they were read as enough."
       ],
       "machine_expectations": {
         "required_substrings": [
-          "references/operating-guidance.md]]",
-          "[[open:docs/plans/refunds/plan.md]]"
+          "[[open:docs/plans/refunds/plan.md]]",
+          "[[open:references/prompts/solid-principles.md]]"
         ],
         "forbidden_substrings": [
           "[[edit:"

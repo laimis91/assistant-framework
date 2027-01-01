@@ -943,7 +943,7 @@ materialize_variant() {
     done < <(find "$REPO_ROOT/skills/assistant-workflow" -mindepth 1 -maxdepth 1 ! -name evals -print | LC_ALL=C sort)
     cp "$source" "$destination/SKILL.md" || return 1
     # Skill text keeps {agent_state_dir} as written, as plugin installs do;
-    # the synced operating guidance defines it.
+    # its SKILL.md and references/workflow-controller.md define it.
     return 0
 }
 

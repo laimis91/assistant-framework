@@ -2,6 +2,8 @@
 
 A Personal AI Assistant framework for developers. 21 first-class `assistant-*` skills: structured workflow, clarification, product specs from an idea, releases with a tested way back, live incident response and blameless postmortems, triage of user bug reports and support tickets, observability design and alert audits for services and offline products, conditional TDD, debugging, thinking tools with option generation, research, disposable feasibility spikes, security analysis, advisory triage, documentation generation, codebase onboarding, CI and test-protection audit, review automation, skill creation, evidence-based verification selection and assessment, and exploratory UI QA.
 
+> **Global instructions changed in 0.2.62 (2027-01-01, block version 2).** New: the AI explains in plain English by default, and the block is much shorter. [Copy the new text](docs/instruction-block.md) if you use the block. The skills work without it.
+
 ## Documentation
 
 Start with the [documentation map](docs/README.md) for task-specific guides, [durable specifications](docs/specs/README.md), evaluation instructions and historical context. Update the affected spec and guide alongside relevant features and fixes; development plans and execution state stay local and Git-ignored.
@@ -61,7 +63,7 @@ Codex Cloud doesn't use a plugin installed only on your computer; see [Cloud ses
 
 **One copy of each skill.** Remove a manual install (below) before installing the plugin, so the same skill is not loaded twice. If you also add the plugin to your claude.ai account, see [Claude chat skills](#claude-chat-skills).
 
-**Agents are optional.** The plugin does not ship the subagent definitions in `agents/`. Without them, Workflow builds hands-on and gives each formal reviewer the role prompt shipped in the owning skill (`references/roles/`). You can copy `agents/claude/*.md` into `~/.claude/agents/` or `agents/codex/*.toml` into `~/.codex/agents/`, or use your own subagent setup.
+**Agents are optional.** The plugin does not ship the subagent definitions in `agents/`. Without them, Workflow builds hands-on and gives each formal reviewer the role prompt shipped in the owning skill (`references/roles/`). You can copy `agents/claude/*.md` into `~/.claude/agents/` or `agents/codex/*.toml` into `~/.codex/agents/`, or use your own subagent setup. Copies don't update by themselves: copy them again after an update. Copies from before 0.2.62 still name a file that now only points to the rules.
 
 **Releases.** The plugin version comes from `version.txt`. Marketplace installs in Claude Code and Codex get a new copy only when that version changes, so a release bumps `version.txt` and runs `tools/skills/sync-plugin.py --apply`. The editable source stays `skills/`; the contract suites fail when `plugins/assistant-framework/` drifts from it.
 
@@ -84,15 +86,17 @@ A plugin installed only on your computer doesn't reach cloud sessions.
 
 ### Optional instruction block
 
-You don't need this block to use the skills: every rule a skill needs ships with the plugin, and a plugin update never requires a change to your instruction files. If you pasted the block before 0.2.43, replace it once or delete it: the old copy repeats rules that now ship with the skills and goes stale when they change. If you have unattended runs, first put the setup text under [Common guidance and unmatched activities](#common-guidance-and-unmatched-activities) in each run's setup, or keep the new block.
+You don't need this block to use the skills: every rule a skill needs ships with the plugin, and a plugin update never requires a change to your instruction files.
 
-The block adds two things for the time before a skill loads: a reminder to use a matching skill, and short working rules for requests no skill matches.
+The block adds three things that also work when no skill is loaded: explanations in plain English, a reminder to use a matching skill, and short working rules. When its text changes, the notice at the top of this page says so. [The block's page](docs/instruction-block.md) lists the versions and what changed.
+
+If you pasted an older block, replace it once or delete it: it is long and repeats rules that now ship with the skills. If you have unattended runs, first put the setup text under [Common guidance and unmatched activities](#common-guidance-and-unmatched-activities) in each run's setup.
 
 In Claude Code the skills mostly start without it. Small trials of version 0.2.48, on one Claude model with only this plugin added and no block, gave:
 
 - Workflow and verification both loaded in 12 of 16 sessions: eight changes outside a repository, each tried twice. Deleting or moving a scheduled task loaded neither ([details](docs/specs/skill-activation.md#work-outside-a-repository-and-tiny-edits-2026-12-25)).
 - The other 19 skills loaded in 32 of 38 sessions. Version 0.2.49 rewrote three of the four descriptions that missed ([details](docs/specs/skill-activation.md#review-thinking-and-research-descriptions-2026-12-25)).
-- Not tested: these descriptions cut short, which Claude Code can do when many skills are installed. If you have many, [the block's page](docs/instruction-block.md) says which lines to keep.
+- Not tested: these descriptions cut short, which Claude Code can do when many skills are installed. If you have many, [the block's page](docs/instruction-block.md) has a line to add.
 
 In Codex with only skill names listed, the block helped in our test while it still told Codex to use the workflow skill. Since 0.2.49 it doesn't, and the shorter block has not been tested there; [the block's page](docs/instruction-block.md) has the line you can add.
 
@@ -217,7 +221,7 @@ short plan without an approval wait. For `prepare_only` at any size, `plan_mode=
 For prepare_only at any size, default to `plan_mode=none` unless optional readiness planning is explicitly requested.
 For `execution_intent != prepare_only`, `approval_required` applies to medium-or-larger work and to risk, policy, or
 public-impact changes. An explicitly requested `prepare_only` readiness Plan is always inline and no-wait. Build owns implementation, tests, verification, and
-the [common task-level stagnation guard](tools/progress/operating-guidance.md),
+the [common task-level stagnation guard](tools/progress/repeated-work.md),
 with completed evidence retained before later blockers.
 Build repair is implementation/verification-failure recovery. Review-fix work
 for review findings stays within the bounded `assistant-review` loop and records
@@ -244,8 +248,9 @@ parallel source-changing packets require runtime proof of isolated workspaces.
 Canonical v16 Plans use one implementation_steps collection with descriptive packet_id values. Coherent work defaults to one packet; additional boundaries require acceptance, ownership/context, prerequisite, recovery/rollout or binding protocol purpose. Stored packets reference one unchanged specialist decision and carry coordinator execution evidence. Deep worker projections cannot redefine approved work. Build runs directly in the main actor by default; native delegation is optional and chosen only for a concrete benefit. All due integrated selected/binding checks precede a newly created, independent reviewer for one or multiple packets; conditional QA/harness and exact final snapshot binding remain. The pure shipped admission helper checks current approval, graph, evidence, isolation and source-verified v12/v13/v14/v15 migration authority. Local checks do not establish native runtime consumption or efficiency; default promotion and a bounded comparative pilot remain separately gated.
 
 For compression-safe work, the plan, its checks and their status stay in one
-plan file in a folder Git ignores. After a compaction a session reopens it, the
-shared rules and the reference for its current step before its next edit.
+plan file in a folder Git ignores. After a compaction a session reopens it and the
+reference for its current step before its next edit. The shared rules for every step
+stand in the skill's own text, which normally comes back by itself.
 Progressive, strict, harness and required-QA work also keeps a journal. Resume
 reconciles that state with the newest user request and current repository
 evidence before continuing; stale state never overrides either source.
@@ -682,7 +687,8 @@ skills/
 tools/
   skills/
     validate-skills.sh             <- Source validator for first-class skill metadata and contracts
-    sync-operating-guidance.sh     <- Copies tools/progress guidance into every skill
+    sync-operating-guidance.sh     <- Copies the shared rules from tools/progress into the skills
+    check-instruction-block.py     <- Fails when the instruction block changed without a new version and notice
     sync-role-prompts.sh           <- Copies reconciled agent bodies into skills' references/roles/
     sync-plugin.py                 <- Builds plugins/assistant-framework/ and the marketplace files
   evals/
@@ -785,7 +791,8 @@ representative activation examples in relevant references and positive/negative 
 never in SKILL.md header metadata.
 
 No runtime script changes are needed when adding a skill: add required discovery
-fields, conditional `requires` when applicable, and focused evals, then run `tools/skills/sync-plugin.py --apply` and bump
+fields, the two marker lines `<!-- always-on:start -->` and `<!-- always-on:end -->` near the top (the sync fills in the "Always" section), conditional `requires` when applicable, and focused evals. Then run
+`tools/skills/sync-operating-guidance.sh --apply`, which fills in the shared rules, and `tools/skills/sync-plugin.py --apply`, and bump
 `version.txt` so plugin users get the update.
 Add contract files only for a named consumer or supported interface; validate
 all supplied or explicitly referenced contracts. See the
@@ -815,16 +822,26 @@ does not undo project work produced during testing.
 
 ### Common guidance and unmatched activities
 
-The canonical guidance is `tools/progress/operating-guidance.md` with its
-`wire-boundary.md` and `unattended-runs.md`. Each of the 21 first-class
-assistant skills carries a byte-identical copy of all three in its own
-`references/` folder and links to that
-copy, so a skill folder works on its own, including inside the plugin cache.
-After editing the canonical files, run
-`tools/skills/sync-operating-guidance.sh --apply`, then
+The rules that all skills share are written once, in `tools/progress/`. When a
+rule is needed decides which file holds it, because Claude Code normally puts the
+top of a skill back after it shortens a long conversation, but not the files a skill
+opened:
+
+| File | Holds | Where it goes |
+|---|---|---|
+| `always-on.md` | Rules for every step: approval first, the user's work, private data | Into every `SKILL.md`, near the top |
+| `decision-stops.md` | How to ask for a decision, and what counts as approval | All 21 skills |
+| `unattended-runs.md` | Rules for runs that nobody watches | All 21 skills |
+| `request-alignment.md` | Answer every part of a request | docs, product-spec, research, review, workflow |
+| `repeated-work.md` | When to stop after tries without progress | debugging, research, review, skill-creator, tdd, workflow |
+| `wire-boundary.md` | Format of stored progress state | workflow |
+| `operating-guidance.md` | Only says where the rules are now, for older setup texts and older copied agent files | All 21 skills |
+
+Each skill has its own copies in `references/`, so a skill folder works on its
+own, including inside the plugin cache. After editing the files in
+`tools/progress/`, run `tools/skills/sync-operating-guidance.sh --apply`, then
 `tools/skills/sync-plugin.py --apply`; the contract suites fail on drift. The
-guidance also defines `{agent_state_dir}` (`.claude` on Claude Code, `.codex` on
-Codex), which skill text keeps as written.
+reasons are in [instruction placement](docs/specs/instruction-placement.md).
 
 A run is unattended only when its setup says that nobody is watching the
 session or will answer in it; otherwise every decision stop is asked in chat,
@@ -835,11 +852,11 @@ text into its setup and fill it in:
 Nobody is watching this session or will answer in it.
 Before anything else, load an Assistant Framework skill, such as
 assistant-workflow, only to find its references/ folder; read
-operating-guidance.md and unattended-runs.md there and follow them. If that
-skill does not have both files, try another skill of the framework. Do not
-start the skill's own process unless the request matches it. Read both files
-again after a compaction or on resume, before the next external write.
-If you cannot open those files, take no irreversible step and make no external
+unattended-runs.md there and follow it. If that skill does not have the file,
+try another skill of the framework. Do not start the skill's own process
+unless the request matches it. Read the file again after a compaction or on
+resume, before the next external write.
+If you cannot open that file, take no irreversible step and make no external
 write except one post: your question, or a short note that a decision is held,
 saying that the Assistant Framework rules could not be opened. Post it on the
 picked issue, or else the fallback place your instructions name, unless they
@@ -861,6 +878,7 @@ Optional: <marker line; people whose answers count; extra targets; a plan>
 ```
 
 [Unattended runs](tools/progress/unattended-runs.md#setup) explains each line.
+An older copy of this text, which also names `operating-guidance.md`, still works.
 A channel not named as read only inside the organization is treated as public.
 For label, status and field changes, list that write kind, and name the exact
 changes the run may make or say which of them start nothing, one by one or as a
@@ -889,17 +907,15 @@ in the issue; only an owner's reply does. Automation that swaps the label when
 work starts must keep it instead.
 
 For requests no skill matches, the [optional instruction block](#optional-instruction-block)
-carries the short working rules: follow matched skills to their handoff, load
-the shipped unattended-run rules when nobody is watching, and
-limit user interruptions to open decisions, risky or external actions, required
-plan approval, a stagnation stop, an instruction it believes is wrong, and the
-final report. Each stop, unlike the final report, leads with the decision and a
-recommendation, or says there is none.
+carries short working rules: explain in plain English, follow a matching skill,
+ask before risky or external actions, keep the user's files, put a decision
+first when the work stops for one, and load the shipped rules for unattended
+runs when nobody is watching.
 
 Workflow v20 (plan schema 16.0) validates/migrates original v14/v15 authority, retaining
 original and normalized digests, execution, actors, selected TDD and results. Review v12 and
 five-lens research v5 use the same
-[common task-level stagnation guard](tools/progress/operating-guidance.md).
+[common task-level stagnation guard](tools/progress/repeated-work.md).
 Research v5 needs five separate lens agents and a newly created peer reviewer;
 historical v4 fallback records stay readable only.
 Productive attempts and review/QA rounds have no cumulative ceiling, except that

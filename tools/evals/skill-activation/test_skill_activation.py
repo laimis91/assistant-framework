@@ -383,7 +383,7 @@ def fake_source(base):
     skills = base / "plugin-skills"
     (skills / "assistant-x" / "references").mkdir(parents=True)
     (skills / "assistant-x" / "SKILL.md").write_text("---\nname: assistant-x\ndescription: Does x.\n---\n\nBody\n")
-    (skills / "assistant-x" / "references" / "operating-guidance.md").write_text("Guidance\n")
+    (skills / "assistant-x" / "references" / "decision-stops.md").write_text("Guidance\n")
     block = base / "instruction-block.md"
     block.write_text("# T\n\n## Skills\n\n- Use skills.\n\n## Other\n\nNo.\n")
     return skills, block
@@ -454,7 +454,7 @@ class Generator(unittest.TestCase):
         output = self.root / "a"
         self.assertEqual(json.loads((output / ".claude-plugin" / "plugin.json").read_text())["name"], "af")
         self.assertTrue((output / "skills" / "assistant-x" / "SKILL.md").is_file())
-        self.assertTrue((output / "skills" / "assistant-x" / "references" / "operating-guidance.md").is_file())
+        self.assertTrue((output / "skills" / "assistant-x" / "references" / "decision-stops.md").is_file())
         self.assertFalse((output / "tools").exists())
         context = json.loads((output / "hooks" / "session-context.json").read_text())["hookSpecificOutput"]
         self.assertEqual((context["hookEventName"], context["additionalContext"]), ("SessionStart", "- Use skills."))

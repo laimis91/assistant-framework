@@ -131,10 +131,15 @@ own, such as Claude Code in plan mode, that is the plan file; say where it is.
 If the guidance names a folder, move the plan there before Build and leave only
 a line with the new place in the old file. With no such place, use the session's
 scratch folder and say once that this copy may not outlast the session, or keep
-the plan in chat and say that it is not saved.
+the plan in chat and say that it is not saved. In paths, `{agent_state_dir}` means
+`.claude` on Claude Code and `.codex` on Codex, in the project root unless the path
+starts with `~/` (the home directory).
 
 **Checks and status.** The file opens with one block:
 
+- the line "On resume or after a compaction: load assistant-workflow before the next
+  change, unless its text is in the conversation", because such a session may have only
+  this file;
 - the approval, one of: not needed; waiting for the person; given, with its date
   and the message it rests on; or unattended, which is never a chat approval. Only
   for the person's own plan, which their message already approves, it can also be
@@ -169,9 +174,9 @@ update the block. Before handoff every due check has a current result.
 step, the scope or a check does.
 
 **After a compaction, or when resuming,** reopen the plan file, and the notes it
-names, before the next change. Read the Standing rules in [the shared
-guidance](operating-guidance.md#standing-rules) again and open the reference for the
-step you are in as well. Report missing notes as lost, not as none, and
+names, before the next change. Open the reference for the step you are in as well. The
+rules under "Always" in `SKILL.md` normally come back by themselves; when they are not in
+the conversation, as can happen on resume, read `SKILL.md` again first. Report missing notes as lost, not as none, and
 earlier rounds of a review still under way that have no line for unfixed review
 points, or only a count above zero, as unknown. A count that shows a lost decision not to
 fix a finding, in a pull request description too, keeps the review not passed
@@ -240,7 +245,7 @@ decides.
 - Classify failing expectations against accepted behavior before repair using
   build-worker-protocol.md; incidental assertions never justify production changes.
   Preserve reduced-testing scope/source through dispatch, review and resume.
-- Use the [common task-level stagnation guard](operating-guidance.md); preserve authority, coverage and acceptance gates, and the same guard across plan versions and sessions.
+- Use the [common task-level stagnation guard](repeated-work.md); preserve authority, coverage and acceptance gates, and the same guard across plan versions and sessions.
 
 ## Harness Boundary
 

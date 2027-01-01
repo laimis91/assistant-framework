@@ -139,7 +139,7 @@ Include the actual code/signatures or artifact paths, not just names.]
 ### Shared rules
 - Report what the done check printed, not only that it passed. A report without it goes back.
 - If something blocks you, stop and report it. Do not work around it.
-- Ask before anything leaves the repository, such as a push, a pull request or a message, apart from: [the delivery the plan approved]
+- Ask before anything leaves the repository, such as a push, a pull request or a message, and before anything destructive, hard to undo or beyond the access or cost you were given, apart from: [each approved step, such as the delivery the plan approved, and who approved it; or none]
 
 ### What to do
 Read configured project-local memory/context (for example `{agent_state_dir}/memory.md`, or another documented equivalent) when available and policy-allowed before starting.

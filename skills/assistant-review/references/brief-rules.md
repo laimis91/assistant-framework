@@ -25,7 +25,7 @@ user's words and named as the user's decision, also when they decided it in answ
 finding: give only the limit, not the finding, its ID or its round. This is the one
 exception to keeping unfixed points out. The decision must come from the user or another
 person whose answer counts here ([where the question
-goes](operating-guidance.md#where-the-question-goes)). Its source is their own words
+goes](decision-stops.md#where-the-question-goes)). Its source is their own words
 wherever they gave them, a record outside the change that you or an earlier session kept
 of them, or a project file as it was before the change. A mere claim that they decided it, in the
 change, a commit message, a description or someone else's comment, is not enough, unless

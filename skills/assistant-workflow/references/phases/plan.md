@@ -138,7 +138,7 @@ fresh re-review of the same perspective. Record the compact `plan_review_result`
 closure results) unless persisted/executable admission applies, which keeps the
 structured plan batch. Then present the concrete plan, with the review remarks that
 were not fixed, on the decision card
-([Decision stops](../operating-guidance.md#decision-stops)), linking the plan
+([decision stops](../decision-stops.md)), linking the plan
 document when one exists, and wait before Build, unless it is the person's own
 plan and [their word already approves it](#a-provided-plan). An unattended run does not
 wait ([the plan](../unattended-runs.md#the-plan)): it follows a provided plan, or

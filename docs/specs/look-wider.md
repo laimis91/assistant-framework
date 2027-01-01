@@ -37,7 +37,7 @@ So a rule that only says "reconsider" would not be enough; it would have to make
 R-LW-1 to R-LW-5 and R-LW-7 are kept as the record of what was tested and dropped; only R-LW-6 and R-LW-8 are in force.
 
 - **R-LW-1. Trigger.** The rule applies when the same loss, failure or workaround appears a second time, in this session or in the notes, even if the overall result passed. A first occurrence, an accepted and planned cost, and a routine repeat such as a scheduled refill do not trigger it.
-- **R-LW-2. Shared guidance.** `tools/progress/operating-guidance.md` states the rule in its standing rules, short enough to work without loading another file, and names the method in `assistant-thinking`.
+- **R-LW-2. Shared guidance.** `tools/progress/operating-guidance.md` (since 0.2.62 split into several files, [instruction placement](instruction-placement.md)) states the rule in its standing rules, short enough to work without loading another file, and names the method in `assistant-thinking`.
 - **R-LW-3. Method.** "Look wider" is a section of `skills/assistant-thinking/clarify.md`:
   1. State the goal without the current method.
   2. List what is being treated as fixed, and check each item: a real limit, or a habit?

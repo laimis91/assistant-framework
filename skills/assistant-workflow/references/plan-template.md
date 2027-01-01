@@ -209,9 +209,9 @@ retain exact RED/GREEN gates.
 The prior source Writer must be terminal before same-packet redispatch, including
 verification. RUNNING stages reuse their admission; completed cycles precede
 subsequent blockers. The
-[common task-level stagnation guard](operating-guidance.md)
-controls stagnation. The common policy is `references/operating-guidance.md` in this
-skill folder, a synced copy of the framework's canonical guidance. It owns transition/migration
+[common task-level stagnation guard](repeated-work.md)
+controls stagnation. The common policy is `references/repeated-work.md` in this
+skill folder; [the progress wire boundary](wire-boundary.md) owns transition/migration
 wire and action-bound unblocks. Optional frozen `action.member_scope` binds exact
 canonical members through independent approved grouping authority. Isolated siblings
 join one admission once; ordinary dispatch gates remain. One complete terminal
@@ -429,6 +429,7 @@ Fill during Plan; Security/Operability stays optional. Plan approval alone does 
 ```markdown
 ## Checks and status
 [Per `workflow-controller.md` "Plan file"; outside the approved definition, so updating it changes no approval]
+- On resume or after a compaction: load assistant-workflow before the next change, unless its text is in the conversation
 - Updated: [date and commit]
 - Approval: [not needed | waiting for the person | given (date), rests on (message) | unattended | only for the person's own plan: waiting for the plan review, rests on (message)]; plan review: [result]
 - Unfixed review points, plan and code review, every round: [each remark not fixed and each decision not to fix a finding, with the reason, or none; in a plan file that is or will be committed, only where they are kept]

@@ -249,7 +249,7 @@ The user prefers DeepSeek for testing. Results apply to the model tested. On 202
   - both kinds of compaction case;
   - inconclusive trials;
   - tokens and time.
-- **R-SCORE-3.** Scores are diagnostic, as in [the operating guidance](../../tools/progress/operating-guidance.md). A claim of benefit needs the matched observation that [the design guide](../skill-contract-design-guide.md#validation-and-evidence) defines.
+- **R-SCORE-3.** Scores are diagnostic. A claim of benefit needs the matched observation that [the design guide](../skill-contract-design-guide.md#validation-and-evidence) defines.
 
 ### Promotion
 
@@ -294,7 +294,7 @@ The user accepted these on 2026-11-03.
 
 | Item | State |
 |---|---|
-| Installer Skills bullet ("Direct implementation means no delegation, not no skill") | Implemented in `install.sh` and `install.ps1`, now in `docs/instruction-block.md`; effect unmeasured |
+| Installer Skills bullet ("Direct implementation means no delegation, not no skill") | Implemented in `install.sh` and `install.ps1`, then in `docs/instruction-block.md` until block version 2 (0.2.62) left it out; each skill says that all its steps hold also for small work. Effect unmeasured |
 | Existing `activation_cases` and `--activation-results` grading | Implemented; do not cover this failure |
 | Use-case ledger | Built locally. Candidate c1's rationale maps the existing clauses and positive cases of the seven skills it changes |
 | Feasibility probe | Run; see [Feasibility results](#feasibility-results) |

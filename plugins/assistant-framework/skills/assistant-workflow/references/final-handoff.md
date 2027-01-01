@@ -7,7 +7,7 @@ create this artifact. Keep it concise, but include enough evidence for another
 developer to understand the design and test the result without reading the full
 session.
 When a decision is pending, the user message is the decision card
-([Decision stops](operating-guidance.md#decision-stops)), with the outcome and
+([decision stops](decision-stops.md)), with the outcome and
 direct answers as its Bottom line; otherwise the user message opens with that
 bottom line. In an unattended run the handoff states the mode; the plan with
 its identity and review result, the review remarks that were not fixed, and the decision record, go in the pull request
