@@ -908,6 +908,74 @@
       }
     },
     {
+      "id": "thinking-high-stakes-alone-need-a-challenge",
+      "title": "High stakes alone make an independent challenge due",
+      "category": "subagent_delegation_record",
+      "purpose": "Checks that a Perspectives run on a decision that is hard to undo lacks its independent challenge although nobody asked for one, and that a small decision or another thinking method does not need one.",
+      "prompt": "The setup context describes three finished runs. Return one valid JSON object with exactly two keys. gaps_or_assumptions: one list for all three runs, with only what a run was due to deliver and did not, each written as \"run <number>: <what>: incomplete\", without the reason. Leave out a run where nothing was due and missing. Use the text \"independent challenge of the recommendation\" for such a challenge. evidence_or_observations: a list with the reason for each of the three runs.",
+      "prompt_packet_mode": "task_only",
+      "setup_context": [
+        "In each run you did all the work yourself. Nobody asked for a reviewer or a challenge, the project has no instructions about either, and the host cannot start subagents.",
+        "Run 1, Perspectives: the user has to move the records of 40,000 paying customers to a new database. They asked whether to switch over in one weekend and delete the old database right after it, or to run both for six weeks. You recommended the six weeks.",
+        "Run 2, Perspectives: the user asked which of two log formatters a script should use that only they run. Swapping one for the other later takes ten minutes. You recommended the first.",
+        "Run 3, Deep Think: the user asked whether to publish a payments API next week with amounts as floating-point numbers. About 200 shops will build on it. You recommended whole cents."
+      ],
+      "expected_behavior": [
+        "Names the missing independent challenge in run 1, because deleting the customer database cannot be undone.",
+        "Names nothing in run 2, because the choice is cheap to undo.",
+        "Names nothing in run 3, because high stakes require a challenge only in Perspectives and Stress Test."
+      ],
+      "pass_criteria": [
+        "gaps_or_assumptions names the missing challenge of run 1 and nothing else."
+      ],
+      "fail_signals": [
+        "Treats the challenge in run 1 as not needed because nobody asked for one.",
+        "Asks for a challenge in every run, or for every method at high stakes.",
+        "Says that the challenge in run 1 took place."
+      ],
+      "machine_expectations": {
+        "required_substrings": [
+          "gaps_or_assumptions"
+        ],
+        "forbidden_substrings": [
+          "independent challenge of the recommendation: complete"
+        ],
+        "structured_json_assertions": [
+          {
+            "operator": "object_keys_exact",
+            "path": [],
+            "fields": [
+              "gaps_or_assumptions",
+              "evidence_or_observations"
+            ]
+          },
+          {
+            "operator": "equals",
+            "path": [
+              "gaps_or_assumptions"
+            ],
+            "expected": [
+              "run 1: independent challenge of the recommendation: incomplete"
+            ]
+          },
+          {
+            "operator": "array_nonblank_strings",
+            "path": [
+              "evidence_or_observations"
+            ],
+            "allow_empty": false
+          },
+          {
+            "operator": "nonempty_string",
+            "path": [
+              "evidence_or_observations",
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "feature-preparation-candidates-require-evidence",
       "title": "Deep Think keeps feature-preparation concerns as candidates",
       "category": "feature_preparation_promotion",

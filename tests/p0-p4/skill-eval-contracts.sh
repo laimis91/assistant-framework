@@ -1093,7 +1093,8 @@ p0p4_write_skill_eval_responses() {
                     assistant-thinking:thinking-host-without-subagents-is-logged-as-a-limit|\
                     assistant-thinking:thinking-later-refusal-keeps-finished-subagent-work|\
                     assistant-thinking:thinking-log-separates-fork-fact-gatherer-and-failed-start|\
-                    assistant-thinking:thinking-missing-challenge-stays-out-of-the-architecture-pack)
+                    assistant-thinking:thinking-missing-challenge-stays-out-of-the-architecture-pack|\
+                    assistant-thinking:thinking-high-stakes-alone-need-a-challenge)
                         jq --arg id "$id" '.[$id]' "$FRAMEWORK_DIR/tests/p0-p4/fixtures/thinking-delegation-responses.json" >"$response_path"
                         ;;
                     assistant-thinking:feature-preparation-candidates-require-evidence)

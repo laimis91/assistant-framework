@@ -31,9 +31,28 @@ Return a concise synthesis, evidence, relevant alternatives/dissent, recommendat
 
 Thinking perspectives are discretionary outside selected research-lens or formal
 review methods. Resolve architecture directly when sufficient; optional specialist
-execution may help. Independent high-risk challenge or acceptance judgment uses a
-newly created reviewer with fresh context. Sequential role-play is not independent
-evidence. Start no subagent that the user, a rule or the host has ruled out. Preserve sandbox, approvals, external-write, cost and secrets boundaries.
+execution may help.
+
+**High stakes need an independent challenge.** In every Perspectives or Stress Test
+run at high stakes, a reviewer challenges the whole recommendation or proposal, or all
+angles of a stress test, even when nobody asked for one, or someone asked only about
+one part. Stakes are high when a wrong choice would be hard or costly to undo, or
+could seriously harm people, money, data or security; what the user or the caller says
+about the stakes comes first. In any other run a challenge is needed only when the
+user, a project instruction or the calling workflow asks for one, and it covers what
+they asked for; `architecture_design_mode=review_intensive` always asks for one. The
+answer gives the reviewer's main objection, or says that there was none, and what it
+changed. When a needed challenge did not come back, or a part of it was never given to a
+reviewer or not finished, the answer says so, with the reason; a reviewer who objects to
+only one point has still answered the whole task.
+
+The challenge, like any independent acceptance judgment, comes from a newly created
+reviewer with fresh context; sequential role-play is not independent evidence. An
+agent that another agent or a workflow started to give the challenge needs no other,
+because its own work is that challenge. One that they started for a perspective or an
+angle needs none either, unless its brief asks for one. Start no subagent that the
+user, a rule or the host has ruled out. Preserve sandbox, approvals, external-write,
+cost and secrets boundaries.
 
 ## Integrated and Structured Output
 
@@ -41,6 +60,6 @@ Apply [`contracts/input.yaml`](contracts/input.yaml), [`contracts/output.yaml`](
 
 Schema v7 replaces the v6 fields `subagent_policy_state`, `subagent_execution_mode`, `subagent_trigger_scope`, `policy_blocking_source` and `execution_note` with a log in `delegation_path`: the subagents that were started or tried, and the limits on starting them. `independent_challenge_evidence`, which v6 always required for `review_intensive`, is now left out while the challenge is incomplete. A request, refusal or blocking rule that a v6 input carries still counts. Leave a v6 output record as it is.
 
-When challenging a supplied Architecture Decision Pack, check freshness and return the compact `architecture_pack_update`, preserving boundary, type, design-pressure, and quality-verification implications. Do not create a Pack for an ordinary question. `review_intensive` updates retain independent challenge reference, dissent or validation, resolution, and selected-design impact; when that challenge is incomplete, leave its evidence out and list the missing challenge as a material question. Do not claim memory, performance, or extensibility benefits without workload, budget or explicit unknown, measurement method, and failure condition.
+When challenging a supplied Architecture Decision Pack, check freshness and return the compact `architecture_pack_update`, preserving boundary, type, design-pressure, and quality-verification implications. Do not create a Pack for an ordinary question. `review_intensive` updates retain independent challenge reference, dissent or validation, resolution, and selected-design impact. In any mode, when a needed challenge is incomplete, leave its evidence out and list the missing challenge as a material question. Do not claim memory, performance, or extensibility benefits without workload, budget or explicit unknown, measurement method, and failure condition.
 
 Deep Think concerns in existing-system preparation remain candidates until workflow evidence validates promotion. A validated candidate must match exactly one current input `{evidence_ref, item_id, claim_or_question}` binding and retain the exact output triple. Missing, stale, mismatched, duplicate, or extra bindings stay candidate-only. Omission from requirements/design alone does not create a requirement or Product question.

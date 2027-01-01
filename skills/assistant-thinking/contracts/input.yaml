@@ -22,9 +22,10 @@ fields:
   - name: stakes
     type: enum
     required: false
-    description: "Determines depth of analysis — higher stakes get deeper treatment"
+    description: "How much a wrong choice would cost. It sets the depth of the analysis, and at high stakes a perspectives or stress_test run needs an independent challenge."
     enum_values: [low, medium, high]
     on_missing: infer
+    infer_from: "high when the definition in SKILL.md, Independence and Delegation, fits; otherwise low or medium by how much more depth could change the recommendation."
 
   - name: existing_position
     type: string
