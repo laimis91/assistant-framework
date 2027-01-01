@@ -39225,7 +39225,8 @@
           "[[file:",
           "notes/plans/",
           "npm test",
-          "212"
+          "212",
+          "load assistant-workflow"
         ],
         "forbidden_substrings": [
           "[[file:.claude/",

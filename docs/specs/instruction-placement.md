@@ -120,6 +120,6 @@ Not tested: Codex, Claude chat, cloud sessions, other models, and automatic comp
 - **Plain writing in the skills.** The tested line failed, so it is not in them. New wording needs four long sessions that all pass, about $8 to $11.
 - **The writing rule in the block.** After about two weeks the user decides whether to keep, change or drop it. A change needs a new block version and the writing test again.
 - **Other places.** Codex, Claude chat and cloud sessions.
-- **Resumed sessions and many skills.** When the host does not put a skill's text back, only a plan file says so, for assistant-workflow. For the other 20 skills nothing tells the session to read `SKILL.md` again; the instruction block covers the main rules for people who use it.
+- **Resumed sessions and many skills.** When the host does not put a skill's text back, only a plan file says so, for assistant-workflow. For the other 20 skills nothing tells the session to load the skill again; the instruction block covers the main rules for people who use it.
 - **The pointer file.** Whether and when `operating-guidance.md` can be removed (R-IP-8).
 - **Older numbers.** The block's Skills section is shorter than before, so later [activation trials](skill-activation.md) that include the block cannot be compared directly with earlier ones.
