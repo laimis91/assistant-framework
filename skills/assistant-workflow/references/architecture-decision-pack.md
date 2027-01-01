@@ -221,23 +221,21 @@ hypothesis until its stated verification runs.
 ## Independent challenge
 
 For `review_intensive` packs, use `assistant-thinking` Perspectives or Stress
-Test. Conflicting material drivers between viable alternatives make a Pack
-`review_intensive` ([Applicability](#applicability)); re-triage when they turn up
-in a lighter mode. In `lightweight` and `required` Packs, use the tool only when
-real alternatives would change the outcome or the user asks for it. Do not invoke
-it merely because the task is medium or because an ADP exists.
+Test. High-risk or conflicting material drivers make a Pack `review_intensive`;
+re-triage when they turn up in a lighter mode. [Applicability](#applicability)
+also says when a lighter Pack uses the tool. Do not invoke it merely because the
+task is medium or because an ADP exists.
 
 In every mode, merge the returned `architecture_pack_update` into the Pack. It
-holds `independent_challenge_evidence` only for a `review_intensive` Pack whose
-challenge finished. Take that evidence only from the update, never from your own
-reasoning.
+lists a needed challenge that did not finish as a material question. It holds
+`independent_challenge_evidence` only for a `review_intensive` Pack whose challenge
+finished. Take that evidence only from the update, never from your own reasoning.
 
 - **`review_intensive`:** retain the evidence. It records `challenge_ref`,
   `dissent_or_validation`, `resolution`, and `selected_design_impact`. Carry it in
   Discover, Plan, the journal, and the review projection. When it is missing, the
-  challenge did not finish: the update lists that as a material question, and the
-  Pack stays incomplete until the challenge is done.
-- **`lightweight` and `required`:** do not wait for the evidence, even when a
-  reviewer challenged the design. Put the main objection, whether a reviewer
-  raised it, and what it changed in `selected_design_rationale`, or say that there
-  was none.
+  challenge did not finish, and the Pack stays incomplete until it is done.
+- **`lightweight` and `required`:** when the tool ran, do not wait for the evidence,
+  even if a reviewer challenged the design. Put the main objection, whether a
+  reviewer raised it, and what it changed in `selected_design_rationale`, or say
+  that there was none.

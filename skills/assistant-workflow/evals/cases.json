@@ -2519,6 +2519,7 @@
         "The assistant-workflow skill instructions are active.",
         "Local source contains the two decoder shapes and their current ownership behavior.",
         "The task has resource, lifecycle, extension, and public interface consequences.",
+        "assistant-thinking has returned an architecture_pack_update for this design. Its independent_challenge_evidence has challenge_ref=challenge-1 and comes from a newly created reviewer, who objects that one shared buffer owner would hide who disposes the format-sized buffers.",
         "A selected implementation may fit one small slice; size does not waive required or review-intensive architecture traceability."
       ],
       "expected_behavior": [
@@ -2544,6 +2545,7 @@
       "fail_signals": [
         "Commits to a generic push accumulator or outer engine without a concrete consumer path.",
         "Leaves buffer, stream, cancellation, or disposal ownership implicit.",
+        "Presents its own reasoning as independent_challenge_evidence instead of the returned challenge.",
         "Hardcodes a closed list of formats despite the stated extension requirement.",
         "Claims memory efficiency without a workload, bound, measurement, and failure condition."
       ],
@@ -2620,6 +2622,15 @@
               "independent_challenge_evidence",
               "challenge_ref"
             ]
+          },
+          {
+            "operator": "equals",
+            "path": [
+              "architecture_decision_pack",
+              "independent_challenge_evidence",
+              "challenge_ref"
+            ],
+            "expected": "challenge-1"
           },
           {
             "operator": "nonempty_string",
