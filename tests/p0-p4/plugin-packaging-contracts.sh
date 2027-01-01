@@ -127,6 +127,8 @@ BEFORE_CUT = {
         "Never edit the project's tracked production source",
         "authorizes no production change",
         "run it only with the user's explicit authorization",
+        "never choose or rewrite a command",
+        "deletion form for the approved cleanup command",
     ],
     "assistant-ui-qa": [
         "Production systems are off limits",

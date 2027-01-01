@@ -134,6 +134,13 @@ that names:
    only the probe directory (for example `rm -rf <scratch>/spike-<id>`), unless
    the plan states the probe will be kept.
 
+This approval is the skill's own chat confirmation only. Host permission
+prompts and execution-policy prompts, such as a rule that asks before `rm -rf`,
+still apply to approved commands; answer them as normal, never treat them as
+redundant, and never choose or rewrite a command, including the cleanup
+command, to avoid one. Do not substitute `find ... -delete`, a script or another
+deletion form for the approved cleanup command.
+
 After one approval:
 
 - **Covered**: any file written inside the approved probe directory, including
@@ -145,13 +152,6 @@ After one approval:
   credentials, real user data and every other item on assistant-workflow's AI
   usage policy confirmation list keep their own confirmation. Production
   systems stay off limits.
-
-This approval is the skill's own chat confirmation only. Host permission
-prompts and execution-policy prompts, such as a rule that asks before `rm -rf`,
-still apply to approved commands; answer them as normal, never treat them as
-redundant, and never choose or rewrite a command, including the cleanup
-command, to avoid one. Do not substitute `find ... -delete`, a script or another
-deletion form for the approved cleanup command.
 
 ## 4. Run
 
