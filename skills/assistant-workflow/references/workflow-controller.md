@@ -137,8 +137,9 @@ starts with `~/` (the home directory).
 
 **Checks and status.** The file opens with one block:
 
-- the line "On resume: load assistant-workflow before the next change, unless its text is
-  in the conversation", because a resumed session may have only this file;
+- the line "On resume or after a compaction: load assistant-workflow before the next
+  change, unless its text is in the conversation", because such a session may have only
+  this file;
 - the approval, one of: not needed; waiting for the person; given, with its date
   and the message it rests on; or unattended, which is never a chat approval. Only
   for the person's own plan, which their message already approves, it can also be

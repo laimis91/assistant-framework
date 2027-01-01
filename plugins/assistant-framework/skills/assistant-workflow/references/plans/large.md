@@ -402,7 +402,7 @@ Fill during Plan; Security/Operability stays optional. Plan approval alone does 
 ```markdown
 ## Checks and status
 [Per `workflow-controller.md` "Plan file"; outside the approved definition, so updating it changes no approval]
-- On resume: load assistant-workflow before the next change, unless its text is in the conversation
+- On resume or after a compaction: load assistant-workflow before the next change, unless its text is in the conversation
 - Updated: [date and commit]
 - Approval: [not needed | waiting for the person | given (date), rests on (message) | unattended | only for the person's own plan: waiting for the plan review, rests on (message)]; plan review: [result]
 - Unfixed review points, plan and code review, every round: [each remark not fixed and each decision not to fix a finding, with the reason, or none; in a plan file that is or will be committed, only where they are kept]

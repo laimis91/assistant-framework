@@ -6,7 +6,7 @@ description: "Create or update README, API, architecture, changelog, or migratio
 # Write Source-Backed Documentation
 
 <!-- always-on:start -->
-<!-- Shared text, the same in every skill: edit its source, not this copy. -->
+<!-- Shared text: edit only its source, always-on.md; the copies in the skills are overwritten. -->
 ## Always
 
 These rules hold at every step and at every size of work; a stricter rule in this
