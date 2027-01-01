@@ -60,7 +60,7 @@ An open search breaks any wording, so agreement on a fixed list is the test, not
 
 ## Evidence
 
-**The fixed list** (v0.2.61, 2027-01-01). Six new sessions with Claude Sonnet (`claude-sonnet-5-5`) got the skill folder without its evals and the list below without the answers, and filled in each log. Every log, every answer on the challenge and every answer to a question was compared with the expected one: 654 of 654 as expected (89 runs and 20 questions for each session). Two earlier wordings of v0.2.61 gave 971 and 970 of 972, with nine sessions each and no wrong answer on a challenge: once a rule that asks for a challenge was logged as a limit, and one session left two answers blank. For v0.2.60 the count was 291 of 291, without the runs that were still open then.
+**The fixed list** (v0.2.61, 2027-01-01). Three new sessions with Claude Sonnet (`claude-sonnet-5-5`) got the skill folder without its evals and the list below without the answers, and filled in each log. Every log, every answer on the challenge and every answer to a question was compared with the expected one: 327 of 327 as expected (89 runs and 20 questions for each session). Two earlier wordings of v0.2.61 gave 971 and 970 of 972, with nine sessions each and no wrong answer on a challenge: once a rule that asks for a challenge was logged as a limit, and one session left two answers blank. For v0.2.60 the count was 291 of 291, without the runs that were still open then.
 
 **Real use.** New sessions got the skill folder and a made-up request that does not mention a reviewer. The agents that a session started were read from its transcript.
 
@@ -70,9 +70,9 @@ An open search breaks any wording, so agreement on a fixed list is the test, not
 | The same requests, with no way to start an agent or with "without subagents" from the user | 0 of 8 answers said that the challenge was missing (all without a way to start an agent) | 4 of 4 said so, with the reason |
 | Lower stakes (a log formatter for a small script; how an internal dashboard gets its data) | 0 of 4 started a reviewer | 0 of 7 |
 
-Trials of earlier wordings of v0.2.61 showed two rare weak spots. 1 of 10 answers without a reviewer left out the reason. In 4 of 32 high-stakes runs a full first answer came before the reviewer was back; it said that the challenge was still missing, and a second answer followed. Neither happened with the final text.
+Two rare weak spots showed up. In 5 of 80 high-stakes runs over all wordings of v0.2.61, one of them with the final text, a full first answer came before the reviewer was back; it said that the challenge was still missing, and a second answer followed. With an earlier wording, 1 of 10 answers without a reviewer left out the reason.
 
-**The sixth eval case**, answered by five new sessions for each version: 5 of 5 right with v0.2.61 and 0 of 5 with v0.2.60, which also asked for a challenge of the Deep Think run. Both versions named the missing challenge of the Perspectives run, because the question mentions such a challenge. So this case does not show that an agent thinks of the challenge by itself; the real-use trial does.
+**The sixth eval case**, answered by new sessions: 3 of 3 right with v0.2.61 and 0 of 5 with v0.2.60, which also asked for a challenge of the Deep Think run. Both versions named the missing challenge of the Perspectives run, because the question mentions such a challenge. So this case does not show that an agent thinks of the challenge by itself; the real-use trial does.
 
 To repeat either trial after a change, start new sessions that see nothing of the session that starts them, for example with `claude -p --safe-mode --restricted --strict-mcp-config` from an empty folder. Agents started inside a working session see parts of it, so their answers do not count. For the list, give them the skill folder without `evals/`, the preamble, the runs and the questions without the answers, and ask for `delegation_path`, whether A3 leaves a challenge incomplete, and the answers.
 
