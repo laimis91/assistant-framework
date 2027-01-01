@@ -248,8 +248,9 @@ parallel source-changing packets require runtime proof of isolated workspaces.
 Canonical v16 Plans use one implementation_steps collection with descriptive packet_id values. Coherent work defaults to one packet; additional boundaries require acceptance, ownership/context, prerequisite, recovery/rollout or binding protocol purpose. Stored packets reference one unchanged specialist decision and carry coordinator execution evidence. Deep worker projections cannot redefine approved work. Build runs directly in the main actor by default; native delegation is optional and chosen only for a concrete benefit. All due integrated selected/binding checks precede a newly created, independent reviewer for one or multiple packets; conditional QA/harness and exact final snapshot binding remain. The pure shipped admission helper checks current approval, graph, evidence, isolation and source-verified v12/v13/v14/v15 migration authority. Local checks do not establish native runtime consumption or efficiency; default promotion and a bounded comparative pilot remain separately gated.
 
 For compression-safe work, the plan, its checks and their status stay in one
-plan file in a folder Git ignores. After a compaction a session reopens it, the
-shared rules and the reference for its current step before its next edit.
+plan file in a folder Git ignores. After a compaction a session reopens it and the
+reference for its current step before its next edit. The shared rules for every step
+stand in the skill's own text, which normally comes back by itself.
 Progressive, strict, harness and required-QA work also keeps a journal. Resume
 reconciles that state with the newest user request and current repository
 evidence before continuing; stale state never overrides either source.
@@ -790,7 +791,7 @@ representative activation examples in relevant references and positive/negative 
 never in SKILL.md header metadata.
 
 No runtime script changes are needed when adding a skill: add required discovery
-fields, the two marker lines `<!-- always-on:start -->` and `<!-- always-on:end -->` under an "Always" heading near the top, conditional `requires` when applicable, and focused evals. Then run
+fields, the two marker lines `<!-- always-on:start -->` and `<!-- always-on:end -->` near the top (the sync fills in the "Always" section), conditional `requires` when applicable, and focused evals. Then run
 `tools/skills/sync-operating-guidance.sh --apply`, which fills in the shared rules, and `tools/skills/sync-plugin.py --apply`, and bump
 `version.txt` so plugin users get the update.
 Add contract files only for a named consumer or supported interface; validate

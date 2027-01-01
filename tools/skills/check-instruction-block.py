@@ -58,6 +58,8 @@ def problems(page, readme, base_page, release):
     stated = VERSION_LINE.findall(block)
     if stated != [(str(version), date)]:
         found.append(f"the block must say once that it is version {version} ({date}), as the table does; it says {stated}")
+    elif not VERSION_LINE.fullmatch(block.splitlines()[1]):
+        found.append("the version line must be the block's second line, because the page tells people to look there")
     notices = NOTICE.findall(readme)
     if len(notices) != 1:
         found.append(f"README.md must hold exactly one notice about the global instructions; it has {len(notices)}")
@@ -70,6 +72,11 @@ def problems(page, readme, base_page, release):
                      f"{last_version(base_page)} there")
     if base_block is not None and base_block != block and framework != release:
         found.append(f"the table says that framework {framework} ships the changed block, but version.txt says {release}")
+    kept = {(row[0], row[3]) for row in rows}
+    for old in TABLE_ROW.findall(base_page or ""):
+        if (old[0], old[3]) not in kept:
+            found.append(f"the table on main has a row for version {old[0]} that is gone or has another hash here; "
+                         "keep it and add a row, so that people with that version still find it")
     return found
 
 

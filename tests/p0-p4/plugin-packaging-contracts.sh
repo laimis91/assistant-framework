@@ -53,6 +53,15 @@ from pathlib import Path
 CUT = 8000
 CARD = ["with the shared decision card", "([decision stops](references/decision-stops.md))"]
 ALWAYS_ON_END = "<!-- always-on:end -->"
+# In every skill: the safety rules of the shared text, which stand nowhere else in most skills.
+ALWAYS_ON_RULES = [
+    "Get approval before anything destructive, external, hard to undo",
+    "deleting the only copy",
+    "[decision stops](references/decision-stops.md)",
+    "[unattended runs](references/unattended-runs.md)",
+    "Keep their files and uncommitted changes",
+    "Keep secrets, personal data and private endpoints",
+]
 # Per skill over 8,000 bytes: one link or short phrase per rule that must arrive.
 BEFORE_CUT = {
     "assistant-advisory-triage": [
@@ -129,6 +138,9 @@ BEFORE_CUT = {
         "run it only with the user's explicit authorization",
         "never choose or rewrite a command",
         "deletion form for the approved cleanup command",
+        "keep their own confirmation",
+        "Production systems stay off limits",
+        "A pre-existing directory is never the probe directory",
     ],
     "assistant-thinking": [
         "expose proprietary source, secrets, or sensitive logs to external tools",
@@ -176,7 +188,7 @@ for name, raw in skills.items():
         if name not in BEFORE_CUT:
             problems.append(f"{name}: over {CUT} bytes, so Codex may cut it; put its approval, safety, privacy and loading "
                             f"rules first and name them in {LIST}")
-    for rule in [ALWAYS_ON_END] + BEFORE_CUT.get(name, []):
+    for rule in [ALWAYS_ON_END] + ALWAYS_ON_RULES + BEFORE_CUT.get(name, []):
         if rule not in flat(raw):
             problems.append(f"{name}: not found: {rule} (if the rule was reworded, update {LIST}; if it was removed, restore it)")
         elif rule not in flat(raw[:CUT]):
@@ -316,11 +328,19 @@ end = check.END
 edited = page.replace(end, "- One more rule.\n" + end)
 rehashed = edited.replace(check.short_hash(block), check.short_hash(check.block_text(edited)))
 notice = check.NOTICE.search(readme).group(0)
+version_line = check.VERSION_LINE.search(block).group(0) + "\n"
+overwritten = page.replace(last_row, last_row.replace(f"| {version} |", f"| {version + 1} |", 1)).replace(f"Block version: {version} ", f"Block version: {version + 1} ")
+overwritten = overwritten.replace(check.short_hash(block), check.short_hash(check.block_text(overwritten)))
+next_readme = readme.replace(notice, notice.replace(f"block version {version}", f"block version {version + 1}"))
+moved = page.replace(version_line, "").replace(end, version_line + end)
+moved = moved.replace(check.short_hash(block), check.short_hash(check.block_text(moved)))
 
 cases = {
     "nothing changed": (page, readme, page, None),
     "text changed, table and version not": (edited, readme, page, "the block text changed"),
     "only the hash was replaced": (rehashed, readme, page, "is not higher than"),
+    "the version line is not the second line": (moved, readme, moved, "second line"),
+    "the old row was overwritten": (overwritten, next_readme, page, f"has a row for version {version} that is gone"),
     "a version is listed twice": (page.replace(last_row, last_row + "\n" + last_row), readme, page, "do not increase"),
     "the block names another version": (page.replace(f"Block version: {version} ", f"Block version: {version + 1} "), readme, page, "must say once"),
     "the README names another version": (page, readme.replace(notice, notice.replace(f"block version {version}", f"block version {version + 1}")), page, "the README notice names"),

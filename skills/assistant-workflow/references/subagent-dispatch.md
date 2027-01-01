@@ -113,7 +113,12 @@ adds no delegation requirement to otherwise direct lightweight work.
 Use the configured native role when delegation is selected; do not fabricate a
 worker or silently change model/effort. Keep authorizations, verification decision,
 exact selected CheckSpecs/bindings, input identities, partial failures and one
-shared task guard through every handoff. Roles are capabilities, not a spawn chain.
+shared task guard through every handoff. A brief names each step that is destructive,
+external, hard to undo or beyond the access or cost the worker was given and is already
+approved, and who approved it; the worker returns any other such step. Who may approve
+it: [what counts as approval](decision-stops.md#what-counts-as-approval), and in an
+unattended run [irreversible actions](unattended-runs.md#irreversible-actions), which
+need an owner, and [its writes](unattended-runs.md#writes). Roles are capabilities, not a spawn chain.
 Architect decisions may be resolved directly; high-risk challenge or QA acceptance
 judgment uses a fresh review without requiring an extra execution-only worker.
 

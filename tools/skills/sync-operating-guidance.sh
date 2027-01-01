@@ -28,7 +28,7 @@ usage() {
 Usage: sync-operating-guidance.sh --apply|--check
 
 Keep the shared rules in every skill the same as the canonical files in tools/progress/:
-- the text of always-on.md stands between the always-on markers near the top of each SKILL.md;
+- the text of always-on.md, its heading included, stands between the always-on markers near the top of each SKILL.md;
 - the files that files_for names for a skill are copied to its references/, and no others stay there.
 Edit only the canonical files, then run --apply.
 USAGE
@@ -124,7 +124,7 @@ case "${1:-}" in
         done
         if [[ ${#drifted[@]} -gt 0 ]]; then
             printf 'missing, drifted or left over: %s\n' "${drifted[@]}" >&2
-            die "shared rules are out of date; run tools/skills/sync-operating-guidance.sh --apply"
+            die "shared rules are out of date. --apply overwrites every copy, so first move an edit you made in a skill to tools/progress/, then run tools/skills/sync-operating-guidance.sh --apply"
         fi
         echo "checked shared rules in ${#skill_dirs[@]} skills"
         ;;
