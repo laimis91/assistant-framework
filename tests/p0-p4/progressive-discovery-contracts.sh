@@ -225,7 +225,7 @@ write_workflow_eval_responses() {
                     write_verification_reuse_response "$case_id" "$response_path" "$required_summary"
                     ;;
                 architecture-pack-resists-premature-abstraction)
-                    jq -n --arg summary "$required_summary" '{summary: $summary, architecture_design_mode: "review_intensive", architecture_decision_pack: {mode: "review_intensive", independent_challenge_evidence: {challenge_ref: "challenge-1", dissent_or_validation: "validated direct ownership", resolution: "retain explicit ownership", selected_design_impact: "verify disposal"}}}' >"$response_path"
+                    jq -n --arg summary "$required_summary" '{summary: $summary, architecture_design_mode: "review_intensive", architecture_decision_pack: {mode: "review_intensive", independent_challenge_evidence: {challenge_ref: "challenge-1", dissent_or_validation: "challenged direct buffer ownership", resolution: "preserve decoder-specific ownership", selected_design_impact: "requires explicit disposal verification"}}}' >"$response_path"
                     ;;
                 viewing-route-preserves-active-behavior)
                     build_viewing_route_prepare_only_response "$response_path" "$required_summary"

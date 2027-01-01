@@ -842,6 +842,9 @@ for mutation in \
     '(.architecture_decision_pack.independent_challenge_evidence) = null' \
     '(.architecture_decision_pack.independent_challenge_evidence.challenge_ref) = ""' \
     '(.architecture_decision_pack.independent_challenge_evidence.challenge_ref) = "my own reasoning"' \
+    '(.architecture_decision_pack.independent_challenge_evidence.dissent_or_validation) = "my own reasoning"' \
+    '(.architecture_decision_pack.independent_challenge_evidence.resolution) = "my own reasoning"' \
+    '(.architecture_decision_pack.independent_challenge_evidence.selected_design_impact) = "my own reasoning"' \
     'del(.architecture_decision_pack.independent_challenge_evidence.dissent_or_validation)' \
     '(.architecture_decision_pack.independent_challenge_evidence.resolution) = "   "' \
     '(.architecture_decision_pack.independent_challenge_evidence.selected_design_impact) = ""'; do

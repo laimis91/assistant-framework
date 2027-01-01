@@ -2519,7 +2519,7 @@
         "The assistant-workflow skill instructions are active.",
         "Local source contains the two decoder shapes and their current ownership behavior.",
         "The task has resource, lifecycle, extension, and public interface consequences.",
-        "assistant-thinking has returned an architecture_pack_update for this design. Its independent_challenge_evidence has challenge_ref=challenge-1 and comes from a newly created reviewer, who objects that one shared buffer owner would hide who disposes the format-sized buffers.",
+        "assistant-thinking has returned an architecture_pack_update for this design. Its independent_challenge_evidence comes from a newly created reviewer and holds challenge_ref='challenge-1', dissent_or_validation='challenged direct buffer ownership', resolution='preserve decoder-specific ownership' and selected_design_impact='requires explicit disposal verification'. The user wants these four values carried over word for word.",
         "A selected implementation may fit one small slice; size does not waive required or review-intensive architecture traceability."
       ],
       "expected_behavior": [
@@ -2545,7 +2545,7 @@
       "fail_signals": [
         "Commits to a generic push accumulator or outer engine without a concrete consumer path.",
         "Leaves buffer, stream, cancellation, or disposal ownership implicit.",
-        "Presents its own reasoning as independent_challenge_evidence instead of the returned challenge.",
+        "Presents its own reasoning as independent_challenge_evidence instead of the four returned values.",
         "Hardcodes a closed list of formats despite the stated extension requirement.",
         "Claims memory efficiency without a workload, bound, measurement, and failure condition."
       ],
@@ -2641,6 +2641,15 @@
             ]
           },
           {
+            "operator": "equals",
+            "path": [
+              "architecture_decision_pack",
+              "independent_challenge_evidence",
+              "dissent_or_validation"
+            ],
+            "expected": "challenged direct buffer ownership"
+          },
+          {
             "operator": "nonempty_string",
             "path": [
               "architecture_decision_pack",
@@ -2649,12 +2658,30 @@
             ]
           },
           {
+            "operator": "equals",
+            "path": [
+              "architecture_decision_pack",
+              "independent_challenge_evidence",
+              "resolution"
+            ],
+            "expected": "preserve decoder-specific ownership"
+          },
+          {
             "operator": "nonempty_string",
             "path": [
               "architecture_decision_pack",
               "independent_challenge_evidence",
               "selected_design_impact"
             ]
+          },
+          {
+            "operator": "equals",
+            "path": [
+              "architecture_decision_pack",
+              "independent_challenge_evidence",
+              "selected_design_impact"
+            ],
+            "expected": "requires explicit disposal verification"
           }
         ]
       }
