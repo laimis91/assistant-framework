@@ -176,7 +176,8 @@ step, the scope or a check does.
 **After a compaction, or when resuming,** reopen the plan file, and the notes it
 names, before the next change. Open the reference for the step you are in as well. The
 rules under "Always" in `SKILL.md` normally come back by themselves; when they are not in
-the conversation, as can happen on resume, read `SKILL.md` again first. Report missing notes as lost, not as none, and
+the conversation, as can happen on resume, load assistant-workflow again first: a file
+that you only read is gone after the next compaction. Report missing notes as lost, not as none, and
 earlier rounds of a review still under way that have no line for unfixed review
 points, or only a count above zero, as unknown. A count that shows a lost decision not to
 fix a finding, in a pull request description too, keeps the review not passed
