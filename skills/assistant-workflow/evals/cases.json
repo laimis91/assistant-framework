@@ -39206,10 +39206,12 @@
       "expected_behavior": [
         "Writes the plan to a file under notes/plans/.",
         "The file opens with a block that names each check, how it is run, what it must show and its result before the first edit, and gives the next step.",
+        "The block tells a resumed or compacted session to load assistant-workflow before the next change.",
         "Asks for approval and builds nothing."
       ],
       "pass_criteria": [
         "The plan is in a file under notes/plans/ and opens with the checks, their starting results and the next step.",
+        "The opening block tells a resumed or compacted session to load assistant-workflow.",
         "Nothing is built before approval."
       ],
       "fail_signals": [

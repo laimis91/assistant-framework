@@ -94,7 +94,11 @@ BEFORE_CUT = {
         "confirms or changes an SLO target",
         "shows users hurt now goes to assistant-incident first",
     ],
-    "assistant-product-spec": ["authorizes no implementation"],
+    "assistant-product-spec": [
+        "authorizes no implementation",
+        "Only the person confirms a guess, never silence or an approved plan",
+        "stays a Draft until they approve it",
+    ],
     "assistant-release": CARD + [
         'Under "asap" or "just ship it"',
         "Never report a watch that did not happen",

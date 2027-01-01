@@ -2,6 +2,7 @@
 """Fail when docs/instruction-block.md, its version table, the README notice and version.txt do not agree.
 
 A changed block needs a higher version, a new table row with the framework version in version.txt, and a new notice.
+The version line is the block's second line, and every table row that main has stays.
 
 People paste the block into their own files, so a change they are not told about never reaches them.
 The rule is R-IP-5 in docs/specs/instruction-placement.md.
