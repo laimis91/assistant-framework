@@ -106,7 +106,7 @@ Eight sessions per version, Claude Code 2.1.358 with Claude Opus 5.6 at medium e
 
 - The eighth session read the shared guidance in the same step as its first change, which does not count.
 - No gain is claimed for the plan file: the old text already reached 8 of 8 on this small task, against 6 of 11 in real use.
-- The host put Workflow's text back whole in all 16 sessions: 19,842 characters before and at most 19,686 after, including its folder path and request text. Claude Code cut the text at about 20,000 characters, so wording that the file repeated was merged to make room for the new rule.
+- The host put Workflow's text back whole in all 16 sessions: 19,842 characters before and at most 19,686 after, including its folder path and request text. Claude Code cut the text at about 20,000 characters (a later test saw 23,697 come back whole, [instruction placement](instruction-placement.md#tests)), so wording that the file repeated was merged to make room for the new rule.
 - All 16 ran in one process. An earlier probe resumed its session in a new process for each turn, and there the host did not put Workflow's text back after the compaction, so the new rule was not in the conversation. That session still opened both files, and it is not counted. Whether cloud threads resume in this way was not checked.
 - The reference for the current step was opened by 5 of 8 sessions before and 8 of 8 after. No pass rule was set for it.
 - The new eval case `shared-rules-reopened-after-compaction` (since 0.2.62 `step-files-reopened-after-compaction`) was validated as a fixture, not run on a model.

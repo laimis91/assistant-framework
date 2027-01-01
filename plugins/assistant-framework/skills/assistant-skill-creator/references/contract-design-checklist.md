@@ -31,6 +31,9 @@ tells the agent to load is a referenced dependency: report it missing.
   that it works for a user with no global instructions? Does the change ask
   anyone to edit an instruction file, or make one the only place of a rule that
   a skill needs?
+- Does a rule that must hold at every step stand in `SKILL.md` itself, and does the
+  text say when to open each file for a step? A file read "once at the start" is
+  gone after a compaction.
 - Is persisted/shared state bound to current source identity, with pre-build and
   completion evidence where required? Are missing loaded runtimes still blockers?
 - Are actual checks, evidence gaps, and exclusions reported without treating

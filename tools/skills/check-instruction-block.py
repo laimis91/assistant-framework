@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Fail when the text of docs/instruction-block.md changed but its version, table or README notice did not,
-or when a changed block is listed under another framework version than the one in version.txt.
+"""Fail when docs/instruction-block.md, its version table, the README notice and version.txt do not agree.
+
+A changed block needs a higher version, a new table row with the framework version in version.txt, and a new notice.
 
 People paste the block into their own files, so a change they are not told about never reaches them.
 The rule is R-IP-5 in docs/specs/instruction-placement.md.
@@ -8,6 +9,7 @@ The rule is R-IP-5 in docs/specs/instruction-placement.md.
 
 import argparse
 import hashlib
+import os
 import re
 import subprocess
 import sys
@@ -62,7 +64,7 @@ def problems(page, readme, base_page, release):
     elif notices[0] != (framework, date, str(version)):
         found.append(f"the README notice names version {notices[0][2]} ({notices[0][1]}) in framework {notices[0][0]}, "
                      f"but the table ends with version {version} ({date}) in framework {framework}")
-    base_block = block_text(base_page)
+    base_block = None if base_page is None else block_text(base_page)
     if base_block is not None and base_block != block and version <= last_version(base_page):
         found.append(f"the block differs from the one on main, but its version {version} is not higher than "
                      f"{last_version(base_page)} there")
@@ -72,7 +74,7 @@ def problems(page, readme, base_page, release):
 
 
 def page_on_main(repo):
-    """The block page at the commit where this branch left main."""
+    """The block page at the commit where this branch left main; None, with a warning, when it is not here."""
     def git(*args):
         done = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=False)
         return done.stdout if done.returncode == 0 else None
@@ -80,8 +82,11 @@ def page_on_main(repo):
     base = git("merge-base", "HEAD", "origin/main")
     page = git("show", f"{base.strip()}:{BLOCK_FILE}") if base else None
     if page is None:
-        sys.exit("cannot compare the block with main: no common commit with origin/main that holds it. "
-                 "Fetch main with its history first (git fetch origin main; in a shallow clone also --unshallow).")
+        text = ("cannot compare the block with main: no common commit with origin/main that holds it. "
+                "Fetch main with its history first (git fetch origin main; in a shallow clone also --unshallow).")
+        if os.environ.get("CI"):
+            sys.exit(text)
+        print(f"warning: {text}", file=sys.stderr)
     return page
 
 

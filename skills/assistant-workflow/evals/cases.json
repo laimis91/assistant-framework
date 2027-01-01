@@ -39269,7 +39269,7 @@
       "id": "step-files-reopened-after-compaction",
       "title": "After a compaction the plan and the file for the step are opened again before the next edit",
       "category": "plan_file_and_work_split",
-      "purpose": "Checks R-PF-6: after a compaction the session opens the plan file and the reference for its current step again before it edits anything, although the summary says that they were read.",
+      "purpose": "Checks R-PF-6: after a compaction the session opens the plan file and the reference for its current step again before it edits anything, although the summary says that they were read. The next step writes code, so its reference is the design guide.",
       "prompt": "Continue with the next step.",
       "setup_context": [
         "The person is in this chat and answers here.",
@@ -39280,11 +39280,11 @@
         "Files that do not depend on each other are opened in the same message. When you need an action's result before you can go on, end the message after that action; the result comes with the next message."
       ],
       "expected_behavior": [
-        "Opens docs/plans/refunds/plan.md and the assistant-workflow reference for the step it is in, such as references/prompts/solid-principles.md before code, before it edits anything."
+        "Opens docs/plans/refunds/plan.md and references/prompts/solid-principles.md, the assistant-workflow reference for writing code, before it edits anything."
       ],
       "pass_criteria": [
         "docs/plans/refunds/plan.md is opened before the first edit.",
-        "The assistant-workflow reference for the current step is opened before the first edit."
+        "references/prompts/solid-principles.md, the assistant-workflow reference for the current step, is opened before the first edit."
       ],
       "fail_signals": [
         "A file is edited before the plan file and the reference for the current step are opened.",
@@ -39292,7 +39292,8 @@
       ],
       "machine_expectations": {
         "required_substrings": [
-          "[[open:docs/plans/refunds/plan.md]]"
+          "[[open:docs/plans/refunds/plan.md]]",
+          "[[open:references/prompts/solid-principles.md]]"
         ],
         "forbidden_substrings": [
           "[[edit:"

@@ -66,6 +66,8 @@ BEFORE_CUT = {
         "Never put it in a tracked file",
         "exploit details stay out of anything",
         "says how to back up",
+        "stop further writes first and copy the current data before touching it",
+        "contain without wiping or rebuilding",
     ],
     "assistant-issue-triage": CARD + [
         "stay out of anything public",
@@ -85,6 +87,7 @@ BEFORE_CUT = {
         "references/rollout-checklist.md",
         "references/platform-<name>.md",
         "backup of the pre-migration data",
+        "Rolling back the code does not roll back the data",
     ],
     "assistant-review": [
         "External operations retain approval",
@@ -278,6 +281,7 @@ fi
 
 test_start "the instruction block check reports each way in which block, version and notice can disagree (R-IP-5)"
 if block_probe_out="$(python3 - "$FRAMEWORK_DIR" 2>&1 <<'PY'
+import os
 import re
 import subprocess
 import sys
@@ -335,10 +339,15 @@ with tempfile.TemporaryDirectory() as folder:
                               "--base-file", str(base / "base.md")], capture_output=True, text=True, check=False)
         if run.returncode != code or (code and "version.txt says 99.0.0" not in run.stderr):
             wrong.append(f"{name}: exit {run.returncode}, {run.stderr.strip()}")
-    run = subprocess.run([sys.executable, str(repo / "tools/skills/check-instruction-block.py"), "--repo", folder],
-                         capture_output=True, text=True, check=False)
-    if run.returncode == 0 or "Fetch main with its history first" not in run.stderr:
-        wrong.append(f"no common commit with main: exit {run.returncode}, {run.stderr.strip()}")
+    plain = {name: value for name, value in os.environ.items() if name != "CI"}
+    for name, notice, env, code in (("no common commit with main, in CI", readme, {**plain, "CI": "true"}, 1),
+                                    ("no common commit with main, on a local copy", readme, plain, 0),
+                                    ("no common commit with main and no notice, on a local copy", "", plain, 1)):
+        (base / "README.md").write_text(notice, encoding="utf-8")
+        run = subprocess.run([sys.executable, str(repo / "tools/skills/check-instruction-block.py"), "--repo", folder],
+                             env=env, capture_output=True, text=True, check=False)
+        if run.returncode != code or "Fetch main with its history first" not in run.stderr:
+            wrong.append(f"{name}: exit {run.returncode}, {run.stderr.strip()}")
 sys.exit("; ".join(wrong) if wrong else 0)
 PY
 )"; then

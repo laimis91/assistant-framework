@@ -525,11 +525,11 @@ PROJECT_AGENTS_FILE="$REPO_ROOT/AGENTS.md"
 GLOBAL_INSTRUCTIONS_FILE="$REPO_ROOT/docs/instruction-block.md"
 [[ -f "$PLUGIN_SKILL_DIR/SKILL.md" ]] \
     || die "Plugin copy of $SKILL lacks SKILL.md; run tools/skills/sync-plugin.py --apply. Context inventory was not emitted."
-# Every file that sync-plugin.py ships (its EXCLUDED_NAMES are left out here too). Plain
+# Every file that sync-plugin.py ships (what its ignore() leaves out is left out here too). Plain
 # find, sort and cat, because the eval runner calls this with few commands on the PATH.
 shipped_contents() {
     cd "$1"
-    find . \( -name evals -o -name .DS_Store -o -name __pycache__ \) -prune -o -type f -print | sort \
+    find . \( -name evals -o -name .DS_Store -o -name __pycache__ -o -name '*.pyc' \) -prune -o -type f -print | sort \
         | while IFS= read -r shipped_file; do printf '\n== %s\n' "$shipped_file"; cat "$shipped_file"; done
     printf 'end\n'
 }

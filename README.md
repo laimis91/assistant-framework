@@ -63,7 +63,7 @@ Codex Cloud doesn't use a plugin installed only on your computer; see [Cloud ses
 
 **One copy of each skill.** Remove a manual install (below) before installing the plugin, so the same skill is not loaded twice. If you also add the plugin to your claude.ai account, see [Claude chat skills](#claude-chat-skills).
 
-**Agents are optional.** The plugin does not ship the subagent definitions in `agents/`. Without them, Workflow builds hands-on and gives each formal reviewer the role prompt shipped in the owning skill (`references/roles/`). You can copy `agents/claude/*.md` into `~/.claude/agents/` or `agents/codex/*.toml` into `~/.codex/agents/`, or use your own subagent setup.
+**Agents are optional.** The plugin does not ship the subagent definitions in `agents/`. Without them, Workflow builds hands-on and gives each formal reviewer the role prompt shipped in the owning skill (`references/roles/`). You can copy `agents/claude/*.md` into `~/.claude/agents/` or `agents/codex/*.toml` into `~/.codex/agents/`, or use your own subagent setup. Copies don't update by themselves: copy them again after an update. Copies from before 0.2.62 still name a file that now only points to the rules.
 
 **Releases.** The plugin version comes from `version.txt`. Marketplace installs in Claude Code and Codex get a new copy only when that version changes, so a release bumps `version.txt` and runs `tools/skills/sync-plugin.py --apply`. The editable source stays `skills/`; the contract suites fail when `plugins/assistant-framework/` drifts from it.
 

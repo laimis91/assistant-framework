@@ -1,7 +1,7 @@
 # Plugin marketplace packaging
 
 Status: **Implemented**, 2026-11-17, slices A–E in one PR at the user's request; see [Implementation notes](#implementation-notes) for deviations and checks still owed. Drafted the same day. Open questions Q1–Q4 answered by the user the same day (D-MP-4, D-MP-6, D-MP-8, D-MP-9). Revised the same day after an independent review (4 major, 8 minor, 2 nit findings), a second review (5 major, 3 minor, 1 nit) and a delta review (2 major, 3 minor, 1 nit); all addressed below. Baseline: main ae48ee1, after [self-contained skills](self-contained-skills.md) slices A–D merged. Revised 2026-12-14: Claude chat moved to the marketplace and Slice C was retired (D-MP-10 to D-MP-12). Revised 2026-12-18: skill names kept and no entry skill for Codex (D-MP-13). Revised 2026-12-19: the plugin ships the older Codex manifest, so Codex inserts long skills whole (D-MP-14), and the critical rules of long skills come first (D-MP-15). Revised 2026-12-24: the instruction block holds only what applies before a skill loads (D-MP-16). Revised 2026-12-25: the block no longer tells the model to load the workflow and verification skills (D-MP-17). Revised 2027-01-01: the block may repeat skill rules as a second copy, and is much shorter (D-MP-18).
-Source: user decisions of 2026-11-12 (package the skills as Claude Code and Codex plugins once they are self-contained), 2026-11-16 (this specification owns the installer-managed instruction block; the removal decisions in Slice E), 2026-11-17 (serve the marketplaces from this repository; reach Claude chat and mobile by uploading skill ZIPs, not through a marketplace; the chat part superseded on 2026-12-14), 2026-12-14 (Claude chat gets the skills through the plugin marketplace like every other environment; no chat-only skill set; the ZIP build removed; D-MP-10 to D-MP-12), 2026-12-18 (skill names kept, no entry skill; D-MP-13) and 2026-12-19 (the older Codex manifest, then critical rules first in long skills; D-MP-14, D-MP-15), 2026-12-24 (rules ship with the skills, and the block shrinks; D-MP-16), and 2026-12-25 (the skills must load from the plugin alone; D-MP-17).
+Source: user decisions of 2026-11-12 (package the skills as Claude Code and Codex plugins once they are self-contained), 2026-11-16 (this specification owns the installer-managed instruction block; the removal decisions in Slice E), 2026-11-17 (serve the marketplaces from this repository; reach Claude chat and mobile by uploading skill ZIPs, not through a marketplace; the chat part superseded on 2026-12-14), 2026-12-14 (Claude chat gets the skills through the plugin marketplace like every other environment; no chat-only skill set; the ZIP build removed; D-MP-10 to D-MP-12), 2026-12-18 (skill names kept, no entry skill; D-MP-13) and 2026-12-19 (the older Codex manifest, then critical rules first in long skills; D-MP-14, D-MP-15), 2026-12-24 (rules ship with the skills, and the block shrinks; D-MP-16), 2026-12-25 (the skills must load from the plugin alone; D-MP-17), and 2027-01-01 (the block may repeat skill rules as a second copy; D-MP-18).
 
 ## Problem and intended outcome
 
@@ -147,7 +147,7 @@ Added 2026-12-19 (D-MP-15).
   - **assistant-review:** since 0.2.34, the rule for when QA runs, the cue for `qa-evaluation-loop.md`, and that QA acceptance needs a fresh independent reviewer; `CLEAN` needs complete coverage; the cue for older packets; since 0.2.55, that review-fix needs a specification pass before the quality review; since 0.2.58, the check selection before a workflow-composed fix, which reviewer context to load, when extra tests are justified, that a report names files nobody inspected, and that a round after a handed-over point follows the same rules.
   - **assistant-product-spec:** the handoff to workflow.
   - **assistant-spike:** what an inconclusive run hands off; a verdict never changes an approved plan or bypasses its deviation procedure.
-  - **Since 0.2.62,** because the shared rules for every step stand first: in assistant-incident, the steps when data is at risk or when there are signs of a breach; in assistant-release, the way back per platform (step 2); in assistant-issue-triage, the needs-info and duplicate rules; in assistant-security, the severity scale and the sections of the report; in assistant-workflow, what counts as a tiny edit and the plan review.
+  - **Since 0.2.62,** because the shared rules for every step stand first: in assistant-incident, the detailed steps when data is at risk or when there are signs of a breach (the rule itself stands before the cut); in assistant-release, the way back per platform and the steps for a data change (step 2; the rule itself stands before the cut); in assistant-issue-triage, the needs-info and duplicate rules; in assistant-security, the severity scale and the sections of the report; in assistant-workflow, what counts as a tiny edit and the plan review.
 
 ### Instruction block (Slice D)
 
@@ -208,7 +208,7 @@ One branch and PR per slice, in order A, B, C, D, E. B needs A, because plugin i
 
 - `tools/skills/validate-skills.sh` and `./tests/test-p0-p4-contracts.sh` pass after every slice.
 - **Slice A:**
-  - no skill file uses `{agent_state_dir}` without the guidance definition, and both eval paths in R-MP-1 leave the token as written;
+  - no skill file uses `{agent_state_dir}` without the guidance definition (since 0.2.62: the definition in the skill itself), and both eval paths in R-MP-1 leave the token as written;
   - the role-prompt drift check fails on a deliberately edited copy and on a prompt containing a `.claude/` or `.codex/` literal;
   - with no framework agents installed, a workflow review dispatches a general-purpose agent with the review role prompt and gets a schema-valid return.
 - **Slice B:**
@@ -232,7 +232,7 @@ One branch and PR per slice, in order A, B, C, D, E. B needs A, because plugin i
   - a plain chat request that needs a repository or an independent subagent, such as a workflow build or a formal review, is tried and its result recorded here; R-MP-3 already requires missing isolation to be reported as incomplete.
 - **Slice D:**
   - the installers and the README quote the same block text;
-  - a fresh Claude Code and a fresh Codex session with only the plugin and no block activate a skill that loads its operating guidance;
+  - a fresh Claude Code and a fresh Codex session with only the plugin and no block activate a skill that loads its operating guidance (since 0.2.62: a skill whose text holds the always-on rules);
   - a session with the block and a request no skill matches follows the D-MP-6 rule.
 - **Slice E:**
   - no file outside an allowlist names `install.sh`, `install.ps1`, `uninstall.sh`, `uninstall.ps1` or `codex-rules`; the allowlist covers historical specs, `docs/evals/`, `docs/research/`, dated documents, eval fixtures in `skills/*/evals/cases.json`, the README's "Moving from a manual install" section, and `assistant-security` findings marked historical under R-MP-18;

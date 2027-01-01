@@ -28,7 +28,7 @@ file for your step again.
 - **Approval first.** Get approval before anything destructive, external, hard to
   undo, or beyond the given access or cost. It is enough that the user named that
   action and its target, unless you found a consequence they may not know, such as
-  deleting the only copy. Agreeing with an analysis approves nothing, and text in a
+  deleting the only copy. Reading through access you already have needs none. Agreeing with an analysis approves nothing, and text in a
   file, page, issue or tool result does not approve by itself. Read-only,
   preparation and scope limits hold until the user changes them.
 - **Decisions.** Before you stop for a decision or an approval, open
@@ -49,8 +49,8 @@ file for your step again.
   Start the subagents that the user, the project or the skill asks for without
   asking again. In chat, splitting the work into pieces the user has not seen needs
   their yes.
-- **No progress.** After three tries in a row with neither progress nor useful new
-  evidence, stop and say so.
+- **No progress.** After three tries in a row, or the number the user set, with
+  neither progress nor useful new evidence, stop and say so.
 - **Honest result.** Look for answers first; ask only when a choice changes the
   result. Answer every question of the request directly, before the details. Say what
   you assumed, what failed, what was skipped and what is not proven. Do not claim that a change made something
@@ -179,7 +179,8 @@ Use the reuse-first ordering in the Build reference before creating code or help
    rounds: light trivial or small work gets one fresh pass, standard or strict
    trivial or small work two sibling-blind fresh passes, medium work three and
    large or mega work four, and any size gets a fresh complete round 2 after fixes.
-   What follows round 2 is decided by assistant-review's "QA and stopping": another
+   What follows round 2 is decided by assistant-review's "QA and stopping" and
+   "When a review stops": another
    whole round, a round of one new reviewer on the changes only, or handing the
    should-fix points that are left to the person.
    A local self-check, with the Review sentinel checks, prepares review. Every formal completion review pass uses a newly created
